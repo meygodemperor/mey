@@ -19,9 +19,9 @@ import { getProfile, setJoinedCult, type MeycultProfile } from "@/lib/profile";
 const ELEMENTS = MEY_CULTS.map((c) => c.element);
 
 /**
- * /occult/boon — the cult prize select. Everything lives in the tablet:
- * the chosen cult (name + coin), the axial selector, a paragraph of lore,
- * the starting boon, and the Initiate button.
+ * /occult/boon — the cult prize select. A tablet titled "Choose your cult",
+ * the axial selector, then the chosen cult (name + coin), its doctrine and
+ * the part of the game it runs, the starting boon, and Initiate.
  */
 export default function BoonPage() {
   const router = useRouter();
@@ -82,23 +82,16 @@ export default function BoonPage() {
 
         {resolved && (
           <MeyCultTablet>
-            <p
-              className="text-center text-[11px] uppercase tracking-[0.25em] text-accent"
-              style={{ fontFamily: "var(--font-mono)" }}
+            <h1
+              className="text-center text-2xl uppercase tracking-[0.12em] text-white sm:text-3xl"
+              style={{ fontFamily: "var(--font-heading)" }}
             >
               {chosen ? "Your allegiance is sealed" : "Choose your cult"}
-            </p>
-
-            <h1 className="mt-2 text-center text-4xl sm:text-5xl">
-              <MeyCultName name={cult.name} color={cult.color} />
             </h1>
-            <p className="mt-1 text-center text-sm">
-              <MeyCryptoName crypto={cult.crypto} color={cult.color} />
-            </p>
 
-            {/* Axial selector — pulled in tight: the ring reserves a tall box
-                but reads small, so trim the vertical whitespace. */}
-            <div className="-my-6 sm:-my-8">
+            {/* Axial selector — the ring reserves a tall box that reads small,
+                so pull the whitespace above/below it tight. */}
+            <div className="-mt-4 -mb-12">
               <MeyAxialCarousel
                 elements={ELEMENTS}
                 value={index}
@@ -107,22 +100,32 @@ export default function BoonPage() {
               />
             </div>
 
-            <p className="mt-2 text-center text-sm italic text-text-muted">{lore.creed}</p>
+            <h2 className="text-center text-4xl sm:text-5xl">
+              <MeyCultName name={cult.name} color={cult.color} />
+            </h2>
+            <p className="mt-1 text-center text-sm">
+              <MeyCryptoName crypto={cult.crypto} color={cult.color} />
+            </p>
 
-            <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-6 text-left">
-              {depth.sections.map((s) => (
-                <section key={s.title}>
-                  <h3
-                    className="text-sm font-bold uppercase tracking-[0.18em]"
-                    style={{ fontFamily: "var(--font-heading)", color: cult.color }}
-                  >
-                    {s.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
-                    {s.lines.join(" ")}
-                  </p>
-                </section>
-              ))}
+            <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-5 text-left">
+              <section>
+                <h3
+                  className="text-sm font-bold uppercase tracking-[0.18em]"
+                  style={{ fontFamily: "var(--font-heading)", color: cult.color }}
+                >
+                  The lore
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">{lore.doctrine}</p>
+              </section>
+              <section>
+                <h3
+                  className="text-sm font-bold uppercase tracking-[0.18em]"
+                  style={{ fontFamily: "var(--font-heading)", color: cult.color }}
+                >
+                  Its part of the game — the {cult.primary.label}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">{depth.intro}</p>
+              </section>
             </div>
 
             <div
@@ -130,17 +133,19 @@ export default function BoonPage() {
               style={{ borderColor: `${cult.color}44`, background: "rgba(0,0,0,0.3)" }}
             >
               <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">Your starting boon</p>
-              <p className="mt-1 text-lg text-text">
+              <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base text-text">
                 <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
                   {profile?.bonus_coin_amount ?? 222}
-                </span>{" "}
-                {cult.crypto} +{" "}
+                </span>
+                <MeyCryptoName crypto={cult.crypto} color={cult.color} />
+                <span className="text-text-muted">+</span>
                 <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
                   {profile?.bonus_packs ?? 2}
-                </span>{" "}
-                {cult.name} booster packs
+                </span>
+                <MeyCultName name={cult.name} color={cult.color} />
+                <span>booster packs</span>
               </p>
-              <p className="mt-1 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
+              <p className="mt-2 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
             </div>
 
             {error && <p className="mt-4 text-center text-xs text-danger">{error}</p>}
@@ -151,8 +156,19 @@ export default function BoonPage() {
                   Return to the cult
                 </a>
               ) : (
-                <MeyCultButton variant="accent" size="md" onClick={initiate} disabled={busy}>
-                  {busy ? "Sealing…" : `Initiate as ${cult.name}`}
+                <MeyCultButton variant="accent" size="lg" onClick={initiate} disabled={busy}>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-heading)",
+                      fontWeight: 700,
+                      fontSize: "1.4rem",
+                      lineHeight: 1.1,
+                      textTransform: "uppercase",
+                      letterSpacing: "0.12em",
+                    }}
+                  >
+                    {busy ? "Sealing…" : "Initiate"}
+                  </span>
                 </MeyCultButton>
               )}
             </div>
