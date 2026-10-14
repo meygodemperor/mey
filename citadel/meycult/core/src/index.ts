@@ -65,8 +65,6 @@ export { default as MeyCultBackground } from "./components/MeyCultBackground";
 export { default as MeyCultHero } from "./components/MeyCultHero";
 export { default as MeyCultSection, type MeyCultSectionProps } from "./components/MeyCultSection";
 export { default as MeyCultLanding } from "./components/MeyCultLanding";
-export { default as MeyCultIndex } from "./components/MeyCultIndex";
-export { default as MeyCultSteps } from "./components/MeyCultSteps";
 export { default as MeyCultInterlude } from "./components/MeyCultInterlude";
 export { default as MeyUnveilRibbon } from "./components/MeyUnveilRibbon";
 export { default as MeyCultNav, type MeyCultNavProps } from "./components/MeyCultNav";

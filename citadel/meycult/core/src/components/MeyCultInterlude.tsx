@@ -2,21 +2,32 @@ import { MeyEye } from "@meygod/core";
 import { MEY_CULTS } from "../cults";
 
 const BEATS = [
-  { t: "Find the prophecy", d: "Browse markets shaped like Polymarket. Every quest has a location — pick your question." },
-  { t: "Lock three seals", d: "Build, choose your cult, wager any coin. Lock it in — nothing unlocks after, nothing changes sides." },
-  { t: "The leader resolves", d: "The first-come cult leader sets the resolution. One voice per quest, no re-votes." },
-  { t: "Split the pot", d: "Members go untaxed; losers feed the winners. Win and level up — lose and feed the pot." },
+  {
+    t: "Find the prophecy",
+    d: "Browse markets shaped like Polymarket. Every quest has a location — pick your question.",
+  },
+  {
+    t: "Build your hero",
+    d: "Set tarot on your hero and socket your relics — the build you bring decides how the quest plays.",
+  },
+  {
+    t: "Go on a quest",
+    d: "Lock your build and cult, wager any coin, and play. Join first and you become the cult leader — and set the resolution.",
+  },
+  {
+    t: "Reap the spoils",
+    d: "Better builds and quest gamification tilt the split your way. Win and level up — lose and feed the pot.",
+  },
 ];
 
 /**
- * MeyCultInterlude — the closing break that teaches the rite end to end.
- * Placed after all seven cults: one rite, seven cults. Full-bleed, all
- * seven eyes in a row, four beats.
+ * MeyCultInterlude — the "How it plays" break: the four steps of the loop,
+ * after the manifesto and before the seven cult sections.
  */
 export default function MeyCultInterlude() {
   return (
     <section
-      aria-label="One rite, seven cults"
+      aria-label="How it plays"
       className="relative z-10 w-full border-y border-line/10 bg-black/30 px-6 py-16"
     >
       <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 text-center">
@@ -32,13 +43,13 @@ export default function MeyCultInterlude() {
             className="uppercase tracking-[0.25em] text-text-muted"
             style={{ fontFamily: "var(--font-mono)", fontSize: "10px" }}
           >
-            Seven cults · seven cryptos · one prophecy
+            Seven cults · seven cryptos
           </p>
           <h2
             className="mt-2 text-3xl font-light uppercase tracking-[0.08em] text-white sm:text-4xl"
             style={{ fontFamily: "var(--font-heading)" }}
           >
-            How the rite runs end to end
+            How it plays
           </h2>
         </div>
         <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-4">

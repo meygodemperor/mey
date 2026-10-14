@@ -91,7 +91,7 @@ export default function MeyCultHero() {
         <span className="text-accent">222 of your cult's coin + 2 booster packs</span>.
       </p>
       <p className="mt-3 max-w-md text-xs text-text-muted">
-        Seven cults · seven coins · one prophecy — a gamified prediction market on Base L2.
+        Seven cults · seven cryptos — a gamified prediction market on Base L2.
       </p>
     </section>
   );

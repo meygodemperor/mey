@@ -121,7 +121,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     quests: "Alignment, and every quest failure.",
     verb: "On Death",
     blurb:
-      "You play as the operator. The Occult is your account, your cult alignment, and the lore of every faction.",
+      "You play as the oracle. The Occult is your account, your cult alignment, and the lore of every faction.",
   },
   {
     id: "void",
@@ -155,7 +155,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     quests: "Hero progression.",
     verb: "On Play",
     blurb:
-      "The heroes of the quest. The Pyramid is your hero — set tarot on your warframe and build the vessel you play.",
+      "The heroes of the quest. The Pyramid is your hero — set tarot on your hero and build the vessel you play.",
   },
 ];
 

@@ -57,7 +57,7 @@ export default function InitiatePage() {
       <section className="relative z-10 mx-auto w-full max-w-[460px] px-6 pt-10 pb-24 sm:pt-6">
         <div className="mb-8 text-center">
           <p className="text-[11px] uppercase tracking-[0.25em] text-accent" style={{ fontFamily: "var(--font-mono)" }}>
-            MeyCross · the operator
+            MeyCross · the oracle
           </p>
           <h1 className="mt-2 text-3xl uppercase tracking-[0.08em] text-white" style={{ fontFamily: "var(--font-heading)" }}>
             Begin the initiation

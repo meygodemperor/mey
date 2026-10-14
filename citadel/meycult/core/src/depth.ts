@@ -82,7 +82,7 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
   masonry: {
     controls: "Alchemy · Crucible",
     intro:
-      "MeyMasonry runs the crafting bench — Alchemy, where items are summoned from templates under real conditions and finished with tarot mods.",
+      "MeyMasonry runs the crafting bench — Alchemy, where items are summoned from templates under real conditions and finished with tarot.",
     sections: [
       {
         title: "Tenet — Stoic Craft",
@@ -116,7 +116,7 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
         title: "Alchemy — this control",
         lines: [
           "Summon (craft) items from templates under real conditions: time locks, meta-quest unlocks. Challenges can reward a summon-spell that creates items.",
-          "Upgrade finished work with tarot mods, support-gem style. The workbench also cooks recipes and settles bounties, so any reward locked during a quest unlocks here.",
+          "Upgrade finished work with tarot, support-gem style. The workbench also cooks recipes and settles bounties, so any reward locked during a quest unlocks here.",
           "The temple ascends as you craft: Quarry (rough material) → Workshop (shaping) → Middle Chamber (wages, mastery tested) → Sanctum (end-room rites).",
           "In Early Access this is items and tarot; the full card editor — the Crucible, where new hero vessels are born — comes after.",
         ],
@@ -223,7 +223,7 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
   cross: {
     controls: "Occult · Chats",
     intro:
-      "MeyCross runs the operator — the Occult, your account, your cult alignment, and the lore of every faction.",
+      "MeyCross runs the oracle — the Occult, your account, your cult alignment, and the lore of every faction.",
     sections: [
       {
         title: "Doctrine — No Archons",
@@ -248,7 +248,7 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
       {
         title: "Occult — this control",
         lines: [
-          "You play as the operator — and the operator is an account. Every prophecy is filed as charge, reading, verification; the ledger never forgets.",
+          "You play as the oracle — and the oracle is an account. Every prophecy is filed as charge, reading, verification; the ledger never forgets.",
           "Spin the cult carousel to read every faction's lore, see its members, and choose your alignment. Majors unlock only in the cult you join.",
           "For Early Access, the social layer is comments: the cults talk, the oaths are read.",
         ],
@@ -311,7 +311,7 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
   god: {
     controls: "Pyramid · Games",
     intro:
-      "MeyGod runs the hero — the Pyramid, where you set tarot on your warframe and build the vessel you play.",
+      "MeyGod runs the hero — the Pyramid, where you set tarot on your hero and build the vessel you play.",
     sections: [
       {
         title: "Doctrine — Pass the Fire",
@@ -338,8 +338,8 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
         title: "Pyramid — this control",
         lines: [
           "The hero screen, treated as a reliquary rather than a backpack: inventory as myth beats, not loot slots.",
-          "Build your warframe: a mod section plus equipment. Set tarot on the hero and relics in their hands — relics decide how many tarot they can carry.",
-          "Hero equipment is shared across all oracles; the mods you socket onto it are yours. Early Access is tarot mods only — no item cards, no hero cards.",
+          "Build your hero: a tarot section plus relics. Set tarot on the hero and relics in their hands — relics decide how many tarot they can carry.",
+          "Relics are shared across all oracles; the tarot you socket onto them is yours. Early Access is tarot only — no item cards, no hero cards.",
         ],
       },
       {
