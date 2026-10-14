@@ -20,18 +20,6 @@ export default function MeyCultLanding({ authed = false }: MeyCultLandingProps) 
   return (
     <>
       <MeyCultHero authed={authed} />
-      <section
-        aria-label="What this is"
-        className="relative z-10 mx-auto w-full max-w-[800px] px-6 pb-6 pt-2 text-center"
-      >
-        <p className="text-xl font-light leading-relaxed text-text-muted sm:text-2xl">
-          Prediction markets are boring.{" "}
-          <span className="text-white">We made them an RPG.</span>
-        </p>
-        <p className="mt-2 text-sm text-text-muted">
-          Seven cults. Seven cryptos. Pick your cult — the rest follows.
-        </p>
-      </section>
       <MeyCultInterlude />
       {first.map((cult, i) => (
         <Fragment key={cult.id}>

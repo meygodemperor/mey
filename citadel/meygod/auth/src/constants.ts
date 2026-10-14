@@ -61,5 +61,7 @@ export function authCookieDomain(): string | undefined {
   return cookieDomainOverride() ?? MEY_AUTH.cookieDomain;
 }
 
-/** OAuth callback route that `signInWithOAuth` returns to. */
-export const MEY_AUTH_CALLBACK = "/auth/callback";
+/** OAuth callback route that `signInWithOAuth` returns to. App-overridable
+ * via `NEXT_PUBLIC_MEY_AUTH_CALLBACK` (e.g. MeyCult uses `/occult/commune`). */
+export const MEY_AUTH_CALLBACK =
+  process.env.NEXT_PUBLIC_MEY_AUTH_CALLBACK ?? "/auth/callback";

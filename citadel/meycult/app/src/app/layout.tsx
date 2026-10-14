@@ -58,7 +58,7 @@ const fontVars = [
 ].join(" ");
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://meycult.meygod.com"),
+  metadataBase: new URL("https://meycult.com"),
   applicationName: "MeyCult",
   title: "MeyCult — Welcome to the Cult",
   description:

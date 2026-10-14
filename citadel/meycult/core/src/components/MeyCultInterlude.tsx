@@ -21,8 +21,9 @@ const BEATS = [
 ];
 
 /**
- * MeyCultInterlude — the "How it plays" break: the four steps of the loop,
- * after the manifesto and before the seven cult sections.
+ * MeyCultInterlude — the "How it plays" section: eyebrow + title, the seven
+ * eyes, the manifesto line, then the four steps. Sits between the hero and
+ * the seven cult sections.
  */
 export default function MeyCultInterlude() {
   return (
@@ -38,20 +39,26 @@ export default function MeyCultInterlude() {
             </span>
           ))}
         </div>
-        <div>
-          <p
-            className="uppercase tracking-[0.25em] text-text-muted"
-            style={{ fontFamily: "var(--font-mono)", fontSize: "10px" }}
-          >
-            Seven cults · seven cryptos
-          </p>
-          <h2
-            className="mt-2 text-3xl font-light uppercase tracking-[0.08em] text-white sm:text-4xl"
-            style={{ fontFamily: "var(--font-heading)" }}
-          >
-            How it plays
-          </h2>
-        </div>
+
+        <p
+          className="uppercase tracking-[0.25em] text-text-muted"
+          style={{ fontFamily: "var(--font-mono)", fontSize: "10px" }}
+        >
+          Seven cults · seven cryptos
+        </p>
+
+        <h2
+          className="text-3xl font-light uppercase tracking-[0.08em] text-white sm:text-4xl"
+          style={{ fontFamily: "var(--font-heading)" }}
+        >
+          How it plays
+        </h2>
+
+        <p className="text-xl font-light leading-relaxed text-text-muted sm:text-2xl">
+          Prediction markets are boring.{" "}
+          <span className="text-white">We made them an RPG.</span>
+        </p>
+
         <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-4">
           {BEATS.map((b, i) => (
             <div key={b.t} className="meycult-landing-card p-4 text-left">

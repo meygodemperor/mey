@@ -17,7 +17,6 @@ const INPUT =
 export default function InitiatePage() {
   const router = useRouter();
   const { user, loading, signInWithGoogle } = useMeyAuth();
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,10 +36,9 @@ export default function InitiatePage() {
       email,
       password,
       options: {
-        data: { display_name: name || undefined },
         emailRedirectTo:
           typeof window !== "undefined"
-            ? `${window.location.origin}/auth/callback?next=/occult/boon`
+            ? `${window.location.origin}/occult/commune?next=/occult/boon`
             : undefined,
       },
     });
@@ -86,10 +84,6 @@ export default function InitiatePage() {
           </div>
 
           <form onSubmit={submit} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-left">
-              <span className="text-xs uppercase tracking-wider text-text-muted">Display name</span>
-              <input value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} className={INPUT} />
-            </label>
             <label className="flex flex-col gap-1 text-left">
               <span className="text-xs uppercase tracking-wider text-text-muted">Email</span>
               <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={INPUT} />
