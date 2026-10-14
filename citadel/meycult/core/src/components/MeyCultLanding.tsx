@@ -30,8 +30,8 @@ export default function MeyCultLanding() {
           Seven cults. Seven cryptos. One prophecy. Pick your cult — the rest follows.
         </p>
       </section>
-      <MeyCultIndex />
       <MeyCultSteps />
+      <MeyCultIndex />
       {first.map((cult, i) => (
         <Fragment key={cult.id}>
           {i > 0 && <MeyCultDivider />}
