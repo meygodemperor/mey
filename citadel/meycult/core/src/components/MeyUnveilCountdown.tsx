@@ -59,10 +59,16 @@ export default function MeyUnveilCountdown({
             <MeyWordmark />
           </span>
           <span
-            className="brand-cult mt-[-12px] text-[56px] sm:mt-[-19px] sm:text-[85px]"
-            style={{ textShadow: "0 0 40px rgba(255,230,0,0.35)" }}
+            className="mt-2 inline-block -rotate-3 whitespace-nowrap px-6 py-2.5 text-2xl font-bold uppercase tracking-[0.15em] sm:px-5 sm:py-2 sm:text-[1.75rem]"
+            style={{
+              fontFamily: "var(--font-heading)",
+              background: "#ffe600",
+              color: "#1a0b0b",
+              border: "2px solid #1a0b0b",
+              boxShadow: "4px 4px 0 #1a0b0b",
+            }}
           >
-            Unveil
+            Fortune from Prophecy
           </span>
         </div>
 

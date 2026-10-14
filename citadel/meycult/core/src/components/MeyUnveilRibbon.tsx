@@ -22,7 +22,7 @@ export default function MeyUnveilRibbon() {
       {phase === "live" ? (
         <>
           The <span className="brand-cult font-bold">Unveil</span> is open —{" "}
-          <a href="/countdown" className="underline hover:text-text">
+          <a href="/bazaar/unveil" className="underline hover:text-text">
             enter it
           </a>
           .
@@ -31,7 +31,7 @@ export default function MeyUnveilRibbon() {
         <>
           The <span className="brand-cult font-bold">Unveil</span> lifts{" "}
           {unveilDayLabel()} —{" "}
-          <a href="/countdown" className="underline hover:text-text">
+          <a href="/bazaar/unveil" className="underline hover:text-text">
             stand ready
           </a>
           .

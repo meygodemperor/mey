@@ -22,7 +22,7 @@ function AppLink({ href, className, style, children, ...rest }: MeyNavLinkProps)
 export interface SiteShellProps {
   /** Cult canon id owning this page. Omit for `/` (MeyCult itself). */
   cult?: string;
-  /** Hide nav + footer chrome (kiosk pages like /countdown). Default true. */
+  /** Hide nav + footer chrome (kiosk pages like /bazaar/unveil). Default true. */
   chrome?: boolean;
   children: ReactNode;
 }

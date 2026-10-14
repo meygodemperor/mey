@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { MEY_CULTS } from "../cults";
 import MeyCultHero from "./MeyCultHero";
 import MeyCultIndex from "./MeyCultIndex";
+import MeyCultSteps from "./MeyCultSteps";
 import MeyCultInterlude from "./MeyCultInterlude";
 import MeyCultSection from "./MeyCultSection";
 import MeyCultDivider from "./MeyCultDivider";
@@ -30,6 +31,7 @@ export default function MeyCultLanding() {
         </p>
       </section>
       <MeyCultIndex />
+      <MeyCultSteps />
       {first.map((cult, i) => (
         <Fragment key={cult.id}>
           {i > 0 && <MeyCultDivider />}

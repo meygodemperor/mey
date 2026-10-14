@@ -3,7 +3,7 @@ import { createMeyServerClient } from "@meygod/auth/server";
 
 /** Only allow same-origin, absolute-path redirects. */
 function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/oracle/initiate";
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/occult/boon";
   return value;
 }
 
@@ -21,5 +21,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/oracle/commence?auth=error`);
+  return NextResponse.redirect(`${origin}/occult/commence?auth=error`);
 }

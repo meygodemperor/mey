@@ -48,7 +48,7 @@ export default function MeyAppFooter() {
               Whitepaper
             </a>
             <a
-              href="/countdown"
+              href="/bazaar/unveil"
               className="text-xs uppercase tracking-wider text-text-muted hover:text-text"
             >
               Unveil

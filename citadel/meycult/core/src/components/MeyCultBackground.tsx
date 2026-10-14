@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useMeyCustomize } from "@meygod/core";
 import "../../styles/background.css";
-import MeyCornerGlow from "./MeyCornerGlow";
 
 /* ------------------------------------------------------------------ */
 /* Ground-up ambient stage.                                            */
@@ -392,10 +391,143 @@ function GrainVeil() {
   return <div className="mey-grain" aria-hidden="true" />;
 }
 
+/* ------------------------------------------------------------------ */
+/* Bright orbs — seven yellow glows of varying size that drift and      */
+/* bounce around the stage. Always on; a single static frame when       */
+/* motion is reduced. Replaces the old fixed corner glows.              */
+/* ------------------------------------------------------------------ */
+
+const ORB_SCALE = [0.55, 0.4, 0.3, 0.22, 0.15, 0.1, 0.06];
+const ORB_ALPHA = [0.1, 0.09, 0.08, 0.07, 0.06, 0.05, 0.045];
+
+interface Orb {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  s: number;
+}
+
+function OrbCanvas({ opacity = 0.85, z = 1 }: MeyFxProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const orbs = useRef<Orb[]>([]);
+  const last = useRef(0);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let visible = true;
+
+    const draw = (t: number) => {
+      const dt = Math.min(0.05, Math.max(0, (t - last.current) / 1000));
+      last.current = t;
+      ctx.clearRect(0, 0, w, h);
+      const base = Math.min(w, h);
+      const mx = 0.1 * w;
+      const my = 0.1 * h;
+      for (let i = 0; i < orbs.current.length; i++) {
+        const o = orbs.current[i];
+        const r = o.s * base;
+        o.x += o.vx * dt;
+        o.y += o.vy * dt;
+        if (o.x < -mx) {
+          o.x = -mx;
+          o.vx = Math.abs(o.vx);
+        } else if (o.x > w + mx) {
+          o.x = w + mx;
+          o.vx = -Math.abs(o.vx);
+        }
+        if (o.y < -my) {
+          o.y = -my;
+          o.vy = Math.abs(o.vy);
+        } else if (o.y > h + my) {
+          o.y = h + my;
+          o.vy = -Math.abs(o.vy);
+        }
+        const a = ORB_ALPHA[i] * opacity;
+        const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, r);
+        g.addColorStop(0, `rgba(255,230,0,${a})`);
+        g.addColorStop(0.45, `rgba(255,230,0,${a * 0.35})`);
+        g.addColorStop(1, "rgba(255,230,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const seed = () => {
+      const base = Math.min(w, h);
+      orbs.current = ORB_SCALE.map((s) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() * 2 - 1) * base * 0.03,
+        vy: (Math.random() * 2 - 1) * base * 0.03,
+        s,
+      }));
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, FX_DPR_CAP);
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      w = Math.max(1, Math.floor(rect.width * dpr));
+      h = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.width = w;
+      canvas.height = h;
+      if (orbs.current.length === 0) seed();
+      if (reducedMotion()) draw(performance.now());
+    };
+
+    const loop = (t: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!visible || document.hidden) {
+        last.current = t;
+        return;
+      }
+      draw(t);
+    };
+
+    const ro = new ResizeObserver(resize);
+    const parent = canvas.parentElement;
+    if (parent) ro.observe(parent);
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+    });
+    io.observe(canvas);
+
+    resize();
+    if (!reducedMotion()) {
+      last.current = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+    };
+  }, [opacity]);
+
+  return (
+    <canvas
+      ref={ref}
+      className="meycult-bg-canvas"
+      aria-hidden="true"
+      style={{ zIndex: z }}
+    />
+  );
+}
+
 /**
  * MeyCultBackground — the `Background` override for the meycult brand.
- * Corner glow + pyramid wall, veil fog, ash flow and breath vignette,
- * gated by the customize-engine effect list.
+ * Seven drifting orbs, pyramid wall, veil fog, ash flow and breath
+ * vignette, gated by the customize-engine effect list.
  */
 export default function MeyCultBackground() {
   const { theme } = useMeyCustomize();
@@ -411,7 +543,7 @@ export default function MeyCultBackground() {
       className="meycult-stage pointer-events-none z-0 overflow-hidden"
       aria-hidden="true"
     >
-      <MeyCornerGlow />
+      <OrbCanvas opacity={opacity} />
       {effects.includes("wall") && <WallCanvas />}
       {effects.includes("veil") && <VeilFog opacity={opacity} />}
       {animated && effects.includes("ash") && (

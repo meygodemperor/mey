@@ -13,7 +13,7 @@ export interface MeyLaunchButtonProps {
  */
 export default function MeyLaunchButton({
   label = "Launch",
-  href = "/oracle/initiate",
+  href = "/occult/initiate",
   className = "",
   small,
 }: MeyLaunchButtonProps) {

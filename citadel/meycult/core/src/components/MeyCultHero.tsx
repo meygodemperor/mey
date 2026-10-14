@@ -1,29 +1,13 @@
+import MeyCultButton from "./MeyCultButton";
+import MeyCultDownloadApp from "./MeyCultDownloadApp";
 import MeyCultEye from "./MeyCultEye";
 import MeyWordmark from "./MeyWordmark";
-import MeyLaunchButton from "./MeyLaunchButton";
 import MeyCountdown from "./MeyCountdown";
 
-const STEPS = [
-  {
-    n: "1",
-    t: "Find the prophecy",
-    d: "Browse markets shaped like Polymarket. Every quest has a location — pick your question.",
-  },
-  {
-    n: "2",
-    t: "Lock three seals",
-    d: "Build, wager any coin, cult — locked in. Nothing unlocks after, nothing changes sides.",
-  },
-  {
-    n: "3",
-    t: "The leader resolves",
-    d: "The first-come cult leader sets the resolution. The pot splits — win and level up, lose and feed it.",
-  },
-];
-
 /**
- * MeyCultHero — eye, wordmark, the fortune tag, the unveil countdown, the
- * CTA, and the 3-step loop. The loop is the EA canon: find, lock, resolve.
+ * MeyCultHero — eye, wordmark, the fortune tag, the unveil countdown, and the
+ * register CTA with the sign-up bonus. The how-it-plays steps live below the
+ * cult selection.
  */
 export default function MeyCultHero() {
   return (
@@ -85,38 +69,19 @@ export default function MeyCultHero() {
         <MeyCountdown />
       </div>
 
-      <div className="mt-6">
-        <MeyLaunchButton />
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a href="/occult/initiate" className="meycult-button meycult-button--accent meycult-button--lg">
+          Begin the initiation
+        </a>
+        <MeyCultDownloadApp />
       </div>
-      <p className="mt-5 max-w-md text-xs text-text-muted">
-        AI-seeded prediction markets, reimagined as an RPG on Base L2.
+      <p className="mt-4 max-w-md text-sm text-text">
+        Register for Early Access — start with{" "}
+        <span className="text-accent">222 of your cult's coin + 2 booster packs</span>.
       </p>
-      <p className="mt-2 text-[11px] tracking-wide text-text-muted">
-        Seven cults · seven coins · one prophecy
+      <p className="mt-3 max-w-md text-xs text-text-muted">
+        Seven cults · seven coins · one prophecy — a gamified prediction market on Base L2.
       </p>
-
-      <div className="mt-10 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-        {STEPS.map((s) => (
-          <div key={s.n} className="meycult-landing-card p-4 text-center">
-            <div
-              className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold"
-              style={{
-                border: "2px solid var(--color-accent)",
-                color: "var(--color-accent)",
-              }}
-            >
-              {s.n}
-            </div>
-            <h3
-              className="text-sm font-bold uppercase tracking-wider text-text"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              {s.t}
-            </h3>
-            <p className="mt-1 text-[11px] leading-relaxed text-text-muted">{s.d}</p>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

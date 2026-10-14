@@ -3,9 +3,9 @@ import { MEY_CULTS } from "../cults";
 
 const BEATS = [
   { t: "Find the prophecy", d: "Browse markets shaped like Polymarket. Every quest has a location — pick your question." },
-  { t: "Lock three seals", d: "Build, wager any coin, cult. Lock it in: nothing unlocks after, nothing changes sides." },
-  { t: "The leader resolves", d: "First-come cult leader sets the resolution. One voice per quest, no re-votes." },
-  { t: "Split the pot", d: "Members go untaxed, losers feed the winners. Win and level up — lose and feed the dead." },
+  { t: "Lock three seals", d: "Build, choose your cult, wager any coin. Lock it in — nothing unlocks after, nothing changes sides." },
+  { t: "The leader resolves", d: "The first-come cult leader sets the resolution. One voice per quest, no re-votes." },
+  { t: "Split the pot", d: "Members go untaxed; losers feed the winners. Win and level up — lose and feed the pot." },
 ];
 
 /**

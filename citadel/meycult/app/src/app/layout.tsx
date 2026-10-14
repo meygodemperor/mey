@@ -97,7 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${fontVars}`} suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <MeyAuthProvider nextAfterLogin="/">
+        <MeyAuthProvider nextAfterLogin="/occult/boon">
           {children}
         </MeyAuthProvider>
         {/* Production only: a dev-time worker would precache Turbopack HMR

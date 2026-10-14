@@ -35,10 +35,11 @@ export default function MeyCultSection({ cult, flip, index = 0 }: MeyCultSection
         <MeyEye brand={cult.eye} fluid accent={cult.color} glow={cult.color} />
       </div>
       <p
-        className="uppercase tracking-[0.25em] text-text-muted"
+        className="tracking-[0.25em] text-text-muted"
         style={{ fontFamily: "var(--font-mono)", fontSize: "10px" }}
       >
-        Virtue · {lore.virtue}
+        <span className="uppercase">Cult Coin</span> ·{" "}
+        <MeyCryptoName crypto={cult.crypto} color={cult.color} />
       </p>
     </div>
   );
@@ -46,14 +47,7 @@ export default function MeyCultSection({ cult, flip, index = 0 }: MeyCultSection
   const content = (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
       <div className={flip ? "sm:text-right" : undefined}>
-        <p
-          className="tracking-[0.25em]"
-          style={{ fontFamily: "var(--font-mono)", fontSize: "10px" }}
-        >
-          <MeyCryptoName crypto={cult.crypto} color={cult.color} />{" "}
-          <span className="uppercase text-text-muted">· {cult.verb}</span>
-        </p>
-        <h2 className="mt-1 text-4xl sm:text-5xl">
+        <h2 className="text-4xl sm:text-5xl">
           <MeyCultName name={cult.name} color={cult.color} />
         </h2>
         <p className="mt-2 text-sm italic leading-relaxed text-text-muted">{lore.creed}</p>
@@ -70,7 +64,7 @@ export default function MeyCultSection({ cult, flip, index = 0 }: MeyCultSection
 
       <div className={`flex flex-wrap items-center gap-3 ${flip ? "sm:justify-end" : ""}`}>
         <a
-          href={`/oracle/initiate?cult=${cult.id}`}
+          href={`/occult/initiate?cult=${cult.id}`}
           className="meycult-button meycult-button--accent meycult-button--md"
         >
           Start as {cult.name}

@@ -1,7 +1,10 @@
-"use client";
-
-import ControlShell from "@/components/ControlShell";
+import { MeyCultControl } from "@meycult/core";
+import SiteShell from "@/components/SiteShell";
 
 export default function BazaarPage() {
-  return <ControlShell cult="illuminati" />;
+  return (
+    <SiteShell cult="illuminati">
+      <MeyCultControl cultId="illuminati" />
+    </SiteShell>
+  );
 }
