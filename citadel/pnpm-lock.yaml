@@ -117,6 +117,9 @@ importers:
       '@meygod/ui':
         specifier: workspace:*
         version: link:../../meygod/ui
+      '@meymatrix/ui':
+        specifier: workspace:*
+        version: link:../../meymatrix/ui
       next:
         specifier: 16.2.10
         version: 16.2.10(react-dom@19.2.4)(react@19.2.4)
@@ -151,6 +154,9 @@ importers:
       '@meygod/core':
         specifier: workspace:*
         version: link:../../meygod/core
+      '@meymatrix/ui':
+        specifier: workspace:*
+        version: link:../../meymatrix/ui
     devDependencies:
       '@types/react':
         specifier: ^19

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import MeyGlyphFrieze from "./MeyGlyphFrieze";
 import "../../styles/tablet.css";
 
 export interface MeyCultTabletProps {
@@ -6,24 +7,17 @@ export interface MeyCultTabletProps {
   className?: string;
 }
 
-const FRIEZE =
-  "𓂀 𓆣 𓅓 𓇳 𓊵 𓆙 𓆄 ☥ △ ◉ 𓂀 𓆣 𓅓 𓇳 𓊵 𓆙 𓆄 ☥ △ ◉";
-
 /**
  * MeyCultTablet — the engraved-stone panel framing ceremonial content
  * (countdown, proclamations). Ported from the abyss obelisk TabletPanel,
- * renamed to the `Mey` law.
+ * renamed to the `Mey` law; friezes are mey glyphs.
  */
 export default function MeyCultTablet({ children, className = "" }: MeyCultTabletProps) {
   return (
     <div className={`meycult-tablet ${className}`}>
-      <div className="meycult-tablet-frieze" aria-hidden="true">
-        {FRIEZE}
-      </div>
+      <MeyGlyphFrieze className="meycult-tablet-frieze" color="#6b5d00" repeat={4} size={14} />
       {children}
-      <div className="meycult-tablet-frieze" aria-hidden="true">
-        {FRIEZE}
-      </div>
+      <MeyGlyphFrieze className="meycult-tablet-frieze" color="#6b5d00" repeat={4} size={14} />
     </div>
   );
 }

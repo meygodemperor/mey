@@ -1,4 +1,5 @@
 import type { MeyEyeBrand } from "@meygod/core";
+import type { MeyCoreElement } from "@meymatrix/ui/elements";
 
 /**
  * The seven-cult canon — one entry per cult. This is the source of truth
@@ -12,6 +13,8 @@ export interface MeyCultCanon {
   name: string;
   /** The cult's crypto. */
   crypto: string;
+  /** The meymatrix element this cult renders as (its eye AND its glyph). */
+  element: MeyCoreElement;
   /** Sigil geometry — the cult's brand icon AND its crypto mark. */
   eye: MeyEyeBrand;
   /** Eye accent color for glows and section theming. */
@@ -39,6 +42,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "illuminati",
     name: "MeyIlluminati",
     crypto: "MeyFire",
+    element: "fire",
     eye: "cult",
     color: "#FFE600",
     primary: { label: "Bazaar", slug: "bazaar" },
@@ -55,6 +59,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "masonry",
     name: "MeyMasonry",
     crypto: "MeyEarth",
+    element: "earth",
     eye: "foundry",
     color: "#cc00ff",
     primary: { label: "Alchemy", slug: "alchemy" },
@@ -71,6 +76,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "way",
     name: "MeyWay",
     crypto: "MeyWater",
+    element: "water",
     eye: "hero",
     color: "#0066ff",
     primary: { label: "Prophecy", slug: "prophecy" },
@@ -87,6 +93,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "mandala",
     name: "MeyMandala",
     crypto: "MeyAir",
+    element: "air",
     eye: "buddy",
     color: "#22e06a",
     primary: { label: "Treasury", slug: "treasury" },
@@ -103,6 +110,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "cross",
     name: "MeyCross",
     crypto: "MeyAbyss",
+    element: "abyss",
     eye: "vanguard",
     color: "#ff0066",
     primary: { label: "Occult", slug: "occult" },
@@ -119,6 +127,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "void",
     name: "MeyVoid",
     crypto: "MeySky",
+    element: "sky",
     eye: "empire",
     color: "#44ffff",
     primary: { label: "Atlas", slug: "atlas" },
@@ -135,6 +144,7 @@ export const MEY_CULTS: MeyCultCanon[] = [
     id: "god",
     name: "MeyGod",
     crypto: "MeySun",
+    element: "sun",
     eye: "god",
     color: "#ff0606",
     primary: { label: "Pyramid", slug: "pyramid" },

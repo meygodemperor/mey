@@ -57,7 +57,7 @@ export const MEYCULT_FONTS = {
 
 export const MEYCULT_EFFECTS = [
   { id: "wall", label: "Pyramid Wall", hint: "baked basalt courses" },
-  { id: "runes", label: "Glyph Runes", hint: "rising egyptian glyphs" },
+  { id: "runes", label: "Glyph Runes", hint: "drifting glyph motes" },
   { id: "veil", label: "Veil Fog", hint: "golden ground mist" },
   { id: "ash", label: "Ash Flow", hint: "ember flow-field streaks" },
   { id: "breath", label: "Breath Vignette", hint: "slow cavern breathing" },

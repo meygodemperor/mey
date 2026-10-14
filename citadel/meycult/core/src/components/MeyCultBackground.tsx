@@ -398,7 +398,7 @@ function GrainVeil() {
 /* ------------------------------------------------------------------ */
 
 const ORB_SCALE = [0.55, 0.4, 0.3, 0.22, 0.15, 0.1, 0.06];
-const ORB_ALPHA = [0.1, 0.09, 0.08, 0.07, 0.06, 0.05, 0.045];
+const ORB_ALPHA = [0.14, 0.12, 0.1, 0.09, 0.08, 0.07, 0.06];
 
 interface Orb {
   x: number;
@@ -517,7 +517,7 @@ function OrbCanvas({ opacity = 0.85, z = 1 }: MeyFxProps) {
   return (
     <canvas
       ref={ref}
-      className="meycult-bg-canvas"
+      className="mey-bg-canvas"
       aria-hidden="true"
       style={{ zIndex: z }}
     />

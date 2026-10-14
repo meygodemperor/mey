@@ -1,3 +1,19 @@
+/* MeyGlyphFrieze — the shared strip of the twelve element glyphs. Replaces
+ * the old hieroglyph text friezes on tablets, cards, dividers, nav. */
+.meycult-frieze {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  overflow: hidden;
+  user-select: none;
+}
+.meycult-frieze-glyph {
+  flex: 0 0 auto;
+  display: block;
+  aspect-ratio: 1 / 1;
+}
+
 /* MeyCultTablet styles — owned by @meycult/core, token-driven. */
 .meycult-tablet {
   background:
@@ -12,11 +28,8 @@
     0 0 60px color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
 .meycult-tablet-frieze {
-  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
   color: #6b5d00;
-  letter-spacing: 0.3em;
   text-align: center;
-  font-size: 1rem;
   user-select: none;
   white-space: nowrap;
   overflow: hidden;
@@ -29,7 +42,7 @@
 }
 
 /* MeyGlyphCard — mini tablet for explainer cards. Landing-card glass base
- * with a hieroglyph frieze strip top and bottom, tinted per cult. Perf:
+ * with a mey glyph frieze strip top and bottom, tinted per cult. Perf:
  * solid layered fill, no backdrop-filter (see card.css note). */
 .meycult-glyph-card {
   background:
@@ -43,10 +56,7 @@
     0 0 40px rgba(0, 0, 0, 0.25);
 }
 .meycult-glyph-card-frieze {
-  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
-  letter-spacing: 0.3em;
   text-align: center;
-  font-size: 0.8rem;
   user-select: none;
   white-space: nowrap;
   overflow: hidden;
@@ -59,7 +69,7 @@
   margin-top: 0.75rem;
 }
 
-/* MeyCultDivider — hairlines flanking a hieroglyph mark. Structural
+/* MeyCultDivider — hairlines flanking a mey glyph mark. Structural
  * pacing between cult sections; no extra markup beyond the glyph. */
 .meycult-divider {
   display: flex;
@@ -75,9 +85,6 @@
   background: linear-gradient(90deg, transparent, rgba(255, 230, 0, 0.35), transparent);
 }
 .meycult-divider-glyph {
-  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
-  font-size: 1.1rem;
-  letter-spacing: 0.4em;
   user-select: none;
   white-space: nowrap;
 }

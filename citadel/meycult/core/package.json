@@ -24,7 +24,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@meygod/core": "workspace:*"
+    "@meygod/core": "workspace:*",
+    "@meymatrix/ui": "workspace:*"
   },
   "peerDependencies": {
     "react": "^19.0.0",

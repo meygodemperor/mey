@@ -9,17 +9,29 @@ import {
   type MeyEmblem,
 } from "@meygod/core";
 import type { MeyNavLinkProps } from "@meygod/core";
+import { GLYPHS, GLYPH_STROKE } from "@meymatrix/ui/glyph";
+import { ELEMENTS } from "@meymatrix/ui/elements";
 import { MEY_CULTS } from "../cults";
 import { useOwnerTag } from "./MeyOwnerTag";
 
 /**
- * Frieze alphabet shared with the background runes. The strip is generated
- * (looped far past any viewport, clipped by overflow) — never hand-counted.
+ * The nav frieze: the twelve mey element glyphs laid side by side as one SVG
+ * strip, fed to theme.css via `--mey-frieze-svg` and repeated edge to edge by
+ * the shrine-nav pseudo-elements. No nav DOM change — the glyphs are drawn by
+ * the existing strips.
  */
-const FRIEZE_SEQ = ["𓂀", "𓆣", "𓅓", "𓇳", "𓊵", "𓆙", "𓆄", "☥", "△", "◉"];
-const FRIEZE = Array.from({ length: 240 }, (_, i) => FRIEZE_SEQ[i % FRIEZE_SEQ.length]).join(
-  " ",
-);
+const NAV_FRIEZE_SVG = (() => {
+  const em = 1000;
+  const elements = ELEMENTS.map((e) => e.id);
+  const paths = elements
+    .map(
+      (element, i) =>
+        `<g transform="translate(${i * em},0)"><path d="${GLYPHS[element]}" fill="none" stroke="#6b5d00" stroke-width="${GLYPH_STROKE}" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+    )
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${elements.length * em} ${em}">${paths}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 
 export interface MeyCultNavProps {
   motion?: MeyMotion;
@@ -88,11 +100,11 @@ export default function MeyCultNav({ motion = "auto", brand = "meycult", LinkCom
   const sequence: MeySpellGlyph[] = [{ brand: owner, title }];
 
   return (
-    // Frieze feed: the generated strip rides a CSS var down into the
+    // Frieze feed: the SVG glyph strip rides a CSS var down into the
     // tablet-backing pseudos (see theme.css `.meycult-shrinav`). The span
     // itself is zero-size — the shrine header is fixed, so layout is
     // untouched; the var inherits through.
-    <span style={{ "--mey-frieze": `"${FRIEZE}"` } as CSSProperties}>
+    <span style={{ "--mey-frieze-svg": NAV_FRIEZE_SVG } as CSSProperties}>
       <MeyShrineNav
         left={left}
         right={right}

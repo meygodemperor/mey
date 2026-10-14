@@ -39,8 +39,8 @@ export default function MeyCultHero() {
             top: "-40px",
           }}
         />
-        <div className="relative scale-[0.85] sm:scale-100">
-          <div className="w-[350px] max-w-[90vw]">
+        <div className="relative">
+          <div className="w-[480px] max-w-[94vw]">
             <MeyCultEye fluid />
           </div>
         </div>

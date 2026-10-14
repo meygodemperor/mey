@@ -5,7 +5,6 @@ import {
   Space_Mono,
   Chakra_Petch,
   New_Rocker,
-  Noto_Sans_Egyptian_Hieroglyphs,
 } from "next/font/google";
 import "./globals.css";
 import PwaRegister from "@meygod/pwa/register";
@@ -49,11 +48,6 @@ const rocker = New_Rocker({
   weight: ["400"],
   variable: "--font-load-rocker",
 });
-const hiero = Noto_Sans_Egyptian_Hieroglyphs({
-  subsets: ["egyptian-hieroglyphs"],
-  weight: ["400"],
-  variable: "--font-load-hiero",
-});
 
 const fontVars = [
   rajdhani.variable,
@@ -61,7 +55,6 @@ const fontVars = [
   mono.variable,
   chakra.variable,
   rocker.variable,
-  hiero.variable,
 ].join(" ");
 
 export const metadata: Metadata = {

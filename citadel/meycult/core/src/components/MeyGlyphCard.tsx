@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import MeyGlyphFrieze from "./MeyGlyphFrieze";
 import "../../styles/tablet.css";
 
 export interface MeyGlyphCardProps {
@@ -10,12 +11,9 @@ export interface MeyGlyphCardProps {
   className?: string;
 }
 
-const FRIEZE =
-  "𓂀 𓆣 𓅓 𓇳 𓊵 𓆙 𓆄 ☥ △ ◉ 𓂀 𓆣 𓅓 𓇳 𓊵 𓆙 𓆄 ☥ △ ◉";
-
 /**
  * MeyGlyphCard — the shared explainer card. A mini tablet: the landing-card
- * glass base with a hieroglyph frieze strip top and bottom, tinted to the
+ * glass base with a mey glyph frieze strip top and bottom, tinted to the
  * section's cult color.
  */
 export default function MeyGlyphCard({ children, color, label, className = "" }: MeyGlyphCardProps) {
@@ -24,9 +22,7 @@ export default function MeyGlyphCard({ children, color, label, className = "" }:
       className={`meycult-glyph-card ${className}`}
       style={{ borderColor: `color-mix(in srgb, ${color} 30%, transparent)` }}
     >
-      <div className="meycult-glyph-card-frieze" style={{ color }} aria-hidden="true">
-        {FRIEZE}
-      </div>
+      <MeyGlyphFrieze className="meycult-glyph-card-frieze" color={color} repeat={2} size={12} />
       {label && (
         <p
           className="uppercase tracking-[0.2em]"
@@ -36,9 +32,7 @@ export default function MeyGlyphCard({ children, color, label, className = "" }:
         </p>
       )}
       <div className={label ? "mt-1.5" : ""}>{children}</div>
-      <div className="meycult-glyph-card-frieze" style={{ color }} aria-hidden="true">
-        {FRIEZE}
-      </div>
+      <MeyGlyphFrieze className="meycult-glyph-card-frieze" color={color} repeat={2} size={12} />
     </div>
   );
 }

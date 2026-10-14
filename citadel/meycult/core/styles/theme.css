@@ -22,7 +22,7 @@
 
 /* ---------- MeyCult shrine nav — engraved tablet backing ----------
  * Ports the obelisk unveil `tablet-panel` + `tablet-frieze` to the nav:
- * dark bronze body, gold border, letterpress hieroglyph friezes along the
+ * dark bronze body, gold border, gold mey-glyph friezes along the
  * top and bottom edges (pseudo-elements, no DOM changes to core's
  * MeyShrineNav — the class hooks in via MeyCultNav's className). */
 .meycult-shrinav > nav {
@@ -38,28 +38,21 @@
 }
 .meycult-shrinav > nav::before,
 .meycult-shrinav > nav::after {
-  /* Fed from MeyCultNav (`--mey-frieze`): a generated run far wider than
-   * any viewport, clipped by overflow — edge to edge, never hand-counted. */
-  content: var(--mey-frieze, "");
+  /* Fed from MeyCultNav (`--mey-frieze-svg`): the twelve mey element glyphs
+   * as one SVG strip, repeated edge to edge and clipped by overflow. */
+  content: "";
   position: absolute;
   z-index: 0;
   left: 12px;
   right: 12px;
-  white-space: nowrap;
+  height: 10px;
   overflow: hidden;
-  /* Left-anchored, never centered: the run starts at x=0 and is looped far
-   * past any viewport, so both edges are covered by construction — centering
-   * a clipped run is what left the side gaps. */
-  text-align: left;
   pointer-events: none;
-  user-select: none;
-  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
-  font-size: 8px;
-  letter-spacing: 0.3em;
-  color: #6b5d00;
-  text-shadow:
-    0 -1px 0 rgba(255, 247, 161, 0.35),
-    0 1px 1px rgba(0, 0, 0, 0.8);
+  background-image: var(--mey-frieze-svg, none);
+  background-repeat: repeat-x;
+  background-position: left center;
+  background-size: auto 100%;
+  opacity: 0.9;
 }
 .meycult-shrinav > nav::before {
   top: 0;
