@@ -6,6 +6,7 @@ import { useMeyAuth } from "@meygod/auth";
 import { MeyAxialCarousel } from "@meymatrix/ui/carousel";
 import {
   MEY_CULTS,
+  getCultDepth,
   getCultLore,
   MeyCultButton,
   MeyCultName,
@@ -72,6 +73,7 @@ export default function BoonPage() {
     : null;
   const cult = chosen ?? MEY_CULTS[index];
   const lore = getCultLore(cult.id);
+  const depth = getCultDepth(cult.id);
 
   return (
     <SiteShell cult="cross">
@@ -105,9 +107,23 @@ export default function BoonPage() {
               />
             </div>
 
-            <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-text-muted">
-              {lore.doctrine}
-            </p>
+            <p className="mt-2 text-center text-sm italic text-text-muted">{lore.creed}</p>
+
+            <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-6 text-left">
+              {depth.sections.map((s) => (
+                <section key={s.title}>
+                  <h3
+                    className="text-sm font-bold uppercase tracking-[0.18em]"
+                    style={{ fontFamily: "var(--font-heading)", color: cult.color }}
+                  >
+                    {s.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
+                    {s.lines.join(" ")}
+                  </p>
+                </section>
+              ))}
+            </div>
 
             <div
               className="mx-auto mt-6 max-w-xl rounded-xl border p-4 text-center"
