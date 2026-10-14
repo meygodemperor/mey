@@ -6,10 +6,8 @@ import { useMeyAuth } from "@meygod/auth";
 import { MeyAxialCarousel } from "@meymatrix/ui/carousel";
 import {
   MEY_CULTS,
-  getCultDepth,
   getCultLore,
   MeyCultButton,
-  MeyCultCard,
   MeyCultName,
   MeyCultTablet,
   MeyCryptoName,
@@ -20,9 +18,9 @@ import { getProfile, setJoinedCult, type MeycultProfile } from "@/lib/profile";
 const ELEMENTS = MEY_CULTS.map((c) => c.element);
 
 /**
- * /occult/boon — the cult prize select. A tablet holds the axial selector;
- * below it, the chosen cult's full lore. Locking in records the allegiance
- * and reveals the starting boon.
+ * /occult/boon — the cult prize select. Everything lives in the tablet:
+ * the chosen cult (name + coin), the axial selector, a paragraph of lore,
+ * the starting boon, and the Initiate button.
  */
 export default function BoonPage() {
   const router = useRouter();
@@ -74,109 +72,75 @@ export default function BoonPage() {
     : null;
   const cult = chosen ?? MEY_CULTS[index];
   const lore = getCultLore(cult.id);
-  const depth = getCultDepth(cult.id);
 
   return (
     <SiteShell cult="cross">
-      <section className="relative z-10 mx-auto w-full max-w-[900px] px-6 pt-10 pb-24 sm:pt-6">
+      <section className="relative z-10 mx-auto w-full max-w-[820px] px-6 pt-10 pb-24 sm:pt-6">
         {!resolved && <p className="text-center text-sm text-text-muted">Reading the codex…</p>}
 
         {resolved && (
-          <>
-            <MeyCultTablet>
-              <p
-                className="text-center text-[11px] uppercase tracking-[0.25em] text-accent"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {chosen ? "Your allegiance is sealed" : "The boon"}
+          <MeyCultTablet>
+            <p
+              className="text-center text-[11px] uppercase tracking-[0.25em] text-accent"
+              style={{ fontFamily: "var(--font-mono)" }}
+            >
+              {chosen ? "Your allegiance is sealed" : "Choose your cult"}
+            </p>
+
+            <h1 className="mt-2 text-center text-4xl sm:text-5xl">
+              <MeyCultName name={cult.name} color={cult.color} />
+            </h1>
+            <p className="mt-1 text-center text-sm">
+              <MeyCryptoName crypto={cult.crypto} color={cult.color} />
+            </p>
+
+            {/* Axial selector — pulled in tight: the ring reserves a tall box
+                but reads small, so trim the vertical whitespace. */}
+            <div className="-my-6 sm:-my-8">
+              <MeyAxialCarousel
+                elements={ELEMENTS}
+                value={index}
+                onChange={setIndex}
+                label="Choose your cult"
+              />
+            </div>
+
+            <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-text-muted">
+              {lore.doctrine}
+            </p>
+
+            <div
+              className="mx-auto mt-6 max-w-xl rounded-xl border p-4 text-center"
+              style={{ borderColor: `${cult.color}44`, background: "rgba(0,0,0,0.3)" }}
+            >
+              <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">Your starting boon</p>
+              <p className="mt-1 text-lg text-text">
+                <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
+                  {profile?.bonus_coin_amount ?? 222}
+                </span>{" "}
+                {cult.crypto} +{" "}
+                <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
+                  {profile?.bonus_packs ?? 2}
+                </span>{" "}
+                {cult.name} booster packs
               </p>
-              <h1
-                className="mt-2 text-center text-3xl uppercase tracking-[0.08em] text-white"
-                style={{ fontFamily: "var(--font-heading)" }}
-              >
-                {chosen ? "Initiated" : "Choose your cult"}
-              </h1>
-              <div className="mt-6">
-                <MeyAxialCarousel
-                  elements={ELEMENTS}
-                  value={index}
-                  onChange={setIndex}
-                  label="Choose your cult"
-                />
-              </div>
-              <p className="mt-2 text-center text-xs text-text-muted">
-                {chosen ? "The rite is done — these are yours when the veil lifts." : "Read each cult below, then lock your allegiance."}
-              </p>
-            </MeyCultTablet>
+              <p className="mt-1 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
+            </div>
 
-            <MeyCultCard variant="depth" className="mt-8 p-6 text-left">
-              <div className="flex flex-wrap items-center gap-4">
-                <h2 className="text-3xl sm:text-4xl">
-                  <MeyCultName name={cult.name} color={cult.color} />
-                </h2>
-                <span className="text-sm text-text-muted">
-                  <MeyCryptoName crypto={cult.crypto} color={cult.color} />
-                </span>
-              </div>
-              <p className="mt-2 text-sm italic text-text-muted">{lore.creed}</p>
-              <p className="mt-3 text-sm text-text">{depth.intro}</p>
+            {error && <p className="mt-4 text-center text-xs text-danger">{error}</p>}
 
-              <div className="mt-6 flex flex-col gap-7">
-                {depth.sections.map((s) => (
-                  <section key={s.title}>
-                    <h3
-                      className="text-sm font-bold uppercase tracking-[0.18em]"
-                      style={{ fontFamily: "var(--font-heading)", color: cult.color }}
-                    >
-                      {s.title}
-                    </h3>
-                    <ul className="mt-2 flex flex-col gap-1.5">
-                      {s.lines.map((line) => (
-                        <li key={line} className="flex gap-3 text-sm leading-relaxed text-text-muted">
-                          <span aria-hidden="true" style={{ color: cult.color }}>
-                            ◆
-                          </span>
-                          <span>{line}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-
-              <div
-                className="mt-7 rounded-xl border p-4"
-                style={{ borderColor: `${cult.color}44`, background: "rgba(0,0,0,0.3)" }}
-              >
-                <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">Your starting boon</p>
-                <p className="mt-1 text-lg text-text">
-                  <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
-                    {profile?.bonus_coin_amount ?? 222}
-                  </span>{" "}
-                  {cult.crypto} +{" "}
-                  <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
-                    {profile?.bonus_packs ?? 2}
-                  </span>{" "}
-                  {cult.name} booster packs
-                </p>
-                <p className="mt-1 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
-              </div>
-
-              {error && <p className="mt-4 text-xs text-danger">{error}</p>}
-
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                {chosen ? (
-                  <a href="/" className="meycult-button meycult-button--accent meycult-button--md">
-                    Return to the cult
-                  </a>
-                ) : (
-                  <MeyCultButton variant="accent" size="md" onClick={initiate} disabled={busy}>
-                    {busy ? "Sealing…" : `Initiate as ${cult.name}`}
-                  </MeyCultButton>
-                )}
-              </div>
-            </MeyCultCard>
-          </>
+            <div className="mt-6 flex justify-center">
+              {chosen ? (
+                <a href="/" className="meycult-button meycult-button--accent meycult-button--md">
+                  Return to the cult
+                </a>
+              ) : (
+                <MeyCultButton variant="accent" size="md" onClick={initiate} disabled={busy}>
+                  {busy ? "Sealing…" : `Initiate as ${cult.name}`}
+                </MeyCultButton>
+              )}
+            </div>
+          </MeyCultTablet>
         )}
       </section>
     </SiteShell>
