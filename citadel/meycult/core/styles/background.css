@@ -1,0 +1,146 @@
+/* MeyCultBackground styles — owned by @meycult/core, token-driven.
+ *
+ * Faithful port of the obelisk theme.css corner glow + the unveil BG_STYLES
+ * + the void VOID_BG_STYLES layers this stage actually renders (grain,
+ * canvas). Retired layers (lantern/dial/grid/scan) are intentionally absent. */
+
+/* ---------- stage base: viewport-locked ambient layer. Basalt + vignette
+ * under the canvas, so the wall is present (same color) before first bake
+ * and on any blank frame. Fixed (not absolute): canvases stay viewport-
+ * sized no matter how tall the document grows — ~15MB of bitmaps instead
+ * of 200MB+, and content layout settles can never resize them. ---------- */
+.meycult-stage {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  background-color: #0e0b06;
+  background-image: radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* ---------- corner glow blobs (also used standalone by MeyCornerGlow) ----------
+ * Perf: opacity + transform keyframes only (compositor-cheap, no per-frame
+ * paint). Softness is baked into the gradients — no blur() filters, so this
+ * stays smooth with hardware acceleration disabled. */
+.corner-glow {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+}
+
+.corner-glow--tl {
+  top: -25%;
+  left: -15%;
+  width: 70vw;
+  height: 70vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.22) 0%, transparent 65%);
+  animation: glowTL 18s ease-in-out infinite alternate;
+}
+
+.corner-glow--tr {
+  top: -12%;
+  right: -12%;
+  width: 40vw;
+  height: 40vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.17) 0%, transparent 65%);
+  animation: glowTR 20s ease-in-out 3s infinite alternate;
+}
+
+.corner-glow--bl {
+  bottom: -15%;
+  left: -12%;
+  width: 45vw;
+  height: 45vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.17) 0%, transparent 65%);
+  animation: glowBL 17s ease-in-out 6s infinite alternate;
+}
+
+.corner-glow--br {
+  bottom: -25%;
+  right: -15%;
+  width: 65vw;
+  height: 65vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.21) 0%, transparent 65%);
+  animation: glowBR 22s ease-in-out 9s infinite alternate;
+}
+
+.corner-glow--ct {
+  top: 30%;
+  left: 30%;
+  width: 50vw;
+  height: 50vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.11) 0%, transparent 75%);
+  animation: glowCT 25s ease-in-out 5s infinite alternate;
+}
+
+.corner-glow--cb {
+  bottom: -10%;
+  left: 20%;
+  width: 40vw;
+  height: 40vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.14) 0%, transparent 70%);
+  animation: glowCB 23s ease-in-out 7s infinite alternate;
+}
+
+@keyframes glowTL {
+  0%   { opacity: 0.35; transform: translate(-10vw, -5vh) scale(0.9); }
+  25%  { opacity: 0.9; transform: translate(25vw, 15vh) scale(1.25); }
+  50%  { opacity: 0.5; transform: translate(-15vw, 30vh) scale(1.0); }
+  75%  { opacity: 0.85; transform: translate(20vw, -10vh) scale(1.3); }
+  100% { opacity: 0.35; transform: translate(-10vw, -5vh) scale(0.9); }
+}
+@keyframes glowTR {
+  0%   { opacity: 0.3; transform: translate(5vw, -10vh) scale(1.05); }
+  25%  { opacity: 0.8; transform: translate(-30vw, 10vh) scale(0.75); }
+  50%  { opacity: 0.45; transform: translate(10vw, 25vh) scale(1.1); }
+  75%  { opacity: 0.85; transform: translate(-20vw, -15vh) scale(0.8); }
+  100% { opacity: 0.3; transform: translate(5vw, -10vh) scale(1.05); }
+}
+@keyframes glowBL {
+  0%   { opacity: 0.4; transform: translate(-5vw, 15vh) scale(0.85); }
+  25%  { opacity: 0.85; transform: translate(25vw, -20vh) scale(1.2); }
+  50%  { opacity: 0.5; transform: translate(-20vw, 10vh) scale(0.9); }
+  75%  { opacity: 0.8; transform: translate(15vw, 20vh) scale(1.15); }
+  100% { opacity: 0.4; transform: translate(-5vw, 15vh) scale(0.85); }
+}
+@keyframes glowBR {
+  0%   { opacity: 0.35; transform: translate(10vw, 10vh) scale(1.1); }
+  25%  { opacity: 0.85; transform: translate(-25vw, -20vh) scale(0.8); }
+  50%  { opacity: 0.5; transform: translate(15vw, -15vh) scale(1.2); }
+  75%  { opacity: 0.9; transform: translate(-10vw, 20vh) scale(0.85); }
+  100% { opacity: 0.35; transform: translate(10vw, 10vh) scale(1.1); }
+}
+@keyframes glowCT {
+  0%   { opacity: 0.25; transform: translate(-20vw, 5vh) scale(0.9); }
+  25%  { opacity: 0.7; transform: translate(15vw, -15vh) scale(1.2); }
+  50%  { opacity: 0.35; transform: translate(-10vw, 20vh) scale(1.0); }
+  75%  { opacity: 0.65; transform: translate(20vw, 10vh) scale(1.15); }
+  100% { opacity: 0.25; transform: translate(-20vw, 5vh) scale(0.9); }
+}
+@keyframes glowCB {
+  0%   { opacity: 0.35; transform: translate(0, 0) scale(0.9); }
+  25%  { opacity: 0.8; transform: translate(-10vw, -8vh) scale(1.1); }
+  50%  { opacity: 0.45; transform: translate(8vw, -12vh) scale(0.95); }
+  75%  { opacity: 0.75; transform: translate(-6vw, -4vh) scale(1.15); }
+  100% { opacity: 0.35; transform: translate(0, 0) scale(0.9); }
+}
+
+/* ---------- veil fog (transform-only drift; softness baked in gradients) ---------- */
+.mey-veil{position:absolute;inset:auto 0 0 0;height:44vh;pointer-events:none}
+.mey-veil i{position:absolute;width:55vw;height:22vh;border-radius:50%;background:radial-gradient(closest-side,rgba(255,230,0,.16),transparent 55%)}
+.mey-veil i:nth-child(2){background:radial-gradient(closest-side,rgba(255,230,0,.18),transparent 55%);animation:mey-veil-drift 38s ease-in-out infinite alternate}
+@keyframes mey-veil-drift{from{transform:translateX(-8vw)}to{transform:translateX(8vw)}}
+
+/* ---------- breath vignette (opacity-only pulse: compositor-cheap) ---------- */
+.mey-breath{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,.55) 100%);animation:mey-breath 7s ease-in-out infinite}
+@keyframes mey-breath{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* ---------- film grain (static: painted once, no per-frame blend cost) ---------- */
+.mey-grain{position:absolute;inset:-5%;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px 180px;opacity:.08}
+
+/* ---------- shared canvas layer ---------- */
+.mey-bg-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  .corner-glow,.mey-veil i:nth-child(2),.mey-breath{animation:none}
+}

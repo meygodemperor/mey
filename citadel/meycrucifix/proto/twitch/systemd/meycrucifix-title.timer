@@ -1,0 +1,10 @@
+[Unit]
+Description=MeyCrucifix Twitch title timer (hourly, idempotent)
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=meycrucifix-title.service
+
+[Install]
+WantedBy=timers.target

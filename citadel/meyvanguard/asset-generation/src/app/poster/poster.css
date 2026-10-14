@@ -1,0 +1,278 @@
+/* MeyVanguard vote poster — 600 x 900mm, IEC-compliant.
+ *
+ * The sheet IS the MeyVanguard stage (MeyVanguardPaper): void-black, march
+ * pinstripes, searchlight sweeps, ember-dawn horizon, drifting embers,
+ * assembly silhouette. The master title reuses the shared `.deed-masthead`
+ * treatment from `sheet.css`, scaled up. Left: title. Right: the hero pose
+ * rising from the bottom. Top-left: QR. Above the head: the VOTE HERO burst.
+ *
+ * Screen shows a scaled-down sheet; print lays one exact-size 600x900mm page.
+ */
+
+.poster-stage {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+
+.poster-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.poster-figure figcaption {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-caption, #a06a7d);
+}
+
+.poster-sheet {
+  position: relative;
+  overflow: hidden;
+  width: 600mm;
+  height: 900mm;
+  background: #140309;
+  border-radius: 3mm;
+  box-shadow:
+    0 0 0 1px rgba(255, 0, 102, 0.35),
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 0, 102, 0.15);
+  font-family: var(--font-body, "Exo 2", Arial, sans-serif);
+}
+
+/* Screen: the sheet is far too large to view 1:1. Fit it with a transform on
+ * a wrapper — NOT `zoom` — so the sheet's real layout size stays 600x900mm and
+ * the PNG export can capture true "actual size". */
+.poster-fit {
+  width: 600mm;
+  height: 900mm;
+}
+
+@media screen {
+  .poster-fit {
+    width: calc(600mm * 0.42);
+    height: calc(900mm * 0.42);
+  }
+
+  .poster-sheet {
+    transform: scale(0.42);
+    transform-origin: top left;
+  }
+}
+
+.poster-content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ---------- stage scale ----------
+ * The shared ambient FX were authored for small sheets. Their px-based layers
+ * (the pinstripe period, the assembly silhouette's inline 140px) don't scale
+ * to a 600x900 post, so they read zoomed-out. Re-scale them here. */
+/* Pinstripes: 4x the period (background-size is a no-op on a repeating
+ * gradient, so the stops themselves are restated). */
+.poster-sheet .march-lines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 184px,
+    rgba(255, 0, 102, var(--march-opacity, 0.1)) 184px,
+    rgba(255, 0, 102, var(--march-opacity, 0.1)) 192px,
+    transparent 192px,
+    transparent 440px,
+    rgba(255, 138, 181, var(--march-opacity, 0.07)) 440px,
+    rgba(255, 138, 181, var(--march-opacity, 0.07)) 444px,
+    transparent 444px,
+    transparent 760px
+  );
+}
+
+/* Buildings: the assembly silhouette's inline 140px is a hairline on a 900mm
+ * post — give it real skyline height. */
+.poster-sheet .mey-paper > svg {
+  height: 55% !important;
+}
+
+/* Embers: 2.5x the dot field so the motes read at post scale (keyframes
+ * rematched to the larger tiles so the rise stays seamless). */
+.poster-sheet .paper-embers i:nth-child(1) {
+  background-size: 1000px 1000px;
+  animation: poster-embers-a 46s linear infinite;
+}
+
+.poster-sheet .paper-embers i:nth-child(2) {
+  background-size: 1500px 1500px;
+  animation: poster-embers-b 69s linear infinite;
+}
+
+@keyframes poster-embers-a {
+  from { background-position: 0 0; }
+  to { background-position: 0 -1000px; }
+}
+
+@keyframes poster-embers-b {
+  from { background-position: 0 0; }
+  to { background-position: 0 -1500px; }
+}
+
+/* ---------- QR (bottom-left corner) ---------- */
+.poster-qr {
+  position: absolute;
+  bottom: 25mm;
+  left: 25mm;
+  width: 150mm;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3mm;
+  filter: drop-shadow(0 0 4mm rgba(255, 255, 255, 0.25));
+}
+
+.poster-qr-caption {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 26pt;
+  letter-spacing: 0.06em;
+  color: #ff8ab5;
+}
+
+/* ---------- master title (top-right) ---------- */
+.poster-title {
+  position: absolute;
+  top: 40mm;
+  right: 0;
+  width: 380mm;
+  z-index: 3;
+}
+
+/* Scale the shared masthead up from its A4 treatment (no divider rule);
+ * stays centred — the negative `left` seats it into the left of the post. */
+.poster-title .deed-masthead {
+  padding-bottom: 0;
+  border: none;
+  border-image: none;
+  /* The masthead drop-shadow rasterises as a filled box at scale — drop it. */
+  filter: none;
+}
+
+.poster-title .deed-sigil {
+  width: 266mm;
+  /* The shared double drop-shadow ghosts at post scale — drop it here; the
+   * stage glows behind the sigil instead. */
+  filter: none;
+}
+
+.poster-title .deed-wordmark {
+  font-size: 160pt;
+}
+
+.poster-title .deed-masthead .deed-wake {
+  top: 4mm;
+  right: 32px;
+  font-size: 30pt;
+}
+
+.poster-title .deed-masthead .deed-creed {
+  top: 22px;
+  padding: 5mm 16mm;
+  border-width: 1.5mm;
+  border-radius: 8mm;
+  box-shadow: 3.5mm 3.5mm 0 #1a0b0b;
+  font-size: 36pt;
+}
+
+/* ---------- hero pose (right, bleeding off the post) ---------- */
+.poster-pose {
+  position: absolute;
+  right: -120mm;
+  bottom: 0;
+  height: 700mm;
+  z-index: 2;
+}
+
+.poster-pose img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* ---------- VOTE HERO burst (top-left, where the pose points) ---------- */
+.poster-vote {
+  position: absolute;
+  top: 80mm;
+  left: 25mm;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-7deg);
+  background: #ffffff;
+  border: 1.5mm solid #1a0b0b;
+  border-radius: 6mm;
+  box-shadow: 4mm 4mm 0 rgba(255, 0, 102, 0.9);
+  padding: 4mm 12mm;
+}
+
+.poster-vote span {
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 800;
+  font-size: 156pt;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #1a0b0b;
+  white-space: nowrap;
+}
+
+/* ---------- print: one exact-size page ---------- */
+@page {
+  size: 600mm 900mm;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #140309 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0 !important;
+  }
+
+  .poster-no-print,
+  .bg-stage {
+    display: none !important;
+  }
+
+  .poster-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .poster-figure figcaption {
+    display: none;
+  }
+
+  .poster-sheet {
+    transform: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .poster-sheet,
+  .poster-sheet *,
+  .mey-paper,
+  .mey-paper * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

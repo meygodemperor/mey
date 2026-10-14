@@ -1,0 +1,30 @@
+# Recovered archive — not part of the workspace or the repo
+recovery/
+
+# deps
+node_modules/
+.pnpm-store/
+
+# builds
+.next/
+out/
+dist/
+build/
+.vercel/
+.turbo/
+
+# meyspellbook stray manifests (the committed one lives at src/manifest/*.json)
+.meyspellbook
+
+# env
+.env
+.env*.local
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# deploy bundles
+.deploy/

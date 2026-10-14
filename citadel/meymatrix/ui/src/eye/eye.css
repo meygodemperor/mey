@@ -1,0 +1,22 @@
+/* MeyEye responsive sizing. The eye reads its width from --eye-w* vars
+ * (seeded by the size prop or an ancestor like the nav) with the mastered
+ * 222px as the final fallback. Aspect is always inline (geometry-accurate).
+ */
+.mey-eye {
+  width: min(var(--eye-w, 222px), 100%);
+}
+@media (min-width: 640px) {
+  .mey-eye {
+    width: min(var(--eye-w-sm, var(--eye-w, 222px)), 100%);
+  }
+}
+@media (min-width: 768px) {
+  .mey-eye {
+    width: min(var(--eye-w-md, var(--eye-w-sm, var(--eye-w, 222px))), 100%);
+  }
+}
+@media (min-width: 1024px) {
+  .mey-eye {
+    width: min(var(--eye-w-lg, var(--eye-w-md, var(--eye-w-sm, var(--eye-w, 222px)))), 100%);
+  }
+}

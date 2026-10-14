@@ -1,0 +1,16 @@
+[Unit]
+Description=MeyStream MediaMTX (Pi media router)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=will
+Group=will
+ExecStart=/opt/meystream/bin/mediamtx /opt/meystream/etc/mediamtx.yml
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

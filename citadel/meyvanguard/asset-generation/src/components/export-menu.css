@@ -1,0 +1,80 @@
+/* ExportMenu — shared print/export dropdown. */
+
+.export-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.export-menu-caret {
+  font-size: 0.7em;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.export-menu-list {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 50;
+  min-width: 15rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #55203a;
+  border-radius: 0.6rem;
+  background: #22060f;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 32px rgba(255, 0, 102, 0.18);
+}
+
+.export-menu-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: #fbe9ef;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.export-menu-item + .export-menu-item {
+  border-top: 1px solid #3f1424;
+}
+
+.export-menu-divider {
+  height: 1px;
+  background: #3f1424;
+}
+
+.export-menu-label {
+  margin: 0;
+  padding: 0.55rem 0.9rem 0.15rem;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #a06a7d;
+}
+
+.export-menu-item:hover,
+.export-menu-item:focus-visible {
+  background: rgba(255, 0, 102, 0.14);
+  outline: none;
+}
+
+.export-menu-hint {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #ff8ab5;
+}

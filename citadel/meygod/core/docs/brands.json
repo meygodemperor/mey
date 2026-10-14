@@ -1,0 +1,102 @@
+{
+  "brands": [
+    {
+      "name": "meygod",
+      "label": "MeyGod",
+      "tokenKeys": [
+        "--color-accent",
+        "--color-accent-2",
+        "--color-bg",
+        "--color-caption",
+        "--color-line",
+        "--color-line-soft",
+        "--color-panel",
+        "--color-primary",
+        "--color-surface",
+        "--color-surface-2",
+        "--color-text",
+        "--color-text-muted",
+        "--font-body",
+        "--font-god",
+        "--font-heading",
+        "--font-logo",
+        "--font-mono",
+        "--glow"
+      ]
+    },
+    {
+      "name": "vanguard",
+      "label": "MeyVanguard",
+      "tokenKeys": [
+        "--color-accent",
+        "--color-accent-2",
+        "--color-bg",
+        "--color-blush",
+        "--color-caption",
+        "--color-line",
+        "--color-line-soft",
+        "--color-panel",
+        "--color-paper",
+        "--color-primary",
+        "--color-spotlight",
+        "--color-surface",
+        "--color-surface-2",
+        "--color-text",
+        "--color-text-muted",
+        "--color-void",
+        "--font-body",
+        "--font-god",
+        "--font-heading",
+        "--font-hero",
+        "--font-logo",
+        "--font-mono",
+        "--glow"
+      ]
+    },
+    {
+      "name": "meycult",
+      "label": "MeyCult",
+      "tokenKeys": [
+        "--color-accent",
+        "--color-accent-2",
+        "--color-bg",
+        "--color-caption",
+        "--color-line",
+        "--color-panel",
+        "--color-premium-400",
+        "--color-surface",
+        "--color-surface-2",
+        "--color-text",
+        "--color-text-muted",
+        "--font-body",
+        "--font-cult",
+        "--font-heading",
+        "--font-logo",
+        "--font-mono",
+        "--glow"
+      ]
+    },
+    {
+      "name": "meyfoundry",
+      "label": "MeyFoundry",
+      "tokenKeys": [
+        "--color-accent",
+        "--color-accent-2",
+        "--color-bg",
+        "--color-caption",
+        "--color-line",
+        "--color-panel",
+        "--color-surface",
+        "--color-surface-2",
+        "--color-text",
+        "--color-text-muted",
+        "--font-body",
+        "--font-god",
+        "--font-heading",
+        "--font-logo",
+        "--font-mono",
+        "--glow"
+      ]
+    }
+  ]
+}

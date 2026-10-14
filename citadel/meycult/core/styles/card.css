@@ -1,0 +1,65 @@
+/* MeyCultCard styles — owned by @meycult/core, token-driven. */
+
+/* Landing panel — the shared glass card for hero grids + cult fact blocks.
+ * Perf: solid layered fill, no backdrop-filter (backdrop blur recomputes
+ * over scrolling content every frame — fatal in software rendering). */
+.meycult-landing-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 30%),
+    rgba(26, 22, 3, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.meycult-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 30%),
+    rgba(26, 22, 3, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px color-mix(in srgb, var(--color-accent) 12%, transparent);
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.meycult-card--clarity:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-4px);
+}
+
+.meycult-card--glow:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 20%, transparent),
+    0 0 24px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.meycult-card--depth:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 0 40px color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.meycult-card--reflect {
+  position: relative;
+  overflow: hidden;
+}
+.meycult-card--reflect::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  transform: translateX(-100%) skewX(-20deg);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.meycult-card--reflect:hover::before {
+  transform: translateX(100%) skewX(-20deg);
+}

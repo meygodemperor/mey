@@ -1,0 +1,209 @@
+/* MeyCult theme — ADDITIONS to the @meygod/core base theme.
+ *
+ * This file only registers tokens the base theme does not already define.
+ * It never redefines a base token (accent, bg, surface, text, line, …) — those
+ * are provided per-brand at runtime via the `meycult` brand's cssVars,
+ * scoped to the MeyShell wrapper. Importing this file = adding the
+ * meycult theme, not overriding the meygod theme. */
+
+@theme {
+  --color-yes: #ffe600;
+  --color-no: #e04a4a;
+  --color-yes-bg: rgba(255, 230, 0, 0.21);
+  --color-no-bg: rgba(224, 74, 74, 0.12);
+  --color-success: #ffe600;
+  --color-danger: #e04a4a;
+  --color-warning: #ff9d00;
+  --color-premium-400: #ffb000;
+  --color-premium-500: #9c7500;
+  --color-premium-600: #6b4e00;
+  --font-cult: "New Rocker", "Chakra Petch", sans-serif;
+}
+
+/* ---------- MeyCult shrine nav — engraved tablet backing ----------
+ * Ports the obelisk unveil `tablet-panel` + `tablet-frieze` to the nav:
+ * dark bronze body, gold border, letterpress hieroglyph friezes along the
+ * top and bottom edges (pseudo-elements, no DOM changes to core's
+ * MeyShrineNav — the class hooks in via MeyCultNav's className). */
+.meycult-shrinav > nav {
+  position: relative;
+  padding-top: 0;
+  padding-bottom: 0;
+  background: linear-gradient(180deg, rgba(42, 32, 3, 0.78) 0%, rgba(23, 20, 2, 0.78) 100%);
+  border: 1px solid rgba(255, 230, 0, 0.35);
+  box-shadow:
+    inset 0 2px 24px rgba(0, 0, 0, 0.22),
+    inset 0 -1px 0 rgba(255, 247, 161, 0.18),
+    0 0 60px rgba(255, 230, 0, 0.25);
+}
+.meycult-shrinav > nav::before,
+.meycult-shrinav > nav::after {
+  /* Fed from MeyCultNav (`--mey-frieze`): a generated run far wider than
+   * any viewport, clipped by overflow — edge to edge, never hand-counted. */
+  content: var(--mey-frieze, "");
+  position: absolute;
+  z-index: 0;
+  left: 12px;
+  right: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  /* Left-anchored, never centered: the run starts at x=0 and is looped far
+   * past any viewport, so both edges are covered by construction — centering
+   * a clipped run is what left the side gaps. */
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  color: #6b5d00;
+  text-shadow:
+    0 -1px 0 rgba(255, 247, 161, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.8);
+}
+.meycult-shrinav > nav::before {
+  top: 0;
+}
+.meycult-shrinav > nav::after {
+  bottom: 0;
+}
+/* Eyes, labels and links ride above the engraved friezes. */
+.meycult-shrinav > nav > * {
+  position: relative;
+  z-index: 1;
+}
+/* Flank eyes run larger and bleed past the bar's top edge (labels untouched).
+ * Negative vertical margins keep the row height — the bleed overlaps the
+ * frieze and border instead of stretching the bar. */
+.meycult-shrinav > nav > div > a > span:first-child {
+  position: relative;
+  z-index: 1;
+  width: 2rem;
+  margin-top: -6px;
+  margin-bottom: -4px;
+}
+@media (min-width: 640px) {
+  .meycult-shrinav > nav > div > a > span:first-child {
+    width: 3rem;
+    margin-top: -18px;
+    margin-bottom: -16px;
+  }
+}
+/* ---------- Flank labels as spell-name plates (desktop only) ----------
+ * The comic tagbox look (cf. MeySpellButton's base tag): rotated gold
+ * fill, ink border, hard offset shadow. Left flanks lean left, right
+ * flanks lean right. Plates ride up over the eye (z-index above it).
+ * Below sm the labels are hidden by core anyway — and no plates at all. */
+@media (min-width: 640px) {
+  .meycult-shrinav > nav > div > a > span:last-child {
+    display: inline-block;
+    position: relative;
+    /* Plates ride ABOVE the eyes, sitting lower under them. */
+    z-index: 2;
+    margin-top: 4px;
+    padding: 0.1em 0.5em;
+    /* Unselected skin: black plate, yellow letters. */
+    background: #1a0b0b;
+    color: #ffe600;
+    border: 2px solid #ffe600;
+    box-shadow: 3px 3px 0 rgba(255, 230, 0, 0.4);
+  }
+  .meycult-shrinav > nav > div:first-of-type > a > span:last-child {
+    transform: rotate(-2deg);
+  }
+  .meycult-shrinav > nav > div:last-of-type > a > span:last-child {
+    transform: rotate(2deg);
+  }
+  /* ---------- Center name plate, enthroned ----------
+   * Core renders no center text (the spell tag needs 2+ glyphs), so the
+   * plate is set from the link's aria-label — kept plate-short in
+   * MeyCultNav for exactly this. Bigger type, pulled up over the eye. */
+  .meycult-shrinav > nav > a[aria-label]::after {
+    content: attr(aria-label);
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 100%;
+    margin-top: 40px;
+    transform: translateX(-50%) rotate(-2deg);
+    white-space: nowrap;
+    display: inline-block;
+    padding: 0.25em 0.9em;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    /* Unselected skin: black plate, yellow letters. */
+    background: #1a0b0b;
+    color: #ffe600;
+    border: 2px solid #ffe600;
+    box-shadow: 3px 3px 0 rgba(255, 230, 0, 0.4);
+    pointer-events: none;
+  }
+  /* Selected skin: lit gold plate, ink letters — only the eye's own page. */
+  .meycult-shrinav.meycult-center-selected > nav > a[aria-label]::after {
+    background: #ffe600;
+    color: #1a0b0b;
+    border-color: #1a0b0b;
+    box-shadow: 3px 3px 0 #1a0b0b;
+  }
+  /* ---------- Center eye, enthroned size (desktop) ---------- */
+  .meycult-shrinav > nav > a[aria-label] {
+    width: 8.5rem;
+  }
+  .meycult-shrinav > nav > a[aria-label] > span:first-child {
+    width: 150px;
+  }
+}
+/* ---------- Center spell tag, enthroned size (desktop) ----------
+ * On the rare page that fields 2+ spell glyphs, the real .tagbox shows —
+ * gild it to match the plates. Never on mobile. */
+@media (min-width: 640px) {
+  .meycult-shrinav .tagbox {
+    font-size: 0.85rem;
+    padding: 0.35em 0.8em;
+    background: #ffe600;
+    color: #1a0b0b;
+  }
+}
+/* ---------- Center plate on mobile: selected only ----------
+ * Small read, same lit skin, tucked just under the eye. Unselected pages
+ * show no plate at all below sm. */
+@media (max-width: 639px) {
+  .meycult-shrinav.meycult-center-selected > nav > a[aria-label]::after {
+    content: attr(aria-label);
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 100%;
+    margin-top: 6px;
+    transform: translateX(-50%) rotate(-2deg);
+    white-space: nowrap;
+    display: inline-block;
+    padding: 0.2em 0.6em;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: #ffe600;
+    color: #1a0b0b;
+    border: 2px solid #1a0b0b;
+    box-shadow: 2px 2px 0 #1a0b0b;
+    pointer-events: none;
+  }
+}
+
+/* Film grain — fixed feTurbulence overlay so near-black fades dither
+ * instead of banding under the gold glows. Pointer-transparent. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}

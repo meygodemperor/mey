@@ -1,0 +1,76 @@
+# MeyStream MediaMTX config — Pi (receiver/router, LAN).
+# Rendered by scripts/install-server.sh from this template (envsubst).
+# $MTX_API_PASS, $MTX_LAPTOP_PASS, $MTX_FALLBACK_PASS, $MTX_VIEW_PASS
+# are read from /opt/meystream/etc/env (0600) at install time — never committed.
+#
+# Paths:
+#   live      laptop program feed (WHIP/RTSP publish) → TV (WHEP) + forwards
+#   cam       raw laptop cam sidecar (WHIP/RTSP publish) → React overlay FX
+#   fallback  Pi ffmpeg loop (RTSP publish) → Twitch when the laptop is away
+#
+# Twitch/VPS forwards are managed by meystream-manager (hot-reload), which
+# flips the active outbound path. Templates live here as comments.
+
+logLevel: info
+
+# Control API — loopback only; only the on-Pi manager may call it.
+api: true
+apiAddress: 127.0.0.1:9997
+
+# LAN listeners (Pi serves the TV + laptop over the home network).
+rtspAddress: :8554
+rtmpAddress: :1935
+hlsAddress: :8888
+webrtcAddress: :8889
+webrtcAllowOrigins: ["*"]
+
+authMethod: internal
+authInternalUsers:
+  - user: laptop
+    pass: "${MTX_LAPTOP_PASS}"
+    ips: []
+    permissions:
+      - action: publish
+        path: live
+      - action: publish
+        path: cam
+  - user: fallback
+    pass: "${MTX_FALLBACK_PASS}"
+    ips: []
+    permissions:
+      - action: publish
+        path: fallback
+  - user: viewer
+    pass: "${MTX_VIEW_PASS}"
+    ips: []
+    permissions:
+      - action: read
+        path: live
+      - action: read
+        path: cam
+      - action: playback
+        path: live
+      - action: playback
+        path: cam
+  - user: manager
+    pass: "${MTX_API_PASS}"
+    ips: []
+    permissions:
+      - action: api
+      - action: read
+        path: live
+      - action: read
+        path: fallback
+
+paths:
+  live:
+    source: publisher
+    # Managed forwards (manager hot-reloads one active at a time):
+    # forward:
+    #   - dest: whip://vps:8889/edge/whip
+    #     whipBearerToken: "${MTX_EDGE_BEARER}"
+    #   - dest: rtmps://live.twitch.tv/app#${MTX_TWITCH_KEY}
+  cam:
+    source: publisher
+  fallback:
+    source: publisher

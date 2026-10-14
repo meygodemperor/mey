@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+/**
+ * Route/asset sanity check — catch dead internal links across the apps before
+ * they ship. For each app, collect every App Router `page.tsx` route, then
+ * verify each internal `href="/..."` (in that app's source) resolves to a real
+ * route (or a static file in `public/`).
+ *
+ * Run: `node scripts/check-routes.mjs` — exits non-zero on any dead link.
+ */
+import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join, relative, sep } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+
+const APPS = [
+  "inspiration/meyvanguard",
+  "inspiration/millgrey",
+  "meygod/ascension",
+  "meycult/app",
+  "meycult/meyspellbook",
+  "meycult/meyspellchain-landing",
+  "meyvanguard/asset-generation",
+];
+
+function walk(dir, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === "node_modules" || e.name === ".next") continue;
+      walk(p, out);
+    } else if (/\.(tsx|ts)$/.test(e.name)) out.push(p);
+  }
+  return out;
+}
+
+/** Route paths under an app's `src/app`. */
+function routes(appApp) {
+  const set = new Set();
+  if (!existsSync(appApp)) return set;
+  for (const f of walk(appApp)) {
+    if (!f.endsWith(`${sep}page.tsx`) && !f.endsWith(`${sep}route.ts`)) continue;
+    const rel = relative(appApp, dirname(f));
+    set.add(rel === "" ? "/" : `/${rel.split(sep).join("/")}`);
+  }
+  // Dynamic segments match any single segment.
+  return set;
+}
+
+function matches(route, hrefPath) {
+  if (route === hrefPath) return true;
+  const r = route.split("/");
+  const h = hrefPath.split("/");
+  if (r.length !== h.length) return false;
+  return r.every((seg, i) => (seg.startsWith("[") ? h[i] !== "" : seg === h[i]));
+}
+
+let failures = 0;
+
+for (const app of APPS) {
+  const appDir = join(root, app);
+  if (!existsSync(join(appDir, "src"))) continue;
+  const routeSet = routes(join(appDir, "src/app"));
+  const publicDir = join(appDir, "public");
+
+  for (const file of walk(join(appDir, "src"))) {
+    const src = readFileSync(file, "utf8");
+    for (const m of src.matchAll(/href=\{?"(\/[^"#?]*)/g)) {
+      const href = m[1].replace(/\/$/, "") || "/";
+      if (routeSet.size && [...routeSet].some((r) => matches(r, href))) continue;
+      const asFile = join(publicDir, href);
+      if (existsSync(asFile) && statSync(asFile).isFile()) continue;
+      console.error(`✗ ${relative(root, file)} → dead href "${href}"`);
+      failures++;
+    }
+  }
+}
+
+if (failures > 0) {
+  console.error(`\n${failures} dead internal link(s).`);
+  process.exit(1);
+}
+console.log("✓ no dead internal links.");

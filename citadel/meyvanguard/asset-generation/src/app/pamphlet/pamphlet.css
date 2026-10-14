@@ -1,0 +1,608 @@
+/* MeyVanguard pamphlet — one DL tri-fold, dark ground both sides.
+ *
+ * Geometry: trim 297 × 210mm + 3mm bleed = 303 × 216mm artwork on the sheet.
+ * Roll fold, three unequal panels 100 / 97 / 100mm so the inner flap tucks flat.
+ *
+ * Reversed-type discipline (Wheildon: reversed body text reads poorly): body is
+ * never below 10pt, is set in Exo 2 Medium at +0.01em tracking, in #fbe9ef on
+ * #140309 (~15:1). Hot pink #ff0066 is display/label only, never body.
+ *
+ * r.e. ink: large black solids should build C60 M40 Y40 K100 (≤240% TAC) at the
+ * RIP; small reversed type and thin rules stay K100. This file only declares the
+ * intent in the comments — the conversion is a press-side pass. */
+
+.pam-stage {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+
+.pam-doc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8mm;
+  padding: 0 0 8mm;
+}
+
+/* Screen: the artwork is far too large to view 1:1 — fit it with zoom. The
+ * PNG export target is `.pam-art`; html-to-image serialises that subtree only,
+ * so this ancestor zoom never reaches the raster. */
+@media screen {
+  .pam-doc {
+    zoom: 0.42;
+  }
+}
+
+.pam-sheet {
+  position: relative;
+  overflow: hidden;
+  width: 303mm;
+  height: 216mm;
+  background: #140309;
+  border-radius: 3mm;
+  box-shadow:
+    0 0 0 1px rgba(255, 0, 102, 0.35),
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 0, 102, 0.15);
+}
+
+@media screen {
+  .pam-sheet + .pam-sheet {
+    margin-top: 8mm;
+  }
+}
+
+.pam-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #140309;
+}
+
+.pam-sheet-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ---------- panels (bleed-aware) ---------- */
+.pam-panel {
+  position: absolute;
+  top: 0;
+  height: 216mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #fbe9ef;
+  font-family: var(--font-body, "Exo 2", Arial, sans-serif);
+}
+
+/* Outside: back · flap · cover. Inside: values · machine · join. */
+.pam-x1,
+.pam-i1 {
+  left: 0;
+  width: 103mm;
+  padding: 12mm 7mm 12mm 12mm;
+}
+
+.pam-x2,
+.pam-i2 {
+  left: 103mm;
+  width: 97mm;
+  padding: 12mm 8mm;
+}
+
+.pam-x3,
+.pam-i3 {
+  left: 200mm;
+  width: 103mm;
+  padding: 12mm 12mm 12mm 7mm;
+}
+
+/* ---------- shared type ---------- */
+.pam-eyebrow {
+  margin: 0 0 1.5mm;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7pt;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff8ab5;
+}
+
+.pam-h2 {
+  margin: 0;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 800;
+  font-size: 15pt;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fbe9ef;
+  text-shadow: 0 0 18px rgba(255, 0, 102, 0.35);
+}
+
+.pam-hairline {
+  display: block;
+  width: 22mm;
+  height: 0.7mm;
+  margin-top: 2.5mm;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ff0066, #ff8ab5);
+}
+
+.pam-intro {
+  margin: 3mm 0 3.5mm;
+  font-size: 8.5pt;
+  line-height: 1.34;
+  color: #d9a7b8;
+}
+
+.pam-body {
+  margin: 0;
+  font-size: 10pt;
+  line-height: 1.34;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #fbe9ef;
+}
+
+.pam-mark {
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+/* ---------- front cover ---------- */
+.pam-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.pam-cover-eye {
+  width: 34mm;
+  margin-bottom: auto;
+}
+
+.pam-cover-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7pt;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ff8ab5;
+}
+
+.pam-cover-creed {
+  margin: 2mm 0 0;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 800;
+  font-size: 21pt;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #ff0066;
+  text-shadow: 0 0 24px rgba(255, 0, 102, 0.55);
+}
+
+.pam-cover-mark {
+  margin-top: 3mm;
+}
+
+.pam-cover-wordmark {
+  font-size: 19pt;
+}
+
+.pam-cover-hook {
+  margin: 2.5mm 0 0;
+  font-family: var(--font-hero, "Oswald", sans-serif);
+  font-size: 11pt;
+  color: #d9a7b8;
+}
+
+.pam-cover-abbrev {
+  margin: auto 0 0;
+  padding-top: 3mm;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7pt;
+  letter-spacing: 0.3em;
+  color: #a06a7d;
+}
+
+/* ---------- inside flap ---------- */
+.pam-flap {
+  display: flex;
+  flex-direction: column;
+}
+
+.pam-flap-eye {
+  width: 22mm;
+  margin-bottom: 6mm;
+}
+
+.pam-flap-h1 {
+  margin: 0 0 4mm;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 700;
+  font-size: 17pt;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: #fbe9ef;
+}
+
+.pam-pull {
+  margin: auto 0 0;
+  padding-top: 3mm;
+  border-top: 0.5mm solid rgba(255, 138, 181, 0.5);
+  font-family: var(--font-hero, "Oswald", sans-serif);
+  font-size: 12pt;
+  line-height: 1.2;
+  color: #ff8ab5;
+}
+
+/* ---------- back panel ---------- */
+.pam-back {
+  display: flex;
+  flex-direction: column;
+}
+
+.pam-back-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5mm;
+  margin-bottom: 5mm;
+}
+
+.pam-qr [role="img"] {
+  width: 24mm !important;
+  height: 24mm !important;
+}
+
+.pam-qr-caption {
+  margin: 0;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7pt;
+  color: #ff8ab5;
+}
+
+.pam-steps {
+  list-style: none;
+  margin: 3mm 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+}
+
+.pam-steps li {
+  display: flex;
+  gap: 2.5mm;
+}
+
+.pam-step-n {
+  flex: 0 0 8mm;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-size: 9pt;
+  color: #ff0066;
+}
+
+.pam-step-t {
+  font-size: 8.5pt;
+  line-height: 1.3;
+  color: #fbe9ef;
+}
+
+.pam-contact {
+  margin-top: auto;
+  padding-top: 4mm;
+}
+
+.pam-contact-line {
+  margin: 1mm 0 0;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 8pt;
+  color: #fbe9ef;
+}
+
+.pam-imprint {
+  margin-top: 3mm;
+  padding-top: 3mm;
+  border-top: 0.3mm solid rgba(255, 138, 181, 0.35);
+}
+
+.pam-imprint p {
+  margin: 0;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 5.8pt;
+  line-height: 1.35;
+  color: #a06a7d;
+}
+
+.pam-imprint .pam-abbrev {
+  margin-top: 1.5mm;
+  letter-spacing: 0.3em;
+  color: #ff8ab5;
+}
+
+/* ---------- values ---------- */
+.pam-values {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.1mm;
+}
+
+.pam-values li {
+  display: flex;
+  gap: 2.5mm;
+}
+
+.pam-value-n {
+  flex: 0 0 7mm;
+  padding-top: 0.4mm;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-size: 7.5pt;
+  color: #ff0066;
+}
+
+.pam-value-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.pam-value-text strong {
+  font-family: var(--font-hero, "Oswald", sans-serif);
+  font-weight: 600;
+  font-size: 9.5pt;
+  line-height: 1.15;
+  color: #fbe9ef;
+}
+
+.pam-value-text em {
+  font-style: normal;
+  font-size: 8pt;
+  line-height: 1.3;
+  color: #d9a7b8;
+}
+
+/* ---------- machine ---------- */
+.pam-machine {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+
+.pam-machine li {
+  display: flex;
+  gap: 2.5mm;
+}
+
+.pam-machine-n {
+  flex: 0 0 9mm;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 800;
+  font-size: 13pt;
+  line-height: 1;
+  color: #ff0066;
+  text-shadow: 0 0 10px rgba(255, 0, 102, 0.5);
+}
+
+.pam-machine-body {
+  font-size: 9pt;
+  line-height: 1.32;
+  font-weight: 500;
+  color: #fbe9ef;
+}
+
+.pam-machine-body strong {
+  display: block;
+  margin-bottom: 0.6mm;
+  font-family: var(--font-hero, "Oswald", sans-serif);
+  font-size: 10.5pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ff8ab5;
+}
+
+.pam-note {
+  margin-top: 3.5mm;
+  padding: 2.5mm 3mm;
+  border-left: 0.7mm solid #ff0066;
+  border-radius: 0 1.5mm 1.5mm 0;
+  background: rgba(255, 0, 102, 0.09);
+  font-size: 8pt;
+  line-height: 1.32;
+  color: #d9a7b8;
+}
+
+/* ---------- join / rights ---------- */
+.pam-join {
+  display: flex;
+  flex-direction: column;
+}
+
+.pam-rights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4mm;
+}
+
+.pam-rights li {
+  position: relative;
+  padding-left: 4mm;
+  font-size: 8.5pt;
+  line-height: 1.28;
+  color: #fbe9ef;
+}
+
+.pam-rights li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.6mm;
+  width: 1.6mm;
+  height: 1.6mm;
+  border-radius: 50%;
+  background: #ff0066;
+}
+
+.pam-milestones {
+  margin-top: 4mm;
+}
+
+.pam-milestones ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.3mm;
+}
+
+.pam-milestones li {
+  display: flex;
+  gap: 2.5mm;
+  align-items: baseline;
+}
+
+.pam-mile-year {
+  flex: 0 0 16mm;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7.5pt;
+  letter-spacing: 0.04em;
+  color: #ff0066;
+}
+
+.pam-mile-title {
+  font-size: 8.5pt;
+  color: #fbe9ef;
+}
+
+.pam-cta {
+  margin-top: auto;
+  padding: 3mm 4mm;
+  border-radius: 2mm;
+  background: #ff0066;
+  color: #140309;
+  box-shadow: 2mm 2mm 0 #1a0b0b;
+}
+
+.pam-cta-head {
+  margin: 0;
+  font-family: var(--font-hero, "Oswald", sans-serif);
+  font-weight: 700;
+  font-size: 12pt;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.pam-cta-line {
+  margin: 1mm 0 0;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 6.6pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #3a0512;
+}
+
+/* ---------- fold guides (screen proofing only) ---------- */
+.pam-fold {
+  position: absolute;
+  top: 0;
+  height: 216mm;
+  width: 0;
+  z-index: 2;
+  border-left: 0.3mm dashed rgba(255, 138, 181, 0.5);
+}
+
+.pam-fold--1 {
+  left: 103mm;
+}
+
+.pam-fold--2 {
+  left: 200mm;
+}
+
+/* ---------- press marks (drawn only in the press variant) ---------- */
+.pam-marks {
+  display: none;
+}
+
+.pam-mark {
+  position: absolute;
+  background: #000000;
+}
+
+.pam-mark--v {
+  width: 0.2mm;
+  height: 5mm;
+}
+
+.pam-mark--h {
+  width: 5mm;
+  height: 0.2mm;
+}
+
+.pam-mark--fold {
+  opacity: 0.5;
+}
+
+/* ---------- print ---------- */
+@page {
+  size: 303mm 216mm;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #140309 !important;
+    margin: 0 !important;
+  }
+
+  .pam-doc {
+    zoom: 1 !important;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+
+  .pam-stage {
+    display: block;
+    padding: 0 !important;
+  }
+
+  .pam-sheet {
+    width: 303mm;
+    height: 216mm;
+    margin: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .pam-sheet:last-child {
+    break-after: auto;
+  }
+
+  .pam-sheet,
+  .pam-sheet *,
+  .mey-paper,
+  .mey-paper * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .pam-fold,
+  .pam-no-print {
+    display: none !important;
+  }
+}

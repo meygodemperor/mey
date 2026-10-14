@@ -1,0 +1,22 @@
+/* @font — the Mey faces. One import wires every brand voice.
+ *
+ * Minimal set: only what Mey components render today (button type +
+ * cult frieze). Body faces (Space Grotesk, Figtree, Chakra Petch) land
+ * with the type system. Dev consumes this via `@import "@meymatrix/font/css"`.
+ */
+@import "@fontsource/rajdhani/700.css";
+@import "@fontsource/oswald/700.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "@fontsource/noto-sans-egyptian-hieroglyphs/400.css";
+
+/* Ruthless Wreckin — the MeyGOD canon lockup face ("GOD"). Self-hosted,
+ * vendored from `meygod/core` (brands/variants never override it). */
+@font-face {
+  font-family: "Ruthless Wreckin";
+  src: url("./fonts/RuthlessWreckinOne-7YlK.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

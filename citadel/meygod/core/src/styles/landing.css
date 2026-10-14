@@ -1,0 +1,728 @@
+/* MeyGOD landing system — the "Religion of Superheroes" poster shell.
+ * Layout primitives, the comic button/dots/caption language, and every
+ * viewport-ambient background FX. Ported from the MeyGod inspiration lab so
+ * every app shares one landing vocabulary.
+ *
+ * Import after `@meygod/core/styles/theme.css`:
+ *   @import "tailwindcss";
+ *   @import "@meygod/core/styles/theme.css";
+ *   @import "@meygod/core/styles/landing.css";
+ *
+ * Rule: NO background takes x/y from any element — viewport coords only. */
+
+@import "./master-title.css";
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+/* Landing-local geometry + the Ruthless hero voice. These are the MeyGod
+ * defaults; a stage/brand may override them via cssVars. */
+:root {
+  --font-hero: "Ruthless Wreckin", sans-serif;
+  --hero-scale: 1.25;
+  --hero-overlap: 0.29em;
+  --hero-spacing: 0em;
+  --mark-glow: drop-shadow(0 0 18px rgba(255, 6, 6, 0.35)) drop-shadow(0 0 64px rgba(255, 6, 6, 0.18));
+}
+
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Light paper glass — the landing language. Overrides the dark base utility
+ * (unlayered beats @layer utilities). */
+.glass {
+  background: #fff;
+  border: 2px solid #1a0b0b;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #1a0b0b;
+}
+
+/* ---------- layout primitives ---------- */
+.section {
+  position: relative;
+  z-index: 10;
+  padding: 5rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Tinted band: the section's sigil color bleeds into the background as a soft
+ * wash with a rounded frame, so each direction reads as its own place. */
+.section-tinted {
+  position: relative;
+  z-index: 10;
+  padding: 5rem 1.5rem;
+  max-width: 1200px;
+  margin: 1.5rem auto;
+  border-radius: 20px;
+  background: var(--section-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--section-accent, transparent) 22%, transparent);
+  overflow: hidden;
+}
+
+/* Brand-colored seam between two bands. */
+.section-divider {
+  height: 3px;
+  max-width: 1080px;
+  margin: 0 auto;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--section-divider-color, transparent) 50%, transparent);
+}
+
+.section--hero {
+  min-height: calc(100dvh - 64px);
+  padding-top: 11rem;
+  padding-bottom: 2rem;
+
+  @media (max-width: 639px) {
+    padding-top: 3rem;
+  }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  text-wrap: balance;
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 2.5rem;
+  text-align: center;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.landing-card {
+  background: #fff;
+  border: 2px solid #1a0b0b;
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 #1a0b0b;
+}
+
+/* ---------- comic button system (one border language) ---------- */
+.btn-burst {
+  display: inline-block;
+  border-radius: 6px;
+  border: 2px solid #1a0b0b;
+  background: var(--color-primary);
+  padding: 0.75rem 2rem;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #fff;
+  box-shadow: 4px 4px 0 #1a0b0b;
+  transition: translate 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.btn-burst:hover {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 #1a0b0b;
+}
+
+.btn-burst:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 #1a0b0b;
+}
+
+.btn-burst:focus-visible {
+  outline: 3px solid #1a0b0b;
+  outline-offset: 2px;
+}
+
+.btn-paper {
+  display: inline-block;
+  border-radius: 6px;
+  border: 2px solid #1a0b0b;
+  background: #fff;
+  padding: 0.625rem 1.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #1a0b0b;
+  box-shadow: 4px 4px 0 #1a0b0b;
+  transition: translate 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.btn-paper:hover {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 #1a0b0b;
+  background: rgba(255, 6, 6, 0.06);
+}
+
+.btn-paper:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 #1a0b0b;
+}
+
+.btn-paper:focus-visible {
+  outline: 3px solid #1a0b0b;
+  outline-offset: 2px;
+}
+
+.btn-stamp {
+  display: inline-block;
+  border-radius: 2px;
+  border: 2px solid currentColor;
+  outline: 1px dashed currentColor;
+  outline-offset: -5px;
+  background: transparent;
+  padding: 0.4rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-primary);
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 #1a0b0b;
+  transition: translate 120ms ease, box-shadow 120ms ease;
+}
+
+.btn-stamp:hover {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 #1a0b0b;
+}
+
+.btn-stamp:active {
+  translate: 3px 3px;
+  box-shadow: 0 0 0 #1a0b0b;
+}
+
+/* ---------- dots family (decorative Ben-Day, never over body copy) ---------- */
+.dots {
+  --dots-color: rgba(255, 6, 6, 0.18);
+  --dots-r: 1.5px;
+  --dots-gap: 10px;
+  --dots-mask: radial-gradient(circle, black 30%, transparent 72%);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dots-color) var(--dots-r), transparent calc(var(--dots-r) + 0.1px));
+  background-size: var(--dots-gap) var(--dots-gap);
+  -webkit-mask-image: var(--dots-mask);
+  mask-image: var(--dots-mask);
+}
+
+.dots-card {
+  --dots-gap: 12px;
+  --dots-r: 1.3px;
+  --dots-color: rgba(255, 6, 6, 0.14);
+  --dots-mask: radial-gradient(circle at 85% 15%, black 0%, transparent 55%);
+}
+
+.dots-seal {
+  --dots-gap: 8px;
+  --dots-r: 1.4px;
+  --dots-mask: radial-gradient(circle, black 55%, transparent 72%);
+}
+
+.dots-fade-b {
+  --dots-mask: linear-gradient(black, transparent 85%);
+}
+
+.dots-grid {
+  --dots-gap: 24px;
+  --dots-r: 1px;
+  --dots-color: rgba(255, 6, 6, 0.12);
+}
+
+/* Dots divider: short horizontal Ben-Day band between sections. */
+.dots-divider {
+  position: relative;
+  height: 18px;
+  --dots-gap: 10px;
+  --dots-r: 1.4px;
+  --dots-color: rgba(255, 6, 6, 0.25);
+  --dots-mask: linear-gradient(90deg, transparent, black 20%, black 80%, transparent);
+}
+
+/* ---------- panel wipe reveal (scroll-in, needs .is-in) ---------- */
+.panel {
+  clip-path: inset(0 100% 0 0);
+}
+
+.panel.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel.is-in {
+    animation: panel-wipe 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes panel-wipe {
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
+
+/* ---------- shake on hover (stickers, stamps) ---------- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shake-hover:hover {
+    animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px) rotate(-0.5deg); }
+    40%, 60% { transform: translateX(4px) rotate(0.5deg); }
+  }
+}
+
+/* ---------- cover wobble (breathing paper) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .cover-wobble {
+    animation: wobble 7s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-0.4deg) translateY(0); }
+    50% { transform: rotate(0.4deg) translateY(-3px); }
+  }
+}
+
+/* ---------- breath pacer orb (4-4-4 box breath) ---------- */
+.breath-orb {
+  width: 120px;
+  height: 120px;
+  border-radius: 9999px;
+  border: 2px solid #1a0b0b;
+  background: radial-gradient(circle, rgba(34, 224, 106, 0.35), rgba(34, 224, 106, 0.08) 70%);
+  box-shadow: 4px 4px 0 #1a0b0b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .breath-orb--inhale { animation: breath-phase 4s ease-in-out forwards; }
+  .breath-orb--hold { animation: breath-hold 4s ease-in-out forwards; }
+  .breath-orb--exhale { animation: breath-phase 4s ease-in-out reverse forwards; }
+
+  @keyframes breath-phase {
+    from { transform: scale(0.7); }
+    to { transform: scale(1.15); }
+  }
+
+  @keyframes breath-hold {
+    from { transform: scale(1.15); }
+    to { transform: scale(1.15); }
+  }
+}
+
+/* ---------- nav shrine sigil: blood glow following the sticker silhouette ---------- */
+.nav-sigil {
+  filter: drop-shadow(0 0 12px rgba(255, 6, 6, 0.35));
+}
+
+/* ---------- tenets ticker tape ---------- */
+.ticker {
+  overflow: hidden;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track {
+    animation: tick 22s linear infinite;
+  }
+
+  @keyframes tick {
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+}
+
+/* ---------- generic viewport-ambient backgrounds ----------
+   Rule: NO background takes x/y from any element — viewport coords only. */
+.bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Wind Currents: full-viewport diagonal silk bands, red on light */
+.wind-currents {
+  position: absolute;
+  inset: -20%;
+  background: repeating-linear-gradient(
+    var(--wind-angle, 115deg),
+    transparent 0px,
+    transparent 90px,
+    rgba(255, 6, 6, var(--wind-opacity, 0.05)) 90px,
+    rgba(255, 6, 6, var(--wind-opacity, 0.05)) 92px,
+    transparent 92px,
+    transparent 220px,
+    rgba(255, 57, 57, var(--wind-opacity, 0.05)) 220px,
+    rgba(255, 57, 57, var(--wind-opacity, 0.05)) 222px,
+    transparent 222px,
+    transparent 340px
+  );
+  animation: wind-drift var(--wind-duration, 26s) linear infinite;
+}
+
+.wind-currents--soft {
+  background: repeating-linear-gradient(
+    var(--wind-angle, 115deg),
+    transparent 0px,
+    transparent 160px,
+    rgba(255, 120, 120, 0.05) 160px,
+    rgba(255, 120, 120, 0.05) 162px,
+    transparent 162px,
+    transparent 420px
+  );
+  animation-duration: calc(var(--wind-duration, 26s) * 1.6);
+  animation-direction: reverse;
+}
+
+@keyframes wind-drift {
+  from {
+    transform: translate3d(-4%, 2%, 0);
+  }
+  to {
+    transform: translate3d(4%, -2%, 0);
+  }
+}
+
+/* Sky Rays: anchored top-center of VIEWPORT, not logo */
+.sky-rays {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 0deg at 50% -12%,
+    transparent 0deg,
+    transparent 7deg,
+    rgba(255, 6, 6, var(--rays-opacity, 0.06)) 7deg,
+    rgba(255, 6, 6, var(--rays-opacity, 0.06)) 8.5deg,
+    transparent 8.5deg,
+    transparent 16deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 70%);
+  transform-origin: 50% -12%;
+  animation:
+    rays-breathe 9s ease-in-out infinite alternate,
+    rays-sway var(--rays-duration, 28s) ease-in-out infinite alternate;
+}
+
+@keyframes rays-sway {
+  from {
+    transform: rotate(-4deg) scale(1.05);
+  }
+  to {
+    transform: rotate(4deg) scale(1.05);
+  }
+}
+
+@keyframes rays-breathe {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Embers: rising deed sparks */
+.ember-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ember {
+  position: absolute;
+  bottom: -4vh;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 6, 6, 0.7), rgba(255, 6, 6, 0) 70%);
+  animation: ember-rise var(--ember-duration, 14s) linear infinite;
+}
+
+@keyframes ember-rise {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--effect-opacity, 0.8);
+  }
+  to {
+    transform: translate3d(var(--ember-drift, 4vw), -110vh, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Film grain: kills gradient banding */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Enchanted card frame (border beam) */
+.beam-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.beam-card::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 300deg,
+    rgba(255, 6, 6, 0.5) 330deg,
+    transparent 360deg
+  );
+  animation: beam-spin 5s linear infinite;
+  pointer-events: none;
+}
+
+.beam-card::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: #ffffff;
+  pointer-events: none;
+}
+
+.beam-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes beam-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Sigil mark: float + glow pulse (local to mark, NOT background) */
+.sigil-float {
+  animation: sigil-float 6s ease-in-out infinite;
+}
+
+@keyframes sigil-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-1.2deg);
+  }
+}
+
+.sigil-glow {
+  filter: var(--mark-glow);
+  animation: sigil-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes sigil-glow {
+  50% {
+    filter: drop-shadow(0 0 34px rgba(255, 6, 6, 0.55));
+  }
+}
+
+.shiny-text {
+  background: linear-gradient(
+    110deg,
+    #1a0b0b 30%,
+    #ff0606 45%,
+    #ff8080 50%,
+    #ff0606 55%,
+    #1a0b0b 70%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine-sweep 3.5s linear infinite;
+}
+
+@keyframes shine-sweep {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- wave 2: ten more ambient FX (all porcelain-safe) ---------- */
+
+/* 1. Ben-Day breather — halftone wash that inhales, never slides */
+.benday {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(26, 11, 11, 0.55) 1.2px, transparent 1.3px);
+  background-size: 12px 12px;
+  -webkit-mask-image: linear-gradient(115deg, transparent 10%, black 40%, black 60%, transparent 90%);
+  mask-image: linear-gradient(115deg, transparent 10%, black 40%, black 60%, transparent 90%);
+  opacity: 0.1;
+  animation: benday-breathe 8s ease-in-out infinite alternate;
+}
+
+@keyframes benday-breathe {
+  from { opacity: 0.07; }
+  to { opacity: 0.14; }
+}
+
+/* 2. Manga speed-lines — impact burst, viewport-centered */
+.speedlines {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 6, 6, 0.1) 0deg 1deg,
+    transparent 1deg 4deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 12%, black 60%);
+  mask-image: radial-gradient(circle, transparent 12%, black 60%);
+  animation: speed-rotate 45s linear infinite;
+}
+
+@keyframes speed-rotate {
+  to { transform: rotate(360deg); }
+}
+
+/* 3. Burst echo — giant faint starburst outlines, barely-there POW */
+.burst-echo {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 130vmin;
+  height: 130vmin;
+  transform: translate(-50%, -50%);
+  opacity: 0.08;
+  animation: burst-echo 12s ease-in-out infinite alternate;
+}
+
+.burst-echo--2 {
+  width: 95vmin;
+  height: 95vmin;
+  animation-duration: 17s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes burst-echo {
+  from { transform: translate(-50%, -50%) scale(0.97) rotate(-2deg); }
+  to { transform: translate(-50%, -50%) scale(1.03) rotate(2deg); }
+}
+
+/* 4. High-noon cloud drift */
+.cloud {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%);
+  filter: blur(10px);
+}
+
+.cloud--back {
+  width: 60vw; height: 22vh; top: 12%;
+  opacity: 0.5;
+  animation: cloud-drift 120s linear infinite alternate;
+}
+
+.cloud--front {
+  width: 40vw; height: 16vh; top: 30%;
+  opacity: 0.8;
+  animation: cloud-drift 55s linear infinite alternate-reverse;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-12%); }
+  to { transform: translateX(12%); }
+}
+
+/* 5. Off-register ghost — misaligned-print red duplicate, vintage soul */
+.offregister {
+  text-shadow: 4px 4px 0 rgba(255, 6, 6, 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .offregister--live {
+    animation: offregister-wobble 6s ease-in-out infinite;
+  }
+
+  @keyframes offregister-wobble {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(2px, -2px); }
+  }
+}
+
+/* 6. Caption drift — faint narration boxes rising through the gutters */
+.caption-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.caption-drift {
+  position: absolute;
+  bottom: -8vh;
+  border: 1.5px solid rgba(26, 11, 11, 0.25);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.3em 0.7em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: rgba(26, 11, 11, 0.55);
+  opacity: 0.5;
+  animation: caption-rise 36s linear infinite;
+}
+
+@keyframes caption-rise {
+  from { transform: translateY(0); }
+  to { transform: translateY(-120vh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wind-currents,
+  .sky-rays,
+  .ember,
+  .sigil-float,
+  .sigil-glow,
+  .shiny-text,
+  .beam-card::before,
+  .sfx-pop,
+  .panel,
+  .ticker-track,
+  .shake-hover,
+  .cover-wobble,
+  .benday,
+  .speedlines,
+  .burst-echo,
+  .caption-drift,
+  .cloud--back,
+  .cloud--front {
+    animation: none !important;
+  }
+}

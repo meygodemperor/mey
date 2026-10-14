@@ -1,0 +1,53 @@
+{
+  "name": "@meygod/auth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The shared Mey auth layer — Supabase client factories, session proxy, and React auth context. One login for every Mey site, shared under .meygod.com.",
+  "license": "ISC",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/subpaths/client.ts",
+    "./server": "./src/subpaths/server.ts",
+    "./proxy": "./src/subpaths/proxy.ts",
+    "./context": "./src/subpaths/context.ts",
+    "./dialog": "./src/subpaths/dialog.ts",
+    "./gate": "./src/subpaths/gate.ts",
+    "./styles/auth.css": "./src/styles/auth.css"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meygod/core": "workspace:*",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.117.0"
+  },
+  "peerDependencies": {
+    "next": "^15.0.0 || ^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

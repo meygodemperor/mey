@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* Scan the shared packages for utility classes used inside their components. */
+@source "../../../ui/src";
+@source "../../../core/src";
+@source "../../../auth/src";
+
+/* Base tokens + the MeyGod landing system. The app's theme (the `meygod`
+ * brand) is applied generically by <MeyShell> in the root layout. */
+@import "@meygod/core/styles/theme.css";
+@import "@meygod/core/styles/landing.css";
+@import "@meygod/auth/styles/auth.css";
+
+/* ---------- trials ---------- */
+
+/* The four choice marks on an element card. */
+.choice-btn {
+  display: inline-block;
+  border-radius: 6px;
+  border: 2px solid #1a0b0b;
+  background: #fff;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #1a0b0b;
+  box-shadow: 2px 2px 0 #1a0b0b;
+  transition: translate 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.choice-btn:hover:not(:disabled) {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 #1a0b0b;
+}
+
+.choice-btn:active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: 0 0 0 #1a0b0b;
+}
+
+.choice-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.choice-btn--active {
+  color: #fff;
+}
+
+.choice-btn--ghost {
+  background: transparent;
+  box-shadow: none;
+  border-style: dashed;
+}
+
+/* "Auto" marker on the sky and abyss cards — same footprint as a choice
+ * button so the mark row stays one size. */
+.auto-badge {
+  display: inline-block;
+  border-radius: 6px;
+  border: 2px solid #1a0b0b;
+  background: #1a0b0b;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #fff;
+  box-shadow: 2px 2px 0 #1a0b0b;
+}
+
+/* Boon pills: every pill pulses and glows in its attribute's color. */
+.pill-boon {
+  animation: pill-boon 1.1s ease-in-out infinite;
+}
+
+@keyframes pill-boon {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pill-brand, #ff0606) 0%, transparent);
+  }
+  50% {
+    transform: scale(1.25);
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--pill-brand, #ff0606) 70%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-boon {
+    animation: none;
+  }
+}
+
+/* Board card: contains its own floats, so the seal (right) and the lights
+ * (left) sit at the top while the day's note flows around them, wrapping to
+ * the full width once it clears the left float. */
+.board-card {
+  display: flow-root;
+}
+
+
+
+

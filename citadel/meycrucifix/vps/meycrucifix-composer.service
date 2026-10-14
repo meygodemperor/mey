@@ -1,0 +1,18 @@
+[Unit]
+Description=MeyCrucifix composer (VPS screen+cam+mic -> program)
+After=network-online.target meycrucifix-mediamtx.service
+Wants=network-online.target
+Requires=meycrucifix-mediamtx.service
+
+[Service]
+Type=simple
+User=meycrucifix
+Group=meycrucifix
+EnvironmentFile=/etc/meycrucifix/env
+ExecStart=/opt/meycrucifix/composer.sh
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

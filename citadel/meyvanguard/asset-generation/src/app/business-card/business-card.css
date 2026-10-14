@@ -1,0 +1,302 @@
+/* MeyVanguard business card — 85 x 60mm, front + back.
+ * Both faces ride the MeyVanguardPaper stage. Screen shows them side by side;
+ * print lays each face on its own exact-size page. */
+
+.biz-stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem 1rem 4rem;
+}
+
+.biz-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.biz-figure figcaption {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-caption, #a06a7d);
+}
+
+.biz-card {
+  position: relative;
+  overflow: hidden;
+  width: 85mm;
+  height: 60mm;
+  background: #140309;
+  border-radius: 2mm;
+  box-shadow:
+    0 0 0 1px rgba(255, 0, 102, 0.35),
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 0, 102, 0.15);
+  font-family: var(--font-body, "Exo 2", Arial, sans-serif);
+}
+
+.biz-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- front ---------- */
+.biz-front {
+  position: relative;
+  padding: 4mm;
+  gap: 3mm;
+}
+
+.biz-front-left {
+  position: relative;
+  z-index: 2;
+  width: 44mm;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Card-scale masthead — same relative treatment as the sheets, sized for
+ * the 85mm face. */
+.biz-card .deed-masthead {
+  padding-bottom: 2mm;
+  border-bottom-width: 0.5mm;
+}
+
+.biz-card .deed-sigil {
+  width: 30mm;
+}
+
+.biz-card .deed-wordmark {
+  font-size: 16pt;
+}
+
+.biz-card .deed-masthead .deed-wake {
+  font-size: 6pt;
+}
+
+.biz-card .deed-masthead .deed-creed {
+  font-size: 5.5pt;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  padding: 1mm 3mm;
+}
+
+/* Portrait photo — full card height, flush to the card's bottom-right,
+ * above everything (stage, text, overlays). Never cropped: natural aspect. */
+.biz-photo {
+  position: absolute;
+  top: 0;
+  right: -20px;
+  bottom: 0;
+  z-index: 3;
+  overflow: visible;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.biz-photo img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* Floating QR — overlay above the head only; base layout untouched. */
+.biz-front-qr {
+  position: absolute;
+  left: 55%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 8px rgba(255, 0, 102, 0.55));
+  animation: biz-float 6s ease-in-out infinite;
+}
+
+@keyframes biz-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 1.5mm));
+  }
+}
+
+/* Sheet-scale glow reads blown-out at 85mm — dial the ambient down on cards. */
+.biz-card .sky-spot {
+  opacity: 0.38 !important;
+}
+
+.biz-card .horizon-glow {
+  opacity: 0.55 !important;
+}
+
+.biz-card .sweep-beam {
+  opacity: 0.5 !important;
+}
+
+/* ---------- back ---------- */
+/* Mandala (MeyGOD enthroned) centered on the left half; details top-right,
+ * QR bottom-right. */
+.biz-back {
+  position: relative;
+  display: block;
+  padding: 0;
+}
+
+.biz-mandala {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 50mm;
+  transform: translateY(-50%);
+}
+
+/* Top-right: QR flush right, MeyGOD title centred, in a fixed right column. */
+.biz-top-right {
+  position: absolute;
+  top: 3mm;
+  right: 6mm;
+  width: 34mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* Bottom-right: personal details. */
+.biz-details {
+  position: absolute;
+  bottom: 6mm;
+  right: 6mm;
+  width: 34mm;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1mm;
+  text-align: right;
+}
+
+.biz-name {
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 700;
+  font-size: 9pt;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fbe9ef;
+  text-shadow: 0 0 14px rgba(255, 0, 102, 0.5);
+}
+
+/* MeyGOD lockup — canon red (its own identity), rendered big; pulled up
+ * under the QR (negative space). */
+.biz-role {
+  font-size: 13pt;
+  line-height: 1.05;
+  margin-top: -2mm;
+}
+
+/* Contact facts — label flush left, value flush right. */
+.biz-fact {
+  width: 34mm;
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 6pt;
+  letter-spacing: 0.02em;
+}
+
+.biz-fact-label {
+  white-space: nowrap;
+  color: #a06a7d;
+}
+
+.biz-fact-value {
+  white-space: nowrap;
+  color: #d9a7b8;
+}
+
+.biz-qr {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+  width: 33mm;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.25));
+}
+
+.biz-qr-caption {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 5.5pt;
+  letter-spacing: 0.1em;
+  color: #d9a7b8;
+  white-space: nowrap;
+}
+
+/* ---------- print: one exact-size page per face ---------- */
+@page {
+  size: 85mm 60mm;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #140309 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0 !important;
+  }
+
+  .biz-no-print,
+  .bg-stage {
+    display: none !important;
+  }
+
+  .biz-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .biz-figure {
+    break-after: page;
+  }
+
+  .biz-figure:last-child {
+    break-after: auto;
+  }
+
+  .biz-figure figcaption {
+    display: none;
+  }
+
+  .biz-card {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .biz-front-qr {
+    animation: none !important;
+  }
+
+  .biz-card,
+  .mey-paper,
+  .mey-paper * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

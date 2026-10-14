@@ -1,0 +1,88 @@
+/* MeyTitle — the enterprise lockup. Self-contained: importing MeyTitle (or
+ * any override) pulls this sheet, so it renders styled anywhere.
+ *
+ * Two parts: the `Mey` prefix carries the theme ink (light → black, dark →
+ * white) and the mark is fixed — mode never touches it. Voices are
+ * transplanted from MeyGod (`meygod/core` `master-title.css` .wordmark* and
+ * `MeyBrandName`). */
+.mey-title {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: none;
+}
+
+.mey-title[data-mode="light"] {
+  --mey-title-ink: #000000;
+  --mey-title-chisel: #000000;
+}
+.mey-title[data-mode="dark"] {
+  --mey-title-ink: #ffffff;
+  --mey-title-chisel: #ffffff;
+}
+
+.mey-title__mey {
+  color: var(--mey-title-ink, #000000);
+  /* The `Mey` prefix is always Chakra Petch, for every title. */
+  font-family: var(--mey-title-logo, "Chakra Petch", system-ui, sans-serif);
+  font-weight: 700;
+}
+
+.mey-title__mark {
+  font-family: var(--mey-title-mark-font, inherit);
+  font-weight: 700;
+}
+
+/* ---------- sun → MeyGOD (original canon) ----------
+ * "Mey" in Chakra Petch 700, "GOD" in Ruthless Wreckin blood-red — scale
+ * 1.25, negative overlap-by, red glow. Mirrors .wordmark / .wordmark-god. */
+.mey-title--sun {
+  --mey-title-mark-font: var(--mey-title-hero, "Ruthless Wreckin", "Chakra Petch", sans-serif);
+}
+.mey-title--sun .mey-title__mark {
+  display: inline-block;
+  font-size: 1.25em;
+  /* Canon overlap + a ~4px nudge right, expressed in em so it scales
+   * (4px ≈ 0.067em at the 48px reference title size). */
+  margin-left: calc(-0.029em + 0.067em);
+  color: var(--mey-title-accent, #ff0606);
+  filter: var(
+    --mey-title-glow,
+    drop-shadow(0 0 18px rgba(255, 6, 6, 0.35)) drop-shadow(0 0 64px rgba(255, 6, 6, 0.18))
+  );
+}
+
+/* ---------- way → MeyGateway ----------
+ * "Mey" stays Chakra Petch (the shared prefix). "Gateway" takes Space Grotesk;
+ * the letter FACES are always WHITE and the extruded chisel/side carries the
+ * purple (`--mey-title-accent`) — the Twitch wordmark's colored extrusion,
+ * inverted. The chisel is bordered duplicate text layers (see MeyChisel),
+ * so the extrusion is the bordered silhouette, not the bare glyph. */
+.mey-title--way {
+  --mey-title-mark-font: var(--mey-title-twitch, "Space Grotesk", system-ui, sans-serif);
+}
+.mey-title--way .mey-title__mark {
+  /* Positioning root for the chisel layers; font/color/stroke inherit down
+   * to every layer so metrics match exactly. */
+  position: relative;
+  display: inline-block;
+  color: #ffffff;
+  /* Pull "Gateway" toward "Mey" — no literal space, just glyph sidebearings;
+   * this negative margin halves the visible gap. */
+  margin-left: var(--mey-title-way-gap, -0.04em);
+  /* A border around the white faces so they never bleed into a white
+   * background. Stroke is centered, so width = 2 × the outer border. */
+  -webkit-text-stroke: calc(2 * var(--mey-title-border-w, 0.0625em)) var(--mey-title-border, var(--mey-title-accent, #9146ef));
+  paint-order: stroke fill;
+  /* Bolder + larger than the prefix: Space Grotesk tops out at 700, so we
+   * buy weight with a size bump and tight tracking. */
+  font-weight: 700;
+  font-size: 1.25em;
+  letter-spacing: -0.01em;
+}
+
+/* The face paints above the absolutely-positioned chisel layers. */
+.mey-title__face {
+  position: relative;
+}

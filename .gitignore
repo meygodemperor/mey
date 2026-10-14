@@ -1,0 +1,14 @@
+# Archive / scratch — not part of the citadel workspace.
+# Holds large binaries and an un-scrubbed .env (leaked secrets); never commit.
+/abyss/
+
+# env files
+.env
+.env*.local
+
+# deps / builds
+node_modules/
+.next/
+.turbo/
+.deploy/
+.vercel/

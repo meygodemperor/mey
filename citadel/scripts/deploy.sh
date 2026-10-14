@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Deploy a single Mey project to Vercel — never the whole citadel.
+#
+#   scripts/deploy.sh <project-key>                       # e.g. meyvanguard
+#   scripts/deploy.sh <app-rel-path> <project-id> [name]  # explicit
+#
+# It bundles ONLY the app plus the workspace packages it actually depends on
+# (resolved from `workspace:*` in each package.json, transitively) into an
+# ignored .deploy/ directory, then deploys that bundle.
+# Project keys live in scripts/projects.tsv.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REGISTRY="$ROOT/scripts/projects.tsv"
+
+if [[ $# -eq 1 ]]; then
+  KEY="$1"
+  ROW="$(grep -P "^${KEY}\t" "$REGISTRY" || true)"
+  if [[ -z "$ROW" ]]; then
+    echo "✖ unknown project '$KEY'. Known:" >&2
+    grep -v '^#' "$REGISTRY" | cut -f1 | sed 's/^/  - /' >&2
+    exit 1
+  fi
+  APP_REL="$(printf '%s' "$ROW" | cut -f2)"
+  PROJECT_ID="$(printf '%s' "$ROW" | cut -f3)"
+  PROJECT_NAME="$KEY"
+else
+  APP_REL="${1:?usage: deploy.sh <project-key> | <app-rel> <project-id> [name]}"
+  PROJECT_ID="${2:?missing vercel project id}"
+  PROJECT_NAME="${3:-$(basename "$APP_REL")}"
+fi
+
+: "${VERCEL_TOKEN:?VERCEL_TOKEN must be set (see ~/.zshrc)}"
+ORG_ID="${VERCEL_ORG_ID:-team_Clvo6a3wRORIuas3doFpfvTy}"
+
+BUNDLE="$ROOT/.deploy/$PROJECT_NAME"
+APP_ABS="$ROOT/$APP_REL"
+
+echo "▸ $PROJECT_NAME  ←  $APP_REL"
+rm -rf "$BUNDLE"
+mkdir -p "$BUNDLE/.vercel"
+
+# --- Resolve the workspace closure -----------------------------------------
+# Walk `workspace:*` deps from the app package, transitively, and collect the
+# package directories. Only the needed packages are bundled and globbed.
+node "$ROOT/scripts/closure.mjs" "$APP_REL" > "$BUNDLE/.closure.txt"
+
+GLOBS_FILE="$BUNDLE/.globs.txt"
+: > "$GLOBS_FILE"
+
+echo "packages:" > "$BUNDLE/pnpm-workspace.yaml"
+
+while IFS= read -r pkgdir; do
+  [[ -z "$pkgdir" ]] && continue
+  # A workspace glob is "top-level dir + /*" for every package dir.
+  top="${pkgdir%%/*}"
+  if ! grep -qx "$top" "$GLOBS_FILE"; then
+    echo "$top" >> "$GLOBS_FILE"
+    echo "  - \"$top/*\"" >> "$BUNDLE/pnpm-workspace.yaml"
+  fi
+done < "$BUNDLE/.closure.txt"
+
+echo "▸ bundling closure: $(sort -u "$GLOBS_FILE" | tr '\n' ' ')"
+
+cat > "$BUNDLE/package.json" <<'JSON'
+{
+  "name": "mey-deploy",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "engines": { "node": ">=20" }
+}
+JSON
+
+printf '{"projectId":"%s","orgId":"%s"}\n' "$PROJECT_ID" "$ORG_ID" > "$BUNDLE/.vercel/project.json"
+
+cp "$ROOT/.npmrc" "$BUNDLE/.npmrc"
+cp "$ROOT/tsconfig.base.json" "$BUNDLE/tsconfig.base.json"
+cp "$ROOT/pnpm-lock.yaml" "$BUNDLE/pnpm-lock.yaml"
+
+copy_pkg() { # <src> <dst>
+  mkdir -p "$2"
+  rsync -a --delete \
+    --exclude node_modules --exclude .next --exclude .turbo --exclude .vercel \
+    --exclude '*.tsbuildinfo' --exclude next-env.d.ts \
+    "$1/" "$2/"
+}
+
+# Copy every package in the closure (its real relative path is preserved).
+while IFS= read -r pkgdir; do
+  [[ -z "$pkgdir" ]] && continue
+  copy_pkg "$ROOT/$pkgdir" "$BUNDLE/$pkgdir"
+done < "$BUNDLE/.closure.txt"
+
+echo "▸ deploying to Vercel (production)"
+cd "$BUNDLE"
+npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

@@ -1,0 +1,427 @@
+/* Deed of Foundation — rally-poster A4.
+ *
+ * The sheet IS the MeyVanguard stage (MeyVanguardPaper): void-black, march
+ * pinstripes, searchlight sweeps, ember-dawn horizon, assembly silhouette.
+ * Masthead + statute ride the stage directly in our fonts (Unbounded, Oswald,
+ * Chakra Petch, Exo 2, IBM Plex Mono). Tablet-skinned panels (declaration,
+ * ledger) are dark rally surfaces — white ONLY where the pen goes.
+ * Screen-only chrome (toolbar, intro, page ambient bg) is `.deed-no-print`. */
+
+.deed-stage {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+
+.deed-sheet {
+  position: relative;
+  overflow: hidden;
+  width: 210mm;
+  min-height: 277mm;
+  background: #140309;
+  border-radius: 3mm;
+  box-shadow:
+    0 0 0 1px rgba(255, 0, 102, 0.35),
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 0, 102, 0.15);
+  font-family: var(--font-body, "Exo 2", Arial, sans-serif);
+}
+
+@media (max-width: 225mm) {
+  .deed-sheet {
+    width: 100%;
+    min-height: auto;
+  }
+}
+
+.deed-content {
+  position: relative;
+  z-index: 1;
+  padding: 9mm 11mm 8mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+/* The printable sheet keeps its own compact sigil scale: the master title's
+ * web default is larger (74.8mm), so re-pin the paper masthead here. Print
+ * tightens it further below. */
+.deed-sheet .deed-sigil {
+  width: 34mm;
+}
+
+/* ---------- masthead: supplied by @meyvanguard/core/styles/master-title.css
+ * (the `MeyMasterTitle` / `MeyVanguardMasterTitle` component owns these rules).
+ * Per-sheet size overrides live in poster.css / business-card.css /
+ * wallpaper-vote.css / donations.css. ---------- */
+
+/* ---------- statute head ---------- */
+.deed-statute {
+  text-align: center;
+  color: #fbe9ef;
+}
+
+.deed-statute h1 {
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-size: 15pt;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(255, 0, 102, 0.5);
+}
+
+.deed-statute h2 {
+  font-family: var(--font-hero, "Oswald", sans-serif);
+  font-size: 12pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 1.2mm;
+  color: #ff0066;
+  text-shadow:
+    0 0 16px rgba(255, 0, 102, 0.65),
+    0 0 48px rgba(255, 0, 102, 0.3);
+}
+
+.deed-statute p {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7.5pt;
+  letter-spacing: 0.06em;
+  margin-top: 1.2mm;
+  color: #d9a7b8;
+}
+
+/* ---------- declaration card (dark tablet, white fills) ---------- */
+.deed-sheet .deed-declare {
+  --color-text: #fbe9ef;
+  --color-text-muted: #d9a7b8;
+  position: relative;
+  background: linear-gradient(180deg, rgba(44, 10, 22, 0.72) 0%, rgba(20, 3, 9, 0.78) 100%);
+  border: 1px solid #55203a;
+  border-radius: 2.5mm;
+  box-shadow:
+    inset 0 2px 20px rgba(0, 0, 0, 0.5),
+    0 2mm 6mm rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(255, 0, 102, 0.18);
+  padding: 3.5mm 4.5mm;
+  overflow: hidden;
+}
+
+.deed-sheet .deed-declare::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ff0066 20%,
+    #ff8ab5 50%,
+    #ff0066 80%,
+    transparent
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.deed-declare p {
+  font-family: var(--font-body, "Exo 2", sans-serif);
+  font-size: 9.5pt;
+  line-height: 1.55;
+  font-style: italic;
+  color: #fbe9ef;
+}
+
+.deed-fields {
+  display: flex;
+  gap: 8mm;
+  margin-top: 3mm;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 400;
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ff0066;
+  text-shadow: 0 0 12px rgba(255, 0, 102, 0.7);
+}
+
+.deed-field {
+  flex: 1;
+}
+
+.deed-field--date {
+  flex: 0 0 52mm;
+}
+
+.deed-fill {
+  display: block;
+  background: #ffffff;
+  border-radius: 1mm;
+  min-height: 7mm;
+  margin-top: 1mm;
+}
+
+/* ---------- ledger (tablet-skinned, white only where pen goes) ---------- */
+.deed-ledger-wrap {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: 2.5mm;
+  background: linear-gradient(180deg, rgba(44, 10, 22, 0.72) 0%, rgba(20, 3, 9, 0.78) 100%);
+  box-shadow:
+    inset 0 2px 20px rgba(0, 0, 0, 0.5),
+    0 2mm 6mm rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(255, 0, 102, 0.18);
+  padding: 2mm 3.5mm;
+}
+
+.deed-ledger-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ff0066 20%,
+    #ff8ab5 50%,
+    #ff0066 80%,
+    transparent
+  );
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.deed-sheet .mey-ledger {
+  box-shadow: none;
+  border-collapse: separate;
+  border-spacing: 1.5mm;
+}
+
+.deed-sheet .mey-ledger th {
+  background: none;
+  color: #ff0066;
+  border: none;
+  border-radius: 0;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 400;
+  font-size: 8pt;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 12px rgba(255, 0, 102, 0.7);
+  padding: 1mm 2mm;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.deed-sheet .mey-ledger td {
+  border: none;
+  border-radius: 1.5mm;
+  vertical-align: middle;
+}
+
+.deed-sheet .mey-ledger-col-no {
+  width: 7mm;
+}
+
+.deed-sheet .mey-ledger th.mey-ledger-no {
+  padding: 1mm 0;
+}
+
+/* No. column — bare number in pink, centered in its row. */
+.deed-sheet .mey-ledger td.mey-ledger-no {
+  background: none;
+  text-align: left;
+  vertical-align: middle;
+  padding: 0;
+  line-height: 1;
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 400;
+  font-size: 10pt;
+  color: #ff0066;
+  text-shadow: 0 0 10px rgba(255, 0, 102, 0.7);
+}
+
+/* Handwriting cells — floating rounded white boxes. */
+.deed-sheet .mey-ledger td:not(.mey-ledger-no) {
+  background: #ffffff;
+}
+
+.deed-id {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- footer ---------- */
+.deed-footer {
+  margin-top: 1mm;
+}
+
+.deed-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+  padding-top: 3mm;
+  border-top: 0.35mm solid transparent;
+  border-image: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 0, 102, 0.7) 25%,
+    rgba(255, 138, 181, 0.9) 50%,
+    rgba(255, 0, 102, 0.7) 75%,
+    transparent
+  ) 1;
+}
+
+.deed-footer-row .tagbox {
+  margin: 0;
+}
+
+.deed-footer-row .deed-page-tag {
+  color: #ff0066;
+}
+
+.deed-brandmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1mm;
+}
+
+.deed-brandmark-word {
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1;
+  color: #fbe9ef;
+  text-shadow: 0 0 14px rgba(255, 0, 102, 0.5);
+}
+
+.deed-brandmark-mail {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 7pt;
+  letter-spacing: 0.1em;
+  color: #ff8ab5;
+}
+
+/* ---------- print: compact to exactly one A4 page ----------
+ * Screen keeps the full poster rhythm; print tightens spacing/scale so the
+ * 10-row ledger + footer fit a single sheet. Proportions stay identical. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #140309 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0 !important;
+  }
+
+  .deed-no-print,
+  .bg-stage {
+    display: none !important;
+  }
+
+  .deed-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .deed-sheet {
+    width: auto;
+    /* zoom shrinks this too: 315 x 0.94 ≈ 296mm of rendered coverage */
+    min-height: 315mm;
+    border-radius: 0;
+    box-shadow: none;
+    zoom: 0.94;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .deed-content {
+    padding: 7mm 8mm 6mm;
+    gap: 3mm;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .deed-sheet .deed-sigil {
+    width: 30mm;
+  }
+
+  .deed-wordmark {
+    font-size: 32pt;
+  }
+
+  .deed-statute h1 {
+    font-size: 13pt;
+  }
+
+  .deed-statute h2 {
+    font-size: 11pt;
+  }
+
+  .deed-sheet .deed-declare {
+    padding: 3mm 4mm;
+  }
+
+  .deed-declare p {
+    font-size: 9pt;
+  }
+
+  .deed-ledger-wrap {
+    padding: 1.5mm 2.5mm;
+  }
+
+  .deed-footer {
+    margin-top: 0;
+    padding-top: 3mm;
+  }
+
+  /* 12-row mode needs a touch more room — tighten further, rows untouched. */
+  .deed-rows-12 .deed-content {
+    gap: 2.5mm;
+  }
+
+  .deed-rows-12 .deed-sigil {
+    width: 28mm;
+  }
+
+  .deed-rows-12 .deed-wordmark {
+    font-size: 30pt;
+  }
+
+  .deed-sheet.deed-rows-12 .deed-declare {
+    padding: 2.5mm 4mm;
+  }
+
+  .deed-sheet,
+  .deed-sheet *,
+  .mey-paper,
+  .mey-paper * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .deed-ledger-wrap {
+    box-shadow: none;
+  }
+
+  .deed-sheet .mey-ledger {
+    page-break-inside: avoid;
+  }
+}

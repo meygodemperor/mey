@@ -1,0 +1,102 @@
+/* MeyVanguard button — rally-poster skin for MeyButton.
+ *
+ * Compact pills (not the stock rounded-lg control) with primary / secondary /
+ * ghost / danger tones. Owned by `MeyVanguardButton` (side-effect import), so it
+ * renders anywhere with no consumer CSS import. Identity comes from the
+ * vanguard brand's cssVars. Never touches base tokens. */
+
+.mey-button--vanguard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-family: var(--font-heading, sans-serif);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    opacity 140ms ease,
+    color 140ms ease;
+}
+
+/* ---------- sizes (smaller than the base button) ---------- */
+.mey-button--vanguard.mey-button--sm {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.68rem;
+}
+
+.mey-button--vanguard.mey-button--md {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.75rem;
+}
+
+.mey-button--vanguard.mey-button--lg {
+  padding: 0.65rem 1.4rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- tones ---------- */
+.mey-button--vanguard.mey-button--primary {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: #ffffff;
+  box-shadow:
+    0 0 20px color-mix(in srgb, var(--color-accent) 35%, transparent),
+    0 0 60px color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.mey-button--vanguard.mey-button--primary:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.mey-button--vanguard.mey-button--secondary {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  color: var(--color-text);
+}
+.mey-button--vanguard.mey-button--secondary:hover {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  transform: translateY(-1px);
+}
+
+.mey-button--vanguard.mey-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.mey-button--vanguard.mey-button--ghost:hover {
+  color: var(--color-text);
+}
+
+.mey-button--vanguard.mey-button--danger {
+  border-color: transparent;
+  background: #e11d48;
+  color: #ffffff;
+}
+.mey-button--vanguard.mey-button--danger:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.mey-button--vanguard:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-button--vanguard,
+  .mey-button--vanguard:hover {
+    transition: none;
+    transform: none;
+  }
+}

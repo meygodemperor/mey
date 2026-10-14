@@ -1,0 +1,47 @@
+/* Donations sheet — deltas on top of ../sheet.css.
+ * Same poster, different mission: the R ghost is pre-printed in each amount
+ * cell so volunteers write digits only. Email reuses the mono ID styling. */
+
+/* With the declaration card gone, the centered masthead (sigil, title,
+ * MEYVANGD chip, creed — everything but the side QR) runs 44% larger to
+ * fill the page. Layout zoom keeps proportions and flow identical — except
+ * the divider, which stays unscaled via its own element below. */
+.deed-masthead--big {
+  zoom: 1.44;
+  padding-bottom: 4mm;
+  border-bottom: none;
+  filter: none;
+}
+
+/* The side QR must NOT scale with the masthead: counter-zoom keeps it at
+ * exactly its deed size (1.44 x 0.6944 = 1). */
+.deed-masthead--big .deed-qr {
+  zoom: 0.6944;
+}
+
+/* Unscaled replica of the masthead divider (same weight, same glow). */
+.deed-divider {
+  height: 0;
+  border-bottom: 1mm solid transparent;
+  border-image: linear-gradient(
+    90deg,
+    transparent,
+    #ff0066 20%,
+    #ff8ab5 50%,
+    #ff0066 80%,
+    transparent
+  ) 1;
+  filter: drop-shadow(0 0 8px rgba(255, 0, 102, 0.35));
+}
+
+.deed-amount {
+  text-align: left;
+}
+
+.deed-r {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-weight: 600;
+  font-size: 12pt;
+  color: rgba(20, 3, 9, 0.3);
+  user-select: none;
+}

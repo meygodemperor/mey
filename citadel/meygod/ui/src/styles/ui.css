@@ -1,0 +1,140 @@
+/* @meygod/ui — the primitive layer's base styles.
+ *
+ * Imported AFTER a theme (`@meygod/core/styles/theme.css`) so the app's tokens
+ * win. Every token fallback here lives in `:where()` (zero specificity) — this
+ * file NEVER overrides a theme, it only supplies fallbacks for standalone use.
+ *
+ * Consumed via `@import "@meygod/ui/styles/ui.css";` and scanned by Tailwind
+ * through `@source "…/meygod/ui/src";`.
+ */
+
+:where(:root) {
+  /* Fallback scales — real values live in the app theme. */
+  --mey-z-base: 0;
+  --mey-z-raised: 10;
+  --mey-z-sticky: 40;
+  --mey-z-drawer: 70;
+  --mey-z-overlay: 80;
+  --mey-z-modal: 90;
+  --mey-z-popover: 100;
+  --mey-z-toast: 110;
+
+  --mey-radius-sm: 6px;
+  --mey-radius-md: 10px;
+  --mey-radius-lg: 16px;
+  --mey-radius-full: 999px;
+
+  --mey-duration-fast: 120ms;
+  --mey-duration-base: 220ms;
+  --mey-duration-slow: 420ms;
+  --mey-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* --- Root scoping ---------------------------------------------------------
+ * Every primitive emits `data-mey-*` so brands can target them without
+ * touching internals. `data-mey-brand` is the CSS scope for brand overrides. */
+
+[data-mey-brand] {
+  color-scheme: var(--mey-color-scheme, inherit);
+}
+
+/* --- Motion gate ----------------------------------------------------------
+ * Primitives that animate opt in via `.mey-motion`. When the engine sets
+ * `data-mey-motion="off"` (or the OS asks for reduced motion) motion is cut. */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mey-motion="off"] *,
+  .mey-motion-reduce * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-mey-motion="off"] .mey-animated,
+[data-mey-motion="off"] .mey-animated * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* --- Skeleton shimmer ------------------------------------------------------ */
+
+.mey-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-line, #333) 55%, transparent);
+}
+
+.mey-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-text, #fff) 9%, transparent),
+    transparent
+  );
+  animation: mey-skeleton-sweep var(--mey-duration-slow) var(--mey-ease-standard) infinite;
+}
+
+@keyframes mey-skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* --- Spinner --------------------------------------------------------------- */
+
+.mey-spinner {
+  display: inline-block;
+  border-radius: var(--mey-radius-full);
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  animation: mey-spin 660ms linear infinite;
+}
+
+@keyframes mey-spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- BorderBeam (pure CSS) ------------------------------------------------- */
+
+.mey-border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--mey-beam-angle, 0deg),
+    transparent 0turn,
+    var(--mey-beam-color, var(--color-accent, #fff)) 0.12turn,
+    transparent 0.28turn,
+    transparent 1turn
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: mey-beam-spin var(--mey-beam-duration, 4s) linear infinite;
+}
+
+@keyframes mey-beam-spin {
+  100% {
+    --mey-beam-angle: 360deg;
+  }
+}
+
+@property --mey-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}

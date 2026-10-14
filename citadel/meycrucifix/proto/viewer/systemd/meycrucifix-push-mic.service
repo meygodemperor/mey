@@ -1,0 +1,14 @@
+[Unit]
+Description=MeyCrucifix mic push (Pi USB mic -> VPS mic)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/meycrucifix/publish.env
+ExecStart=%h/meycrucifix-viewer/push-mic.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

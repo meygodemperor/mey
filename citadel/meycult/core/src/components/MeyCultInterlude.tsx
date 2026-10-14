@@ -1,0 +1,66 @@
+import { MeyEye } from "@meygod/core";
+import { MEY_CULTS } from "../cults";
+
+const BEATS = [
+  { t: "Find the prophecy", d: "Browse markets shaped like Polymarket. Every quest has a location — pick your question." },
+  { t: "Lock three seals", d: "Build, wager any coin, cult. Lock it in: nothing unlocks after, nothing changes sides." },
+  { t: "The leader resolves", d: "First-come cult leader sets the resolution. One voice per quest, no re-votes." },
+  { t: "Split the pot", d: "Members go untaxed, losers feed the winners. Win and level up — lose and feed the dead." },
+];
+
+/**
+ * MeyCultInterlude — the closing break that teaches the rite end to end.
+ * Placed after all seven cults: one rite, seven cults. Full-bleed, all
+ * seven eyes in a row, four beats.
+ */
+export default function MeyCultInterlude() {
+  return (
+    <section
+      aria-label="One rite, seven cults"
+      className="relative z-10 w-full border-y border-line/10 bg-black/30 px-6 py-16"
+    >
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 text-center">
+        <div className="flex items-center justify-center gap-2 sm:gap-4">
+          {MEY_CULTS.map((cult) => (
+            <span key={cult.id} className="block w-8 sm:w-11" title={cult.name}>
+              <MeyEye brand={cult.eye} fluid glow={false} label={cult.name} />
+            </span>
+          ))}
+        </div>
+        <div>
+          <p
+            className="uppercase tracking-[0.25em] text-text-muted"
+            style={{ fontFamily: "var(--font-mono)", fontSize: "10px" }}
+          >
+            Seven cults · seven cryptos · one prophecy
+          </p>
+          <h2
+            className="mt-2 text-3xl font-light uppercase tracking-[0.08em] text-white sm:text-4xl"
+            style={{ fontFamily: "var(--font-heading)" }}
+          >
+            How the rite runs end to end
+          </h2>
+        </div>
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-4">
+          {BEATS.map((b, i) => (
+            <div key={b.t} className="meycult-landing-card p-4 text-left">
+              <p
+                className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent"
+                style={{ fontFamily: "var(--font-mono)" }}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h3
+                className="mt-1 text-sm font-bold uppercase tracking-wider text-text"
+                style={{ fontFamily: "var(--font-heading)" }}
+              >
+                {b.t}
+              </h3>
+              <p className="mt-1 text-[11px] leading-relaxed text-text-muted">{b.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

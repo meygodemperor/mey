@@ -1,0 +1,318 @@
+/* The Constitution of MeyVanguard — poster document styling.
+ *
+ * Reuses the movement's tokens (set per-brand on the MeyInspiration wrapper),
+ * the standard `MeyCard` frame, and the component-owned `MeyMasterTitle`
+ * masthead. Scoped entirely under `.const-*` so it never touches other pages. */
+
+.const-stage {
+  position: relative;
+  z-index: 10;
+  width: calc(100% - 2rem);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 0 6rem;
+}
+
+/* Clear the fixed nav only where it sits at the top (sm+). On mobile it's a
+ * bottom dock, so the top needs no headroom. */
+@media (min-width: 640px) {
+  .const-stage {
+    padding-top: 9rem;
+    padding-bottom: 5rem;
+  }
+}
+
+/* Inline brand lockup for "MeyVanguard" inside prose. */
+.const-mark {
+  font-size: 1em;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+/* ---------- masthead block ---------- */
+.const-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.const-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.05;
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  text-wrap: balance;
+  margin: 0;
+}
+
+.const-sub {
+  max-width: 46rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+/* ---------- body grid: TOC + document ---------- */
+.const-body {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .const-body {
+    grid-template-columns: 240px 1fr;
+    align-items: start;
+  }
+}
+
+.const-toc {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .const-toc {
+    position: sticky;
+    top: 132px;
+    max-height: calc(100dvh - 164px);
+    overflow-y: auto;
+  }
+}
+
+.const-toc-inner {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 26%, transparent);
+  border-radius: 14px;
+  background: rgba(34, 6, 15, 0.62);
+  backdrop-filter: blur(16px) saturate(150%);
+  padding: 1.1rem 1rem;
+}
+
+.const-toc-title {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--color-caption);
+  margin: 0 0 0.75rem;
+}
+
+.const-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.const-toc a {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  padding: 0.32rem 0.45rem;
+  border-radius: 7px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.const-toc a:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.const-toc a .const-toc-part {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-accent2, var(--color-blush));
+  margin-right: 0.4rem;
+}
+
+/* ---------- document ---------- */
+.const-doc {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.const-preamble {
+  padding: 2rem 1.6rem;
+}
+
+.const-preamble p {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-hero, var(--font-heading));
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.const-preamble p:last-child {
+  margin-bottom: 0;
+  color: var(--color-blush);
+}
+
+.const-part {
+  scroll-margin-top: 150px;
+}
+
+.const-part-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 34%, transparent);
+}
+
+.const-part-label {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--color-caption);
+}
+
+.const-part-head h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3.2vw, 2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.const-clause {
+  scroll-margin-top: 150px;
+  padding: 0.9rem 0 1.1rem;
+}
+
+.const-clause + .const-clause {
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+}
+
+.const-clause h3 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin: 0 0 0.7rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.const-clause-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--color-accent2, var(--color-blush));
+  white-space: nowrap;
+}
+
+.const-clause p {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  line-height: 1.72;
+  color: var(--color-text-muted);
+}
+
+.const-clause p:last-child {
+  margin-bottom: 0;
+}
+
+.const-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.const-items > li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.const-items > li .const-marker {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  color: var(--color-accent2, var(--color-blush));
+  padding-top: 0.18rem;
+}
+
+.const-items .const-bullets {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.const-items .const-bullets li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.const-items .const-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+/* ---------- print: the constitution as a document ---------- */
+@media print {
+  .const-toc {
+    display: none !important;
+  }
+  .const-stage {
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+  .const-body {
+    display: block;
+  }
+  .const-preamble {
+    background: #fff;
+    border-color: #999;
+    box-shadow: none;
+  }
+  .mey-card--vanguard::before {
+    display: none;
+  }
+  .const-clause,
+  .const-part-head,
+  .const-clause + .const-clause {
+    border-color: #ccc;
+    break-inside: avoid;
+  }
+  .const-part-head h2,
+  .const-clause h3,
+  .const-title {
+    color: #000;
+  }
+  .const-clause p,
+  .const-items > li,
+  .const-items .const-bullets li,
+  .const-sub,
+  .const-preamble p {
+    color: #111;
+  }
+}

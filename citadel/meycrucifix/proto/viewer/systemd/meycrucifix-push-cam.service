@@ -1,0 +1,14 @@
+[Unit]
+Description=MeyCrucifix cam transcode (Pi cam -> VPS cam264, HW encode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/meycrucifix/publish.env
+ExecStart=%h/meycrucifix-viewer/push-cam.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

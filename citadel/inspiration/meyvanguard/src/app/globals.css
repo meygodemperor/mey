@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/* Scan the shared packages for utility classes used inside their components. */
+@source "../../../../meygod/ui/src";
+@source "../../../../meygod/core/src";
+@source "../../../../meyvanguard/core/src";
+
+/* Base theme (tokens + brand fonts) — never overridden, only added to. */
+@import "@meygod/core/styles/theme.css";
+/* The vanguard theme — additive tokens only (see the file header). */
+@import "@meyvanguard/core/styles/theme.css";
+@import "@meyvanguard/core/styles/background.css";
+/* The primitive layer's fallbacks + component base styles. */
+@import "@meygod/ui/styles/ui.css";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* ---------- layout primitives (poster system — viewport-ambient only) ---------- */
+.section {
+  position: relative;
+  z-index: 10;
+  padding: 5rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section--hero {
+  min-height: calc(100dvh - 64px);
+  padding-top: 6rem;
+  padding-bottom: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  text-wrap: balance;
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 2.5rem;
+  text-align: center;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.landing-card {
+  background: rgba(34, 6, 15, 0.78);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.glass {
+  background: rgba(34, 6, 15, 0.62);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.beam-card {
+  position: relative;
+  overflow: hidden;
+}
+.beam-card::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 300deg,
+    rgba(255, 120, 170, 0.55) 330deg,
+    transparent 360deg
+  );
+  animation: beam-spin 5s linear infinite;
+  pointer-events: none;
+}
+.beam-card::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: #22060f;
+  pointer-events: none;
+}
+.beam-card > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes beam-spin {
+  to { transform: rotate(360deg); }
+}
+
+.shiny-text {
+  background: linear-gradient(110deg, #fbe9ef 30%, #ff8ab5 45%, #ffffff 50%, #ff8ab5 55%, #fbe9ef 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine-sweep 3.5s linear infinite;
+}
+@keyframes shine-sweep {
+  to { background-position: -200% 0; }
+}
+
+/* ---------- reduced motion (app-level) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .shiny-text,
+  .beam-card::before {
+    animation: none !important;
+  }
+}

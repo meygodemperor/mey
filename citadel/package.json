@@ -1,0 +1,40 @@
+{
+  "name": "mey",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mey workspace \u2014 @meygod/core and the enterprises built on it.",
+  "scripts": {
+    "dev": "pnpm --filter @meygod/ascension dev",
+    "build": "pnpm --filter @meygod/ascension build",
+    "start": "pnpm --filter @meygod/ascension start",
+    "dev:ascension": "pnpm --filter @meygod/ascension dev",
+    "dev:vanguard": "pnpm --filter @meyvanguard/inspiration dev",
+    "build:vanguard": "pnpm --filter @meyvanguard/inspiration build",
+    "dev:spellchain": "pnpm --filter @meycult/meyspellchain-landing dev",
+    "build:spellchain": "pnpm --filter @meycult/meyspellchain-landing build",
+    "dev:meycult": "pnpm --filter @meycult/app dev",
+    "build:meycult": "pnpm --filter @meycult/app build",
+    "dev:stream": "pnpm --filter @meystream/stage dev",
+    "build:stream": "pnpm --filter @meystream/stage build",
+    "dev:spellbook": "pnpm --filter @meycult/meyspellbook dev",
+    "build:spellbook": "pnpm --filter @meycult/meyspellbook build",
+    "dev:millgrey": "pnpm --filter @millgrey/inspiration dev",
+    "build:millgrey": "pnpm --filter @millgrey/inspiration build",
+    "dev:matrix": "pnpm --filter @meymatrix/dev dev",
+    "build:matrix": "pnpm --filter @meymatrix/dev build",
+    "book:validate": "pnpm --filter @meycult/meyspellchain book:validate",
+    "book:manifest": "pnpm --filter @meycult/meyspellchain book:manifest",
+    "book:manifests": "pnpm --filter @meycult/meyspellchain book:manifests",
+    "cast": "pnpm --filter @meycult/meyspellchain cast",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "tokens:build": "pnpm --filter @meygod/core tokens:build",
+    "deploy:vanguard": "bash scripts/deploy.sh meyvanguard",
+    "deploy:mey": "bash scripts/deploy.sh",
+    "docs:check": "node scripts/docs.mjs --check && node scripts/check-routes.mjs",
+    "docs:generate": "node scripts/docs.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

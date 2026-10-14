@@ -1,0 +1,113 @@
+/* MeyAxialNav element voices — transplanted from MeyCult / MeyGod
+ * sources, diffable against them. This sheet travels with the nav
+ * module (imported by MeyAxialNav.tsx) so voices apply without any
+ * button/card override loaded. Structure hooks (mey-nav-item--*) come
+ * from the fallback's god-shrine-exact geometry.
+ */
+
+/* ---------- Label visibility + preview emulation ----------
+ * Labels show at sm+ on the real viewport. `.force-mobile` (docs
+ * preview switch) pins the mobile presentation inside any viewport:
+ * labels hidden, eyes locked to their base size. */
+.mey-nav-label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .mey-axial-nav:not(.force-mobile) .mey-nav-label {
+    display: block;
+  }
+}
+.force-mobile .mey-eye {
+  width: min(var(--eye-w, 222px), 100%);
+}
+
+/* ---------- MeyFire nav — cult shrine voice ----------
+ * Source: `meycult/core/styles/theme.css` (.meycult-shrinav), fed by
+ * the --mey-frieze run in the fire theme. Thin bronze bar, letterpress
+ * hieroglyph friezes on both edges, bleeding flank eyes, desktop spell
+ * plates. No center plate — the enthroned eye stays labelless. */
+.mey-axial-nav--fire {
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 1px solid rgba(255, 230, 0, 0.35);
+  box-shadow:
+    inset 0 2px 24px rgba(0, 0, 0, 0.22),
+    inset 0 -1px 0 rgba(255, 247, 161, 0.18),
+    0 0 60px rgba(255, 230, 0, 0.25);
+}
+.mey-axial-nav--fire > div {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.mey-axial-nav--fire::before,
+.mey-axial-nav--fire::after {
+  content: var(--mey-frieze, "");
+  position: absolute;
+  z-index: 0;
+  left: 12px;
+  right: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-frieze);
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  color: #6b5d00;
+  text-shadow:
+    0 -1px 0 rgba(255, 247, 161, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.8);
+}
+.mey-axial-nav--fire::before {
+  top: 0;
+}
+.mey-axial-nav--fire::after {
+  bottom: 0;
+}
+.mey-axial-nav--fire > * {
+  position: relative;
+  z-index: 1;
+}
+/* Bleeding flank eyes — cult-exact widths and negative margins keep
+ * the row height (labels untouched). */
+.mey-axial-nav--fire .mey-nav-item--flank-left > span:first-child,
+.mey-axial-nav--fire .mey-nav-item--flank-right > span:first-child {
+  position: relative;
+  z-index: 1;
+  width: 2rem;
+  margin-top: -6px;
+  margin-bottom: -4px;
+}
+@media (min-width: 640px) {
+  .mey-axial-nav--fire .mey-nav-item--flank-left > span:first-child,
+  .mey-axial-nav--fire .mey-nav-item--flank-right > span:first-child {
+    width: 3rem;
+    margin-top: -18px;
+    margin-bottom: -16px;
+  }
+  /* Flank labels stay plain text like every voice — Rajdhani cream via
+   * --nav-font + foreground token. (Cult source plates them; matrix
+   * defers plates to a later pass.) */
+}
+
+/* ---------- MeySun nav — god comic-box voice ----------
+ * MeyNav's skin on cult posture: porcelain bar, 2px ink frame, hard
+ * offset shadow, MeyNav 20px pill radius, red hairline. Labels stay
+ * plain Oswald ink (god shrine exact, no plates). */
+.mey-axial-nav--sun {
+  border: 2px solid #1a0b0b;
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 #1a0b0b;
+}
+.mey-axial-nav--sun::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 6, 6, 0.4), rgba(255, 57, 57, 0.5), transparent);
+  pointer-events: none;
+}

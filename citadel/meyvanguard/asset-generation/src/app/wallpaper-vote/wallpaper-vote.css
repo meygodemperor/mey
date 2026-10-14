@@ -1,0 +1,297 @@
+/* MeyVanguard vote wallpaper — 1170 x 2532px (iPhone 13 class).
+ *
+ * A pixel-exact screen sibling of the vote poster: same stage (MeyVanguardPaper),
+ * same masthead vocabulary (`.deed-masthead` from sheet.css), same rear-seated
+ * layout — QR bottom-left, master title top-right, pose rising from the right,
+ * VOTE HERO top-left. The top is left clear for the lock-screen clock.
+ *
+ * The sheet is sized in px (it is a screen asset, not print). Screen shows a
+ * scaled copy via a transform wrapper so the PNG export's "actual size" is the
+ * true 1170x2532.
+ */
+
+.wall-stage {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+
+.wall-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.wall-figure figcaption {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-caption, #a06a7d);
+}
+
+.wall-sheet {
+  position: relative;
+  overflow: hidden;
+  width: 1170px;
+  height: 2532px;
+  background: #140309;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgba(255, 0, 102, 0.35),
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 0, 102, 0.15);
+  font-family: var(--font-body, "Exo 2", Arial, sans-serif);
+}
+
+.wall-fit {
+  width: 1170px;
+  height: 2532px;
+}
+
+@media screen {
+  .wall-fit {
+    width: calc(1170px * 0.32);
+    height: calc(2532px * 0.32);
+  }
+
+  .wall-sheet {
+    transform: scale(0.32);
+    transform-origin: top left;
+  }
+}
+
+.wall-content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ---------- stage scale (the FX were authored for small sheets) ---------- */
+.wall-sheet .march-lines {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 188px,
+    rgba(255, 0, 102, var(--march-opacity, 0.1)) 188px,
+    rgba(255, 0, 102, var(--march-opacity, 0.1)) 196px,
+    transparent 196px,
+    transparent 450px,
+    rgba(255, 138, 181, var(--march-opacity, 0.07)) 450px,
+    rgba(255, 138, 181, var(--march-opacity, 0.07)) 454px,
+    transparent 454px,
+    transparent 776px
+  );
+}
+
+/* Assembly skyline — taller and more opaque so the buildings read. */
+.wall-sheet .mey-paper > svg {
+  height: 75% !important;
+  opacity: 0.9 !important;
+}
+
+/* Horizon glow — the A4 treatment only pools above; spread it the full
+ * height of the tall sheet with stacked stops. */
+.wall-sheet .mey-paper .horizon-glow {
+  top: 0;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 70% 35% at 50% 12%, rgba(255, 0, 102, 0.26), transparent 70%),
+    radial-gradient(ellipse 55% 30% at 45% 48%, rgba(255, 138, 181, 0.14), transparent 70%),
+    radial-gradient(ellipse 75% 35% at 55% 88%, rgba(255, 0, 102, 0.2), transparent 70%);
+}
+
+/* Sky spots — drop them off the top edge so the glow isn't all above. */
+.wall-sheet .mey-paper .sky-spot--left {
+  top: 18%;
+}
+
+.wall-sheet .mey-paper .sky-spot--right {
+  top: 58%;
+}
+
+.wall-sheet .paper-embers i:nth-child(1) {
+  background-size: 1040px 1040px;
+  animation: wall-embers-a 46s linear infinite;
+}
+
+.wall-sheet .paper-embers i:nth-child(2) {
+  background-size: 1560px 1560px;
+  animation: wall-embers-b 69s linear infinite;
+}
+
+@keyframes wall-embers-a {
+  from { background-position: 0 0; }
+  to { background-position: 0 -1040px; }
+}
+
+@keyframes wall-embers-b {
+  from { background-position: 0 0; }
+  to { background-position: 0 -1560px; }
+}
+
+/* Grain is the one layer still at A4 scale — zoom it hard so the texture
+ * actually reads on a 1170px sheet (8× turbulence tile, 8× poster dots). */
+.wall-sheet .grain {
+  background-size: 1280px 1280px;
+}
+
+.wall-sheet .grain--poster {
+  background-size: 96px 96px;
+}
+
+/* ---------- QR (bottom-left) ---------- */
+.wall-qr {
+  position: absolute;
+  bottom: 90px;
+  left: 80px;
+  width: 300px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+}
+
+.wall-qr-caption {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  color: #ff8ab5;
+}
+
+/* ---------- master title (top-right, below the clock zone) ---------- */
+.wall-title {
+  position: absolute;
+  top: 999px;
+  right: 77px;
+  width: 700px;
+  z-index: 3;
+}
+
+.wall-title .deed-masthead {
+  padding-bottom: 0;
+  border: none;
+  border-image: none;
+  /* The masthead drop-shadow rasterises as a filled box at scale — drop it. */
+  filter: none;
+}
+
+.wall-title .deed-sigil {
+  width: 333px;
+  /* The shared double drop-shadow ghosts at large scale — drop it here; the
+   * stage glows behind the sigil. */
+  filter: none;
+}
+
+.wall-title .deed-wordmark {
+  font-size: 118px;
+}
+
+.wall-title .deed-masthead .deed-wake {
+  top: 8px;
+  right: 24px;
+  font-size: 26px;
+}
+
+.wall-title .deed-masthead .deed-creed {
+  top: 22px;
+  padding: 5px 22px;
+  border-width: 3px;
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 #1a0b0b;
+  font-size: 28px;
+}
+
+/* ---------- hero pose (right, bleeding off the frame) ---------- */
+.wall-pose {
+  position: absolute;
+  right: -240px;
+  bottom: 0;
+  height: 1500px;
+  z-index: 2;
+}
+
+.wall-pose img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* ---------- VOTE HERO burst (top-left, below the clock zone) ---------- */
+.wall-vote {
+  position: absolute;
+  top: 700px;
+  left: 70px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-7deg);
+  background: #ffffff;
+  border: 3px solid #1a0b0b;
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 rgba(255, 0, 102, 0.9);
+  padding: 10px 30px;
+}
+
+.wall-vote span {
+  font-family: var(--font-heading, "Unbounded", sans-serif);
+  font-weight: 800;
+  font-size: 150px;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #1a0b0b;
+  white-space: nowrap;
+}
+
+/* ---------- print (incidental for a wallpaper) ---------- */
+@page {
+  size: 1170px 2532px;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #140309 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0 !important;
+  }
+
+  .wall-no-print,
+  .bg-stage {
+    display: none !important;
+  }
+
+  .wall-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .wall-figure figcaption {
+    display: none;
+  }
+
+  .wall-sheet {
+    transform: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .wall-sheet,
+  .wall-sheet *,
+  .mey-paper,
+  .mey-paper * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

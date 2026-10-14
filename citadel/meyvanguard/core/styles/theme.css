@@ -1,0 +1,19 @@
+/* MeyVanguard theme — ADDITIONS to the @meygod/core base theme.
+ *
+ * This file only registers tokens the base theme does not already define.
+ * It never redefines a base token (accent, bg, surface, text, line, …) — those
+ * are provided per-brand at runtime via the `vanguard` brand's cssVars,
+ * scoped to the MeyInspiration wrapper. Importing this file = adding the
+ * vanguard theme, not overriding the meygod theme. */
+
+@theme {
+  --color-void: #140309;
+  --color-surface-2: #2c0a16;
+  --color-spotlight: #3d0f1f;
+  --color-line-soft: #55203a;
+  --color-blush: #ff8ab5;
+  --color-paper: #fbe9ef;
+  --color-caption: #a06a7d;
+  --color-primary: #ff0066;
+  --font-hero: "Oswald", system-ui, sans-serif;
+}

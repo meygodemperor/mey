@@ -1,0 +1,52 @@
+/* MeyVanguard pamphlet — PRESS variant.
+ *
+ * Grows the page to trim + 3mm bleed + a 9mm mark margin on every side:
+ *   artwork 303 × 216mm, page 321 × 234mm (303 + 18 × 216 + 18).
+ * The page stays white so crop/fold marks print; the artwork carries the dark
+ * ground. This file must be imported AFTER pamphlet.css so the @page wins.
+ *
+ * Output this route with Playwright (`scripts/export_pamphlet.py`) at
+ * preferCSSPageSize + printBackground, then box/crop it at press. */
+
+@page {
+  size: 321mm 234mm;
+  margin: 0;
+}
+
+.pam-doc--press .pam-sheet {
+  width: 321mm;
+  height: 234mm;
+  background: #ffffff;
+}
+
+.pam-doc--press .pam-art {
+  inset: 9mm;
+}
+
+.pam-doc--press .pam-marks {
+  display: block;
+}
+
+/* Screen proofing: dashed trim frame + visible fold guides. */
+@media screen {
+  .pam-doc--press .pam-sheet {
+    outline: 1px dashed rgba(0, 0, 0, 0.4);
+    outline-offset: -9mm;
+  }
+}
+
+@media print {
+  .pam-doc--press .pam-sheet {
+    width: 321mm;
+    height: 234mm;
+    background: #ffffff !important;
+  }
+
+  .pam-doc--press .pam-art {
+    inset: 9mm;
+  }
+
+  .pam-doc--press .pam-marks {
+    display: block;
+  }
+}

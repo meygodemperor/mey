@@ -1,0 +1,33 @@
+{
+  "name": "@meygod/pwa",
+  "version": "0.1.0",
+  "description": "The shared Mey PWA layer — a config-driven service worker (offline app shell), a React registrar, a manifest helper, and a Next.js route factory. Source-only: consumed via workspace:*, compiled in-process by the host bundler.",
+  "license": "ISC",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./register": "./src/PwaRegister.tsx",
+    "./route": "./src/route.ts",
+    "./sw": "./src/sw.ts",
+    "./manifest": "./src/manifest.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "react": "19.2.4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

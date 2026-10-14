@@ -1,0 +1,58 @@
+/* MeyCultButton styles — owned by @meycult/core, token-driven. */
+
+.meycult-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.meycult-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.meycult-button--xs { padding: 0.25rem 0.6rem; font-size: 10px; }
+.meycult-button--sm { padding: 0.4rem 0.9rem; font-size: 11px; }
+.meycult-button--md { padding: 0.6rem 1.4rem; font-size: 12px; }
+.meycult-button--lg { padding: 0.8rem 2rem; font-size: 14px; }
+
+.meycult-button--accent {
+  background: var(--color-accent);
+  color: var(--color-bg);
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+.meycult-button--accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent) 80%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.meycult-button--premium {
+  background: color-mix(in srgb, var(--color-premium-500) 20%, transparent);
+  color: var(--color-premium-400);
+  border-color: color-mix(in srgb, var(--color-premium-500) 50%, transparent);
+}
+
+.meycult-button--ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+  border-color: var(--color-line);
+}
+.meycult-button--ghost:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.meycult-button--danger {
+  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
+}

@@ -1,0 +1,87 @@
+/* MeyGOD master title — SELF-CONTAINED base styles.
+ *
+ * Owned by `MeyMasterTitle` (which side-effect imports this file), so the
+ * component renders styled in ANY app without the consumer importing any CSS.
+ * The `.caption-*`, `.sfx-pop` and `.wordmark*` rules live here — moved out of
+ * `landing.css` — because the master title (and the core Wordmark) depend on
+ * them; `landing.css` re-imports this file to stay compatible. */
+
+.mey-master-title {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+/* ---------- caption box (narration) ---------- */
+.caption-row {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.caption-box {
+  display: inline-block;
+  max-width: 100%;
+  border: 2px solid #1a0b0b;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 #1a0b0b;
+  padding: 0.4em 1em;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+@media (min-width: 640px) {
+  .caption-box {
+    letter-spacing: 0.3em;
+  }
+}
+
+/* ---------- SFX word pop ---------- */
+.sfx-pop {
+  display: inline-block;
+  transform: rotate(-6deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sfx-pop {
+    animation: sfx-pop 0.45s cubic-bezier(0.2, 1.6, 0.3, 1) both;
+  }
+
+  @keyframes sfx-pop {
+    0% { transform: scale(0) rotate(-12deg); opacity: 0; }
+    60% { transform: scale(1.25) rotate(-4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+  }
+}
+
+/* ---------- Wordmark, original canon: "Mey" (Chakra Petch, black) + "GOD"
+ * (Ruthless Wreckin, blood-red) — inline, one line. ---------- */
+.wordmark {
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.wordmark-mey {
+  font-family: var(--font-logo);
+  font-weight: 700;
+  color: #000;
+}
+
+.wordmark-god {
+  display: inline-block;
+  font-family: var(--font-hero);
+  /* layout-honest sizing: transform scale doesn't participate in layout
+     and breaks centering + tag anchoring. font-size keeps the true box. */
+  font-size: calc(var(--hero-scale) * 1em);
+  /* overlap value reads as overlap-by: positive bites GOD left under Mey. */
+  margin-left: calc(-0.1 * var(--hero-overlap));
+  letter-spacing: var(--hero-spacing);
+  color: var(--hero-color, var(--color-accent));
+  filter: var(--mark-glow);
+}

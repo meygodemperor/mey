@@ -1,0 +1,119 @@
+/* MeyCultTablet styles — owned by @meycult/core, token-driven. */
+.meycult-tablet {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 25%),
+    rgba(26, 22, 3, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border-radius: 20px;
+  padding: 2.5rem 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 0 60px color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+.meycult-tablet-frieze {
+  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
+  color: #6b5d00;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-size: 1rem;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.meycult-tablet-frieze:first-child {
+  margin-bottom: 1.5rem;
+}
+.meycult-tablet-frieze:last-child {
+  margin-top: 1.5rem;
+}
+
+/* MeyGlyphCard — mini tablet for explainer cards. Landing-card glass base
+ * with a hieroglyph frieze strip top and bottom, tinted per cult. Perf:
+ * solid layered fill, no backdrop-filter (see card.css note). */
+.meycult-glyph-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 30%),
+    rgba(26, 22, 3, 0.55);
+  border: 1px solid;
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px rgba(0, 0, 0, 0.25);
+}
+.meycult-glyph-card-frieze {
+  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-size: 0.8rem;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0.75;
+}
+.meycult-glyph-card-frieze:first-child {
+  margin-bottom: 0.75rem;
+}
+.meycult-glyph-card-frieze:last-child {
+  margin-top: 0.75rem;
+}
+
+/* MeyCultDivider — hairlines flanking a hieroglyph mark. Structural
+ * pacing between cult sections; no extra markup beyond the glyph. */
+.meycult-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+}
+.meycult-divider-rule {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(255, 230, 0, 0.35), transparent);
+}
+.meycult-divider-glyph {
+  font-family: "Noto Sans Egyptian Hieroglyphs", serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.4em;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Section tint rhythm — every other pair of sections washes toward its
+ * cult color so attention resets down the page. */
+.meycult-section[data-tint="cult"] {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    color-mix(in srgb, var(--tint) 5%, transparent),
+    transparent 70%
+  );
+}
+
+/* Sticky eye — the sigil holds on desktop while long module rows scroll
+ * past. Mobile keeps the normal stack. */
+@media (min-width: 640px) {
+  .meycult-section-eye {
+    position: sticky;
+    top: 6rem;
+    align-self: flex-start;
+  }
+}
+
+/* Tap physics — instant press bounce on every interactive tap target. */
+.meycult-press {
+  transition: transform 0.12s ease;
+}
+.meycult-press:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .meycult-press {
+    transition: none;
+  }
+  .meycult-press:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Scan the shared packages for utility classes used inside their components. */
+@source "../../../../meygod/ui/src";
+@source "../../../../meygod/core/src";
+@source "../../../../meycult/core/src";
+
+/* Base theme (tokens + brand fonts) — never overridden, only added to. */
+@import "@meygod/core/styles/theme.css";
+/* The cult theme — additive tokens only. */
+@import "@meycult/core/styles/theme.css";
+@import "@meycult/core/styles/background.css";
+@import "@meycult/core/styles/card.css";
+@import "@meycult/core/styles/button.css";
+@import "@meycult/core/styles/tablet.css";
+@import "@meycult/core/styles/countdown.css";
+/* The primitive layer's fallbacks + component base styles. */
+@import "@meygod/ui/styles/ui.css";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* ---------- brand text helpers (used by MeyWordmark / MeyLogo / token text) ---------- */
+.brand-mey {
+  font-family: var(--font-logo);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.brand-cult {
+  font-family: var(--font-cult, var(--font-heading));
+  font-size: 1.1em;
+  margin-left: -0.04em;
+  letter-spacing: -0.01em;
+  color: var(--color-accent);
+}

@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Scan the shared packages for utility classes used inside their components. */
+@source "../../../../meygod/ui/src";
+@source "../../../../meygod/core/src";
+@source "../../../../meyvanguard/core/src";
+
+/* Base theme (tokens + brand fonts) — never overridden, only added to. */
+@import "@meygod/core/styles/theme.css";
+/* The vanguard theme — additive tokens only. */
+@import "@meyvanguard/core/styles/theme.css";
+@import "@meyvanguard/core/styles/background.css";
+@import "@meyvanguard/core/styles/tablet.css";
+@import "@meyvanguard/core/styles/paper.css";
+/* Shared masthead skin — the `.deed-*` rules the printables render directly. */
+@import "@meyvanguard/core/styles/master-title.css";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}

@@ -1,0 +1,150 @@
+import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ELEMENTS } from "../src/elements";
+import {
+  GATEWAY_LAYOUT,
+  GATEWAY_NUDGE,
+  GATEWAY_POSITIONS,
+  GATEWAY_UNITS,
+  GATEWAY_GLYPH_SLOT,
+  GATEWAY_GLYPH_UNITS,
+  GATEWAY_GLYPH_POSITIONS,
+  GATEWAY_X_SPACING,
+  GATEWAY_Y_SPACING,
+  gatewayEyeWidth,
+  MeyGateway,
+} from "../src/gateway";
+
+const at = (id: (typeof ELEMENTS)[number]["id"]) => GATEWAY_LAYOUT[id];
+
+describe("GATEWAY_LAYOUT", () => {
+  it("covers exactly the twelve elements", () => {
+    expect(Object.keys(GATEWAY_LAYOUT).sort()).toEqual(ELEMENTS.map((e) => e.id).sort());
+  });
+
+  it("enthrons sun and lightning side by side on the center row", () => {
+    expect(at("sun")).toEqual({ x: 0, y: 1 });
+    expect(at("lightning")).toEqual({ x: 1, y: 1 });
+  });
+
+  it("stacks cross/sun/abyss and sky/lightning/shadow in columns", () => {
+    expect(at("cross")).toEqual({ x: 0, y: 0 });
+    expect(at("abyss")).toEqual({ x: 0, y: 2 });
+    expect(at("sky")).toEqual({ x: 1, y: 0 });
+    expect(at("shadow")).toEqual({ x: 1, y: 2 });
+  });
+
+  it("places the diagonals on the half rows", () => {
+    expect(at("fire")).toEqual({ x: -1, y: 0.5 });
+    expect(at("earth")).toEqual({ x: -1, y: 1.5 });
+    expect(at("air")).toEqual({ x: 2, y: 0.5 });
+    expect(at("water")).toEqual({ x: 2, y: 1.5 });
+  });
+
+  it("sets wheel and tree on the center axis, outer rows", () => {
+    expect(at("wheel")).toEqual({ x: 0.5, y: -1 });
+    expect(at("tree")).toEqual({ x: 0.5, y: 3 });
+  });
+
+  it("mirrors across the center axis and the center row", () => {
+    const xMir = (p: { x: number; y: number }) => ({ x: 1 - p.x, y: p.y });
+    const yMir = (p: { x: number; y: number }) => ({ x: p.x, y: 2 - p.y });
+    const xPairs: ["sun" | "cross" | "abyss" | "fire" | "earth", "lightning" | "sky" | "shadow" | "air" | "water"][] = [
+      ["sun", "lightning"], ["cross", "sky"], ["abyss", "shadow"],
+      ["fire", "air"], ["earth", "water"],
+    ];
+    for (const [a, b] of xPairs) expect(xMir(at(a))).toEqual(at(b));
+    expect(yMir(at("wheel"))).toEqual(at("tree"));
+  });
+});
+
+describe("GATEWAY_UNITS", () => {
+  it("spreads about the midpoint with the agreed factors", () => {
+    expect(GATEWAY_X_SPACING).toBe(1.5);
+    expect(GATEWAY_Y_SPACING).toBe(2.22);
+    for (const e of ELEMENTS) {
+      const p = GATEWAY_LAYOUT[e.id];
+      const nudge = GATEWAY_NUDGE[e.id] ?? {};
+      expect(GATEWAY_POSITIONS[e.id].x).toBeCloseTo(
+        0.5 + (p.x - 0.5) * 1.5 + (nudge.dx ?? 0), 9,
+      );
+      expect(GATEWAY_POSITIONS[e.id].y).toBeCloseTo(
+        1 + (p.y - 1) * 2.22 + (nudge.dy ?? 0), 9,
+      );
+    }
+  });
+  it("pins the agreed nudge values", () => {
+    expect(GATEWAY_NUDGE.wheel).toEqual({ dy: 1.5 });
+    expect(GATEWAY_NUDGE.tree).toEqual({ dy: -0.5 });
+    expect(GATEWAY_NUDGE.fire).toEqual({ dy: 0.25 });
+    expect(GATEWAY_NUDGE.air).toEqual({ dy: 0.25 });
+    expect(GATEWAY_NUDGE.earth).toEqual({ dy: -0.25 });
+    expect(GATEWAY_NUDGE.water).toEqual({ dy: -0.25 });
+    expect(GATEWAY_NUDGE.cross).toEqual({ dy: 0.5 });
+    expect(GATEWAY_NUDGE.sky).toEqual({ dy: 0.5 });
+    expect(GATEWAY_NUDGE.sun).toEqual({ dx: 0.2 });
+    expect(GATEWAY_NUDGE.lightning).toEqual({ dx: -0.2 });
+  });
+  it("is the tight union box centered on the sun/lightning midpoint", () => {    const { x, y, w, h } = GATEWAY_UNITS;
+    expect([x, y, w, h].every(Number.isFinite)).toBe(true);
+    expect(w).toBeGreaterThan(0);
+    expect(h).toBeGreaterThan(0);
+    expect(x + w / 2).toBeCloseTo(0.5, 9);
+    expect(y + h / 2).toBeCloseTo(1, 9);
+  });
+
+  it("draws sun/lightning toward the axis — closer pair, same row", () => {
+    const sun = GATEWAY_POSITIONS.sun, light = GATEWAY_POSITIONS.lightning;
+    expect(sun.y).toBeCloseTo(1, 9);
+    expect(light.y).toBeCloseTo(1, 9);
+    expect(sun.x).toBeCloseTo(-0.05, 9);
+    expect(light.x).toBeCloseTo(1.05, 9);
+    expect(light.x - sun.x).toBeCloseTo(1.1, 9);
+    expect(sun.x + light.x).toBeCloseTo(1, 9);
+  });
+  it("derives eye width from gateway width", () => {
+    const { w } = GATEWAY_UNITS;
+    for (const px of [222, 444, 888]) {
+      expect(gatewayEyeWidth(px) * w).toBeCloseTo(px, 9);
+    }
+  });
+});
+
+describe("GATEWAY_GLYPH_UNITS", () => {
+  it("seats sun/lightning closer on the center row, all else on the raw grid", () => {
+    expect(GATEWAY_GLYPH_POSITIONS.sun).toEqual({ x: 0.2, y: 1 });
+    expect(GATEWAY_GLYPH_POSITIONS.lightning).toEqual({ x: 0.8, y: 1 });
+    for (const e of ELEMENTS) {
+      if (e.id === "sun" || e.id === "lightning") continue;
+      expect(GATEWAY_GLYPH_POSITIONS[e.id]).toEqual(GATEWAY_LAYOUT[e.id]);
+    }
+  });
+  it("is the raw 5+2 row grid padded by half a slot — no spread, no nudges", () => {
+    expect(GATEWAY_GLYPH_SLOT).toBe(0.88);
+    const pad = GATEWAY_GLYPH_SLOT / 2;
+    expect(GATEWAY_GLYPH_UNITS.x).toBeCloseTo(-1 - pad, 9);
+    expect(GATEWAY_GLYPH_UNITS.w).toBeCloseTo(3 + GATEWAY_GLYPH_SLOT, 9);
+    expect(GATEWAY_GLYPH_UNITS.y).toBeCloseTo(-1 - pad, 9);
+    expect(GATEWAY_GLYPH_UNITS.h).toBeCloseTo(4 + GATEWAY_GLYPH_SLOT, 9);
+    // same midpoint as the eye box
+    expect(GATEWAY_GLYPH_UNITS.x + GATEWAY_GLYPH_UNITS.w / 2).toBeCloseTo(0.5, 9);
+    expect(GATEWAY_GLYPH_UNITS.y + GATEWAY_GLYPH_UNITS.h / 2).toBeCloseTo(1, 9);
+  });
+});
+
+describe("MeyGateway glyph", () => {
+  it("renders twelve glyphs in the raw layout seats", () => {
+    const html = renderToStaticMarkup(createElement(MeyGateway, { width: 444, glyph: true }));
+    expect(html.match(/mey-glyph/g)?.length).toBe(12);
+    for (const e of ELEMENTS) expect(html).toContain(`data-element="${e.id}"`);
+    expect(html).not.toContain("mey-eye");
+    expect(html).toContain("aspect-ratio:1 / 1");
+  });
+
+  it("keeps eyes by default", () => {
+    const html = renderToStaticMarkup(createElement(MeyGateway, { width: 444 }));
+    expect(html).toContain("mey-eye");
+    expect(html).not.toContain("mey-glyph");
+  });
+});
