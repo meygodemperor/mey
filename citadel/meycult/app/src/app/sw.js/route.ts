@@ -26,16 +26,18 @@ self.addEventListener("activate", function (event) {
 
 const prodGET = createServiceWorkerRoute({
   cacheName: "meycult",
-  version: "v5",
+  version: "v6",
   precache: [
     "/",
     "/whitepaper",
     "/countdown",
+    "/oracle",
+    "/oracle/initiate",
+    "/oracle/commence",
     "/bazaar",
     "/forge",
     "/prophecies",
     "/library",
-    "/oracle",
     "/quests",
     "/heroes",
     "/offline",

@@ -9,6 +9,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import PwaRegister from "@meygod/pwa/register";
+import { MeyAuthProvider } from "@meygod/auth";
 
 /**
  * Synchronous pre-chunk worker eviction (development only). A previously
@@ -96,7 +97,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`dark ${fontVars}`} suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        {children}
+        <MeyAuthProvider nextAfterLogin="/">
+          {children}
+        </MeyAuthProvider>
         {/* Production only: a dev-time worker would precache Turbopack HMR
             bundles and serve stale JS against fresh SSR HTML (hydration
             mismatches + stale stages). */}

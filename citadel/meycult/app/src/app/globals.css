@@ -3,6 +3,7 @@
 /* Scan the shared packages for utility classes used inside their components. */
 @source "../../../../meygod/ui/src";
 @source "../../../../meygod/core/src";
+@source "../../../../meygod/auth/src";
 @source "../../../../meycult/core/src";
 
 /* Base theme (tokens + brand fonts) — never overridden, only added to. */
@@ -16,6 +17,7 @@
 @import "@meycult/core/styles/countdown.css";
 /* The primitive layer's fallbacks + component base styles. */
 @import "@meygod/ui/styles/ui.css";
+@import "@meygod/auth/styles/auth.css";
 
 html {
   scroll-behavior: smooth;

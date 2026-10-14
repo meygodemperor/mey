@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@meycult/core": "workspace:*",
+    "@meygod/auth": "workspace:*",
     "@meygod/core": "workspace:*",
     "@meygod/pwa": "workspace:*",
     "@meygod/ui": "workspace:*",

@@ -212,13 +212,8 @@ function mulberry32(seed: number): () => number {
 function WallCanvas({ z = 0 }: MeyFxProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    console.log("[meycult-bg] WallCanvas mounted");
     const canvas = ref.current;
     if (!canvas || reducedMotion()) {
-      console.log("[meycult-bg] WallCanvas skip", {
-        hasCanvas: !!canvas,
-        reducedMotion: reducedMotion(),
-      });
       return;
     }
     const ctx = canvas.getContext("2d");
@@ -231,11 +226,6 @@ function WallCanvas({ z = 0 }: MeyFxProps) {
       // Never wipe a good painting for an empty rect — setting
       // canvas.width clears the bitmap, so skip until layout exists.
       if (!rect.width || !rect.height) {
-        console.log("[meycult-bg] bake skipped: 0-rect", {
-          w: rect.width,
-          h: rect.height,
-          painted,
-        });
         return;
       }
       const w = Math.max(1, Math.floor(rect.width * dpr));
@@ -320,7 +310,6 @@ function WallCanvas({ z = 0 }: MeyFxProps) {
         }
         ctx.drawImage(off, 0, 0);
         painted = true;
-        console.log("[meycult-bg] wall painted", { w, h });
       } catch {
         /* keep current painting (or base coat) */
       }
@@ -359,7 +348,6 @@ function WallCanvas({ z = 0 }: MeyFxProps) {
       if (!painted) bake();
     }, 1500);
     return () => {
-      console.log("[meycult-bg] WallCanvas unmounted — canvas bitmap dies with it");
       ro.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", rearm);
@@ -417,7 +405,6 @@ export default function MeyCultBackground() {
   const opacity = theme.opacity ?? 0.85;
   const animated = motionOn(theme.motion ?? "auto");
   const fx = { density, speed, opacity };
-  console.log("[meycult-bg] render", { effects, motion: theme.motion, animated });
 
   return (
     <div

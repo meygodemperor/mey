@@ -1,6 +1,6 @@
 /**
  * MeyCult unveil constants — single source of truth for the countdown.
- * Target: Fri 16 Oct 2026, 19:00 SAST (Africa/Johannesburg, UTC+2, no DST).
+ * Target: Fri 23 Oct 2026, 19:00 SAST (Africa/Johannesburg, UTC+2, no DST).
  * Overridable via NEXT_PUBLIC_UNVEIL_DATE (ISO with offset) for previews.
  *
  * Ported from the abyss obelisk vendor core; pure time math (formerly
@@ -9,7 +9,7 @@
 
 export const UNVEIL_TZ = "Africa/Johannesburg";
 
-export const UNVEIL_DEFAULT_ISO = "2026-10-16T19:00:00+02:00";
+export const UNVEIL_DEFAULT_ISO = "2026-10-23T19:00:00+02:00";
 
 /** Live window after T-0 before flipping to the ended state. */
 export const LIVE_WINDOW_MS = 3 * 3_600_000;

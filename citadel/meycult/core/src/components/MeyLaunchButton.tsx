@@ -9,11 +9,11 @@ export interface MeyLaunchButtonProps {
 
 /**
  * MeyLaunchButton — the gradient-bordered launch CTA. Ported from the abyss
- * obelisk, renamed to the `Mey` law.
+ * obelisk, renamed to the `Mey` law. Points at Early Access registration.
  */
 export default function MeyLaunchButton({
   label = "Launch",
-  href = "https://app.meycult.com",
+  href = "/oracle/initiate",
   className = "",
   small,
 }: MeyLaunchButtonProps) {

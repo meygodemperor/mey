@@ -42,7 +42,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The oracle with the most wagered on the quest holds the seat. No founder, no throne — the cult is founded by the people, led per quest.",
     ranks: "Scribal ladder — Fellahin, Scribe, Ledger-Priest, High Priest. Climbed by market performance alone: volume moved, profit tithed, relics turned.",
     primaryDetail:
-      "The Market is the temple floor. Items trade as relics, currency burns as fire. Cauldron pools split winnings pro-rata; the winning cult determines the split.",
+      "The Bazaar is the economy — trade all seven cult coins at live USDT prices, and buy and sell relics. Your coin is MeyFire, the fuel every trade burns.",
     secondaryDetail:
       "Rewards open as sealed reliquaries — ritual pack openings with public odds, where every broken seal is an offering.",
     virtue: "Justice",
@@ -59,7 +59,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "Creator of the rarest item used in the quest holds the seat. One perfect relic outranks ten rough stones.",
     ranks: "Lodge ladder — Apprentice, Fellow, Master, plus line offices. Craft streaks compound: consecutive quests earn better forge odds and heavier votes.",
     primaryDetail:
-      "The Forge makes items — cards built from templates, honest craft, quick assembly. Floors climb Quarry, Workshop, Middle Chamber, Sanctum.",
+      "Alchemy is the crafting bench — summon items from templates under real conditions (time locks, quest unlocks), then upgrade them with tarot mods.",
     secondaryDetail:
       "The Crucible makes heroes — full card editor, deep custom craft. New vessels are born here, not assembled.",
     virtue: "Temperance",
@@ -76,7 +76,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The truest prophet of the quest holds the seat. Best-called outcomes, not biggest purse.",
     ranks: "Cultivation ranks — Seeker, Human, Earth, Spirit, Celestial. Advanced by prophecy record and communion kept.",
     primaryDetail:
-      "Prophecies run as cauldron pools — stake on outcomes, early conviction weighted over late sniping. Copy the great prophets at a capped tenth.",
+      "Prophecy is the market itself — browse questions shaped like Polymarket, read the odds, and back your read. Every prophecy has a location.",
     secondaryDetail:
       "Socials run on witness and lanterns — commend one companion per quest; kindle invite chains paid on milestones, not clicks.",
     virtue: "Humility",
@@ -92,7 +92,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The greatest revealer of atlas ground that quest holds the seat. The map belongs to whoever walks it.",
     ranks: "Keeper ranks — Novice, Copyist, Illuminator, Librarian, Gate-Keeper. Advanced by copying done and identifications made.",
     primaryDetail:
-      "The Library shelves known against unknown — identification is the core rite. Borrowed with deposit, damaged with fines.",
+      "The Treasury is your inventory — a real wallet plus every tarot you collect. The MeySolar eye shows all seven balances at a glance.",
     secondaryDetail:
       "The Atlas plays regions — countries veiled to shrine, burden carried per holding, circuits sealing ground. The most influential cult per region controls trade there.",
     virtue: "Prudence",
@@ -108,7 +108,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The returned dead — one who died and came back during the quest. Death survived outranks every vote counted.",
     ranks: "Toll-passer ranks — Seeker, Baptized, Sealed, Toll-Knower, Risen. Advanced by rites survived, not years served.",
     primaryDetail:
-      "You play as the Oracle — and the Oracle is an account. Every prophecy filed as charge, reading, verification. Unverified prophecies accrue debt.",
+      "The Occult is the operator screen — your account, your cult alignment, and the lore of every faction in one place.",
     secondaryDetail:
       "Voting by stones in the jar — white yes, black no, cracked open to count. Solemn, slow, unbribable. Exile votes exist for the too-powerful.",
     virtue: "Hope",
@@ -124,7 +124,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The most scarred survivor — never fallen, most overcome. Scars are scripture.",
     ranks: "Bridge ranks — Worm, Ape, Man, Bridge. Advanced by walls broken and dawns kept. The crown is refused, then earned.",
     primaryDetail:
-      "This cult owns the quest board itself — where quests are found. Wounds are fuel: what does not kill you is currency.",
+      "The Atlas is the quest board — find quests, lock your build and cult, and wager. What does not kill you is currency.",
     secondaryDetail:
       "Transcendance sheds to ascend — burn levels and currency, keep Marks, Memory, Light. Never mourn the wipe.",
     virtue: "Valor",
@@ -140,7 +140,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The greatest giver to others that quest — most elixirs bestowed, most mantles lifted onto others.",
     ranks: "Mantle ranks — Sidekick, Ally, Heir, Mantle-holder. No hero dies childless: name, relic, and rogues' gallery inherit.",
     primaryDetail:
-      "The Hero screen — inventory as myth beats. Aspect decks, masks, witnesses with breakable bonds, vestments split from relics.",
+      "The Pyramid is the hero — set tarot on your warframe, socket mods onto your gear, and build the vessel you play.",
     secondaryDetail:
       "Games as consecrated circles — duels, dice-oracles, god-mask dances, spin-rites. Win the clean path or pay the bloody price; never a dead end.",
     virtue: "Charity",

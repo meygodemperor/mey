@@ -1,29 +1,29 @@
 import MeyCultEye from "./MeyCultEye";
 import MeyWordmark from "./MeyWordmark";
 import MeyLaunchButton from "./MeyLaunchButton";
-import MeyUnveilRibbon from "./MeyUnveilRibbon";
+import MeyCountdown from "./MeyCountdown";
 
 const STEPS = [
   {
     n: "1",
-    t: "Speak a prophecy",
-    d: "Stake any amount of any of the seven coins — and lock the cult you play with.",
+    t: "Find the prophecy",
+    d: "Browse markets shaped like Polymarket. Every quest has a location — pick your question.",
   },
   {
     n: "2",
-    t: "Walk the dungeon",
-    d: "A roguelike run through your cult's dungeon. Every oracle's run builds the room.",
+    t: "Lock three seals",
+    d: "Build, wager any coin, cult — locked in. Nothing unlocks after, nothing changes sides.",
   },
   {
     n: "3",
-    t: "Vote the split",
-    d: "When the room fills, voting commences — the winning cult decides the split.",
+    t: "The leader resolves",
+    d: "The first-come cult leader sets the resolution. The pot splits — win and level up, lose and feed it.",
   },
 ];
 
 /**
- * MeyCultHero — eye, wordmark, the fortune tagbox, the CTA, and the
- * 3-step prophecy loop. v3 canon: stake, walk, vote.
+ * MeyCultHero — eye, wordmark, the fortune tag, the unveil countdown, the
+ * CTA, and the 3-step loop. The loop is the EA canon: find, lock, resolve.
  */
 export default function MeyCultHero() {
   return (
@@ -80,14 +80,13 @@ export default function MeyCultHero() {
           Fortune from Prophecy
         </span>
       </div>
-      <p className="mt-5 max-w-md text-base font-medium text-text">
-        Stake a prophecy. Walk the dungeon. Vote the split.
-      </p>
-      <div className="mt-5">
-        <MeyLaunchButton />
+
+      <div className="mt-7">
+        <MeyCountdown />
       </div>
-      <div className="mt-4">
-        <MeyUnveilRibbon />
+
+      <div className="mt-6">
+        <MeyLaunchButton />
       </div>
       <p className="mt-5 max-w-md text-xs text-text-muted">
         AI-seeded prediction markets, reimagined as an RPG on Base L2.

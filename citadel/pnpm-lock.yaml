@@ -105,6 +105,9 @@ importers:
       '@meycult/core':
         specifier: workspace:*
         version: link:../core
+      '@meygod/auth':
+        specifier: workspace:*
+        version: link:../../meygod/auth
       '@meygod/core':
         specifier: workspace:*
         version: link:../../meygod/core
