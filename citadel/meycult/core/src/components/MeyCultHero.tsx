@@ -40,7 +40,7 @@ export default function MeyCultHero() {
           }}
         />
         <div className="relative">
-          <div className="w-[480px] max-w-[94vw]">
+          <div className="w-[400px] max-w-[90vw]">
             <MeyCultEye fluid />
           </div>
         </div>
