@@ -1,6 +1,10 @@
 import { MeyEye } from "@meygod/core";
 import { MEY_CULTS } from "../cults";
 
+/** Eye-strip order for this section (not the canon order). */
+const EYE_ORDER = ["cross", "illuminati", "masonry", "god", "way", "mandala", "void"];
+const EYES = EYE_ORDER.map((id) => MEY_CULTS.find((c) => c.id === id) ?? MEY_CULTS[0]);
+
 const BEATS = [
   {
     t: "Find the prophecy",
@@ -33,7 +37,7 @@ export default function MeyCultInterlude() {
     >
       <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 text-center">
         <div className="flex items-center justify-center gap-2 sm:gap-4">
-          {MEY_CULTS.map((cult) => (
+          {EYES.map((cult) => (
             <span key={cult.id} className="block w-8 sm:w-11" title={cult.name}>
               <MeyEye brand={cult.eye} fluid glow={false} label={cult.name} />
             </span>
