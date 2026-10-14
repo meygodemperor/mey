@@ -32,20 +32,33 @@ export const MEY_AUTH = {
 } as const;
 
 /**
- * The cookie domain to actually use. Never set on localhost — a `.meygod.com`
- * domain on `localhost` breaks cookie writes, so development falls back to
- * host-only cookies.
+ * The cookie domain to actually use.
+ *
+ * - Never set on localhost / *.local — a domain there breaks cookie writes,
+ *   so development always falls back to host-only cookies.
+ * - Otherwise an app may override with `NEXT_PUBLIC_MEY_AUTH_COOKIE_DOMAIN`
+ *   (e.g. `.meycult.com` to share subdomains, or `none` for host-only on a
+ *   single domain that isn't under `.meygod.com`).
+ * - Unset → the shared `.meygod.com` scope in production (unchanged).
  */
+function cookieDomainOverride(): string | undefined {
+  const raw = process.env.NEXT_PUBLIC_MEY_AUTH_COOKIE_DOMAIN;
+  if (raw === undefined) return undefined;
+  if (raw === "" || raw === "none") return undefined;
+  return raw;
+}
+
 export function authCookieDomain(): string | undefined {
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".local")) {
       return undefined;
     }
-    return MEY_AUTH.cookieDomain;
+    return cookieDomainOverride() ?? MEY_AUTH.cookieDomain;
   }
   // Server: only subdomain-share in production.
-  return process.env.NODE_ENV === "production" ? MEY_AUTH.cookieDomain : undefined;
+  if (process.env.NODE_ENV !== "production") return undefined;
+  return cookieDomainOverride() ?? MEY_AUTH.cookieDomain;
 }
 
 /** OAuth callback route that `signInWithOAuth` returns to. */
