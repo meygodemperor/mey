@@ -9,6 +9,7 @@ import {
 import "./globals.css";
 import PwaRegister from "@meygod/pwa/register";
 import { MeyAuthProvider } from "@meygod/auth";
+import MeyCultSession from "@/components/MeyCultSession";
 
 /**
  * Synchronous pre-chunk worker eviction (development only). A previously
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <MeyAuthProvider nextAfterLogin="/occult/boon">
           {children}
+          <MeyCultSession />
         </MeyAuthProvider>
         {/* Production only: a dev-time worker would precache Turbopack HMR
             bundles and serve stale JS against fresh SSR HTML (hydration

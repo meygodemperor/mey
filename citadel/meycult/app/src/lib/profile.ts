@@ -10,6 +10,7 @@ export interface MeycultProfile {
   bonus_coin_amount: number;
   bonus_packs: number;
   bonus_granted: boolean;
+  pwa_bonus: boolean;
 }
 
 interface SingleResult {
@@ -40,5 +41,13 @@ export async function getProfile(userId: string): Promise<MeycultProfile | null>
 /** Persist the chosen starting cult. */
 export async function setJoinedCult(userId: string, cultId: string): Promise<string | null> {
   const { error } = await profiles().update({ joined_cult: cultId }).eq("user_id", userId);
+  return error?.message ?? null;
+}
+
+/** Record that the player installed the PWA (earns an extra 222 at launch). */
+export async function grantPwaBonus(userId: string): Promise<string | null> {
+  const { error } = await profiles()
+    .update({ pwa_bonus: true, pwa_bonus_at: new Date().toISOString() })
+    .eq("user_id", userId);
   return error?.message ?? null;
 }

@@ -14,21 +14,23 @@ import {
   MeyCryptoName,
 } from "@meycult/core";
 import SiteShell from "@/components/SiteShell";
-import { getProfile, setJoinedCult, type MeycultProfile } from "@/lib/profile";
+import { getProfile, setJoinedCult } from "@/lib/profile";
 
 const ELEMENTS = MEY_CULTS.map((c) => c.element);
 
 /**
- * /occult/boon — the cult prize select. A tablet titled "Choose your cult",
- * the axial selector, then the chosen cult (name + coin), its doctrine and
- * the part of the game it runs, the starting boon, and Initiate.
+ * /occult/boon — the one-time cult prize select. Once a cult is locked in the
+ * choice is final and this page sends the player home. Signed-out visitors are
+ * sent to /occult/initiate.
  */
 export default function BoonPage() {
   const router = useRouter();
   const { user, loading } = useMeyAuth();
-  const [profile, setProfile] = useState<MeycultProfile | null>(null);
   const [resolved, setResolved] = useState(false);
   const [index, setIndex] = useState(0);
+  const [pwaBonus, setPwaBonus] = useState(false);
+  const [bonusCoin, setBonusCoin] = useState(222);
+  const [bonusPacks, setBonusPacks] = useState(2);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,11 +43,14 @@ export default function BoonPage() {
     let active = true;
     getProfile(user.id).then((p) => {
       if (!active) return;
-      setProfile(p);
+      // Already chosen — the selection is locked in; go home.
       if (p?.joined_cult) {
-        const i = MEY_CULTS.findIndex((c) => c.id === p.joined_cult);
-        if (i >= 0) setIndex(i);
+        router.replace("/");
+        return;
       }
+      setPwaBonus(Boolean(p?.pwa_bonus));
+      setBonusCoin(p?.bonus_coin_amount ?? 222);
+      setBonusPacks(p?.bonus_packs ?? 2);
       setResolved(true);
     });
     return () => {
@@ -63,15 +68,10 @@ export default function BoonPage() {
       setBusy(false);
       return;
     }
-    const p = await getProfile(user.id);
-    setBusy(false);
-    if (p) setProfile(p);
+    router.replace("/");
   }
 
-  const chosen = profile?.joined_cult
-    ? MEY_CULTS.find((c) => c.id === profile.joined_cult) ?? null
-    : null;
-  const cult = chosen ?? MEY_CULTS[index];
+  const cult = MEY_CULTS[index];
   const lore = getCultLore(cult.id);
   const depth = getCultDepth(cult.id);
 
@@ -86,7 +86,7 @@ export default function BoonPage() {
               className="text-center text-2xl uppercase tracking-[0.12em] text-white sm:text-3xl"
               style={{ fontFamily: "var(--font-heading)" }}
             >
-              {chosen ? "Your allegiance is sealed" : "Choose your cult"}
+              Choose your cult
             </h1>
 
             {/* Axial selector — the ring reserves a tall box that reads small,
@@ -132,47 +132,44 @@ export default function BoonPage() {
               className="mx-auto mt-6 max-w-xl rounded-xl border p-4 text-center"
               style={{ borderColor: `${cult.color}44`, background: "rgba(0,0,0,0.3)" }}
             >
-              <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">
-                {chosen ? "You received" : "Your starting boon"}
-              </p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">Your starting boon</p>
               <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base text-text">
                 <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
-                  {profile?.bonus_coin_amount ?? 222}
+                  {bonusCoin}
                 </span>
                 <MeyCryptoName crypto={cult.crypto} color={cult.color} />
                 <span className="text-text-muted">+</span>
                 <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
-                  {profile?.bonus_packs ?? 2}
+                  {bonusPacks}
                 </span>
                 <MeyCultName name={cult.name} color={cult.color} />
                 <span>booster packs</span>
               </p>
-              <p className="mt-2 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
+              <p className="mt-2 text-[11px] text-text-muted">
+                {pwaBonus
+                  ? "Includes +222 for installing the app."
+                  : "Install the app for +222 more of your cult's coin at launch."}
+              </p>
+              <p className="mt-1 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
             </div>
 
             {error && <p className="mt-4 text-center text-xs text-danger">{error}</p>}
 
             <div className="mt-6 flex justify-center">
-              {chosen ? (
-                <a href="/" className="meycult-button meycult-button--accent meycult-button--md">
-                  Return to the cult
-                </a>
-              ) : (
-                <MeyCultButton variant="accent" size="lg" onClick={initiate} disabled={busy}>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-heading)",
-                      fontWeight: 700,
-                      fontSize: "1.4rem",
-                      lineHeight: 1.1,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.12em",
-                    }}
-                  >
-                    {busy ? "Sealing…" : "Initiate"}
-                  </span>
-                </MeyCultButton>
-              )}
+              <MeyCultButton variant="accent" size="lg" onClick={initiate} disabled={busy}>
+                <span
+                  style={{
+                    fontFamily: "var(--font-heading)",
+                    fontWeight: 700,
+                    fontSize: "1.4rem",
+                    lineHeight: 1.1,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.12em",
+                  }}
+                >
+                  {busy ? "Sealing…" : "Initiate"}
+                </span>
+              </MeyCultButton>
             </div>
           </MeyCultTablet>
         )}
