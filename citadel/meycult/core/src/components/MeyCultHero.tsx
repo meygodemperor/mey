@@ -88,6 +88,9 @@ export default function MeyCultHero({ authed = false }: { authed?: boolean }) {
         )}
         <MeyCultDownloadApp />
       </div>
+      <p className="mt-2 max-w-md text-[11px] text-text-muted">
+        Install the app for <span className="text-accent">+222 bonus coin</span>.
+      </p>
       <p className="mt-4 max-w-md text-sm text-text">
         Register for Early Access — start with{" "}
         <span className="text-accent">222 of your cult's coin + 2 booster packs</span>.

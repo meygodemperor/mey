@@ -103,6 +103,9 @@ export default function MeyCultDownloadApp({
             >
               Add it to your device
             </h3>
+            <p className="mt-1 text-xs text-accent">
+              Install it and earn +222 of your cult's coin at launch.
+            </p>
             <ol className="mt-4 flex flex-col gap-2">
               {INSTRUCTIONS[browser].map((step, i) => (
                 <li key={step} className="flex gap-3 text-sm text-text-muted">

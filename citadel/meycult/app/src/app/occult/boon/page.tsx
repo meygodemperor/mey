@@ -135,7 +135,7 @@ export default function BoonPage() {
               <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">Your starting boon</p>
               <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base text-text">
                 <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
-                  {bonusCoin}
+                  {bonusCoin + (pwaBonus ? 222 : 0)}
                 </span>
                 <MeyCryptoName crypto={cult.crypto} color={cult.color} />
                 <span className="text-text-muted">+</span>
