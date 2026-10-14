@@ -6,10 +6,12 @@ import MeyCryptoName from "./MeyCryptoName";
 
 export interface MeyCultSectionProps {
   cult: MeyCultCanon;
-  /** Emblem on the right instead of the left. */
+  /** Eye on the right instead of the left. */
   flip?: boolean;
   /** Position in the landing order — drives the background tint rhythm. */
   index?: number;
+  /** Signed-in: hide the Initiate CTA. */
+  authed?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ export interface MeyCultSectionProps {
  * sections is how the whole game gets explained. Conventional alternating
  * two-column layout, fully static — no sticky, no scroll reveal.
  */
-export default function MeyCultSection({ cult, flip, index = 0 }: MeyCultSectionProps) {
+export default function MeyCultSection({ cult, flip, index = 0, authed = false }: MeyCultSectionProps) {
   const lore = getCultLore(cult.id);
 
   const emblem = (
@@ -63,12 +65,14 @@ export default function MeyCultSection({ cult, flip, index = 0 }: MeyCultSection
       </div>
 
       <div className={`flex flex-wrap items-center gap-3 ${flip ? "sm:justify-end" : ""}`}>
-        <a
-          href={`/occult/initiate?cult=${cult.id}`}
-          className="meycult-button meycult-button--accent meycult-button--md"
-        >
-          Initiate
-        </a>
+        {!authed && (
+          <a
+            href={`/occult/initiate?cult=${cult.id}`}
+            className="meycult-button meycult-button--accent meycult-button--md"
+          >
+            Initiate
+          </a>
+        )}
         <a
           href={`/${cult.primary.slug}`}
           className="text-xs uppercase tracking-wider text-text-muted hover:text-text"

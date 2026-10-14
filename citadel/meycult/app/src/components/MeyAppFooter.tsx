@@ -1,11 +1,24 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMeyAuth } from "@meygod/auth";
 import { MeyWordmark, MeyCultEye } from "@meycult/core";
 
 /**
  * MeyAppFooter — quiet closer. Left third: sigil over wordmark (links
- * home), centered in its column. Right: standing links + legal line.
- * No endpoint buttons — the nav already owns those.
+ * home), centered in its column. Right: standing links (+ Logout when
+ * signed in) and the legal line. No endpoint buttons — the nav owns those.
  */
 export default function MeyAppFooter() {
+  const router = useRouter();
+  const { user, signOut } = useMeyAuth();
+
+  async function logout() {
+    await signOut();
+    router.replace("/");
+    router.refresh();
+  }
+
   return (
     <footer className="relative z-10 border-t border-line/10 bg-gradient-to-b from-transparent to-black px-6 pb-36 pt-12 sm:py-12">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 sm:flex-row sm:items-start">
@@ -41,6 +54,15 @@ export default function MeyAppFooter() {
 
         <div className="flex flex-col items-center justify-end gap-6 sm:w-2/3 sm:items-end sm:self-stretch sm:text-right">
           <div className="flex items-center gap-6">
+            {user && (
+              <button
+                type="button"
+                onClick={logout}
+                className="text-xs uppercase tracking-wider text-text-muted hover:text-text"
+              >
+                Logout
+              </button>
+            )}
             <a
               href="/whitepaper"
               className="text-xs uppercase tracking-wider text-text-muted hover:text-text"

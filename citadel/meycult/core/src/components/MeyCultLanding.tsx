@@ -5,16 +5,21 @@ import MeyCultInterlude from "./MeyCultInterlude";
 import MeyCultSection from "./MeyCultSection";
 import MeyCultDivider from "./MeyCultDivider";
 
+export interface MeyCultLandingProps {
+  /** Signed-in: hide the Initiate CTAs (you're already in). */
+  authed?: boolean;
+}
+
 /**
  * MeyCultLanding — hero, manifesto, the "How it plays" break, then the
  * seven cult sections with glyph dividers pacing the descent.
  */
-export default function MeyCultLanding() {
+export default function MeyCultLanding({ authed = false }: MeyCultLandingProps) {
   const first = MEY_CULTS.slice(0, 4);
   const second = MEY_CULTS.slice(4);
   return (
     <>
-      <MeyCultHero />
+      <MeyCultHero authed={authed} />
       <section
         aria-label="What this is"
         className="relative z-10 mx-auto w-full max-w-[800px] px-6 pb-6 pt-2 text-center"
@@ -31,7 +36,7 @@ export default function MeyCultLanding() {
       {first.map((cult, i) => (
         <Fragment key={cult.id}>
           {i > 0 && <MeyCultDivider />}
-          <MeyCultSection cult={cult} flip={i % 2 === 1} index={i} />
+          <MeyCultSection cult={cult} flip={i % 2 === 1} index={i} authed={authed} />
         </Fragment>
       ))}
       <MeyCultDivider />
@@ -42,6 +47,7 @@ export default function MeyCultLanding() {
             cult={cult}
             flip={(i + first.length) % 2 === 1}
             index={i + first.length}
+            authed={authed}
           />
         </Fragment>
       ))}

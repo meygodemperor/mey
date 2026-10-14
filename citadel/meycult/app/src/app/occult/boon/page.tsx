@@ -132,7 +132,9 @@ export default function BoonPage() {
               className="mx-auto mt-6 max-w-xl rounded-xl border p-4 text-center"
               style={{ borderColor: `${cult.color}44`, background: "rgba(0,0,0,0.3)" }}
             >
-              <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">Your starting boon</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-text-muted">
+                {chosen ? "You received" : "Your starting boon"}
+              </p>
               <p className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base text-text">
                 <span className="text-accent" style={{ fontFamily: "var(--font-mono)" }}>
                   {profile?.bonus_coin_amount ?? 222}

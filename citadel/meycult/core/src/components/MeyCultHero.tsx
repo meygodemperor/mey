@@ -9,7 +9,7 @@ import MeyCountdown from "./MeyCountdown";
  * register CTA with the sign-up bonus. The how-it-plays steps live below the
  * cult selection.
  */
-export default function MeyCultHero() {
+export default function MeyCultHero({ authed = false }: { authed?: boolean }) {
   return (
     <section
       id="hero"
@@ -70,20 +70,22 @@ export default function MeyCultHero() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <a href="/occult/initiate" className="meycult-button meycult-button--accent meycult-button--lg">
-          <span
-            style={{
-              fontFamily: "var(--font-heading)",
-              fontWeight: 700,
-              fontSize: "1.4rem",
-              lineHeight: 1.1,
-              textTransform: "uppercase",
-              letterSpacing: "0.12em",
-            }}
-          >
-            Initiate
-          </span>
-        </a>
+        {!authed && (
+          <a href="/occult/initiate" className="meycult-button meycult-button--accent meycult-button--lg">
+            <span
+              style={{
+                fontFamily: "var(--font-heading)",
+                fontWeight: 700,
+                fontSize: "1.4rem",
+                lineHeight: 1.1,
+                textTransform: "uppercase",
+                letterSpacing: "0.12em",
+              }}
+            >
+              Initiate
+            </span>
+          </a>
+        )}
         <MeyCultDownloadApp />
       </div>
       <p className="mt-4 max-w-md text-sm text-text">
