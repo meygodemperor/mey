@@ -61,6 +61,21 @@ export default function MeyCultSection({ cult, flip, index = 0 }: MeyCultSection
           <p className="text-sm leading-relaxed text-text">{lore.primaryDetail}</p>
         </Block>
       </div>
+
+      <div className={`flex flex-wrap items-center gap-3 ${flip ? "sm:justify-end" : ""}`}>
+        <a
+          href={`/occult/initiate?cult=${cult.id}`}
+          className="meycult-button meycult-button--accent meycult-button--md"
+        >
+          Initiate
+        </a>
+        <a
+          href={`/${cult.primary.slug}`}
+          className="text-xs uppercase tracking-wider text-text-muted hover:text-text"
+        >
+          Go to {cult.primary.label} →
+        </a>
+      </div>
     </div>
   );
 

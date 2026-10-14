@@ -42,7 +42,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The oracle with the most wagered on the quest holds the seat. No founder, no throne — the cult is founded by the people, led per quest.",
     ranks: "Scribal ladder — Fellahin, Scribe, Ledger-Priest, High Priest. Climbed by market performance alone: volume moved, profit tithed, relics turned.",
     primaryDetail:
-      "The Bazaar is the economy — trade all seven cult coins at live USDT prices, and buy and sell relics. Your coin is MeyFire, the fuel every trade burns.",
+      "The Bazaar is the exchange — trade all seven cult coins at live prices, and buy and sell relics. Your coin is MeyFire, the fuel every trade burns.",
     secondaryDetail:
       "Rewards open as sealed reliquaries — ritual pack openings with public odds, where every broken seal is an offering.",
     virtue: "Justice",
@@ -59,7 +59,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "Creator of the rarest item used in the quest holds the seat. One perfect relic outranks ten rough stones.",
     ranks: "Lodge ladder — Apprentice, Fellow, Master, plus line offices. Craft streaks compound: consecutive quests earn better forge odds and heavier votes.",
     primaryDetail:
-      "Alchemy is the crafting bench — summon items from templates under real conditions (time locks, quest unlocks), then upgrade them with tarot.",
+      "Alchemy is the crafting bench — summon items under conditions (time locks, quest unlocks), then upgrade them with tarot.",
     secondaryDetail:
       "The Crucible makes heroes — full card editor, deep custom craft. New vessels are born here, not assembled.",
     virtue: "Temperance",
@@ -108,7 +108,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The returned dead — one who died and came back during the quest. Death survived outranks every vote counted.",
     ranks: "Toll-passer ranks — Seeker, Baptized, Sealed, Toll-Knower, Risen. Advanced by rites survived, not years served.",
     primaryDetail:
-      "The Occult is the oracle screen — your account, your cult alignment, and the lore of every faction in one place.",
+      "The Occult is the oracle screen — your account, your cult alignment, and every faction's lore in one place.",
     secondaryDetail:
       "Voting by stones in the jar — white yes, black no, cracked open to count. Solemn, slow, unbribable. Exile votes exist for the too-powerful.",
     virtue: "Hope",
@@ -140,7 +140,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The greatest giver to others that quest — most elixirs bestowed, most mantles lifted onto others.",
     ranks: "Mantle ranks — Sidekick, Ally, Heir, Mantle-holder. No hero dies childless: name, relic, and rogues' gallery inherit.",
     primaryDetail:
-      "The Pyramid is the hero — set tarot on your hero, socket tarot onto your relics, and build the vessel you play.",
+      "The Pyramid is where you build your heroes — set tarot on them and socket relics in.",
     secondaryDetail:
       "Games as consecrated circles — duels, dice-oracles, god-mask dances, spin-rites. Win the clean path or pay the bloody price; never a dead end.",
     virtue: "Charity",
