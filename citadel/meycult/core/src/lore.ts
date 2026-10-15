@@ -42,7 +42,7 @@ export const MEY_CULT_LORE: Record<string, MeyCultLore> = {
     leader: "The oracle with the most wagered on the quest holds the seat. No founder, no throne — the cult is founded by the people, led per quest.",
     ranks: "Scribal ladder — Fellahin, Scribe, Ledger-Priest, High Priest. Climbed by market performance alone: volume moved, profit tithed, relics turned.",
     primaryDetail:
-      "The Bazaar is the exchange — trade all seven cult coins at live prices, and buy and sell relics. Your coin is MeyFire, the fuel every trade burns.",
+      "The Bazaar is the exchange — trade all seven cult coins at live prices, and buy and sell relics. Your cult coin is MeyFire, the fuel every trade burns.",
     secondaryDetail:
       "Rewards open as sealed reliquaries — ritual pack openings with public odds, where every broken seal is an offering.",
     virtue: "Justice",

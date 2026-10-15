@@ -72,7 +72,7 @@ export default function WhitepaperPage() {
               winning cult decides the split. Winners are paid from a
               parimutuel base (5% fee) shaped by the vote. Everything a hero
               carries is a card, every card is an NFT, and every equipped
-              relic carries a tax. Seven cults, seven coins, one prophecy.
+              relic carries a tax. Seven cults, seven cult coins, one prophecy.
             </p>
           </Section>
 
@@ -119,7 +119,7 @@ export default function WhitepaperPage() {
             </p>
             <p>
               <strong className="text-text">The stake.</strong> Any amount of
-              any of the seven cryptos (§3). Different coins ride the same
+              any of the seven cryptos (§3). Different cult coins ride the same
               rails with their own party-effect flavor — fire consumes, water
               flows, air reveals.
             </p>
@@ -134,11 +134,11 @@ export default function WhitepaperPage() {
 
           <Section title="3. The Seven Cryptos">
             <p>
-              One coin per cult.               All seven trade freely against each other
+              One cult coin per cult.               All seven trade freely against each other
               on-chain — but each is born in its own way.{" "}
               <MeyCryptoName crypto="MeyFire" color={coinColor("MeyFire")} />{" "}
               <strong className="text-text">
-                is the only coin tied to real currency: it can only be
+                is the only cult coin tied to real currency: it can only be
                 bought, or won in quests.
               </strong>{" "}
               The other six generate through play and partner apps.
@@ -147,7 +147,7 @@ export default function WhitepaperPage() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="uppercase tracking-wider text-text-muted">
-                    <th className="pb-2 pr-4">Coin</th>
+                    <th className="pb-2 pr-4">Cult coin</th>
                     <th className="pb-2 pr-4">Cult</th>
                     <th className="pb-2 pr-4">Born</th>
                     <th className="pb-2">Flavor</th>
@@ -314,7 +314,7 @@ export default function WhitepaperPage() {
               <PhaseCard
                 phase="1"
                 title="Prophecy loop"
-                details="Seven coins, locked-cult wagering, parimutuel base settlement on Base. The table is set."
+                details="Seven cult coins, locked-cult wagering, parimutuel base settlement on Base. The table is set."
               />
               <PhaseCard
                 phase="2"
@@ -336,7 +336,7 @@ export default function WhitepaperPage() {
 
           <Section title="11. Risks">
             <ul className="list-disc space-y-1.5 pl-5 text-sm text-text-muted">
-              <li><strong className="text-text">Regulatory:</strong> paid wagering plus tradable coins is stricter territory than v2 sweeps. Counsel gates mainnet.</li>
+              <li><strong className="text-text">Regulatory:</strong> paid wagering plus tradable cult coins is stricter territory than v2 sweeps. Counsel gates mainnet.</li>
               <li><strong className="text-text">Custodial:</strong> the treasury holds escrow during early access.</li>
               <li><strong className="text-text">Contracts:</strong> unaudited until the mainnet rite.</li>
               <li><strong className="text-text">Design OPENs:</strong> thresholds, vote mechanics, split formulas, tax tiers — all tuned in playtest, all subject to change.</li>

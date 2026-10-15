@@ -56,8 +56,8 @@ export const MEY_CULT_DEPTH: Record<string, MeyCultDepth> = {
       {
         title: "The Bazaar — this control",
         lines: [
-          "The temple floor. Trade all seven cult coins at live USDT prices, and buy and sell relics. Cards are items; coins are currency.",
-          "Full crypto trading between coins; our coins only for now, the wider exchange and merch shop later.",
+          "The temple floor. Trade all seven cult coins at live USDT prices, and buy and sell relics. Cards are items; cult coins are currency.",
+          "Full crypto trading between cult coins; our cult coins only for now, the wider exchange and merch shop later.",
           "Verbs of the floor: list, snipe, flip, corner, seed, resolve, witness.",
           "Regioned trading arrives with the Atlas — the most influential cult in a region controls trade there.",
         ],

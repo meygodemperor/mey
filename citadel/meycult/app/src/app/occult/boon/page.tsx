@@ -148,7 +148,7 @@ export default function BoonPage() {
               <p className="mt-2 text-[11px] text-text-muted">
                 {pwaBonus
                   ? "Includes +222 for installing the app."
-                  : "Install the app for +222 more of your cult's coin at launch."}
+                  : "Install the app for +222 more cult coins at launch."}
               </p>
               <p className="mt-1 text-[11px] text-text-muted">Granted when the veil lifts on 23 Oct 2026.</p>
             </div>
