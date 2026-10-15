@@ -46,7 +46,7 @@ export default function MeyCultHero({ authed = false }: { authed?: boolean }) {
         </div>
       </div>
 
-      <div className="relative mt-2 text-[6.5rem] leading-none tracking-wider sm:-mt-2 sm:text-[8rem]">
+      <div className="relative mt-2 text-[clamp(3rem,20vw,6.5rem)] leading-none tracking-wider sm:-mt-2 sm:text-[8rem]">
         <MeyWordmark />
       </div>
 
