@@ -19,7 +19,7 @@ const root = join(here, "..");
 /** Map package name -> relative dir for every workspace package.json. */
 function indexWorkspace() {
   const map = new Map();
-  const tops = ["meygod", "meyvanguard", "meycult", "inspiration"];
+  const tops = workspaceTops();
   for (const top of tops) {
     const base = join(root, top);
     let entries = [];
@@ -40,6 +40,23 @@ function indexWorkspace() {
     }
   }
   return map;
+}
+
+/**
+ * Top-level workspace dirs, derived from the root `pnpm-workspace.yaml`
+ * globs (so a new top like `meymatrix/*` is picked up automatically).
+ * Falls back to a static list if the yaml can't be read/parsed.
+ */
+function workspaceTops() {
+  try {
+    const yml = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
+    const tops = new Set();
+    for (const m of yml.matchAll(/"([^"*/]+)\/\*"/g)) tops.add(m[1]);
+    if (tops.size) return [...tops];
+  } catch {
+    /* fall through */
+  }
+  return ["meygod", "meyvanguard", "meycult", "inspiration", "meymatrix", "meystream"];
 }
 
 const index = indexWorkspace();
