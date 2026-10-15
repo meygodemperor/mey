@@ -34,31 +34,34 @@ export const MEY_AUTH = {
 /**
  * The cookie domain to actually use.
  *
- * - Never set on localhost / *.local — a domain there breaks cookie writes,
- *   so development always falls back to host-only cookies.
- * - Otherwise an app may override with `NEXT_PUBLIC_MEY_AUTH_COOKIE_DOMAIN`
- *   (e.g. `.meycult.com` to share subdomains, or `none` for host-only on a
- *   single domain that isn't under `.meygod.com`).
+ * - `NEXT_PUBLIC_MEY_AUTH_COOKIE_DOMAIN=none` (or `""`) forces **host-only**
+ *   cookies — for a single domain like `meycult.com` that isn't under
+ *   `.meygod.com`. This must short-circuit BEFORE the `.meygod.com` fallback,
+ *   otherwise the browser rejects the wrong-domain cookie and sessions (and
+ *   the PKCE code-verifier) silently vanish.
+ * - A real value (e.g. `.meycult.com`) shares cookies across subdomains.
  * - Unset → the shared `.meygod.com` scope in production (unchanged).
+ * - Never set on localhost / *.local — a domain there breaks cookie writes,
+ *   so development always uses host-only cookies.
  */
-function cookieDomainOverride(): string | undefined {
-  const raw = process.env.NEXT_PUBLIC_MEY_AUTH_COOKIE_DOMAIN;
-  if (raw === undefined) return undefined;
-  if (raw === "" || raw === "none") return undefined;
-  return raw;
-}
-
 export function authCookieDomain(): string | undefined {
+  const raw = process.env.NEXT_PUBLIC_MEY_AUTH_COOKIE_DOMAIN;
+
+  // Explicit host-only — wins everywhere.
+  if (raw === "" || raw === "none") return undefined;
+
+  const resolved = raw ?? MEY_AUTH.cookieDomain;
+
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".local")) {
       return undefined;
     }
-    return cookieDomainOverride() ?? MEY_AUTH.cookieDomain;
+    return resolved;
   }
   // Server: only subdomain-share in production.
   if (process.env.NODE_ENV !== "production") return undefined;
-  return cookieDomainOverride() ?? MEY_AUTH.cookieDomain;
+  return resolved;
 }
 
 /** OAuth callback route that `signInWithOAuth` returns to. App-overridable
