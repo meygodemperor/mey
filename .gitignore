@@ -76,6 +76,7 @@ node_modules/
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 
 # binaries / design backups / derived exports
 *.pem
