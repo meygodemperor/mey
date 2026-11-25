@@ -1,0 +1,13 @@
+# Vercel deploy ignore — used instead of .gitignore during `vercel deploy`
+/node_modules
+/.next/
+/out/
+/build
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.env*
+
+# local-only prototype + design sources (never served, keep deploys lean)
+inspiration
+assets

@@ -1,0 +1,106 @@
+{
+  "NG Kerk Bellville-Wes": {
+    "venue": "NG Kerk Bellville-Wes",
+    "lat": -33.8963,
+    "lon": 18.622529,
+    "walk_km": 0.55,
+    "walk_min": 7,
+    "route": "Nederduitse Gereformeerde Kerk - Bellville-Wes Kerksaal, 10, 8th Avenue, Boston, Cape Town Ward 2, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "NG Kerk Bellville-Vallei": {
+    "venue": "NG Kerk Bellville-Vallei",
+    "lat": -33.889009,
+    "lon": 18.639177,
+    "walk_km": 2.08,
+    "walk_min": 28,
+    "route": "Postma Street, Oakdale, Cape Town Ward 3, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "NG Kerk Kenridge (Geskenkemark)": {
+    "venue": "NG Kerk Kenridge (Geskenkemark)",
+    "lat": -33.861632,
+    "lon": 18.632002,
+    "walk_km": 5.03,
+    "walk_min": 67,
+    "route": "Maestricht Street, De Bron, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Kreuzkirche Bellville": {
+    "venue": "Kreuzkirche Bellville",
+    "lat": -33.897325,
+    "lon": 18.633736,
+    "walk_km": 1.09,
+    "walk_min": 15,
+    "route": "Middel Street, Cape Town Ward 2, Bellville, City of Cape Town, Western Cape, 7750, South Africa"
+  },
+  "Bellville Methodist Church": {
+    "venue": "Bellville Methodist Church",
+    "lat": -33.898361,
+    "lon": 18.624287,
+    "walk_km": 0.35,
+    "walk_min": 5,
+    "route": "Krige Street, Boston, Cape Town Ward 2, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Bellville Baptist Church": {
+    "venue": "Bellville Baptist Church",
+    "lat": -33.898462,
+    "lon": 18.617351,
+    "walk_km": 0.99,
+    "walk_min": 13,
+    "route": "5th Avenue, Boston, Cape Town Ward 2, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Our Lady of Fatima Catholic Church Bellville": {
+    "venue": "Our Lady of Fatima Catholic Church Bellville",
+    "lat": -33.900385,
+    "lon": 18.624971,
+    "walk_km": 0.32,
+    "walk_min": 4,
+    "route": "Our Lady of Fatima Catholic Church, Welgemeend Street, Boston, Cape Town Ward 2, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Durbanville Presbyterian Church": {
+    "venue": "Durbanville Presbyterian Church",
+    "lat": -33.833421,
+    "lon": 18.649653,
+    "walk_km": 8.12,
+    "walk_min": 109,
+    "route": "Louw Street, Aurora, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  "Durbanville Primary Hall (Community Family Church)": {
+    "venue": "Durbanville Primary Hall (Community Family Church)",
+    "lat": -33.836812,
+    "lon": 18.647783,
+    "walk_km": 7.76,
+    "walk_min": 104,
+    "route": "Weyers Avenue, Durbanville Hills, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  "Palm Grove Centre (Tygerberg Gesinskerk)": {
+    "venue": "Palm Grove Centre (Tygerberg Gesinskerk)",
+    "lat": -33.831777,
+    "lon": 18.646162,
+    "walk_km": 8.37,
+    "walk_min": 112,
+    "route": "Main Road, Aurora, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  "Pampoenkraal (One Life Durbanville)": {
+    "venue": "Pampoenkraal (One Life Durbanville)",
+    "lat": -33.831766,
+    "lon": 18.641676,
+    "walk_km": 8.36,
+    "walk_min": 112,
+    "route": "Durbanville High School, Langenhoven Street, Aurora, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7551, South Africa"
+  },
+  "Protea Valley Church": {
+    "venue": "Protea Valley Church",
+    "lat": -33.858564,
+    "lon": 18.611216,
+    "walk_km": 6.48,
+    "walk_min": 86,
+    "route": "Protea Valley Church, 47, Van Riebeeckshof Road, Van Riebeeckshof, Cape Town Ward 70, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Parow Catholic Church": {
+    "venue": "Parow Catholic Church",
+    "lat": -33.911435,
+    "lon": 18.547234,
+    "walk_km": 7.9,
+    "walk_min": 106,
+    "route": "St Joseph's Catholic Church, 30, Anderson Street, Goodwood Ext. 1, Goodwood, Parow, City of Cape Town, Western Cape, 7460, South Africa"
+  }
+}

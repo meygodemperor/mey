@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeyCrucifix — Stream Monitor</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #program { position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #000; }
+  #hud { position: fixed; left: 16px; top: 14px; display: flex; gap: 10px;
+    align-items: center; color: #eee; font-size: 14px; user-select: none;
+    background: rgba(0,0,0,.45); padding: 6px 12px; border-radius: 8px; }
+  #hud .brand { font-weight: 700; letter-spacing: .08em; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #666; }
+  .dot.on { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+  .dot + span { margin-left: -6px; font-size: 12px; color: #bbb; }
+  #clock { color: #bbb; font-variant-numeric: tabular-nums; }
+  #stats { color: #777; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .offline { position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; flex-direction: column; gap: 8px;
+    color: #999; background: #000; text-align: center; }
+  .offline.hidden { display: none; }
+  .offline .big { font-size: 22px; letter-spacing: .06em; }
+  .offline .sub { font-size: 14px; color: #666; }
+  #soundHint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    color: #fff; background: rgba(0,0,0,.6); padding: 8px 16px;
+    border-radius: 8px; font-size: 14px; }
+  #soundHint.hidden { display: none; }
+</style>
+</head>
+<body>
+  <video id="program" autoplay playsinline></video>
+  <div id="programOffline" class="offline">
+    <div class="big">PROGRAM OFFLINE</div>
+    <div class="sub">waiting for the VPS composer …</div>
+  </div>
+
+  <div id="hud">
+    <span class="brand">MeyCrucifix</span>
+    <span id="dotProgram" class="dot"></span><span>program</span>
+    <span id="clock"></span>
+    <span id="stats"></span>
+  </div>
+  <div id="soundHint" class="hidden">click anywhere for sound</div>
+
+  <script src="vendor/hls.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    // Same-origin HLS through the nginx proxy — no CORS involved.
+    var URL = "hls/program/index.m3u8";
+    var RETRY_MS = 5000;
+    var WATCHDOG_MS = 4000;
+    var STALL_LIMIT = 3; // reconnect after ~12s with no frame advance
+
+    var video = document.getElementById("program");
+    var overlay = document.getElementById("programOffline");
+    var dot = document.getElementById("dotProgram");
+    var hls = null;
+    var live = false, lastT = -1, lastFrames = -1, stalls = 0, reconnects = 0;
+
+    function showOff() { overlay.classList.remove("hidden"); dot.classList.remove("on"); live = false; }
+    function showOn() {
+      overlay.classList.add("hidden"); dot.classList.add("on");
+      live = true; lastT = video.currentTime; lastFrames = decodedFrames(); stalls = 0;
+    }
+    function decodedFrames() {
+      try {
+        if (video.getVideoPlaybackQuality) return video.getVideoPlaybackQuality().totalVideoFrames;
+      } catch (e) {}
+      return -1;
+    }
+    function cleanup() {
+      if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+      video.removeAttribute("src");
+      try { video.load(); } catch (e) {}
+    }
+    function schedule() { reconnects += 1; showOff(); setTimeout(connect, RETRY_MS); }
+
+    function connect() {
+      cleanup();
+      if (window.Hls && Hls.isSupported()) {
+        hls = new Hls({ liveSyncDurationCount: 2, maxLiveSyncPlaybackRate: 1.5 });
+        hls.on(Hls.Events.ERROR, function (_, data) {
+          if (data.fatal) schedule();
+        });
+        hls.loadSource(URL);
+        hls.attachMedia(video);
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = URL; // native HLS fallback
+      } else {
+        schedule();
+        return;
+      }
+      var p = video.play();
+      if (p && p.catch) {
+        p.catch(function () { // autoplay-with-sound blocked: fall back muted
+          video.muted = true;
+          document.getElementById("soundHint").classList.remove("hidden");
+          video.play().catch(function () {});
+        });
+      }
+    }
+
+    function reconnect() { reconnects += 1; showOff(); connect(); }
+
+    video.addEventListener("playing", showOn);
+    video.addEventListener("error", schedule);
+
+    // Stall watchdog: re-attach when neither clock nor decoded frames advance
+    // (an audio-driven clock alone must not mask a frozen picture).
+    setInterval(function () {
+      var frames = decodedFrames();
+      document.getElementById("stats").textContent =
+        "P:" + video.currentTime.toFixed(0) + "/" + video.readyState + "/" + frames + "/" + reconnects;
+      if (live && !video.paused && video.readyState >= 1) {
+        if (video.currentTime < 1 && frames <= 1) {
+          stalls = 0; lastT = video.currentTime; lastFrames = frames; // starting up
+        } else {
+          var clockStuck = (video.currentTime === lastT);
+          var framesStuck = (frames > 0 && lastFrames > 0 && frames === lastFrames);
+          if (clockStuck || framesStuck) {
+            stalls += 1;
+            if (stalls >= STALL_LIMIT) { stalls = 0; reconnect(); }
+          } else {
+            stalls = 0; lastT = video.currentTime; lastFrames = frames;
+          }
+        }
+      }
+      // Telemetry beacon (404, logged by nginx): P=clock.frames.ready.reconnects
+      try {
+        new Image().src = "st.gif?P=" + video.currentTime.toFixed(0) + "." +
+          frames + "." + video.readyState + "." + reconnects + "&t=" + Date.now();
+      } catch (e) {}
+    }, WATCHDOG_MS);
+
+    document.addEventListener("click", function () {
+      video.muted = false;
+      video.play().catch(function () {});
+      document.getElementById("soundHint").classList.add("hidden");
+    });
+
+    setInterval(function () {
+      var d = new Date();
+      document.getElementById("clock").textContent =
+        ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    }, 5000);
+
+    connect();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "@meymatrix/supabase",
+  "version": "0.1.0",
+  "description": "@meymatrix/supabase \u2014 the Mey ecosystem's only Supabase pipe. Browser/server client factories, cookie handling and session refresh against the one shared project. No app logic.",
+  "license": "ISC",
+  "sideEffects": false,
+  "exports": {
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts",
+    "./realtime": "./src/realtime.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.0"
+  },
+  "peerDependencies": {
+    "next": ">=15.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "next": "16.2.10",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,6 +1,64 @@
-# Archive / scratch — not part of the citadel workspace.
-# Holds large binaries and an un-scrubbed .env (leaked secrets); never commit.
-/abyss/
+# Abyss — historical archive. Selectively tracked (Tier A): source, docs,
+# design files, snapshots. Never commit: caches, installers, media dumps,
+# secrets (.env*), or large derived binaries.
+/abyss/*
+!/abyss/citadel/
+!/abyss/blender/
+!/abyss/freecad/
+!/abyss/gimp/
+!/abyss/icetrays/
+!/abyss/meetups/
+!/abyss/meycult-api/
+!/abyss/meycult-landing/
+!/abyss/meyfoundry/
+!/abyss/meygod/
+!/abyss/meygod-altar/
+!/abyss/meygod-inspiration/
+!/abyss/meygod-revelations/
+!/abyss/meygod-snapshot/
+!/abyss/meyvanguard/
+!/abyss/npm-packages/
+!/abyss/obelisk/
+!/abyss/pots/
+!/abyss/projects/
+!/abyss/snap-*/
+!/abyss/socials/
+!/abyss/svgs/
+!/abyss/_serial-pass/
+
+# Abyss: secrets — never commit, even inside un-ignored trees
+/abyss/.env*
+/abyss/**/.env
+/abyss/**/.env.local
+
+# Abyss: caches, deps, build output (inside un-ignored trees)
+/abyss/**/__pycache__/
+/abyss/**/*.pyc
+/abyss/**/node_modules/
+/abyss/**/.next/
+/abyss/**/.vercel/
+/abyss/**/.venv/
+/abyss/**/.godot/
+/abyss/**/.uidcache/
+/abyss/**/dist/
+/abyss/**/out/
+
+# Abyss: derived binaries / backups / media dumps
+/abyss/**/*.blend1
+/abyss/**/*.FCBak
+/abyss/*.blend
+/abyss/*.blend1
+/abyss/*.stl
+/abyss/*.pdf
+/abyss/*.png
+/abyss/*.jpeg
+/abyss/*.HEIC
+/abyss/*.heic
+/abyss/*.wasm
+/abyss/**/*.HEIC
+/abyss/**/*.heic
+/abyss/tiktok/
+/abyss/opencode/
 
 # env files
 .env
@@ -12,3 +70,28 @@ node_modules/
 .turbo/
 .deploy/
 .vercel/
+.pnpm-store/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# binaries / design backups / derived exports
+*.pem
+*.key
+id_rsa*
+*.blend1
+*.stl
+*.HEIC
+*.heic
+*.wasm
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo
+next-env.d.ts
+out/
+dist/
+build/

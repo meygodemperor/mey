@@ -1,0 +1,18 @@
+[
+  "src/tests/test_formatter.py::test_fallback_end_date",
+  "src/tests/test_formatter.py::test_parse_binary_market",
+  "src/tests/test_formatter.py::test_parse_reversed_outcomes",
+  "src/tests/test_formatter.py::test_skip_multi_outcome",
+  "src/tests/test_formatter.py::test_skip_unparseable",
+  "src/tests/test_health.py::test_health",
+  "src/tests/test_hero_detector.py::test_match_corporation",
+  "src/tests/test_hero_detector.py::test_match_crypto",
+  "src/tests/test_hero_detector.py::test_match_nation_pattern",
+  "src/tests/test_hero_detector.py::test_match_person_pattern",
+  "src/tests/test_hero_detector.py::test_no_false_positives",
+  "src/tests/test_hero_detector.py::test_type_defaults_exist",
+  "src/tests/test_settlement.py::test_basic_parimutuel",
+  "src/tests/test_settlement.py::test_no_losers_refund",
+  "src/tests/test_settlement.py::test_no_winners_refund",
+  "src/tests/test_settlement.py::test_split_among_winners"
+]

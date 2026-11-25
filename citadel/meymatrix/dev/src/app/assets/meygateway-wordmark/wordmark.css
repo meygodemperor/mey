@@ -1,0 +1,29 @@
+/* MeyGateway wordmark asset — page chrome only. Sheets, tiling, marks and
+ * guides come from @meymatrix/ui/print (print.css, bundled with the deck).
+ * This file keeps the lockup rule plus the marker-mode title overrides. */
+
+.gw-lockup {
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Print: sheets (and only sheets) hit paper. The toolbar stays on screen and
+ * the deck lays one exact A4 sheet per page — the same print contract as
+ * sheet.css, stated here so this page never depends on it implicitly. */
+@media print {
+  .asset-no-print {
+    display: none !important;
+  }
+}
+
+/* Marker mode: black keylines for cutting/tracing (mirrors sheet.css).
+ * Specificity beats the deck's generic art reset so faces stay white. */
+.mey-print-sheet[data-mey-bw="true"] .mey-print-art .mey-wordmark__face {
+  color: #ffffff !important;
+}
+.mey-print-sheet[data-mey-bw="true"] .mey-print-art .mey-wordmark__mark {
+  -webkit-text-stroke-color: #111111 !important;
+}
+.mey-print-sheet[data-mey-bw="true"] .mey-print-art .mey-wordmark__mark [aria-hidden="true"] {
+  color: #111111 !important;
+}

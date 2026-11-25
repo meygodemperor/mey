@@ -1,0 +1,101 @@
+"use client";
+
+import { type CSSProperties } from "react";
+import { cn } from "../cn";
+import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
+import { resolveMeyComponent } from "../brand/registry";
+import { useMeyElementTheme } from "../brand/MeyMode";
+import "./mey-console.css";
+
+export type MeyConsoleSeverity = "info" | "warn" | "error";
+
+export interface MeyConsoleRow {
+  id: string;
+  severity: MeyConsoleSeverity;
+  message: string;
+  /** Where it came from — layer id, line, template name. */
+  source?: string;
+  /** Fires on click (jump-to-source lands with the DSL). */
+  onOpen?: () => void;
+}
+
+export interface MeyConsoleProps {
+  /** Element brand — voices the strip. Falls back to MeyProvider. */
+  element?: string;
+  rows: MeyConsoleRow[];
+  /** Counters shown in the strip header. */
+  counts?: Partial<Record<MeyConsoleSeverity, number>>;
+  label?: string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export interface MeyConsoleImplProps extends MeyConsoleProps {
+  element: string;
+}
+
+/**
+ * MeyConsole — the validation output strip.
+ *
+ * Severity-tinted rows with an optional source chip. Empty state reads as
+ * "clean" rather than blank. Clicking a row fires `onOpen` (reserved for
+ * jump-to-source).
+ */
+export function MeyConsole(props: MeyConsoleProps) {
+  const element = resolveMeyElement(props.element, useMeyElement(), "MeyConsole");
+  const Impl = resolveMeyComponent<MeyConsoleImplProps>(element, "MeyConsole", MeyConsoleImpl);
+  return <Impl {...props} element={element} />;
+}
+
+export function MeyConsoleImpl({
+  element,
+  rows,
+  counts,
+  label = "Console",
+  className,
+  style,
+}: MeyConsoleImplProps) {
+  const theme = useMeyElementTheme(element);
+  return (
+    <div
+      data-mey-console
+      data-element={element}
+      role="log"
+      aria-label={label}
+      className={cn("mey-console", className)}
+      style={{ ...theme.vars, ...style }}
+    >
+      <div className="mey-console__strip">
+        <span className="mey-console__title">{label}</span>
+        <span className="mey-console__counts" aria-hidden="true">
+          {(["error", "warn", "info"] as const).map((sev) => (
+            <span key={sev} className={`mey-console__count mey-console__count--${sev}`}>
+              {counts?.[sev] ?? 0} {sev}
+            </span>
+          ))}
+        </span>
+      </div>
+      <div className="mey-console__rows">
+        {rows.length === 0 ? (
+          <p className="mey-console__empty">No messages.</p>
+        ) : (
+          rows.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              className={cn("mey-console__row", `mey-console__row--${row.severity}`)}
+              onClick={row.onOpen}
+              disabled={!row.onOpen}
+            >
+              <span className="mey-console__badge" aria-hidden="true">
+                {row.severity === "error" ? "✕" : row.severity === "warn" ? "!" : "i"}
+              </span>
+              <span className="mey-console__message">{row.message}</span>
+              {row.source && <span className="mey-console__source">{row.source}</span>}
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

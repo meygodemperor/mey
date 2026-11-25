@@ -1,0 +1,21 @@
+{
+  "$schema": "./canon.schema.json",
+  "canonSize": 666,
+  "sacredTwelve": "placeholder — run node scripts/sync-canon.mjs from the religion org root",
+  "glyphs": [
+    { "key": "om", "glyph": "ॐ", "romanization": "Om" },
+    { "key": "bodhi", "glyph": "ब", "romanization": "bodhi" },
+    { "key": "hero", "glyph": "व", "romanization": "vira" }
+  ],
+  "sigil": {
+    "triangleD": "m 426.49541,20.513477 z",
+    "eyeD": "m 443.77817,127.45559 z",
+    "pupilD": "m 443.83289,135.23244 z"
+  },
+  "colors": {
+    "bg": "#0d0303",
+    "accent": "#ff0606",
+    "accent2": "#ff3939",
+    "text": "#ffe2e2"
+  }
+}

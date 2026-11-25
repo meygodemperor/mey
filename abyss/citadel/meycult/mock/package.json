@@ -1,0 +1,29 @@
+{
+  "name": "@meycult/mock",
+  "version": "0.1.0",
+  "description": "Frontend-only mock game data for MeyCult — the seven cult coins, prices, the oracle's wallet/ledger/inventory, and a localStorage-backed store. No backend; swap for the real data layer later.",
+  "license": "ISC",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meycult/core": "workspace:*",
+    "@meygod/core": "workspace:*",
+    "@meymatrix/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

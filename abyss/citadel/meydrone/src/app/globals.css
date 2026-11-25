@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+
+/* Scan the matrix UI package for utility classes used in its components. */
+@source "../../../meymatrix/ui/src";
+
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #faf8f6;
+  --foreground: #1a0b0b;
+  --card: #ffffff;
+  --card-foreground: #1a0b0b;
+  --popover: #ffffff;
+  --popover-foreground: #1a0b0b;
+  --primary: #ff0606;
+  --primary-foreground: #ffffff;
+  --secondary: #f3edea;
+  --secondary-foreground: #1a0b0b;
+  --muted: #f3edea;
+  --muted-foreground: #6f5a58;
+  --accent: #f3edea;
+  --accent-foreground: #1a0b0b;
+  --destructive: #b00000;
+  --border: #e8d5d0;
+  --input: #e8d5d0;
+  --ring: #ff0606;
+}
+
+/* Drone defines no extras: radius, role colors and fonts all resolve from the
+ * kit contract and the runtime shell scope. */
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+  [data-mode="light"] {
+    color-scheme: light;
+  }
+  [data-mode="dark"] {
+    color-scheme: dark;
+  }
+}

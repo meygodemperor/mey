@@ -1,0 +1,21 @@
+/* MeyCountdown styles — owned by @meycult/core. */
+.ui-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.ui-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.meycountdown-bob {
+  animation: meycountdown-bob 4s ease-in-out infinite;
+}
+@keyframes meycountdown-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meycountdown-bob { animation: none; }
+}

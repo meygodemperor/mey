@@ -17,6 +17,7 @@ const root = join(here, "..");
 const APPS = [
   "inspiration/meyvanguard",
   "inspiration/millgrey",
+  "klipperkiller",
   "meygod/ascension",
   "meycult/app",
   "meycult/meyspellbook",

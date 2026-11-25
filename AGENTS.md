@@ -97,45 +97,82 @@ lives. It is the build root — there is no other. Shape:
 ```
 citadel/
   package.json            # workspace root ("mey") — dev/build/typecheck/deploy scripts
-  pnpm-workspace.yaml     # packages: meygod/*, meyvanguard/*, meycult/*, inspiration/*
+  pnpm-workspace.yaml     # packages: meymatrix/*, meydrone, meygateway, meypower, meyavatar
   tsconfig.base.json      # shared STRICT tsconfig — every package extends it
   scripts/deploy.sh       # per-project Vercel deploy (see Deploy)
   scripts/projects.tsv    # deploy registry: key <TAB> app-path <TAB> vercel-project-id
-  meygod/
-    core/                 # @meygod/core — THE core library (see below)
-    ascension/            # @meygod/ascension — the MeyGod app
-  <brand>/
-    core/                 # @mey<brand>/core — the brand layer, built ON @meygod/core
-  inspiration/
-    <brand>/              # @mey<brand>/inspiration — deployable Next.js landing apps
+  supabase/               # shared migrations, `<owner>_` table prefixes (see Supabase)
+  meymatrix/
+    ui/                   # @meymatrix/ui — the element kit
+    supabase/             # @meymatrix/supabase — the only Supabase pipe
+    auth/                 # @meymatrix/auth — the shared account
+    font/ dev/            # type, component explorer tooling
+  <app>/                  # deployable apps: meyavatar, meygateway, meypower, meydrone
 ```
 
-There are **three tiers**:
+There are **two layers**:
 
-1. **`@meygod/ui`** — the brand-agnostic primitive layer. It owns the pure,
-   *emblem-free* building blocks: `MeyButton`, `MeyCard`, `MeyTag`, the `MeyField`
-   family, overlays (`MeyModal` / `MeyDrawer` / `MeyMenu`), feedback
-   (`MeySkeleton` / `MeyError` / `MeyEmpty` / `MeyLoading`), `MeyIcon`,
-   `MeyAnchor`, and the component **explorer**. Primitives accept a `brand`
-   scope key and `cssVars`, but resolve **no** registry — they never import core.
-2. **`@meygod/core`** — the design system + enterprise layer. It owns the tokens,
-   the MeyEye sigil system, the brand (emblem) registry, the customize engine,
-   and the `Mey*` **proxy** components that resolve a brand's look/implementation
-   and render the `@meygod/ui` primitives. Nothing in core imports a brand
-   package or an app.
-3. **Brand layer + apps** — a `<brand>/core` package (`@meyvanguard/core`,
-   `@meycult/core`, …) depends on `@meygod/core`, registers that brand's emblem
-   and overrides, and exports a `BRAND_CONFIG`. Apps (`inspiration/<brand>`)
-   depend on `@meygod/ui` + `@meygod/core` + their brand core and render the
-   `Mey*` components.
+1. **`@meymatrix/*`** — the shared kit. `@meymatrix/ui` owns the element
+   system, its components and the explorer; `@meymatrix/supabase` is the only
+   Supabase pipe; `@meymatrix/auth` owns the shared account; `@meymatrix/pwa`
+   owns the offline-first kit (installability, sync outbox, push). Kit packages
+   never import apps.
+2. **Apps** — `meyavatar`, `meygateway`, `meypower`, `meydrone` depend on
+   the kit via `workspace:*` and render it. App-specific logic lives in the
+   app, never in the kit.
 
 Dependency direction is one-way and never reversed:
-`@meygod/ui` ← `@meygod/core` ← `<brand>/core` ← `inspiration/<brand>`.
+kit (`@meymatrix/*`) ← apps. Apps never import each other.
 
-Current contents: `@meygod/ui`, `@meygod/core`, `@meygod/pwa`, `@meygod/auth`,
-`@meyvanguard/core`, `@meycult/core` + `@meycult/meyspellchain` (landing + CLI
-toolchain), `@meycult/meyspellbook` (viewer), and the apps `@meygod/ascension`,
-`@meyvanguard/inspiration`, `@meycult/inspiration`.
+Current contents: `@meymatrix/ui`, `@meymatrix/font`, `@meymatrix/pwa`, `@meymatrix/supabase`,
+`@meymatrix/auth`, `@meymatrix/dev`, and the apps `@meyavatar/app`,
+`@meygateway/site`, `@meypower/site`, `@meydrone/app`. The MeyGod/MeyVanguard
+generation (`@meygod/*`, `@meyvanguard/*`) was removed from the citadel.
+
+## Supabase — one project, prefixed tables
+
+- All apps share one Supabase project as a monolith. Secrets live in
+  gitignored `.env.local` files (root vault plus per-app copies — Next only
+  loads env from the app dir). `.env.example` is the committed template.
+  Never commit real keys; never expose server-only keys to the client.
+- Table names are prefixed by owner: app-private tables use `<app>_`
+  (`meyavatar_tickets`); ecosystem-shared tables use `mey_`
+  (`mey_profiles`). No unprefixed tables. Migrations live in
+  `citadel/supabase/migrations/`.
+- `@meymatrix/supabase` is the only Supabase pipe (browser/server client
+  factories, cookie handling, session refresh). `@meymatrix/auth` owns the
+  shared account (signUp/signIn/signOut, getUser/requireUser). App-specific
+  logic — profiles, app tables, RLS needs — lives in the app, never in the
+  kit packages.
+
+## PWA - offline-first, always on
+
+- Every Mey app is installable and works offline. IndexedDB is the source of
+  truth the UI reads; Supabase is the backend it converges with, never the
+  other way round.
+- `@meymatrix/pwa` owns the kit: installability (`config`, `react`), the sync
+  engine (`sync`: mirrors, op outbox, flush triggers) and push
+  (`push/client`, `push/server`). App-specific logic - store declarations,
+  push/pull mapping, tables, RLS - lives in the app, never in the kit.
+- New and existing apps wire it by: `workspace:*` dep plus
+  `transpilePackages`, icons via `pwa/scripts/gen-icons.mjs`, app-owned
+  `public/sw.js` (copy MeyAvatar's - workers cannot resolve workspace
+  packages, so the worker stays self-contained), `app/manifest.ts` from
+  `MeyPwaConfig`, a public `/offline` fallback page, and
+  `registerMeyServiceWorker()` plus `useMeyPwa()` in the root layout.
+  MeyAvatar is the reference.
+- Worker rules: registration is production-only, never in dev. Never cache
+  `/auth/*`, push routes or POSTs. Never precache personal rows - mirrors
+  hold the signed-in user's rows only.
+- Push rules: `push/server` (Node-only, `web-push`) is imported by Route
+  Handlers and Server Actions only; `push/client` by client components only.
+  Subscriptions live in shared `mey_push_subscriptions`; VAPID keys are
+  ecosystem-shared env (`NEXT_PUBLIC_MEY_PUSH_VAPID_PUBLIC`,
+  `MEY_PUSH_VAPID_PRIVATE`).
+
+> **Deprecated generation.** The MeyGod/MeyVanguard sections below describe
+> code removed from the citadel (see git history). Do not import `@meygod/*`
+> or `@meyvanguard/*` — they no longer exist. Current kit: `@meymatrix/*`.
 
 ## @meygod/ui — the primitive layer
 
@@ -249,16 +286,38 @@ Rules:
 - `MeyCustomizeConfig.defaults` pins an app's canonical theme; `VANGUARD_CONFIG`
   is the reference example.
 
-## Verification — typecheck, test, docs
+## Verification — agent's discretion, feedback-first
 
+- Typecheck is the agent's call, not a ritual. Skip it for trivial changes
+  (copy, class names, CSS values, label text, prop-value swaps, static
+  markup) where it cannot fail; run it scoped for API/type changes,
+  refactors, new components and routes.
+- Anything expected to run past ~60s goes to a background shell — never
+  block the conversation waiting. Report the result when it lands.
+  Typecheck always runs in background, no exceptions: fire it, keep working,
+  report on landing.
+- Cheap checks first: `node scripts/check-routes.mjs` takes a second —
+  run it before paying for `tsc`.
+- Deploy-bound work skips local typecheck: the Vercel build type-checks, so
+  the deploy is the gate. After a deploy, confirm the build was clean and
+  report it as the verification receipt. Deploy only when the user says so —
+  never on the agent's own decision.
 - Verify **only the parts you changed** — run typecheck/tests scoped to the
   packages you touched: `pnpm --filter <pkg> typecheck`,
   `pnpm --filter <pkg> test`.
+- Run verification **once at the end**, after all edits are done — never after
+  each step. Batch every typecheck/test/docs command into a single final pass.
+- Only verify substantial changes (new components, API/type changes, refactors,
+  new routes). Skip typecheck/test for micro-edits (copy, class names, single
+  CSS values, label text, single prop-value swaps) — batch them into the next
+  substantial change's pass. A one-word change never justifies its own
+  verification run.
 - **Never run full-workspace verification** (`pnpm -r typecheck`, `pnpm -r test`,
   `pnpm -r build`, …). It wastes time on packages your change cannot affect.
 - `pnpm docs:check` is cheap and static (docs catalog + internal route links) —
   run it when you added or renamed routes/links.
 - **Never** run `pnpm build` as a verification step.
+- **Never use Playwright** — not for screenshots, visual checks, browser tests, or UI verification.
 - Never use `pkill` — it freezes the machine.
 - **Never touch the user's dev servers** — do not start, stop, restart, or kill
   them, and do not `kill` their PIDs even when you started a sibling process on
@@ -286,6 +345,21 @@ Each Mey project deploys **individually**, never the whole citadel at once.
   `57596df72efc9acc.vercel-dns-017.com` (Vercel's current anycast target;
   `cname.vercel-dns.com` is the legacy fallback), `proxied: false`.
 
+## Agent workspace — `/mey/abyss/opencode`
+
+`/mey/abyss/opencode` is the permanent stand-in for `/tmp/opencode`. Use it
+for all agent scratch work that must survive reboots and `/tmp` cleanups:
+generator scripts, intermediate renders, verification dumps, and anything
+worth reusing across sessions.
+
+- Write reusable scripts under `/mey/abyss/opencode/` — never under `/tmp`
+  (treat `/tmp` as volatile scratch only).
+- Generated artifacts that belong to a project (e.g. finished PDFs, SVGs)
+  still live with that project (e.g. `/mey/abyss/`); only working files go
+  in `/mey/abyss/opencode/`.
+- Never commit `/mey/abyss/opencode/` contents to any project repo without
+  being asked — it is a working drawer, not a deliverable.
+
 ## Code conventions
 
 - TypeScript strict mode everywhere (`tsconfig.base.json`).
@@ -301,3 +375,9 @@ Each Mey project deploys **individually**, never the whole citadel at once.
 - Respect the one-way dependency direction: `@meygod/ui` ← `@meygod/core` ← brand
   core ← app. `@meygod/ui` never imports `@meygod/core`.
 - Numeric magic defaults use angel numbers (see above); real/external values never do.
+- MeyAvatar is sun-voiced: pass `element="sun"` explicitly on every chrome
+  `Mey*` component (cards, buttons, dialogs, tabs) — never the seat/page
+  element. `resolveMeyElement` lets an explicit prop silently re-voice the
+  component, which is how off-theme components recur. Per-eye voicing is only
+  for data that names the eye (e.g. mark chips); `color` only for semantic
+  accents (add `water`, remove `cross`, complete `air`).

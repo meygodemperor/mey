@@ -1,0 +1,40 @@
+/* @meymatrix/ui — feedback primitive styles.
+ *
+ * Transplanted from `@meygod/ui` `styles/ui.css`: the `.mey-skeleton`
+ * shimmer (only rule the feedback primitives rely on there). `.mey-error`
+ * and `.mey-empty` carry no rules in that file — they are styled entirely
+ * by utility classes on their roots. Token names are remapped to the matrix
+ * theme (`--color-line` → `--border`, `--color-text` → `--foreground`).
+ */
+
+.mey-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--border, #333) 36%);
+}
+
+.mey-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-accent) 18%, transparent),
+    transparent
+  );
+  animation: mey-skeleton-sweep var(--mey-duration-slow, 420ms) var(--mey-ease-standard, cubic-bezier(0.2, 0, 0, 1)) infinite;
+}
+
+@keyframes mey-skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-skeleton::after {
+    animation: none;
+  }
+}

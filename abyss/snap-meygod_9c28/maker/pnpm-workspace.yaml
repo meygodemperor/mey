@@ -1,0 +1,9 @@
+packages:
+  - "."
+  - core
+
+allowBuilds:
+  esbuild: true
+
+onlyBuiltDependencies:
+  - esbuild

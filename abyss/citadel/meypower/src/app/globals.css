@@ -1,0 +1,664 @@
+@import "tailwindcss";
+@import "@meymatrix/ui/theme";
+
+/* Scan the shared package for utility classes used inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+/* The document canvas. The lightning theme scopes the real token set on the
+ * MeyShell wrapper; these literals only paint <body> before/outside it. */
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+
+  /* Role fonts — the theme's extras re-declare these on the shell, and the
+   * next/font host vars are what they resolve to. */
+  --font-heading: var(--font-load-bricolage, "Bricolage Grotesque", system-ui, sans-serif);
+  --font-body: var(--font-load-figtree, "Figtree"), system-ui, sans-serif;
+  --font-logo: var(--font-load-bricolage, "Bricolage Grotesque", system-ui, sans-serif);
+  --font-hero: var(--font-load-bricolage, "Bricolage Grotesque", system-ui, sans-serif);
+  --font-mono: var(--font-load-mono, "IBM Plex Mono"), ui-monospace, monospace;
+}
+
+@theme inline {
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+}
+
+/* MeyPower inks. The app paints on near-black ink and bone paper with a dark
+ * olive for small type on the accent; utilities (`bg-ink`, `text-paper`,
+ * `text-olive`, …) reference these. */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-paper: #f6f3ea;
+  --color-olive: #3b3320;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: #f6f3ea;
+    color: #0a0a0a;
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    background: #f9c440;
+    color: #0a0a0a;
+  }
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  @media print {
+    .mey-nav,
+    .mpp-footer,
+    .mey-stage {
+      display: none !important;
+    }
+    body {
+      background: #fff;
+      color: #000;
+    }
+    .mpp-section,
+    .legal-prose {
+      max-width: none;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .mpp-consent__line {
+      border-bottom-color: #000;
+    }
+  }
+}
+
+/* ------------------------- shared app utilities ------------------------- *
+ * The only custom classes in the app. A utility earns its place here by
+ * being used in 3+ places, owning descendant overrides, or being referenced
+ * by the print rules above. Everything else is Tailwind inline in JSX. */
+
+@utility mpp-section {
+  position: relative;
+  z-index: 10;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 4.5rem 1.5rem;
+}
+
+@utility mpp-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+@utility mpp-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@utility mpp-title-lg {
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@utility mpp-subtitle {
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+@utility mpp-lede {
+  max-width: 44rem;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--color-muted-foreground);
+}
+
+@utility mpp-section-note {
+  margin-top: 1.4rem;
+  max-width: 46rem;
+  border-left: 4px solid var(--color-primary);
+  padding-left: 0.8rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--color-muted-foreground);
+}
+
+@utility mpp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  & .mey-label {
+    color: var(--color-muted-foreground);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  & .mey-input,
+  & .mey-select__control,
+  & textarea {
+    width: 100%;
+    height: auto;
+    min-height: 2.6rem;
+    border: 2px solid var(--color-border);
+    border-radius: 0.6rem;
+    background: var(--color-card);
+    padding: 0.55rem 0.7rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--color-foreground);
+    outline: none;
+  }
+
+  & .mey-select__control {
+    padding-right: 2rem;
+    cursor: pointer;
+  }
+
+  & textarea {
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  & .mey-input::placeholder,
+  & textarea::placeholder {
+    color: color-mix(in srgb, var(--color-muted-foreground) 85%, transparent);
+  }
+
+  & .mey-input:focus,
+  & .mey-select__control:focus,
+  & textarea:focus {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 1px;
+    border-color: var(--color-border);
+    box-shadow: none;
+  }
+}
+
+@utility mpp-fact {
+  display: grid;
+  gap: 0.1rem;
+  border-top: 1.5px dashed color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  padding-top: 0.65rem;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  & dt {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+
+  & dd {
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+}
+
+@utility mpp-consent__grid {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@utility mpp-door-kids {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-color: var(--color-foreground);
+  background: var(--color-primary);
+  color: #0a0a0a;
+
+  & h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  & .mpp-eyebrow {
+    color: var(--color-olive);
+  }
+}
+
+@utility mpp-door-adults {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-color: var(--color-primary);
+  background: var(--color-foreground);
+  color: var(--color-background);
+
+  & h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  & .mpp-eyebrow,
+  & .mpp-door__text,
+  & .mpp-door__list li {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  & .mpp-eyebrow {
+    color: rgb(255 255 255 / 0.58);
+  }
+
+  & .mpp-door__list li::before {
+    color: var(--color-primary);
+  }
+
+  & .mey-button--lightning.mey-button--outline {
+    border-color: var(--color-background);
+    color: var(--color-background);
+  }
+
+  & .mey-button--lightning.mey-button--outline:hover {
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@utility mpp-door__text {
+  max-width: 34rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+@utility mpp-door__list {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+
+  & li {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  & li::before {
+    content: "→";
+    font-family: var(--font-mono);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+}
+
+@utility mpp-door__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+@utility mpp-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@utility mpp-offer-kids {
+  border-color: var(--color-foreground);
+}
+
+@utility mpp-offer-adults {
+  background: var(--color-foreground);
+  color: var(--color-background);
+  border-color: var(--color-primary);
+
+  & .mpp-eyebrow,
+  & p,
+  & .mpp-offer__meta,
+  & .mpp-offer__includes li {
+    color: rgb(255 255 255 / 0.68);
+  }
+
+  & .mpp-offer__includes li::before {
+    color: var(--color-primary);
+  }
+
+  & .mpp-offer__columns {
+    border-color: rgb(255 255 255 / 0.2);
+  }
+
+  & .mpp-offer__price small {
+    color: rgb(255 255 255 / 0.5);
+  }
+
+  & .mey-button--lightning.mey-button--outline {
+    border-color: var(--color-background);
+    color: var(--color-background);
+  }
+
+  & .mey-button--lightning.mey-button--outline:hover {
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+@utility mpp-offer__includes {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+
+  & li {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+  }
+
+  & li::before {
+    content: "✓";
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--color-foreground);
+  }
+}
+
+@utility mpp-hero-call {
+  display: grid;
+  gap: 1.5rem;
+  background: var(--color-primary);
+  color: #0a0a0a;
+
+  & .mpp-eyebrow {
+    color: var(--color-olive);
+  }
+}
+
+@utility mpp-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  & li::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    border: 1px solid #0a0a0a;
+  }
+}
+
+@utility mpp-villain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  & h3 {
+    margin-top: 0.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  & p {
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+  }
+}
+
+@utility mpp-note-card {
+  display: flex;
+  flex-direction: column;
+
+  & h3 {
+    margin-top: 0.8rem;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  & p {
+    margin-top: 0.45rem;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+  }
+}
+
+@utility mpp-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+
+  & blockquote {
+    font-family: var(--font-heading);
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+}
+
+@utility mpp-footer {
+  position: relative;
+  z-index: 10;
+  background: #0a0a0a;
+  color: #f6f3ea;
+
+  & a {
+    color: rgb(255 255 255 / 0.72);
+  }
+
+  & a:hover {
+    color: var(--color-primary);
+  }
+
+  & a:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  & .mey-button--lightning.mey-button--default {
+    border-color: #0a0a0a;
+    box-shadow: 3px 3px 0 #f6f3ea;
+  }
+
+  & .mey-button--lightning.mey-button--default:hover {
+    box-shadow: 4px 4px 0 #f6f3ea;
+  }
+}
+
+@utility legal-prose {
+  max-width: 46rem;
+
+  & h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: 1.28rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  & p,
+  & li {
+    color: var(--color-muted-foreground);
+    font-size: 0.92rem;
+    line-height: 1.75;
+  }
+
+  & p + p {
+    margin-top: 0.8rem;
+  }
+
+  & ul {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+    padding-left: 1.15rem;
+    list-style: disc;
+  }
+
+  & a {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+@utility mpp-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+
+  & input {
+    margin-top: 0.15rem;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-primary);
+    flex: none;
+  }
+}
+
+@utility mpp-faq__button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-foreground);
+    outline-offset: -4px;
+  }
+}
+
+@utility mpp-consent {
+  display: grid;
+  gap: 1.2rem;
+
+  & h2 {
+    margin-top: 1.2rem;
+  }
+}
+
+@utility mpp-consent__field {
+  display: grid;
+  gap: 0.35rem;
+
+  & span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+}
+
+@utility mpp-consent__block {
+  min-height: 5rem;
+  border: 1.5px solid var(--color-foreground);
+  border-radius: 0.4rem;
+}
+
+@utility mpp-consent__checks {
+  display: grid;
+  gap: 0.45rem;
+  border: 1.5px dashed color-mix(in srgb, var(--color-foreground) 30%, transparent);
+  border-radius: 0.5rem;
+  padding: 0.9rem;
+
+  & p {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+}
+
+@utility mpp-consent__note {
+  margin-top: 1rem;
+  border-top: 1.5px solid var(--color-foreground);
+  padding-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+@utility mpp-consent__line {
+  height: 1.7rem;
+  border-bottom: 1.5px solid var(--color-foreground);
+}

@@ -1,0 +1,15 @@
+[Unit]
+Description=MeyCrucifix proto webcam feed (laptop cam -> Pi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=PI=192.168.2.114
+Environment=FRAMERATE=15
+ExecStart=/mey/citadel/meycrucifix/proto/webcam.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

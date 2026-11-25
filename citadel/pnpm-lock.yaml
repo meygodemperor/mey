@@ -100,11 +100,48 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  klipperkiller:
+    dependencies:
+      '@meymatrix/ui':
+        specifier: workspace:*
+        version: link:../meymatrix/ui
+      next:
+        specifier: 16.2.10
+        version: 16.2.10(react-dom@19.2.4)(react@19.2.4)
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      react-dom:
+        specifier: 19.2.4
+        version: 19.2.4(react@19.2.4)
+    devDependencies:
+      '@tailwindcss/postcss':
+        specifier: ^4
+        version: 4.3.3
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
+      tailwindcss:
+        specifier: ^4
+        version: 4.3.3
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   meycult/app:
     dependencies:
       '@meycult/core':
         specifier: workspace:*
         version: link:../core
+      '@meycult/mock':
+        specifier: workspace:*
+        version: link:../mock
       '@meygod/auth':
         specifier: workspace:*
         version: link:../../meygod/auth
@@ -170,6 +207,35 @@ importers:
       react-dom:
         specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  meycult/dev:
+    dependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.117.0
+        version: 2.117.0
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  meycult/mock:
+    dependencies:
+      '@meycult/core':
+        specifier: workspace:*
+        version: link:../core
+      '@meygod/core':
+        specifier: workspace:*
+        version: link:../../meygod/core
+      '@meymatrix/ui':
+        specifier: workspace:*
+        version: link:../../meymatrix/ui
+    devDependencies:
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -333,6 +399,9 @@ importers:
 
   meymatrix/dev:
     dependencies:
+      '@meycult/dev':
+        specifier: workspace:*
+        version: link:../../meycult/dev
       '@meymatrix/font':
         specifier: workspace:*
         version: link:../font
@@ -363,6 +432,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      html-to-image:
+        specifier: ^1.11.13
+        version: 1.11.13
       lucide-react:
         specifier: ^1.25.0
         version: 1.47.0(react@19.2.4)
@@ -417,7 +489,17 @@ importers:
         version: 5.3.0
 
   meymatrix/ui:
+    dependencies:
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      qrcode:
+        specifier: ^1.5.4
+        version: 1.5.4
     devDependencies:
+      '@types/qrcode':
+        specifier: ^1.5.5
+        version: 1.5.6
       '@types/react':
         specifier: ^19
         version: 19.3.0

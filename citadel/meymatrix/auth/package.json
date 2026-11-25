@@ -1,0 +1,29 @@
+{
+  "name": "@meymatrix/auth",
+  "version": "0.1.0",
+  "description": "@meymatrix/auth — the Mey ecosystem's shared account. Email signup/login/logout plus server session helpers against the one shared Supabase project. No profiles, no app tables, no app logic.",
+  "license": "ISC",
+  "sideEffects": false,
+  "exports": {
+    "./client": "./src/client.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meymatrix/supabase": "workspace:*"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "@types/node": "^20",
+    "next": "16.2.10",
+    "typescript": "^5"
+  },
+  "peerDependencies": {
+    "next": ">=15.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

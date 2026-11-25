@@ -1,0 +1,173 @@
+/**
+ * The Medium-style journal editor — borderless title, eye picker, BlockNote
+ * body. Shared by new (`entry` undefined) and edit. Saves markdown, then
+ * lands on the entry.
+ */
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCreateBlockNote } from "@meymatrix/editor";
+import { MeyBlockNoteView } from "@meymatrix/editor";
+import { MeyCalendarPicker, MeyFABSection, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
+import { GATEWAY_TAGS } from "@/lib/gateway-tags";
+import {
+  createMeyJournalEntry,
+  formatJournalDay,
+  updateMeyJournalEntry,
+  type MeyJournalRow,
+} from "@/lib/enlighten";
+import { meyToday } from "@/lib/transcend";
+
+const JOURNAL_EYES = Object.keys(GATEWAY_TAGS) as MeyGatewayElement[];
+
+export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
+  const router = useRouter();
+  const editor = useCreateBlockNote();
+  const [title, setTitle] = useState(entry?.title ?? "");
+  const [eye, setEye] = useState<MeyGatewayElement>(entry?.eye ?? "sun");
+  const [day, setDay] = useState(entry?.day ?? meyToday());
+  const [ready, setReady] = useState(!entry?.content);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [dateOpen, setDateOpen] = useState(false);
+  const dateRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!dateOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (dateRef.current && !dateRef.current.contains(e.target as HTMLDivElement)) setDateOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDateOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [dateOpen]);
+
+  useEffect(() => {
+    if (!entry?.content) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const blocks = await editor.tryParseMarkdownToBlocks(entry.content);
+        if (!cancelled) {
+          editor.replaceBlocks(editor.document, blocks);
+          setReady(true);
+        }
+      } catch {
+        if (!cancelled) setReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [editor, entry?.content]);
+
+  async function save() {
+    if (busy) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const content = await editor.blocksToMarkdownLossy(editor.document);
+      if (!title.trim() && !content.trim()) {
+        setError("Write something first — a title or a line.");
+        return;
+      }
+      if (entry) {
+        await updateMeyJournalEntry(entry.id, { title, eye, day, content });
+        router.push(`/enlighten/${entry.id}`);
+      } else {
+        const row = await createMeyJournalEntry({ title, eye, day, content });
+        router.push(`/enlighten/${row.id}`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-4">
+      <div className="grid justify-items-center gap-4 pt-2 text-center">
+        <MeyShrineEyePicker
+          element="sun"
+          eyes={JOURNAL_EYES}
+          value={eye}
+          onChange={setEye}
+          labels={GATEWAY_TAGS}
+          label="Entry eye"
+        />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Title"
+          aria-label="Entry title"
+          className="w-full bg-transparent text-center font-heading text-3xl font-bold outline-none placeholder:text-av-ink/30"
+        />
+        <div ref={dateRef} className="relative w-fit">
+          <button
+            type="button"
+            onClick={() => setDateOpen((v) => !v)}
+            aria-haspopup="dialog"
+            aria-expanded={dateOpen}
+            aria-label="Entry date"
+            className="av-kicker-tight w-fit cursor-pointer"
+          >
+            {formatJournalDay(day)}
+          </button>
+          {dateOpen && (
+            <div
+              className="absolute left-1/2 top-[calc(100%+0.4rem)] z-30 -translate-x-1/2"
+              role="dialog"
+              aria-label="Entry date"
+            >
+              <MeyCalendarPicker
+                element="sun"
+                value={day}
+                onChange={(iso) => {
+                  setDay(iso);
+                  setDateOpen(false);
+                }}
+                label="Entry date"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+      {ready ? (
+        <MeyBlockNoteView editor={editor} theme="light" />
+      ) : (
+        <p className="av-body">Opening…</p>
+      )}
+      {error && (
+        <p className="m-0 text-sm font-bold" role="alert">
+          {error}
+        </p>
+      )}
+      <MeyFABSection
+        element="sun"
+        items={[
+          {
+            id: "save",
+            label: busy ? "Saving…" : entry ? "Save entry" : "Write entry",
+            icon: "check",
+            color: "air",
+            onClick: () => void save(),
+            disabled: busy || !ready,
+          },
+          {
+            id: "cancel",
+            label: "Back",
+            icon: "arrowLeft",
+            color: "cross",
+            onClick: () => router.push(entry ? `/enlighten/${entry.id}` : "/enlighten"),
+          },
+        ]}
+      />
+    </div>
+  );
+}

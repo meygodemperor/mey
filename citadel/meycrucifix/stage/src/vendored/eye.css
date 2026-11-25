@@ -1,0 +1,15 @@
+.mey-eye {
+  width: 100%;
+  line-height: 0;
+}
+
+.mey-eye svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--color-accent) 22%, transparent));
+}
+
+/* Living eyes are driven by the kit-exact gaze loop (rAF + wander bus), not
+ * CSS: see use-living-eye. The chat avatar stays static. */

@@ -1,0 +1,129 @@
+"use client";
+
+import { useMemo, type CSSProperties } from "react";
+import { cn } from "../cn";
+import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
+import { resolveMeyComponent } from "../brand/registry";
+import { useMeyElementTheme } from "../brand/MeyMode";
+import "./mey-source-view.css";
+
+export interface MeySourceViewProps {
+  /** Element brand — voices the surface. Falls back to MeyProvider. */
+  element?: string;
+  /** The source text. */
+  value?: string;
+  /** Line-count gutter starts at 1. */
+  startLine?: number;
+  /** Language key for the token palette: "yaml" | "json" | "text". Default "yaml". */
+  language?: "yaml" | "json" | "text";
+  /** Monospace font size in px. Default 12.5. */
+  fontSize?: number;
+  label?: string;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export interface MeySourceViewImplProps extends MeySourceViewProps {
+  element: string;
+}
+
+/**
+ * MeySourceView — the code surface.
+ *
+ * Line-numbered, token-coloured, read-only v1 (the editing surface lands
+ * when a DSL needs it). The gutter and the text scroll together in one
+ * horizontal band so lines never drift.
+ */
+export function MeySourceView(props: MeySourceViewProps) {
+  const element = resolveMeyElement(props.element, useMeyElement(), "MeySourceView");
+  const Impl = resolveMeyComponent<MeySourceViewImplProps>(element, "MeySourceView", MeySourceViewImpl);
+  return <Impl {...props} element={element} />;
+}
+
+interface Token {
+  text: string;
+  cls: string;
+}
+
+const KEY_TOKEN = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
+const VALUE_TOKEN = /\b(true|false|null|~)\b|\b\d+(?:\.\d+)?\b/g;
+
+function tokenize(line: string, language: MeySourceViewProps["language"]): Token[] {
+  if (language === "text") return [{ text: line, cls: "tok-plain" }];
+  const tokens: Token[] = [];
+  // Split on keys first (`key:` at line start, yaml-style), then colour the rest.
+  const keyMatch = /^\s*(?:-\s*)?([^:#\s][^:]*?):/.exec(line);
+  let rest = line;
+  let prefix = "";
+  if (keyMatch) {
+    prefix = line.slice(0, line.indexOf(keyMatch[1]) + keyMatch[1].length + 1);
+    rest = line.slice(prefix.length);
+    tokens.push({ text: prefix, cls: "tok-key" });
+  }
+  let last = 0;
+  for (const m of rest.matchAll(KEY_TOKEN)) {
+    if (m.index > last) tokens.push({ text: rest.slice(last, m.index), cls: "tok-plain" });
+    tokens.push({ text: m[0], cls: "tok-string" });
+    last = m.index + m[0].length;
+  }
+  const tail = rest.slice(last);
+  let tailLast = 0;
+  for (const m of tail.matchAll(VALUE_TOKEN)) {
+    if (m.index > tailLast) tokens.push({ text: tail.slice(tailLast, m.index), cls: "tok-plain" });
+    tokens.push({ text: m[0], cls: "tok-literal" });
+    tailLast = m.index + m[0].length;
+  }
+  if (tailLast < tail.length) tokens.push({ text: tail.slice(tailLast), cls: "tok-plain" });
+  return tokens;
+}
+
+export function MeySourceViewImpl({
+  element,
+  value = "",
+  startLine = 1,
+  language = "yaml",
+  fontSize = 12.5,
+  label = "Source",
+  className,
+  style,
+}: MeySourceViewImplProps) {
+  const theme = useMeyElementTheme(element);
+  const lines = useMemo(() => value.split("\n"), [value]);
+  return (
+    <div
+      data-mey-source-view
+      data-element={element}
+      data-language={language}
+      role="region"
+      aria-label={label}
+      className={cn("mey-source-view", className)}
+      style={{ ...theme.vars, "--source-font-size": `${fontSize}px`, ...style }}
+      tabIndex={0}
+    >
+      <div className="mey-source-view__gutter" aria-hidden="true">
+        {lines.map((_, i) => (
+          <div key={i} className="mey-source-view__lineno">
+            {startLine + i}
+          </div>
+        ))}
+      </div>
+      <pre className="mey-source-view__code">
+        <code>
+          {lines.map((line, i) => (
+            <div key={i} className="mey-source-view__line">
+              {line.length === 0 ? (
+                <span className="tok-plain">&nbsp;</span>
+              ) : (
+                tokenize(line, language).map((t, j) => (
+                  <span key={j} className={t.cls}>
+                    {t.text}
+                  </span>
+                ))
+              )}
+            </div>
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+}

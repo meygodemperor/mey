@@ -1,0 +1,5 @@
+/* Theme lives in @meycult/core — single source for web + app. */
+@import "@meycult/core/styles/theme.css";
+
+/* Tailwind v4: scan core source so core classes (brand-cult, landing-card…) are generated. */
+@source "../../../core/src";

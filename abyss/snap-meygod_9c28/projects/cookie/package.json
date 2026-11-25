@@ -1,0 +1,35 @@
+{
+  "name": "@meygod/cookie-labels",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MeyGOD COOKIE label site — front/back preview importing @meygod/core (FestivalHero/Panel pattern). Main output; GIMP is scaffold only.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5195",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 5196",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@fontsource/chakra-petch": "^5.2.6",
+    "@fontsource/rajdhani": "^5.2.6",
+    "@fontsource/space-grotesk": "^5.2.6",
+    "@fontsource/space-mono": "^5.2.6",
+    "@meygod/core": "workspace:*",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.9",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.6.0",
+    "tailwindcss": "^4.1.9",
+    "typescript": "^5",
+    "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

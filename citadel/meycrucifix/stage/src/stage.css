@@ -1,0 +1,630 @@
+/* MeyCrucifix stage — the Pi kiosk interface that IS the Twitch program.
+ *
+ * Ported from the MeyAvatar stream mockup. The canvas is a 16:9 query
+ * container and every measurement inside is `cqw`/`cqh`, so the same file
+ * renders at 1280×720 (the Pi's mode) and at 1920×1080 with identical
+ * proportions. No utility framework: the vendored pieces carry their own
+ * component CSS and this file owns the stage.
+ */
+
+:root {
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#stage {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #faf8f6;
+  color: #1a0b0b;
+}
+
+/* --------------------------------------------------------------- tokens -- */
+
+.mey-stage {
+  --background: #faf8f6;
+  --foreground: #1a0b0b;
+  --muted-foreground: #6f5a58;
+  --color-accent: #ff4400;
+  --primary: #ff4400;
+  /* Stream status. The tray uses these exact values for its icon; keep them
+   * in step (tray/meycrucifix_tray/state.py). */
+  --status-offline: #ff0606;
+  --status-pending: #f2b705;
+  --status-live: #ff6a00;
+  --font-heading: "Oswald", system-ui, sans-serif;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Grotesk", ui-monospace, monospace;
+  --font-label: "Oswald", system-ui, sans-serif;
+
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.mey-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------------- ambient -- */
+
+.mey-stage__ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The avatar rays are deliberately absent from the appliance. They are a
+ * full-screen repaint behind mostly opaque panels; the Pi needs that CPU for
+ * the capture and encode. The paper + grain stay. */
+
+.mey-stage__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------- stage -- */
+
+.mey-stream-viewport {
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.mey-stream-stage {
+  width: min(100%, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+}
+
+.mey-stream-canvas {
+  --stream-pad: 1.2cqw;
+  --stream-gap: 1.05cqw;
+  --stream-strip-h: 21cqh;
+
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "stream rail"
+    "strip  rail";
+  gap: var(--stream-gap);
+  padding: var(--stream-pad);
+}
+
+.mey-stream-main {
+  grid-area: stream;
+  min-width: 0;
+  height: calc(100cqh - 2 * var(--stream-pad) - var(--stream-gap) - var(--stream-strip-h));
+}
+
+.mey-stream-main .mey-stream-panel {
+  height: 100%;
+  width: calc(
+    (100cqh - 2 * var(--stream-pad) - var(--stream-gap) - var(--stream-strip-h)) * 16 / 9
+  );
+}
+
+.mey-stream-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stream-gap);
+  min-height: 0;
+}
+
+/* --------------------------------------------------------------- panels -- */
+
+.mey-stream-panel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: clamp(10px, 1.15cqw, 24px);
+  background: #0d0b0a;
+  box-shadow: clamp(3px, 0.32cqw, 8px) clamp(3px, 0.32cqw, 8px) 0 var(--foreground);
+}
+
+.mey-stream-rail .mey-stream-panel {
+  flex: none;
+}
+
+.mey-stream-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The offline still is a normal cover crop from the top-left. */
+  object-position: 0 0;
+}
+
+.mey-feed-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  background: #0d0b0a;
+}
+
+.mey-feed-video[data-live="false"] {
+  visibility: hidden;
+}
+
+.mey-feed-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.mey-feed-offline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  gap: 0.6em;
+  background:
+    radial-gradient(
+      120% 90% at 50% -20%,
+      color-mix(in srgb, var(--color-accent) 10%, transparent),
+      transparent 62%
+    ),
+    var(--background);
+  font-family: var(--font-label);
+  font-size: clamp(9px, 0.85cqw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.mey-feed-offline__dot {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 999px;
+  background: var(--color-accent);
+  animation: mey-stage-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes mey-stage-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ----------------------------------------------------------- screen mock -- */
+
+.mey-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #faf8f6;
+  container-type: inline-size;
+}
+
+.mey-screen-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3cqw;
+  padding: 2.4cqw;
+  text-align: center;
+  background:
+    radial-gradient(
+      120% 90% at 50% -20%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent 62%
+    ),
+    #faf8f6;
+  color: #1a0b0b;
+}
+
+.mey-screen-eye {
+  width: 9.5cqw;
+}
+
+.mey-screen-lockup {
+  font-size: 6.4cqw;
+}
+
+.mey-countdown.mey-screen-clock {
+  --clock-digit: 6.2cqw;
+  --clock-label: 0.82cqw;
+  --clock-gap: 0.6cqw;
+}
+
+/* ----------------------------------------------------------------- chat -- */
+
+.mey-stream-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7px, 0.55cqw, 12px);
+  padding: clamp(12px, 0.9cqw, 20px) clamp(12px, 0.85cqw, 18px);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.mey-stream-chat-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.45cqw, 10px);
+  padding-bottom: clamp(6px, 0.5cqw, 11px);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+.mey-stream-chat-live {
+  width: clamp(10px, 0.8cqw, 16px);
+  height: clamp(10px, 0.8cqw, 16px);
+  border-radius: 999px;
+  background: var(--state-color, var(--muted-foreground));
+  animation: mey-state-pulse 2.6s ease-in-out infinite;
+}
+
+.mey-stream-chat-live[data-state="live"] {
+  --state-color: var(--status-live);
+  animation-duration: 1.8s;
+}
+
+.mey-stream-chat-live[data-state="connecting"] {
+  --state-color: var(--status-pending);
+  animation-duration: 0.9s;
+}
+
+.mey-stream-chat-live[data-state="failing"] {
+  --state-color: var(--status-pending);
+  animation-duration: 0.55s;
+}
+
+.mey-stream-chat-live[data-state="offline"] {
+  --state-color: var(--status-offline);
+  animation-duration: 3.2s;
+}
+
+@keyframes mey-state-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0.6em color-mix(in srgb, var(--state-color, var(--muted-foreground)) 65%, transparent);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.mey-stream-chat-title {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: clamp(12px, 0.95cqw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.mey-stream-chat-count {
+  margin-left: auto;
+  padding: 0.24em 0.62em;
+  border: 1.5px solid var(--foreground);
+  background: #fff;
+  box-shadow: 2px 2px 0 var(--foreground);
+  font-family: var(--font-label);
+  font-size: clamp(13px, 0.93cqw, 21px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.mey-stream-chat-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(5px, 0.5cqw, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+}
+
+/* The pinned founder line — always first, always visible. */
+.mey-stream-chat-pin {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(6px, 0.5cqw, 10px);
+  align-items: start;
+  padding-bottom: clamp(6px, 0.5cqw, 10px);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+.mey-stream-chat-pin-eye {
+  width: clamp(20px, 1.5cqw, 34px);
+  align-self: start;
+}
+
+.mey-stream-chat-pin-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.06em;
+  font-size: clamp(18px, 1.65cqw, 33px);
+  line-height: 1;
+}
+
+.mey-stream-chat-pin-god {
+  font-family: "Ruthless Wreckin", var(--font-heading);
+  color: var(--color-accent);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.mey-stream-chat-pin-emperor {
+  font-family: "Chakra Petch", var(--font-heading);
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+/* Inline MeyGateway lockup: the `way` wordmark's faces, in a sentence.
+ * "Mey" is Chakra Petch (the shared prefix), "Gateway" is Space Grotesk and
+ * carries the way accent. */
+.mey-gateway-mark {
+  white-space: nowrap;
+}
+
+.mey-gateway-mark__mey {
+  font-family: "Chakra Petch", var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #000000;
+}
+
+/* The `way` mark: white faces, accent border, accent chisel. The kit builds
+ * the extrusion as stacked text layers; inline at chat size a two-step text
+ * shadow is the same read at a fraction of the DOM. */
+.mey-gateway-mark__gateway {
+  display: inline-block;
+  margin-left: -0.04em;
+  font-family: "Space Grotesk", var(--font-body);
+  font-size: 1.25em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  -webkit-text-stroke: 0.09em #7a35e8;
+  paint-order: stroke fill;
+  text-shadow:
+    0.06em 0.06em 0 #7a35e8,
+    0.12em 0.12em 0 #7a35e8;
+}
+
+.mey-stream-chat-pin-tag {
+  font-family: var(--font-label);
+  font-size: clamp(7px, 0.46cqw, 10px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.mey-debug-pane {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 90;
+  margin: 0;
+  padding: 8px 10px;
+  background: #000;
+  color: #37ff6a;
+  font:
+    12px/1.45 ui-monospace,
+    monospace;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.mey-stream-chat-msg {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(6px, 0.5cqw, 10px);
+  align-items: start;
+  animation: mey-chat-in 220ms ease-out both;
+}
+
+.mey-stream-chat-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 1.8cqw, 38px);
+  height: clamp(24px, 1.8cqw, 38px);
+  border: 2px solid var(--foreground);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 2px 2px 0 var(--foreground);
+  font-family: var(--font-heading);
+  font-size: clamp(12px, 0.95cqw, 20px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+.mey-stream-chat-avatar[data-tone="hero"] {
+  background: var(--color-accent);
+}
+
+.mey-stream-chat-avatar[data-tone="mod"] {
+  background: var(--foreground);
+  color: #fff;
+}
+
+.mey-stream-chat-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.mey-stream-chat-nick {
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 1.65cqw, 33px);
+  font-weight: 700;
+  color: #000000;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mey-stream-chat-nick[data-tone="hero"] {
+  color: #c23300;
+}
+
+.mey-stream-chat-nick[data-tone="mod"] {
+  color: var(--muted-foreground);
+}
+
+.mey-stream-chat-time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.7cqw, 14px);
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.mey-stream-chat-text {
+  margin: 0.14em 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.35cqw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000000;
+}
+
+@keyframes mey-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45cqw);
+  }
+}
+
+/* ---------------------------------------------------------------- strip -- */
+
+.mey-stream-strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 0.85cqw, 18px);
+  min-width: 0;
+  height: var(--stream-strip-h);
+}
+
+.mey-stream-strip-eye {
+  flex: none;
+  width: clamp(40px, 6.5cqw, 130px);
+}
+
+/* The festival lockup — the countdown page's own stack: date tag, wordmark,
+ * sticker. Sizes are em-relative, so each surface only sets a font-size. */
+.mey-festival-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0.12em;
+  line-height: 1;
+}
+
+.mey-festival-lockup__sticker {
+  display: inline-block;
+  margin-top: -0.45em;
+  padding: 0.3em 0.62em;
+  border: 2px solid var(--foreground);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 0.36em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  box-shadow: 0.16em 0.16em 0 var(--foreground);
+}
+
+.mey-stream-strip-lockup {
+  font-size: clamp(22px, 2.8cqw, 58px);
+}
+
+.mey-stream-strip-clock {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+}
+
+.mey-countdown.mey-stream-clock {
+  /* Width-bound by the strip (which is only as wide as the stream), so this
+   * is the tallest the digits can get without colliding with the lockup. */
+  --clock-digit: clamp(40px, 7cqw, 140px);
+  --clock-label: clamp(12px, 1.05cqw, 21px);
+  --clock-gap: 0.6cqw;
+  text-align: right;
+}
+
+/* Slimmer colons buy width for the digits. */
+.mey-stream-clock .mey-countdown__sep {
+  font-size: 0.6em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-stream-chat-msg,
+  .mey-stream-chat-live,
+  .mey-feed-offline__dot {
+    animation: none;
+  }
+}

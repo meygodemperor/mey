@@ -1,0 +1,439 @@
+@import "tailwindcss";
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+
+/* Scan the shared kit for the utility classes its components render. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+}
+
+/* The Avatar palette. Utilities (`bg-av-paper`, `text-av-ink`,
+ * `border-av-line`, …) reference these vars, so the night band can flip them
+ * in scope and every utility follows. */
+@theme {
+  --color-av-paper: #faf8f6;
+  --color-av-paper-2: #f3efe9;
+  --color-av-night: #1a0b0b;
+  --color-av-ink: #1a0b0b;
+  --color-av-ink-soft: rgb(26 11 11 / 0.68);
+  --color-av-ink-faint: rgb(26 11 11 / 0.62);
+  --color-av-line: rgb(26 11 11 / 0.16);
+  --color-av-line-strong: rgb(26 11 11 / 0.34);
+  --color-av-accent: #ff4400;
+  --color-av-accent-2: #ff7a1a;
+  --color-av-accent-ink: #c23300;
+}
+
+/* Pre-paint values only — MeyShell writes the token set at runtime, so there
+ * is never a flash of the wrong theme. */
+:root {
+  color-scheme: light;
+
+  --background: #faf8f6;
+  --foreground: #1a0b0b;
+  --card: #ffffff;
+  --card-foreground: #1a0b0b;
+  --popover: #ffffff;
+  --popover-foreground: #1a0b0b;
+  --primary: #ff4400;
+  --primary-foreground: #ffffff;
+  --secondary: #f1ece6;
+  --secondary-foreground: #1a0b0b;
+  --muted: #f1ece6;
+  --muted-foreground: #6b5c57;
+  --accent: #ff4400;
+  --accent-foreground: #ffffff;
+  --destructive: #cc2200;
+  --destructive-foreground: #ffffff;
+  --border: rgba(26, 11, 11, 0.16);
+  --input: rgba(26, 11, 11, 0.22);
+  --ring: #ff4400;
+  --radius: 0.75rem;
+
+  --font-heading: var(--font-oswald, "Oswald"), system-ui, sans-serif;
+  --font-body: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --font-logo: "Chakra Petch", system-ui, sans-serif;
+  --font-mono: var(--font-oswald, "Oswald"), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-av-paper);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  background: var(--color-av-paper);
+  color: var(--color-av-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Transcend — the gateway owns the viewport, so the document is locked
+ * to it. No scrollbar, no rubber-band, no 100vh/100dvh gap. */
+html:has([data-gateway-page]),
+body:has([data-gateway-page]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Persistent shell chrome — per-page `MeyPageChrome` markers, applied via
+ * `:has()` on the server render, so navigating never remounts the shell,
+ * nav, footer or ambient background to change them.
+ *
+ * The content reserves the fixed axial nav's space (top clears the desktop
+ * bar on sm+, bottom clears the mobile dock); full-bleed pages own the
+ * viewport and drop both. Pages with a FAB rail take the wider top slot. */
+[data-avatar-content] {
+  padding-bottom: 7rem;
+}
+@media (min-width: 640px) {
+  [data-avatar-content] {
+    padding-top: 8rem;
+    padding-bottom: 0;
+  }
+  [data-mey-shell]:has([data-page-fabs]) [data-avatar-content] {
+    padding-top: 8.5rem;
+  }
+}
+[data-mey-shell]:has([data-full-bleed]) [data-avatar-content] {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* The nav stays mounted across navigations (no remount flash) and is only
+ * visually hidden on standalone pages. */
+[data-mey-shell]:has([data-hide-nav]) [data-avatar-nav] {
+  display: none;
+}
+/* The footer stays mounted and is only revealed where a page asks for it. */
+[data-avatar-footer] {
+  display: none;
+}
+[data-mey-shell]:has([data-show-footer]) [data-avatar-footer] {
+  display: block;
+}
+
+/* Print grain — above the page, below the nav, never intercepts a pointer. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+::selection {
+  background: var(--color-av-accent);
+  color: var(--color-av-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-av-accent);
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------- shared app utilities ------------------------- *
+ * The only custom classes in the app. Everything else is Tailwind utilities
+ * inline in JSX. A utility earns its place here by being used in ≥3 places;
+ * one-offs stay inline so the pattern never grows back into a stylesheet. */
+
+@utility av-container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 4vw, 3rem);
+  text-align: center;
+}
+
+@utility av-section {
+  position: relative;
+  padding-block: clamp(3.25rem, 8vw, 6.5rem);
+}
+
+/** Headerless stages — tabs or cards open the section, no kicker gap. */
+@utility av-section-tight {
+  position: relative;
+  padding-block: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+@utility av-kicker {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0 0 0.9rem;
+  padding: 0.25rem 0.7rem;
+  background: #1a0b0b;
+  color: #faf8f6;
+  border: 2px solid #1a0b0b;
+  border-radius: 0.375rem;
+  box-shadow: 3px 3px 0 var(--color-av-accent);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transform: rotate(-1deg);
+}
+
+@utility av-kicker-tight {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0 0 0.4rem;
+  padding: 0.15rem 0.5rem;
+  background: #1a0b0b;
+  color: #faf8f6;
+  border: 2px solid #1a0b0b;
+  border-radius: 0.25rem;
+  box-shadow: 2px 2px 0 var(--color-av-accent);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-1deg);
+}
+
+@utility av-h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-av-ink);
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+
+  & em {
+    font-style: normal;
+    color: var(--color-av-accent);
+  }
+}
+
+@utility av-h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-av-ink);
+  margin: 0 0 1rem;
+  font-size: clamp(1.85rem, 4.4vw, 3.05rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+
+  & em {
+    font-style: normal;
+    color: var(--color-av-accent);
+  }
+}
+
+@utility av-h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--color-av-ink);
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.05rem, 1.8vw, 1.32rem);
+  line-height: 1.1;
+  letter-spacing: 0.005em;
+}
+
+@utility av-lede {
+  max-width: 46rem;
+  margin-inline: auto;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  line-height: 1.6;
+  color: var(--color-av-ink-soft);
+  text-wrap: pretty;
+}
+
+@utility av-body {
+  margin: 0 auto 0.85rem;
+  font-size: 0.97rem;
+  line-height: 1.62;
+  color: var(--color-av-ink-soft);
+}
+
+@utility av-fineprint {
+  max-width: 62ch;
+  margin: 1.6rem auto 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--color-av-ink-faint);
+}
+
+@utility av-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px solid var(--color-av-accent);
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-av-ink);
+  transition: color 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    color: var(--color-av-accent-ink);
+  }
+}
+
+@utility av-list {
+  display: grid;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  & > li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-av-ink-soft);
+  }
+
+  & > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.52em;
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--color-av-accent);
+  }
+}
+
+@utility av-check-list {
+  display: grid;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  & > li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-av-ink-soft);
+  }
+
+  & > li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--color-av-accent);
+    font-weight: 700;
+  }
+}
+
+/* The shared lockup: live eye + wordmark, inline or (with flex-col) stacked. */
+@utility av-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  line-height: 1;
+
+  & .av-mark__eye,
+  & .av-mark__word {
+    display: inline-flex;
+    flex: none;
+    line-height: 1;
+  }
+}
+
+/* The footer ink, promoted to a surface. Flipping the color tokens here
+ * means every text utility inverts for free, while white cards stay white
+ * and read as cut-outs on the dark panel. */
+@utility av-night {
+  --color-av-ink: #faf8f6;
+  --color-av-ink-soft: rgb(250 248 246 / 0.8);
+  --color-av-ink-faint: rgb(250 248 246 / 0.64);
+  --color-av-line: rgb(250 248 246 / 0.22);
+  --color-av-line-strong: rgb(250 248 246 / 0.42);
+  --color-av-accent-ink: #ff7a1a;
+  background-color: var(--color-av-night);
+  color: #faf8f6;
+}
+
+/* A paper card on a night panel: the tokens flip back inside it. */
+@utility av-paper-cutout {
+  --color-av-ink: #1a0b0b;
+  --color-av-ink-soft: rgb(26 11 11 / 0.68);
+  --color-av-ink-faint: rgb(26 11 11 / 0.62);
+  --color-av-line: rgb(26 11 11 / 0.16);
+  --color-av-line-strong: rgb(26 11 11 / 0.34);
+  --color-av-accent-ink: #c23300;
+  color: var(--color-av-ink);
+}
+
+@utility shadow-aw {
+  box-shadow: 5px 5px 0 #1a0b0b;
+}
+
+@utility shadow-av-sm {
+  box-shadow: 3px 3px 0 #1a0b0b;
+}
+
+/* Pulsing accent text — slow color breathe for live status lines. */
+@utility av-pulse {
+  animation: av-pulse-accent 2.2s ease-in-out infinite;
+}
+
+@keyframes av-pulse-accent {
+  0%,
+  100% {
+    color: var(--color-av-accent-ink);
+  }
+  50% {
+    color: var(--color-av-accent-2);
+  }
+}

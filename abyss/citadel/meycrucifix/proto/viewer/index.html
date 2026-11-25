@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeyCrucifix — Stream Monitor</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #screen { position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #000; }
+  #pip { position: fixed; right: 24px; bottom: 24px;
+    width: min(24vw, 384px); aspect-ratio: 4 / 3;
+    border: 2px solid rgba(255,255,255,.25); border-radius: 12px;
+    overflow: hidden; background: #111;
+    box-shadow: 0 8px 32px rgba(0,0,0,.6); }
+  #pip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #pip .tag { position: absolute; left: 8px; top: 8px; font-size: 12px;
+    letter-spacing: .12em; color: #fff; background: rgba(0,0,0,.55);
+    padding: 3px 8px; border-radius: 6px; }
+  #hud { position: fixed; left: 16px; top: 14px; display: flex; gap: 10px;
+    align-items: center; color: #eee; font-size: 14px; user-select: none;
+    background: rgba(0,0,0,.45); padding: 6px 12px; border-radius: 8px; }
+  #hud .brand { font-weight: 700; letter-spacing: .08em; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #666; }
+  .dot.on { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+  .dot + span { margin-left: -6px; font-size: 12px; color: #bbb; }
+  #clock { color: #bbb; font-variant-numeric: tabular-nums; }
+  #stats { color: #777; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .offline { position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; flex-direction: column; gap: 8px;
+    color: #999; background: #000; text-align: center; }
+  .offline.hidden { display: none; }
+  .offline .big { font-size: 22px; letter-spacing: .06em; }
+  .offline .sub { font-size: 14px; color: #666; }
+  #pipOffline { position: absolute; inset: 0; }
+  #soundHint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    color: #fff; background: rgba(0,0,0,.6); padding: 8px 16px;
+    border-radius: 8px; font-size: 14px; }
+  #soundHint.hidden { display: none; }
+</style>
+</head>
+<body>
+  <video id="screen" autoplay playsinline></video>
+  <div id="screenOffline" class="offline">
+    <div class="big">SCREEN OFFLINE</div>
+    <div class="sub">waiting for the PC feed …</div>
+  </div>
+
+  <div id="pip">
+    <video id="cam" autoplay playsinline muted></video>
+    <div id="pipOffline" class="offline">
+      <div class="big" style="font-size:15px">CAM OFFLINE</div>
+    </div>
+    <div class="tag">WEBCAM</div>
+  </div>
+
+  <div id="hud">
+    <span class="brand">MeyCrucifix</span>
+    <span id="dotScreen" class="dot"></span><span>screen</span>
+    <span id="dotCam" class="dot"></span><span>cam</span>
+    <span id="clock"></span>
+    <span id="stats"></span>
+  </div>
+  <div id="soundHint" class="hidden">click anywhere for sound</div>
+
+  <script src="vendor/hls.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var host = location.hostname || "127.0.0.1";
+    var HLS_BASE = "http://" + host + ":8890";
+    var RETRY_MS = 5000;
+    var WATCHDOG_MS = 4000;
+    var STALL_LIMIT = 3; // reconnect after ~12s with no frame advance
+    var feeds = [];
+
+    function setDot(id, on) {
+      document.getElementById(id).classList.toggle("on", !!on);
+    }
+
+    function attach(url, video, overlayId, dotId, withSound, short) {
+      var overlay = document.getElementById(overlayId);
+      var feed = { video: video, short: short, live: false, lastT: -1,
+        lastFrames: -1, stalls: 0, reconnects: 0, reconnect: function () {} };
+      var showOff = function () {
+        overlay.classList.remove("hidden"); setDot(dotId, false); feed.live = false;
+      };
+      var showOn = function () {
+        overlay.classList.add("hidden"); setDot(dotId, true);
+        feed.live = true; feed.lastT = video.currentTime;
+        feed.lastFrames = decodedFrames(video); feed.stalls = 0;
+      };
+      var hls = null;
+
+      function cleanup() {
+        if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+        video.removeAttribute("src");
+        try { video.load(); } catch (e) {}
+      }
+      function schedule() {
+        feed.reconnects += 1;
+        showOff(); setTimeout(connect, RETRY_MS);
+      }
+
+      function connect() {
+        cleanup();
+        if (window.Hls && Hls.isSupported()) {
+          hls = new Hls({ liveSyncDurationCount: 2, maxLiveSyncPlaybackRate: 1.5 });
+          hls.on(Hls.Events.ERROR, function (_, data) {
+            if (data.fatal) schedule();
+          });
+          hls.loadSource(url);
+          hls.attachMedia(video);
+        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = url; // native HLS fallback
+        } else {
+          schedule();
+          return;
+        }
+        var p = video.play();
+        if (p && p.catch) {
+          p.catch(function () {
+            if (withSound) { // autoplay-with-sound blocked: fall back muted
+              video.muted = true;
+              document.getElementById("soundHint").classList.remove("hidden");
+              video.play().catch(function () {});
+            }
+          });
+        }
+      }
+
+      video.addEventListener("playing", showOn);
+      video.addEventListener("error", schedule);
+      feed.reconnect = function () {
+        feed.reconnects += 1;
+        showOff(); connect();
+      };
+      feeds.push(feed);
+      connect();
+    }
+
+    // Stall watchdog: hls.js fires no fatal error when the picture simply
+    // stops advancing — recover by re-attaching the stream. Uses decoded
+    // frames (not just the clock) so an audio-driven clock can't mask a
+    // frozen picture.
+    function decodedFrames(v) {
+      try {
+        if (v.getVideoPlaybackQuality) return v.getVideoPlaybackQuality().totalVideoFrames;
+      } catch (e) {}
+      return -1;
+    }
+    setInterval(function () {
+      var parts = [];
+      feeds.forEach(function (f) {
+        var v = f.video;
+        var frames = decodedFrames(v);
+        parts.push(f.short + ":" + v.currentTime.toFixed(0) + "/" + v.readyState + "/" + frames);
+        if (f.live && !v.paused && v.readyState >= 1) {
+          if (v.currentTime < 1 && frames <= 1) {
+            // starting up — not a stall, just re-baseline
+            f.stalls = 0;
+            f.lastT = v.currentTime;
+            f.lastFrames = frames;
+          } else {
+            var clockStuck = (v.currentTime === f.lastT);
+            var framesStuck = (frames > 0 && f.lastFrames > 0 && frames === f.lastFrames);
+            if (clockStuck || framesStuck) {
+              f.stalls += 1;
+              if (f.stalls >= STALL_LIMIT) {
+                f.stalls = 0;
+                f.reconnect();
+              }
+            } else {
+              f.stalls = 0;
+              f.lastT = v.currentTime;
+              f.lastFrames = frames;
+            }
+          }
+        }
+      });
+      document.getElementById("stats").textContent = parts.join(" ");
+    }, WATCHDOG_MS);
+
+    // Telemetry beacon: the static file server logs this (404) with a
+    // timestamp, so playback health is visible in its journal without
+    // ever capturing the TV. s=clock.frames.ready.reconnects
+    setInterval(function () {
+      try {
+        var q = feeds.map(function (f) {
+          return f.short + "=" + f.video.currentTime.toFixed(0) + "." +
+            decodedFrames(f.video) + "." + f.video.readyState + "." + f.reconnects;
+        }).join("&");
+        new Image().src = "st.gif?" + q + "&t=" + Date.now();
+      } catch (e) {}
+    }, 10000);
+
+    document.addEventListener("click", function () {
+      var s = document.getElementById("screen");
+      s.muted = false;
+      s.play().catch(function () {});
+      document.getElementById("soundHint").classList.add("hidden");
+    });
+
+    setInterval(function () {
+      var d = new Date();
+      document.getElementById("clock").textContent =
+        ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    }, 5000);
+
+    attach(HLS_BASE + "/screen/index.m3u8",
+      document.getElementById("screen"), "screenOffline", "dotScreen", true, "S");
+    attach(HLS_BASE + "/cam264/index.m3u8",
+      document.getElementById("cam"), "pipOffline", "dotCam", false, "C");
+  })();
+  </script>
+</body>
+</html>

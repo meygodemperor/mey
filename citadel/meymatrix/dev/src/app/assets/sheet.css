@@ -1,0 +1,494 @@
+/* MeyMatrix assets — shared print base.
+ *
+ * A4 one-sided sheets. On screen the sheet is its true size (it collapses to
+ * fluid width on narrow viewports); print lays one exact A4 page. Screen-only
+ * chrome is `.asset-no-print`. `.colorable` marks the boxes left WHITE in
+ * black-and-white (marker) mode so they can be coloured in by hand.
+ */
+
+.assets-root {
+  /* Flyer font roles, from the faces loaded for this group. */
+  --font-heading: var(--font-load-anton, "Anton", system-ui, sans-serif);
+  --font-body: var(--font-load-inter, "Inter", system-ui, sans-serif);
+  --font-logo: "Chakra Petch", system-ui, sans-serif;
+  --font-killer: var(--font-load-maname, "Maname", Georgia, serif);
+  --font-cult: var(--font-load-newrocker, "New Rocker", "Chakra Petch", sans-serif);
+  --font-god: "Ruthless Wreckin", "Chakra Petch", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  min-height: 100dvh;
+  background: #0e0e12;
+  color: #f4f4f5;
+}
+
+/* ---------- screen buttons & badges ---------- */
+.asset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.asset-btn:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.asset-btn[data-active="true"] {
+  background: #ffffff;
+  color: #111111;
+  border-color: #ffffff;
+}
+
+/* A4-fit indicator (top-right). */
+.asset-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.asset-fit[data-fit="unknown"] {
+  color: #c9c9d2;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.asset-fit[data-fit="true"] {
+  color: #7ee787;
+  border-color: #2ea043;
+  background: rgba(46, 160, 67, 0.14);
+}
+.asset-fit[data-fit="false"] {
+  color: #ff9b9b;
+  border-color: #d73a49;
+  background: rgba(215, 58, 73, 0.16);
+}
+
+/* Floating controls panel (screen-only). */
+.asset-controls {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  max-width: min(92vw, 340px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* ---------- bottom-left dock (replaces the top toolbar) ----------
+ * Collapsed: one ambient button. Open: an ambient MeyCard dialog with the
+ * back link, title, badges, extras and export menu. Screen-only. */
+.asset-dock {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  max-width: min(92vw, 320px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.asset-dock__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.asset-dock__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.asset-dock__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-logo, system-ui, sans-serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asset-dock__hint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  opacity: 0.65;
+}
+.cultsel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 16, 3, 0.94);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+}
+.cultsel__label {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffb000;
+}
+.cultsel__row {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.cultsel__eye {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+}
+.cultsel__eye[data-active="true"] {
+  border-color: #22e06a;
+  background: rgba(255, 230, 0, 0.14);
+}
+.cultsel__eye:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.cultsel__regen {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #22e06a;
+  background: transparent;
+  color: #22e06a;
+  cursor: pointer;
+}
+.cultsel__regen:hover {
+  background: rgba(255, 230, 0, 0.14);
+}
+
+/* Bulk print panel. */
+.bulkprint {
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 16, 3, 0.94);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+}
+.bulkprint__toggle {
+  width: 100%;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #22e06a;
+  background: transparent;
+  color: #22e06a;
+  cursor: pointer;
+}
+.bulkprint__toggle:hover {
+  background: rgba(255, 230, 0, 0.14);
+}
+.bulkprint__body {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.bulkprint__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+.bulkprint__eye {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex: 0 0 auto;
+}
+.bulkprint__name {
+  flex: 1 1 auto;
+}
+.bulkprint__hint {
+  margin: 0;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+.bulkprint__row input {
+  width: 58px;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+  color: inherit;
+  text-align: right;
+}
+.bulkprint__foot {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.74rem;
+}
+.bulkprint__go {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #22e06a;
+  background: #22e06a;
+  color: #1a0b0b;
+  cursor: pointer;
+}
+.bulkprint__go:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.bulkprint__err {
+  margin: 0.5rem 0 0;
+  font-size: 0.74rem;
+  color: #ff9b9b;
+}
+.bulkprint__err p {
+  margin: 0 0 0.4rem;
+}
+.bulkprint__skip {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #ff9b9b;
+  background: transparent;
+  color: #ff9b9b;
+  cursor: pointer;
+}
+.bulkprint__codes {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.bulkprint__codes p {
+  margin: 0;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+.bulkprint__codes textarea {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: 0.68rem;
+  padding: 0.4rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+  color: inherit;
+  resize: vertical;
+}
+.bulkprint__copy {
+  font: inherit;
+  font-size: 0.76rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- the sheet ---------- */
+.asset-stage {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+.asset-sheet {
+  --sheet-bg: #0a0a0a;
+  --sheet-fg: #fafafa;
+  --sheet-accent: #ff6600;
+  position: relative;
+  overflow: hidden;
+  width: 210mm;
+  min-height: 297mm;
+  background: var(--sheet-bg);
+  color: var(--sheet-fg);
+  font-family: var(--font-body, system-ui, sans-serif);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+.asset-sheet__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 297mm;
+  padding: 10mm 12mm 10mm;
+}
+@media (max-width: 220mm) {
+  .asset-sheet {
+    width: 100%;
+    min-height: auto;
+  }
+  .asset-sheet__content {
+    min-height: auto;
+  }
+}
+
+/* ---------- black & white (marker) mode ----------
+ * The whole sheet prints black-on-white; only opted-in `.colorable` panels
+ * (white + black keyline) and `.colorable-fill` text (white fill + black
+ * keyline) stay white so a marker can fill them. */
+.asset-sheet[data-mey-bw="true"] {
+  --sheet-bg: #ffffff;
+  --sheet-fg: #111111;
+  --sheet-accent: #111111;
+}
+.asset-sheet[data-mey-bw="true"] * {
+  color: #111111 !important;
+  background-color: transparent !important;
+  border-color: #111111 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+/* Colour-in panels: white ground inside the black keyline. */
+.asset-sheet[data-mey-bw="true"] .colorable {
+  background-color: #ffffff !important;
+}
+/* Colour-in text: white fill + black keyline so a marker fills the letters. */
+.asset-sheet[data-mey-bw="true"] .colorable-fill,
+.asset-sheet[data-mey-bw="true"] .colorable-fill * {
+  color: #ffffff !important;
+  -webkit-text-stroke: 2.5px #111111;
+  paint-order: stroke fill;
+}
+/* The eye reads monochrome: white surround + sclera, both keylined in black. */
+.asset-sheet[data-mey-bw="true"] .mey-eye svg #shape {
+  fill: #ffffff;
+  stroke: #111111;
+  stroke-width: 7;
+  paint-order: stroke;
+}
+.asset-sheet[data-mey-bw="true"] .mey-eye svg .mey-eye-part {
+  fill: #ffffff;
+  stroke: #111111;
+  stroke-width: 7;
+  paint-order: stroke;
+}
+.asset-sheet[data-mey-bw="true"] .mey-eye svg #eye {
+  fill: #ffffff;
+  stroke: #111111;
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.asset-sheet[data-mey-bw="true"] .mey-eye svg #pupil {
+  fill: #111111;
+  stroke: #111111;
+  stroke-width: 3;
+}
+/* Divider hairlines print solid black (their gradients survive the reset). */
+.asset-sheet[data-mey-bw="true"] .meycult-divider-rule {
+  background: #111111 !important;
+}
+
+/* ---------- print: one exact A4 page ---------- */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+/* ---------- dev nav clearance (fixed axial nav on asset pages) ----------
+ * The dev chrome pins the lightning nav: top bar on desktop, bottom dock on
+ * mobile. The toolbar sticks below the bar on desktop; the floating controls
+ * ride above the dock on mobile. */
+@media (min-width: 640px) {
+  .assets-with-nav .assets-root {
+    padding-top: 9rem;
+  }
+  .assets-with-nav .asset-toolbar {
+    top: 9rem;
+  }
+}
+@media (max-width: 639px) {
+  .assets-with-nav .assets-root {
+    padding-bottom: 7rem;
+  }
+  .assets-with-nav .asset-controls {
+    bottom: 7rem;
+  }
+  .assets-with-nav .asset-dock {
+    bottom: 7rem;
+  }
+}
+
+@media print {
+  html,
+  body {
+    min-height: 0 !important;
+    /* Pin A4 on the root — Chrome derives the page size from the window
+     * otherwise, which shrinks every sheet in print preview. */
+    width: 210mm !important;
+    height: 297mm !important;
+    background: #ffffff !important;
+  }
+  body {
+    margin: 0 !important;
+  }
+  /* The app wrapper's 100dvh / min-h-screen would run a second page. */
+  .assets-root {
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+  /* The dev chrome (fixed nav, dock fade, ambient background) never prints. */
+  [data-mey-axial-nav],
+  .mey-axial-nav-fade,
+  [data-mey-background] {
+    display: none !important;
+  }
+  [data-mey-shell] {
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+  .assets-with-nav .assets-root {
+    padding: 0 !important;
+  }
+  .asset-no-print {
+    display: none !important;
+  }
+  .asset-stage {
+    display: block;
+    padding: 0;
+  }
+  /* Pin the sheet to exactly one A4 page — no overflow to page two. */
+  .asset-sheet {
+    width: 210mm;
+    height: 297mm;
+    min-height: 0;
+    box-shadow: none;
+  }
+  .asset-sheet__content {
+    min-height: 0;
+    height: 100%;
+  }
+  .asset-sheet,
+  .asset-sheet * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

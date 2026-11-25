@@ -1,0 +1,232 @@
+/* MeyPrintDeck — tiled print sheets. Physical units throughout (mm/pt);
+ * no framework dependency. Each .mey-print-sheet is exactly one page;
+ * print lays one sheet per page.
+ */
+
+.mey-print-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 1rem 4rem;
+}
+
+.mey-print-sheet {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.mey-print-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+/* Landscape stage rotated into a portrait page. */
+.mey-print-stage-rot {
+  width: var(--mp-stage-w);
+  height: var(--mp-stage-h);
+  transform-origin: top left;
+  transform: translate(var(--mp-page-w), 0) rotate(90deg);
+}
+
+/* Artwork window = tile + bleed on all four sides (always). */
+.mey-print-window {
+  position: absolute;
+  overflow: hidden;
+}
+
+.mey-print-art {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* Registration overlay: unclipped, above the artwork. */
+.mey-print-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Trim rectangle: the cut line. Short corner ticks extend `crop` mm past
+ * each corner; nothing reaches the page edge, so no sheet ever spills. */
+.mey-print-trim {
+  position: absolute;
+  border: 0.35mm solid #111111;
+}
+.mey-print-crop-h {
+  position: absolute;
+  height: 0.35mm;
+  background: #111111;
+}
+.mey-print-crop-v {
+  position: absolute;
+  width: 0.35mm;
+  background: #111111;
+}
+
+/* Bleed boundary: dashed rect at the bleed-box edges. */
+.mey-print-bleed {
+  position: absolute;
+  border: 0.25mm dashed #111111;
+}
+
+/* Registration mark: centre dot + ring (circle) drawn around the dot as
+ * origin. No crosshairs, no squares — the only halo is a round white
+ * underlay circle. */
+.mey-print-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+.mey-print-mark__halo,
+.mey-print-mark__ring,
+.mey-print-mark__dot {
+  position: absolute;
+  display: block;
+  left: 0;
+  top: 0;
+  /* centre every layer on the mark point: the ring draws around the dot
+   * as origin, never offset to its circumference. */
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+/* Tiny sheet label. */
+.mey-print-label {
+  position: absolute;
+  font-size: 6.5pt;
+  line-height: 1;
+  font-family: system-ui, sans-serif;
+  color: #111111;
+  white-space: nowrap;
+}
+
+/* Page-fit indicator (screen-only chrome). */
+.mey-print-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.mey-print-fit[data-fit="unknown"] {
+  color: #c9c9d2;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.mey-print-fit[data-fit="true"] {
+  color: #7ee787;
+  border-color: #2ea043;
+  background: rgba(46, 160, 67, 0.14);
+}
+.mey-print-fit[data-fit="false"] {
+  color: #ff9b9b;
+  border-color: #d73a49;
+  background: rgba(215, 58, 73, 0.16);
+}
+
+/* Calibration bar. */
+.mey-print-cal {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #111111;
+}
+.mey-print-cal__bar {
+  display: flex;
+  height: 4mm;
+  border: 0.3mm solid #111111;
+  background: #ffffff;
+}
+/* Ruler stripes are explicit flat fills: gradients never survive the print
+ * pipeline (only borders, text and flat fills reach paper). 10 segments. */
+.mey-print-cal__bar > span {
+  flex: 1 1 0;
+  background: #ffffff;
+}
+.mey-print-cal__bar > span:nth-child(odd) {
+  background: #111111;
+}
+.mey-print-cal__label {
+  margin-top: 1.5mm;
+  font-size: 7pt;
+  font-family: system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+/* Marker mode: black keylines. The sheet keeps its own white ground —
+ * only artwork inverts — so the page never turns black. */
+.mey-print-sheet[data-mey-bw="true"] {
+  --mp-ink: #111111;
+  background-color: #ffffff;
+}
+.mey-print-sheet[data-mey-bw="true"] .mey-print-window *,
+.mey-print-sheet[data-mey-bw="true"] .mey-print-art * {
+  color: #111111 !important;
+  background-color: transparent !important;
+  border-color: #111111 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+.mey-print-sheet[data-mey-bw="true"] .colorable {
+  background-color: #ffffff !important;
+}
+
+/* Self-sufficient page setup: exact pages with no reliance on host CSS. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    /* Chrome sizes the printed page from the WINDOW unless the root elements
+     * carry explicit A4 dimensions — @page alone is not honoured by graphical
+     * print preview, and content gets scaled down to fit. This pins the
+     * baseline so sheets print at true 100%. */
+    width: 210mm !important;
+    height: 297mm !important;
+    background: #ffffff !important;
+  }
+  .mey-print-deck {
+    display: block;
+    padding: 0;
+    /* Never let the deck widen the document past the page: an over-wide
+     * print layout makes the printer shrink the whole job to fit, so the
+     * paper comes out smaller than the preview. `clip` (not `hidden`) so
+     * pagination across sheets is untouched. */
+    overflow-x: clip;
+  }
+  .mey-print-sheet {
+    box-shadow: none;
+    break-after: page;
+  }
+  .mey-print-sheet:last-child {
+    break-after: auto;
+  }
+  .mey-print-sheet,
+  .mey-print-sheet * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

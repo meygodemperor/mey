@@ -1,0 +1,168 @@
+"use client";
+
+import { type CSSProperties, type ReactNode } from "react";
+import type { MeyElement } from "../elements";
+import { MeyProvider, resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
+import { getElementTheme } from "../brand/registry";
+import { MeyModeProvider, themeVarsFor, useMeyMode } from "../brand/MeyMode";
+import {
+  MeyCustomizeProvider,
+  useMeyCustomize,
+  type MeyCustomizeConfig,
+} from "../customize/MeyCustomizeProvider";
+import { MeyBackground } from "../background/MeyBackground";
+
+/** API handed to the nav/footer slots. */
+export interface MeyShellApi {
+  /** Current motion policy. */
+  motion: "auto" | "full" | "calm" | "off";
+  /** Active element. */
+  element: MeyElement;
+}
+
+export interface MeyShellProps {
+  /** Element whose theme this shell scopes. Falls back to MeyProvider. */
+  element?: MeyElement;
+  /** App customization contract. When provided, the shell installs the engine. */
+  config?: MeyCustomizeConfig;
+  /** Ambient background layer — used when the element declares no override. */
+  background?: ReactNode;
+  /** Nav slot. Receives the shell API. */
+  nav?: (api: MeyShellApi) => ReactNode;
+  /** Footer slot. Receives the shell API. */
+  footer?: (api: MeyShellApi) => ReactNode;
+  /** Extra CSS custom properties, merged last. */
+  cssVars?: CSSProperties;
+  /** Wrap children in a semantic <main id="mey-main">. Default true. */
+  main?: boolean;
+  /** Render the skip-to-content link. Default true. */
+  skipLink?: boolean;
+  /** PWA wiring node (e.g. the host app's register component). */
+  pwa?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * MeyShell — the universal Mey app shell.
+ *
+ * Scopes the element's theme (cssVars), paints the ambient background, renders
+ * the skip link + nav/main/footer landmarks, and — given a `config` — installs
+ * the theme engine. A `pwa` node is rendered as-is.
+ */
+export function MeyShell(props: MeyShellProps) {
+  const element = resolveMeyElement(
+    props.element ?? props.config?.defaultElement,
+    useMeyElement(),
+    "MeyShell",
+  );
+  if (props.config) {
+    return (
+      <MeyProvider element={element}>
+        <MeyModeProvider element={element}>
+          <MeyCustomizeProvider config={props.config}>
+            <ShellFrame {...props} element={element} />
+          </MeyCustomizeProvider>
+        </MeyModeProvider>
+      </MeyProvider>
+    );
+  }
+  return <StaticFrame {...props} element={element} />;
+}
+
+function ShellFrame(props: MeyShellProps & { element: MeyElement }) {
+  const { theme, cssVars } = useMeyCustomize();
+  return (
+    <MeyProvider element={theme.element}>
+      <MeyModeProvider element={theme.element}>
+        <Frame
+          {...props}
+          element={theme.element}
+          motion={theme.motion}
+          themeCssVars={cssVars}
+          useOverride
+        />
+      </MeyModeProvider>
+    </MeyProvider>
+  );
+}
+
+function StaticFrame(props: MeyShellProps & { element: MeyElement }) {
+  return (
+    <MeyProvider element={props.element}>
+      <MeyModeProvider element={props.element}>
+        <Frame
+          {...props}
+          motion="auto"
+          themeCssVars={{}}
+          useOverride={false}
+        />
+      </MeyModeProvider>
+    </MeyProvider>
+  );
+}
+
+interface FrameProps extends MeyShellProps {
+  element: MeyElement;
+  motion: "auto" | "full" | "calm" | "off";
+  themeCssVars: CSSProperties;
+  useOverride: boolean;
+}
+
+function Frame({
+  element,
+  motion,
+  themeCssVars,
+  useOverride,
+  background,
+  nav,
+  footer,
+  cssVars,
+  main = true,
+  skipLink = true,
+  pwa,
+  className,
+  children,
+}: FrameProps) {
+  const { mode } = useMeyMode();
+  const BackgroundOverride = useOverride ? getElementTheme(element).components?.MeyBackground : undefined;
+  const ambient = BackgroundOverride ? <BackgroundOverride /> : (background ?? <MeyBackground element={element} />);
+
+  const api: MeyShellApi = {
+    motion,
+    element,
+  };
+
+  return (
+    <div
+      data-mey-shell
+      data-element={element}
+      data-mey-motion={motion}
+      className={["relative min-h-screen", className].filter(Boolean).join(" ")}
+      style={{
+        background: "var(--background)",
+        ...themeVarsFor(element, mode),
+        ...themeCssVars,
+        ...cssVars,
+        color: "var(--foreground, #fafafa)",
+      }}
+    >
+      {skipLink && (
+        <a
+          href="#mey-main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:text-foreground focus:shadow-lg"
+        >
+          Skip to content
+        </a>
+      )}
+      {ambient}
+      <div className="relative z-10">
+        {nav?.(api)}
+        {main ? <main id="mey-main">{children}</main> : <div id="mey-main">{children}</div>}
+        {footer?.(api)}
+      </div>
+
+      {pwa}
+    </div>
+  );
+}

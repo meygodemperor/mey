@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="-225.649 -304.682 451.298 451.29802"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="meyavatar.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   width="451.298"
+   height="451.298"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="0.68363785"
+     inkscape:cx="237.69895"
+     inkscape:cy="294.01532"
+     inkscape:window-width="1068"
+     inkscape:window-height="735"
+     inkscape:window-x="426"
+     inkscape:window-y="85"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg1" />
+  <title
+     id="title1">Mey unified — meygod</title>
+  <desc
+     id="desc1">Unified from meygod.svg: master eye (width 222, from meysingularity.svg) at origin; shape similarity-mapped (scale 1.210534) preserving eye-relative position/scale; shared global canvas.</desc>
+  <path
+     id="shape"
+     d="m -0.88162228,-275.02227 v 0 c 4.82254368,-0.33636 9.41400998,2.10431 11.83006728,6.29105 l 65.716216,113.82406 87.612509,151.7494675 c 4.86629,8.428171 -1.21555,18.9620175 -10.94815,18.9620175 H 21.897957 -153.32842 c -9.7326,0 -15.81444,-10.5338465 -10.94951,-18.9620175 l 65.716212,-113.8240675 87.613873,-151.74946 c 2.1015738,-3.63981 5.8740144,-5.99707 10.06622272,-6.29105 z m 0,391.97832 C -5.0738306,116.66344 -8.8462712,114.30481 -10.947845,110.66637 L -98.561718,-41.084462 -164.27793,-154.90716 c -4.86493,-8.42817 1.21691,-18.96338 10.94951,-18.96338 H 21.897957 153.32902 c 9.7326,0 15.81444,10.53521 10.94815,18.96338 L 76.664661,-3.1576925 10.948445,110.66637 c -2.4160573,4.18537 -7.0075236,6.62741 -11.83006728,6.28968 z"
+     fill="#ff0606"
+     style="fill:#ff4400;fill-opacity:1;stroke-width:1.36732" />
+  <path
+     id="eye"
+     d="m -0.09030338,-159.38507 c 18.03223938,-0.0492 36.03986638,0.55103 41.22201538,1.82127 30.0592,7.36713 59.107948,22.41041 79.424988,41.13588 14.6823,13.52965 25.19427,23.481014 26.84189,25.404836 3.7615,4.394572 5.32025,10.001958 3.79432,13.65134 -0.80535,1.929291 -13.86874,15.962113 -28.89151,31.036835 -10.75535,10.793638 -19.49528,16.298475 -38.227582,24.074433 -4.033599,1.673602 -14.166821,5.945115 -22.519789,9.493315 -8.352968,3.5468324 -17.743734,7.28509 -20.869431,8.3078466 L 17.827081,0.51500197 C 11.478606,1.3121505 -3.9502526,1.5883495 -10.714393,1.025013 -23.382628,-0.02919207 -39.512922,-3.3818649 -51.997937,-7.5521961 -75.839925,-15.518212 -96.623215,-26.247586 -112.3064,-38.687479 c -4.36312,-3.460691 -22.43774,-20.203545 -31.7533,-29.415192 -4.58053,-4.528569 -7.19895,-9.091322 -7.63376,-13.305407 -0.38148,-3.705442 0.43891,-5.074131 6.1844,-10.315075 2.63346,-2.403752 7.78826,-8.024811 11.45268,-12.491847 11.16008,-13.60075 15.07335,-16.74013 34.317039,-27.52419 30.282073,-16.9712 38.874323,-20.74364 58.272516,-25.58259 5.284698,-1.3181 23.344284,-2.01407 41.37652162,-2.06329 z"
+     fill="#ffffff"
+     style="stroke-width:1.36732" />
+  <circle
+     id="pupil"
+     cx="2.111695e-06"
+     cy="-79.032997"
+     fill="#030d07"
+     r="67.480064"
+     style="stroke-width:1.36732" />
+  <metadata
+     id="metadata1">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Mey unified — meygod</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>

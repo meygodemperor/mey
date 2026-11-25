@@ -1,0 +1,487 @@
+@import "tailwindcss";
+
+/* Self-hosted brand font — identical in Next.js and Vite, no next/font needed. */
+@font-face {
+  font-family: 'New Rocker';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/NewRocker-Regular.woff2') format('woff2');
+}
+
+/* Old-Egypt glyphs for the ascension background (subset: hieroglyph block). */
+@font-face {
+  font-family: 'Noto Sans Egyptian Hieroglyphs';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/NotoSansEgyptianHieroglyphs-Regular.woff2') format('woff2');
+}
+
+@theme {
+  --color-bg: #141003;
+  --color-surface: #171402;
+  --color-panel: rgba(26, 22, 3, 0.55);
+  --color-accent: #FFE600;
+  --color-accent-2: #FFF7A1;
+  --color-text: #FFF9DB;
+  --color-text-muted: rgba(255, 249, 219, 0.55);
+  --color-line: rgba(255, 230, 0, 0.18);
+  --color-yes: #FFE600;
+  --color-no: #e04a4a;
+  --color-yes-bg: rgba(255, 230, 0, 0.21);
+  --color-no-bg: rgba(224, 74, 74, 0.12);
+  --color-success: #FFE600;
+  --color-danger: #e04a4a;
+  --color-warning: #FF9D00;
+  --color-info: #FFE600;
+  --color-premium-400: #FFB000;
+  --color-premium-500: #9C7500;
+  --color-premium-600: #6B4E00;
+  --font-heading: "Rajdhani", sans-serif;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-mono: "Space Mono", monospace;
+  --font-logo: "Chakra Petch", sans-serif;
+  --font-cult: "New Rocker", "Chakra Petch", sans-serif;
+  --radius: 4px;
+  --glow: 0 0 20px rgba(255, 230, 0, 0.18);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@utility scrollbar-thin {
+  &::-webkit-scrollbar { width: 6px; height: 6px; }
+  &::-webkit-scrollbar-track { background: var(--color-surface); }
+  &::-webkit-scrollbar-thumb { background: var(--color-accent); border-radius: 3px; }
+}
+
+@utility glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@utility glow-accent {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-accent) 30%, transparent),
+              0 0 60px color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+@utility glow-premium {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-premium-400) 30%, transparent),
+              0 0 60px color-mix(in srgb, var(--color-premium-500) 10%, transparent);
+}
+
+.landing-card {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 230, 0, 0.17);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.06),
+              0 0 40px rgba(255, 230, 0, 0.17);
+}
+.landing-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.holo-grid {
+  position: relative;
+}
+
+.ui-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 10px;
+}
+
+.ui-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+h2 {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 12px var(--color-accent),
+               0 0 30px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+@keyframes flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.xp-fill {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 20%, var(--color-bg)),
+    var(--color-accent),
+    var(--color-accent-2),
+    var(--color-accent)
+  );
+  background-size: 300% 100%;
+  animation: flow 3s ease infinite;
+}
+
+@keyframes virtueShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.virtue-bar-fill {
+  background-size: 200% 100%;
+  animation: virtueShimmer 3s ease-in-out infinite;
+  transition: width 0.5s ease-out;
+}
+
+/* ── Corner Glow Blobs ── */
+.corner-glow {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+}
+
+.corner-glow--tl {
+  top: -25%;
+  left: -15%;
+  width: 70vw;
+  height: 70vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.22) 0%, transparent 65%);
+  filter: blur(55px);
+  animation: glowTL 18s ease-in-out infinite alternate;
+}
+
+.corner-glow--tr {
+  top: -12%;
+  right: -12%;
+  width: 40vw;
+  height: 40vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.17) 0%, transparent 65%);
+  filter: blur(55px);
+  animation: glowTR 20s ease-in-out 3s infinite alternate;
+}
+
+.corner-glow--bl {
+  bottom: -15%;
+  left: -12%;
+  width: 45vw;
+  height: 45vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.17) 0%, transparent 65%);
+  filter: blur(60px);
+  animation: glowBL 17s ease-in-out 6s infinite alternate;
+}
+
+.corner-glow--br {
+  bottom: -25%;
+  right: -15%;
+  width: 65vw;
+  height: 65vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.21) 0%, transparent 65%);
+  filter: blur(60px);
+  animation: glowBR 22s ease-in-out 9s infinite alternate;
+}
+
+.corner-glow--ct {
+  top: 30%;
+  left: 30%;
+  width: 50vw;
+  height: 50vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.11) 0%, transparent 75%);
+  filter: blur(55px);
+  animation: glowCT 25s ease-in-out 5s infinite alternate;
+}
+
+.corner-glow--cb {
+  bottom: -10%;
+  left: 20%;
+  width: 40vw;
+  height: 40vh;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.14) 0%, transparent 70%);
+  filter: blur(65px);
+  animation: glowCB 23s ease-in-out 7s infinite alternate;
+}
+
+@keyframes glowTL {
+  0%   { opacity: 0.35; transform: translate(-10vw, -5vh) scale(0.9); }
+  25%  { opacity: 0.9; transform: translate(25vw, 15vh) scale(1.25); }
+  50%  { opacity: 0.5; transform: translate(-15vw, 30vh) scale(1.0); }
+  75%  { opacity: 0.85; transform: translate(20vw, -10vh) scale(1.3); }
+  100% { opacity: 0.35; transform: translate(-10vw, -5vh) scale(0.9); }
+}
+@keyframes glowTR {
+  0%   { opacity: 0.3; transform: translate(5vw, -10vh) scale(1.05); }
+  25%  { opacity: 0.8; transform: translate(-30vw, 10vh) scale(0.75); }
+  50%  { opacity: 0.45; transform: translate(10vw, 25vh) scale(1.1); }
+  75%  { opacity: 0.85; transform: translate(-20vw, -15vh) scale(0.8); }
+  100% { opacity: 0.3; transform: translate(5vw, -10vh) scale(1.05); }
+}
+@keyframes glowBL {
+  0%   { opacity: 0.4; transform: translate(-5vw, 15vh) scale(0.85); }
+  25%  { opacity: 0.85; transform: translate(25vw, -20vh) scale(1.2); }
+  50%  { opacity: 0.5; transform: translate(-20vw, 10vh) scale(0.9); }
+  75%  { opacity: 0.8; transform: translate(15vw, 20vh) scale(1.15); }
+  100% { opacity: 0.4; transform: translate(-5vw, 15vh) scale(0.85); }
+}
+@keyframes glowBR {
+  0%   { opacity: 0.35; transform: translate(10vw, 10vh) scale(1.1); }
+  25%  { opacity: 0.85; transform: translate(-25vw, -20vh) scale(0.8); }
+  50%  { opacity: 0.5; transform: translate(15vw, -15vh) scale(1.2); }
+  75%  { opacity: 0.9; transform: translate(-10vw, 20vh) scale(0.85); }
+  100% { opacity: 0.35; transform: translate(10vw, 10vh) scale(1.1); }
+}
+@keyframes glowCT {
+  0%   { opacity: 0.25; transform: translate(-20vw, 5vh) scale(0.9); }
+  25%  { opacity: 0.7; transform: translate(15vw, -15vh) scale(1.2); }
+  50%  { opacity: 0.35; transform: translate(-10vw, 20vh) scale(1.0); }
+  75%  { opacity: 0.65; transform: translate(20vw, 10vh) scale(1.15); }
+  100% { opacity: 0.25; transform: translate(-20vw, 5vh) scale(0.9); }
+}
+@keyframes glowCB {
+  0%   { opacity: 0.35; transform: translate(0, 0) scale(0.9); }
+  25%  { opacity: 0.8; transform: translate(-10vw, -8vh) scale(1.1); }
+  50%  { opacity: 0.45; transform: translate(8vw, -12vh) scale(0.95); }
+  75%  { opacity: 0.75; transform: translate(-6vw, -4vh) scale(1.15); }
+  100% { opacity: 0.35; transform: translate(0, 0) scale(0.9); }
+}
+
+/* ── Section Layout ── */
+.section {
+  position: relative;
+  z-index: 10;
+  padding: 6rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section--hero {
+  padding-top: 10rem;
+  padding-bottom: 8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .section--hero {
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+    min-height: auto;
+  }
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 12px var(--color-accent), 0 0 30px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+/* ── Brand: "Mey" — ALWAYS Chakra Petch, never themed, all projects ── */
+.brand-mey {
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* ── Brand: "Cult" in MeyCult — New Rocker ── */
+.brand-cult {
+  font-family: var(--font-cult), var(--font-logo), sans-serif;
+  font-size: 1.10em; /* relative to Mey */
+  margin-left: -0.04em; /* gap Mey → Cult */
+  letter-spacing: -0.01em; /* gaps between Cult letters */
+  color: var(--color-accent);
+}
+
+/* ── Brand: "Unveil" in MeyCult Unveil — New Rocker, no glow ── */
+.brand-unveil {
+  font-family: var(--font-cult), var(--font-logo), sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+
+/* ── Yellow glow behind Unveil, same treatment as MeyCult wordmark ── */
+.unveil-glow {
+  text-shadow:
+    0 0 40px rgba(255, 230, 0, 0.35),
+    0 0 80px rgba(255, 230, 0, 0.15),
+    0 0 120px rgba(255, 230, 0, 0.08);
+}
+
+/* ── Countdown bob: gentle levitation for the DD:HH:MM:SS block ── */
+@keyframes countdown-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.countdown-bob {
+  animation: countdown-bob 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown-bob { animation: none; }
+}
+
+/* ── Unveil tablet: yellow stone, engraved glyph frieze ── */
+.tablet-panel {
+  position: relative;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 230, 0, 0.35);
+  background: linear-gradient(180deg, rgba(42, 32, 3, 0.33) 0%, rgba(23, 20, 2, 0.33) 100%);
+  box-shadow:
+    inset 0 2px 24px rgba(0, 0, 0, 0.22),
+    inset 0 -1px 0 rgba(255, 247, 161, 0.18),
+    0 0 60px rgba(255, 230, 0, 0.25);
+  padding: 2rem 1.5rem;
+}
+@media (min-width: 640px) {
+  .tablet-panel { padding: 3rem 3.5rem; }
+}
+.tablet-frieze {
+  font-family: 'Noto Sans Egyptian Hieroglyphs', serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: none;
+  color: #6b5d00;
+  text-shadow:
+    0 -1px 0 rgba(255, 247, 161, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.8);
+}
+.tablet-frieze--top { margin-bottom: 1.5rem; }
+.tablet-frieze--bottom { margin-top: 1.5rem; }
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.table-glass {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-glass th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.table-glass td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 230, 0, 0.17);
+  font-size: 0.875rem;
+}
+
+.table-glass tr:last-child td {
+  border-bottom: none;
+}
+
+/* Pyramid — product wordmark (the game). New Rocker accent, brand glow. */
+.brand-pyramid {
+  font-family: var(--font-cult);
+  color: var(--color-accent);
+  text-shadow: 0 0 40px rgba(255,230,0,0.35), 0 0 80px rgba(255,230,0,0.18), 0 0 120px rgba(255,230,0,0.08);
+}
+
+/* Glass card hover variants — the app's canonical Card API (glow/clarity/depth/reflect). */
+/* Glass card — clarity deepen on hover */
+.card-clarity {
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s, backdrop-filter 0.4s;
+}
+.card-clarity:hover {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-4px);
+}
+
+/* Glass card — edge glow on hover */
+.card-glow {
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s;
+}
+.card-glow:hover {
+  border-color: rgba(255, 230, 0, 0.4);
+  box-shadow: 0 0 0 1px rgba(255, 230, 0, 0.2),
+              0 0 24px rgba(255, 230, 0, 0.25),
+              inset 0 0 24px rgba(255, 230, 0, 0.05);
+  background: rgba(255, 230, 0, 0.05);
+}
+
+/* Glass card — depth lift on hover */
+.card-depth {
+  transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+.card-depth:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 16px 40px rgba(0, 0, 0, 0.4), 0 32px 60px rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Glass card — reflective sweep on hover */
+.card-reflect {
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s, border-color 0.4s, transform 0.4s;
+}
+.card-reflect::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+.card-reflect:hover::before {
+  left: 120%;
+}
+.card-reflect:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-clarity, .card-glow, .card-depth, .card-reflect {
+    transition: none !important;
+  }
+  .card-reflect::before {
+    transition: none !important;
+  }
+}

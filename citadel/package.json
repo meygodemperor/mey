@@ -20,6 +20,8 @@
     "build:spellbook": "pnpm --filter @meycult/meyspellbook build",
     "dev:millgrey": "pnpm --filter @millgrey/inspiration dev",
     "build:millgrey": "pnpm --filter @millgrey/inspiration build",
+    "dev:klipperkiller": "pnpm --filter @klipperkiller/site dev",
+    "build:klipperkiller": "pnpm --filter @klipperkiller/site build",
     "dev:matrix": "pnpm --filter @meymatrix/dev dev",
     "build:matrix": "pnpm --filter @meymatrix/dev build",
     "book:validate": "pnpm --filter @meycult/meyspellchain book:validate",

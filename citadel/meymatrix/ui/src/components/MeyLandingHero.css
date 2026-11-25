@@ -1,0 +1,49 @@
+/* MeyLandingHero — layout + vertical rhythm for the hero slots. The component
+ * measures the natural height and scales the whole stack to fit; these rules
+ * only space the pieces (fluid with the viewport). */
+
+.mey-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* The sigil — sized by the smaller viewport axis so it shrinks on short screens. */
+.mey-hero__eye {
+  width: clamp(200px, 42vmin, 380px);
+  max-width: 82vw;
+}
+
+.mey-hero__title {
+  margin-top: clamp(0.25rem, 1vh, 0.9rem);
+  line-height: 1;
+}
+
+/* The caption tucks up under the title. */
+.mey-hero__caption {
+  position: relative;
+  z-index: 10;
+  margin-top: clamp(-1.25rem, -1.6vh, -0.4rem);
+}
+
+.mey-hero__subtitle {
+  margin-top: clamp(0.9rem, 2.2vh, 1.6rem);
+  max-width: 42rem;
+  color: var(--muted-foreground, rgba(255, 255, 255, 0.7));
+  font-size: clamp(0.95rem, 2.2vmin, 1.125rem);
+  text-wrap: balance;
+}
+
+.mey-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: clamp(1rem, 2.6vh, 1.9rem);
+}
+
+.mey-hero__trust {
+  margin-top: clamp(1rem, 3vh, 2.4rem);
+}

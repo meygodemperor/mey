@@ -1,0 +1,10 @@
+[package]
+name = "omnitrix-sim"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+omnitrix-core = { path = "../omnitrix-core" }
+omnitrix-ui = { path = "../omnitrix-ui" }
+embedded-graphics = "0.8"
+embedded-graphics-simulator = "0.7"

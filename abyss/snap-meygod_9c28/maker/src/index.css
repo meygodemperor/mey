@@ -1,0 +1,76 @@
+@import "@fontsource/rajdhani/300.css";
+@import "@fontsource/rajdhani/400.css";
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/700.css";
+@import "@fontsource/space-grotesk/300.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource/chakra-petch/300.css";
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "tailwindcss";
+@import "@meygod/core/styles/theme.css";
+@source "../node_modules/@meygod/core/src/**/*.{ts,tsx}";
+
+/* Maker wears the temple's skin: same void, same blood-glow, denser cut.
+   Panels reuse the landing glass card + red line + glow utilities. */
+
+.maker-shell {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.maker-panel {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), 0 0 40px rgba(255, 6, 6, 0.08);
+}
+
+.maker-title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 12px var(--color-accent),
+    0 0 30px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.maker-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.maker-btn {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+  color: var(--color-text);
+  background: rgba(255, 6, 6, 0.08);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.maker-btn:hover {
+  background: rgba(255, 6, 6, 0.16);
+  box-shadow: 0 0 20px rgba(255, 6, 6, 0.35), 0 0 60px rgba(255, 6, 6, 0.12);
+}
+
+.maker-canvas-dots {
+  background-image: radial-gradient(rgba(255, 226, 226, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}

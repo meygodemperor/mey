@@ -1,0 +1,104 @@
+/* MeyWordmark — the enterprise lockup. Self-contained: importing MeyWordmark (or
+ * any override) pulls this sheet, so it renders styled anywhere.
+ *
+ * Two parts: the `Mey` prefix carries the theme ink (light → black, dark →
+ * white) and the mark is fixed — mode never touches it. Voices are
+ * transplanted from MeyGod (`meygod/core` `master-wordmark.css` .wordmark* and
+ * `MeyBrandName`). */
+.mey-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: none;
+}
+
+.mey-wordmark[data-mode="light"] {
+  --mey-wordmark-ink: #000000;
+  --mey-wordmark-chisel: #000000;
+}
+.mey-wordmark[data-mode="dark"] {
+  --mey-wordmark-ink: #ffffff;
+  --mey-wordmark-chisel: #ffffff;
+}
+
+.mey-wordmark__mey {
+  color: var(--mey-wordmark-ink, #000000);
+  /* The `Mey` prefix is always Chakra Petch, for every title. */
+  font-family: var(--mey-wordmark-logo, "Chakra Petch", system-ui, sans-serif);
+  font-weight: 700;
+}
+
+.mey-wordmark__mark {
+  font-family: var(--mey-wordmark-mark-font, inherit);
+  font-weight: 700;
+}
+
+/* ---------- generic → every element without a canon lockup ----------
+ * `Mey` carries the mode ink in Chakra Petch; the element label is Oswald
+ * in the element accent. Agency, avatar and way replace this entirely. */
+.mey-wordmark--generic {
+  --mey-wordmark-mark-font: var(--mey-wordmark-oswald, "Oswald", system-ui, sans-serif);
+  gap: 0.08em;
+}
+.mey-wordmark--generic .mey-wordmark__mark {
+  color: var(--mey-wordmark-accent, #737373);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- avatar → MeyAvatar ----------
+ * "Mey" in Chakra Petch 700, the mark in Permanent Marker, title case.
+ * Marker ships a single 400 weight, so the mark runs at its native weight
+ * with no synthesised bold. The glow stays. */
+.mey-wordmark--avatar {
+  --mey-wordmark-mark-font: var(--mey-wordmark-avatar, "Permanent Marker", "Asimovian", "Chakra Petch", cursive);
+}
+.mey-wordmark--avatar .mey-wordmark__mark {
+  display: inline-block;
+  font-size: 1.22em;
+  font-weight: 400;
+  line-height: 1;
+  margin-left: 0;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--mey-wordmark-accent, var(--primary));
+  filter: var(
+    --mey-wordmark-glow,
+    drop-shadow(0 0 18px color-mix(in srgb, var(--mey-wordmark-accent, var(--primary)) 35%, transparent))
+      drop-shadow(0 0 64px color-mix(in srgb, var(--mey-wordmark-accent, var(--primary)) 18%, transparent))
+  );
+}
+
+/* ---------- way → MeyGateway ----------
+ * "Mey" stays Chakra Petch (the shared prefix). "Gateway" takes Space Grotesk;
+ * the letter FACES are always WHITE and the extruded chisel/side carries the
+ * purple (`--mey-wordmark-accent`) — the Twitch wordmark's colored extrusion,
+ * inverted. The chisel is bordered duplicate text layers (see MeyChisel),
+ * so the extrusion is the bordered silhouette, not the bare glyph. */
+.mey-wordmark--way {
+  --mey-wordmark-mark-font: var(--mey-wordmark-twitch, "Space Grotesk", system-ui, sans-serif);
+}
+.mey-wordmark--way .mey-wordmark__mark {
+  /* Positioning root for the chisel layers; font/color/stroke inherit down
+   * to every layer so metrics match exactly. */
+  position: relative;
+  display: inline-block;
+  color: #ffffff;
+  /* Pull "Gateway" toward "Mey" — no literal space, just glyph sidebearings;
+   * this negative margin halves the visible gap. */
+  margin-left: var(--mey-wordmark-way-gap, -0.04em);
+  /* A border around the white faces so they never bleed into a white
+   * background. Stroke is centered, so width = 2 × the outer border. */
+  -webkit-text-stroke: calc(2 * var(--mey-wordmark-border-w, 0.0625em)) var(--mey-wordmark-border, var(--mey-wordmark-accent, #9146ef));
+  paint-order: stroke fill;
+  /* Bolder + larger than the prefix: Space Grotesk tops out at 700, so we
+   * buy weight with a size bump and tight tracking. */
+  font-weight: 700;
+  font-size: 1.25em;
+  letter-spacing: -0.01em;
+}
+
+/* The face paints above the absolutely-positioned chisel layers. */
+.mey-wordmark__face {
+  position: relative;
+}

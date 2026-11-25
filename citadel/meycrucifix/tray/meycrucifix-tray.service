@@ -1,0 +1,15 @@
+[Unit]
+Description=MeyCrucifix tray controller (GTK AppIndicator)
+After=network-online.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=:1
+Environment=XAUTHORITY=/run/user/%U/gdm/Xauthority
+ExecStart=/usr/bin/python3 /mey/citadel/meycrucifix/tray/run.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

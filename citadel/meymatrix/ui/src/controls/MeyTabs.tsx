@@ -1,0 +1,172 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type HTMLAttributes,
+  type KeyboardEvent,
+} from "react";
+import { cn } from "../cn";
+import type { MeyElement } from "../elements";
+import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
+import { resolveMeyComponent } from "../brand/registry";
+import { useMeyElementTheme } from "../brand/MeyMode";
+import "./controls.css";
+
+interface MeyTabsContextValue {
+  value: string;
+  select: (value: string) => void;
+  baseId: string;
+}
+
+/** Shared with brand re-builds so their tabs reuse the generic row/panel set. */
+export const MeyTabsContext = createContext<MeyTabsContextValue | null>(null);
+
+function useMeyTabs(component: string): MeyTabsContextValue {
+  const ctx = useContext(MeyTabsContext);
+  if (!ctx) throw new Error(`${component}: must be rendered inside <MeyTabs>.`);
+  return ctx;
+}
+
+export interface MeyTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+  /** Element whose accent marks the active tab. Falls back to MeyProvider. */
+  element?: MeyElement;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  className?: string;
+  style?: CSSProperties;
+  /** Extra CSS custom properties applied to the root. */
+  cssVars?: CSSProperties;
+}
+
+export interface MeyTabsImplProps extends MeyTabsProps {
+  element: MeyElement;
+}
+
+/** MeyTabs — the elemental tab set. Native buttons, local state, no Radix. */
+export function MeyTabs(props: MeyTabsProps) {
+  const element = resolveMeyElement(props.element, useMeyElement(), "MeyTabs");
+  const Impl = resolveMeyComponent<MeyTabsImplProps>(element, "MeyTabs", MeyTabsFallback);
+  return <Impl {...props} element={element} />;
+}
+
+function MeyTabsFallback({
+  element,
+  value,
+  defaultValue = "",
+  onValueChange,
+  className,
+  style,
+  cssVars,
+  children,
+  ...rest
+}: MeyTabsImplProps) {
+  const theme = useMeyElementTheme(element);
+  const baseId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [internal, setInternal] = useState(defaultValue);
+  const controlled = value !== undefined;
+  const resolved = controlled ? value : internal;
+
+  const select = (next: string) => {
+    if (!controlled) setInternal(next);
+    onValueChange?.(next);
+  };
+
+  return (
+    <MeyTabsContext.Provider value={{ value: resolved, select, baseId }}>
+      <div
+        {...rest}
+        className={cn("mey-tabs", className)}
+        style={{ ...theme.vars, ...cssVars, ...style }}
+        data-mey-tabs
+        data-element={element}
+      >
+        {children}
+      </div>
+    </MeyTabsContext.Provider>
+  );
+}
+
+/** The tab row. */
+export function MeyTabsList({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      {...rest}
+      role="tablist"
+      className={cn("mey-tabs__list", className)}
+      data-mey-tabs-list
+    />
+  );
+}
+
+export interface MeyTabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  value: string;
+}
+
+/** One tab button. Arrow keys move focus across the row. */
+export function MeyTabsTrigger({ value, className, onClick, onKeyDown, ...rest }: MeyTabsTriggerProps) {
+  const ctx = useMeyTabs("MeyTabsTrigger");
+  const active = ctx.value === value;
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+    const list = event.currentTarget.closest('[role="tablist"]');
+    const tabs = Array.from(list?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+    if (!tabs.length) return;
+    const current = tabs.indexOf(event.currentTarget);
+    let next = current;
+    if (event.key === "ArrowRight") next = (current + 1) % tabs.length;
+    if (event.key === "ArrowLeft") next = (current - 1 + tabs.length) % tabs.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = tabs.length - 1;
+    event.preventDefault();
+    tabs[next]?.focus();
+  };
+
+  return (
+    <button
+      {...rest}
+      type="button"
+      role="tab"
+      id={`${ctx.baseId}-tab-${value}`}
+      aria-selected={active}
+      aria-controls={`${ctx.baseId}-panel-${value}`}
+      tabIndex={active ? 0 : -1}
+      data-state={active ? "active" : "inactive"}
+      className={cn("mey-tabs__trigger", className)}
+      onClick={(event) => {
+        ctx.select(value);
+        onClick?.(event);
+      }}
+      onKeyDown={handleKeyDown}
+    />
+  );
+}
+
+export interface MeyTabsContentProps extends HTMLAttributes<HTMLDivElement> {
+  value: string;
+}
+
+/** One tab panel. Inactive panels stay mounted but hidden. */
+export function MeyTabsContent({ value, className, ...rest }: MeyTabsContentProps) {
+  const ctx = useMeyTabs("MeyTabsContent");
+  const active = ctx.value === value;
+  return (
+    <div
+      {...rest}
+      role="tabpanel"
+      id={`${ctx.baseId}-panel-${value}`}
+      aria-labelledby={`${ctx.baseId}-tab-${value}`}
+      data-state={active ? "active" : "inactive"}
+      hidden={!active}
+      className={cn("mey-tabs__content", className)}
+    />
+  );
+}

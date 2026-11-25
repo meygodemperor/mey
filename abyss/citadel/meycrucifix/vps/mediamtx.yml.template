@@ -1,0 +1,70 @@
+# MeyCrucifix MediaMTX config — VPS (composer/router, public internet).
+# Rendered by install-vps.sh from the sibling template (envsubst).
+# $MTX_LAPTOP_PASS, $MTX_PICAM_PASS, $MTX_COMPOSER_PASS live in
+# /etc/meycrucifix/env (0600) — never committed.
+#
+# Paths:
+#   screen   PC program feed, 1080p30 + AAC desktop (publisher ← laptop)
+#   cam      action-cam MJPEG remux (publisher ← Pi, localhost eyes only —
+#            MJPEG never crosses the internet; see cam264)
+#   cam264   Pi-transcoded cam, H264 640x448, OSD cropped (publisher ← Pi)
+#   mic      Pi USB mic, AAC 64k mono (publisher ← Pi)
+#   program  VPS-composed 1080p (screen + cam PiP + mixed audio) → TV
+logLevel: info
+
+api: true
+apiAddress: 127.0.0.1:9997
+
+rtspAddress: :8554
+hlsAddress: 127.0.0.1:8888
+webrtcAddress: :8889
+
+authMethod: internal
+authInternalUsers:
+  - user: laptop
+    pass: "${MTX_LAPTOP_PASS}"
+    ips: []
+    permissions:
+      - action: publish
+        path: screen
+  - user: picam
+    pass: "${MTX_PICAM_PASS}"
+    ips: []
+    permissions:
+      - action: publish
+        path: cam
+      - action: publish
+        path: cam264
+      - action: publish
+        path: mic
+  - user: composer
+    pass: "${MTX_COMPOSER_PASS}"
+    ips: []
+    permissions:
+      - action: read
+        path: screen
+      - action: read
+        path: cam264
+      - action: read
+        path: mic
+      - action: publish
+        path: program
+  - user: any
+    ips: []
+    permissions:
+      - action: read
+        path: program
+      - action: playback
+        path: program
+
+paths:
+  screen:
+    source: publisher
+  cam:
+    source: publisher
+  cam264:
+    source: publisher
+  mic:
+    source: publisher
+  program:
+    source: publisher

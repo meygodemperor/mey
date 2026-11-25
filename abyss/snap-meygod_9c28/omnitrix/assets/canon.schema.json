@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OmnitrixCanon",
+  "description": "Generated from @meygod/core. DO NOT EDIT — run scripts/sync-canon.mjs.",
+  "type": "object",
+  "required": ["canonSize", "sacredTwelve", "glyphs", "sigil", "colors"],
+  "properties": {
+    "canonSize": { "type": "integer", "const": 666 },
+    "sacredTwelve": { "type": "string" },
+    "glyphs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "glyph", "romanization"],
+        "properties": {
+          "key": { "type": "string" },
+          "glyph": { "type": "string" },
+          "romanization": { "type": "string" }
+        }
+      }
+    },
+    "sigil": {
+      "type": "object",
+      "required": ["triangleD", "eyeD", "pupilD"],
+      "properties": {
+        "triangleD": { "type": "string" },
+        "eyeD": { "type": "string" },
+        "pupilD": { "type": "string" }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": ["bg", "accent", "accent2", "text"],
+      "properties": {
+        "bg": { "type": "string" },
+        "accent": { "type": "string" },
+        "accent2": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    }
+  }
+}

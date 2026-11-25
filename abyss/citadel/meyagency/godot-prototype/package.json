@@ -1,0 +1,33 @@
+{
+  "name": "@meyagency/godot-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MeyAgency Godot prototype — fire-ambient app shell hosting the Ember Forge web game.",
+  "scripts": {
+    "dev": "next dev --port 3113",
+    "build": "next build",
+    "start": "next start --port 3113",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meymatrix/auth": "workspace:*",
+    "@meymatrix/font": "workspace:*",
+    "@meymatrix/supabase": "workspace:*",
+    "@meymatrix/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.119.0",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

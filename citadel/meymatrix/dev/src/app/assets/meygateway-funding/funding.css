@@ -1,0 +1,1326 @@
+/* MeyGateway founding pack — 12 A4 sheets, native black & white.
+ *
+ * Built on the shared `.asset-sheet` base (sheet.css): `data-mey-bw="true"`
+ * forces every descendant to black ink on white paper, and the eye/glyph
+ * keyline rules already live there. This file owns the pack's own geometry,
+ * type scale and per-sheet layout. No colour, anywhere: de-emphasis comes
+ * from size and letterspacing, never from grey.
+ */
+
+.gwf-root {
+  --font-heading: var(--font-oswald, "Oswald", system-ui, sans-serif);
+  --font-body: var(--font-space-grotesk, "Space Grotesk", system-ui, sans-serif);
+  --font-logo: var(--font-chakra-petch, "Chakra Petch", system-ui, sans-serif);
+  --font-label: var(--font-chakra-petch, "Chakra Petch", ui-monospace, monospace);
+  --font-mono: var(--font-chakra-petch, "Chakra Petch", ui-monospace, monospace);
+  --mey-wordmark-logo: var(--font-chakra-petch, "Chakra Petch", system-ui, sans-serif);
+  --mey-wordmark-oswald: var(--font-oswald, "Oswald", system-ui, sans-serif);
+  --mey-wordmark-twitch: var(--font-space-grotesk, "Space Grotesk", system-ui, sans-serif);
+
+  min-height: 100dvh;
+  background: #0e0e12;
+  color: #f4f4f5;
+}
+
+/* ---------- stage ---------- */
+.gwf-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8mm;
+  padding: 2rem 1rem 4rem;
+}
+
+.gwf-sheet {
+  /* A ring, not a border: a border would add 2px and trip the A4 fit check. */
+  box-shadow: 0 0 0 1px #111111, 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.gwf-sheet .gwf-content {
+  padding: 9mm 11mm;
+  min-height: 297mm;
+}
+
+/* ---------- shared type ---------- */
+.gwf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-bottom: 2mm;
+  border-bottom: 0.4mm solid #111111;
+}
+
+.gwf-kicker {
+  font-family: var(--font-label);
+  font-size: 7pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.gwf-meta {
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gwf-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20pt;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+.gwf-title--sm {
+  font-size: 15pt;
+}
+
+.gwf-label {
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.gwf-body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 8pt;
+  line-height: 1.45;
+}
+
+.gwf-body--sm {
+  font-size: 7.5pt;
+  line-height: 1.4;
+}
+
+.gwf-quote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 10.5pt;
+  line-height: 1.6;
+}
+
+.gwf-rule {
+  margin: 0;
+  border: 0;
+  border-top: 0.25mm solid #111111;
+}
+
+.gwf-rule--thick {
+  border-top-width: 0.4mm;
+}
+
+.gwf-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-top: 2.5mm;
+  border-top: 0.25mm solid #111111;
+}
+
+.gwf-foot__note {
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------- 1 · the gate ---------- */
+.gwf-cover .gwf-content {
+  align-items: center;
+  text-align: center;
+}
+
+.gwf-cover .gwf-head {
+  width: 100%;
+  text-align: left;
+}
+
+.gwf-mandala {
+  width: 92mm;
+  margin-top: 5mm;
+}
+
+.gwf-cover-lockup {
+  margin-top: 3mm;
+}
+
+.gwf-cover-lockup .mey-wordmark {
+  font-size: 34pt;
+}
+
+.gwf-cover-caption {
+  margin-top: 2.5mm;
+  font-family: var(--font-mono);
+  font-size: 6.5pt;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  text-indent: 0.34em;
+}
+
+.gwf-cover-lede {
+  max-width: 150mm;
+  margin: 6mm auto 0;
+  font-family: var(--font-body);
+  font-size: 9.5pt;
+  line-height: 1.52;
+}
+
+.gwf-qrs {
+  display: flex;
+  justify-content: center;
+  gap: 16mm;
+  margin-top: 7mm;
+}
+
+.gwf-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5mm;
+}
+
+.gwf-qr-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34mm;
+  height: 34mm;
+  border: 0.25mm solid #111111;
+}
+
+/* `MeyQR` top-aligns its eye in a square keep-out box, so an emblem taller
+ * than wide hangs below the code's centre. Centre it; the SVG letterboxes. */
+.gwf-qr-eye {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.gwf-qr-eye .mey-eye {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.gwf-qr-caption {
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gwf-cover .gwf-foot {
+  width: 100%;
+}
+
+/* ---------- 2 · about me ---------- */
+/* Portrait left at a third less width, the whole testimony on its right. */
+.gwf-about-grid {
+  display: grid;
+  grid-template-columns: 80mm 1fr;
+  gap: 10mm;
+  margin-top: 4mm;
+  flex: 1 1 auto;
+  align-content: center;
+  align-items: center;
+}
+
+.gwf-portrait {
+  display: block;
+  width: 80mm;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 0.4mm solid #111111;
+}
+
+.gwf-about-aside {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.gwf-about-name {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-size: 52pt;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+
+.gwf-about-rule {
+  margin: 4mm 0 3mm;
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-about-label {
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.gwf-about-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  margin-top: 6mm;
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gwf-about-quote {
+  margin: 5mm 0 0;
+  font-family: var(--font-body);
+  font-size: 12pt;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.gwf-frieze {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2mm;
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 0.25mm solid #111111;
+}
+
+.gwf-frieze__cell {
+  width: 7mm;
+  height: 7mm;
+}
+
+.gwf-frieze__cell .mey-glyph {
+  width: 100%;
+}
+
+/* ---------- 3 · the twelve ---------- */
+.gwf-twelve-head {
+  margin-top: 4mm;
+}
+
+.gwf-twelve-note {
+  margin: 2mm 0 0;
+  font-family: var(--font-body);
+  font-size: 8pt;
+  line-height: 1.4;
+}
+
+.gwf-twelve-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  column-gap: 7mm;
+  row-gap: 0;
+  margin-top: 3mm;
+  flex: 1 1 auto;
+}
+
+.gwf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2mm;
+  padding: 2.4mm 0 2mm;
+  border-top: 0.25mm solid #111111;
+}
+
+.gwf-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3mm;
+}
+
+.gwf-card__glyph {
+  width: 6mm;
+  height: 6mm;
+  flex: 0 0 auto;
+}
+
+.gwf-card__glyph .mey-glyph {
+  width: 100%;
+}
+
+.gwf-card__name .mey-wordmark {
+  font-size: 10.5pt;
+}
+
+.gwf-card__line {
+  display: grid;
+  grid-template-columns: 20mm 1fr;
+  gap: 2mm;
+  align-items: baseline;
+}
+
+.gwf-card__line .gwf-label {
+  font-size: 5.5pt;
+  letter-spacing: 0.14em;
+}
+
+.gwf-card__line p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 7pt;
+  line-height: 1.32;
+}
+
+.gwf-card__reward p {
+  font-weight: 700;
+}
+
+/* ---------- 4–9 · the twelve in depth ---------- */
+.gwf-detail {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.gwf-block {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding: 3.5mm 0;
+}
+
+.gwf-block:first-child {
+  padding-top: 4mm;
+}
+
+.gwf-block + .gwf-block {
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-block__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+}
+
+.gwf-block__name .mey-wordmark {
+  font-size: 18pt;
+}
+
+.gwf-block__rule {
+  margin: 2mm 0 2.5mm;
+  border-top: 0.25mm solid #111111;
+}
+
+.gwf-block__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 01 left, 02 right — the eye column swaps sides per enterprise, as on the site. */
+.gwf-block[data-side="left"] .gwf-block__eye {
+  order: -1;
+}
+
+.gwf-block__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.gwf-block__eye {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Half the sheet wide, capped so the tallest emblems never push the block
+ * past its half-page. The SVG letterboxes rather than overflowing. */
+.gwf-block__eye .mey-eye {
+  max-width: 100%;
+  max-height: 105mm;
+}
+
+.gwf-mv {
+  display: grid;
+  grid-template-columns: 20mm 1fr;
+  gap: 2.5mm;
+  align-items: baseline;
+  margin-bottom: 1.6mm;
+}
+
+.gwf-mv p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 8pt;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.gwf-pitch {
+  margin: 2.5mm 0 0;
+  font-family: var(--font-body);
+  font-size: 8pt;
+  line-height: 1.45;
+}
+
+.gwf-founding {
+  margin-top: 2.5mm;
+  padding-top: 2mm;
+  border-top: 0.25mm solid #111111;
+}
+
+.gwf-founding p {
+  margin: 0.8mm 0 0;
+  font-family: var(--font-body);
+  font-size: 8pt;
+  line-height: 1.35;
+}
+
+.gwf-equity {
+  margin-top: 1.4mm;
+  font-family: var(--font-mono);
+  font-size: 6.5pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gwf-reward {
+  margin-top: 2.5mm;
+  padding: 2mm 2.5mm;
+  border: 0.4mm solid #111111;
+}
+
+.gwf-reward__name {
+  margin: 0.8mm 0 0;
+  font-family: var(--font-body);
+  font-size: 9pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gwf-reward__detail {
+  margin: 0.8mm 0 0;
+  font-family: var(--font-body);
+  font-size: 7.5pt;
+  line-height: 1.35;
+}
+
+/* ---------- 10 · the fund ---------- */
+.gwf-fund-title {
+  margin-top: 3mm;
+  max-width: 165mm;
+}
+
+.gwf-fund-lede {
+  margin: 3mm 0 0;
+  max-width: 168mm;
+  font-family: var(--font-body);
+  font-size: 9.5pt;
+  line-height: 1.5;
+}
+
+.gwf-attribution {
+  margin-top: 2mm;
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.gwf-pool {
+  margin-top: 4mm;
+  padding-top: 2.5mm;
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-pool__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+}
+
+.gwf-pool__steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5mm;
+  margin-top: 2.5mm;
+}
+
+.gwf-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+}
+
+.gwf-step__n {
+  font-family: var(--font-heading);
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gwf-step__title {
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gwf-step p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 7pt;
+  line-height: 1.4;
+}
+
+.gwf-table {
+  width: 100%;
+  margin-top: 4mm;
+  border-collapse: collapse;
+  font-family: var(--font-body);
+  font-size: 7.5pt;
+}
+
+.gwf-table th {
+  padding: 0 0 1.2mm;
+  border-bottom: 0.4mm solid #111111;
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.gwf-table th:nth-child(2),
+.gwf-table th:nth-child(3),
+.gwf-table td:nth-child(2),
+.gwf-table td:nth-child(3) {
+  text-align: right;
+}
+
+.gwf-table td {
+  padding: 1.5mm 0;
+  border-bottom: 0.25mm solid #111111;
+}
+
+.gwf-table tr:last-child td {
+  border-bottom: 0.4mm solid #111111;
+  font-weight: 700;
+}
+
+.gwf-table__num {
+  width: 8mm;
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  letter-spacing: 0.1em;
+}
+
+.gwf-table__equity {
+  width: 22mm;
+}
+
+.gwf-table__raise {
+  width: 30mm;
+  font-variant-numeric: tabular-nums;
+}
+
+.gwf-note {
+  margin: 2mm 0 0;
+  font-family: var(--font-body);
+  font-size: 7pt;
+  line-height: 1.4;
+}
+
+.gwf-seeding {
+  margin-top: 3mm;
+  padding: 2.5mm 3mm;
+  border: 0.4mm solid #111111;
+  display: flex;
+  align-items: baseline;
+  gap: 4mm;
+}
+
+.gwf-seeding p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 8pt;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.gwf-disclaimer {
+  margin: 3mm 0 0;
+  padding-top: 2mm;
+  border-top: 0.25mm solid #111111;
+  font-family: var(--font-body);
+  font-size: 7pt;
+  line-height: 1.45;
+}
+
+/* ---------- 11 · founding fund record ---------- */
+.gwf-record-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+  padding-bottom: 3mm;
+  border-bottom: 0.6mm solid #111111;
+}
+
+.gwf-record-head .mey-wordmark {
+  font-size: 20pt;
+}
+
+.gwf-record-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 15pt;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.gwf-record-sub {
+  margin: 1.5mm 0 0;
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.gwf-record-instruction {
+  margin: 3mm 0 0;
+  font-family: var(--font-body);
+  font-size: 7.5pt;
+  line-height: 1.4;
+}
+
+.gwf-record-table {
+  margin-top: 3mm;
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-record-row {
+  display: grid;
+  grid-template-columns: 6mm 38mm 50mm 22mm 1fr;
+  align-items: stretch;
+  border-bottom: 0.25mm solid #111111;
+  min-height: 16mm;
+}
+
+.gwf-record-row--head {
+  min-height: 0;
+  border-bottom: 0.4mm solid #111111;
+}
+
+.gwf-record-row--head > div {
+  padding: 1.5mm 1mm;
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gwf-record-row > div {
+  display: flex;
+  align-items: center;
+  padding: 1mm;
+  border-right: 0.25mm solid #111111;
+}
+
+.gwf-record-row > div:last-child {
+  border-right: 0;
+}
+
+.gwf-record-no {
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.gwf-record-amount {
+  position: relative;
+  justify-content: flex-end;
+  font-family: var(--font-body);
+  font-size: 9pt;
+}
+
+.gwf-record-amount::before {
+  content: "R";
+  position: absolute;
+  left: 1.5mm;
+  font-family: var(--font-heading);
+  font-size: 9pt;
+}
+
+.gwf-record-interests {
+  display: grid !important;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: stretch;
+  padding: 0 !important;
+  gap: 0;
+}
+
+.gwf-interest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4mm;
+  border-right: 0.2mm solid #111111;
+  padding: 0.8mm 0;
+}
+
+.gwf-interest:last-child {
+  border-right: 0;
+}
+
+.gwf-interest__glyph {
+  width: 4.2mm;
+  height: 4.2mm;
+}
+
+.gwf-interest__glyph .mey-glyph {
+  width: 100%;
+}
+
+.gwf-interest__n {
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.gwf-record-key {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.4mm 4mm;
+  margin-top: 3mm;
+  padding-top: 2.5mm;
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-record-key p {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.gwf-record-rule {
+  margin-top: 3mm;
+  font-family: var(--font-body);
+  font-size: 7.5pt;
+  font-weight: 700;
+}
+
+/* ---------- 12 · deed of foundation ---------- */
+.gwf-deed {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.gwf-deed-masthead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 3mm;
+}
+
+.gwf-deed-qr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+  width: 34mm;
+}
+
+.gwf-deed-sigil {
+  display: block;
+  width: 26mm;
+}
+
+.gwf-deed-sigil .mey-eye {
+  width: 100%;
+}
+
+.gwf-deed-wordwrap {
+  position: relative;
+  display: inline-block;
+  margin-top: -1mm;
+}
+
+.gwf-deed-chip {
+  position: absolute;
+  top: -2mm;
+  right: 8px;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.6mm 1.8mm;
+  border: 0.4mm solid #111111;
+  background: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  line-height: 1.3;
+  transform: rotate(8deg);
+}
+
+.gwf-deed-wordmark .mey-wordmark {
+  font-size: 30pt;
+}
+
+.gwf-deed-creed {
+  display: inline-block;
+  margin-top: 1mm;
+  padding: 1.2mm 4mm;
+  border: 0.4mm solid #111111;
+  font-family: var(--font-heading);
+  font-size: 7.5pt;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+}
+
+.gwf-deed-statute {
+  margin-top: 2mm;
+  text-align: center;
+}
+
+.gwf-deed-statute h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gwf-deed-statute h2 {
+  margin: 1.2mm 0 0;
+  font-family: var(--font-heading);
+  font-size: 11pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gwf-deed-statute p {
+  margin: 1.2mm 0 0;
+  font-family: var(--font-mono);
+  font-size: 7pt;
+  letter-spacing: 0.04em;
+}
+
+.gwf-deed-declare {
+  margin-top: 3mm;
+  padding: 3mm 4mm;
+  border: 0.4mm solid #111111;
+}
+
+.gwf-deed-declare p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 9pt;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.gwf-deed-fields {
+  display: flex;
+  gap: 8mm;
+  margin-top: 2.5mm;
+  font-family: var(--font-heading);
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gwf-deed-field {
+  flex: 1 1 auto;
+}
+
+.gwf-deed-field--date {
+  flex: 0 0 52mm;
+}
+
+.gwf-deed-fill {
+  display: block;
+  min-height: 6.5mm;
+  margin-top: 1mm;
+  border: 0.25mm solid #111111;
+}
+
+.gwf-deed-ledger {
+  margin-top: 3mm;
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-deed-row {
+  display: grid;
+  grid-template-columns: 7mm 1fr 54mm 40mm;
+  min-height: 11mm;
+  border-bottom: 0.25mm solid #111111;
+  align-items: stretch;
+}
+
+.gwf-deed-row--head {
+  min-height: 0;
+  border-bottom: 0.4mm solid #111111;
+}
+
+.gwf-deed-row > div {
+  display: flex;
+  align-items: center;
+  padding: 1mm 1.5mm;
+  border-right: 0.25mm solid #111111;
+}
+
+.gwf-deed-row > div:last-child {
+  border-right: 0;
+}
+
+.gwf-deed-row--head > div {
+  padding: 1.2mm 1.5mm;
+  font-family: var(--font-mono);
+  font-size: 5.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gwf-deed-no {
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 9pt;
+  font-weight: 700;
+}
+
+.gwf-deed-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6mm;
+  padding-top: 3mm;
+  border-top: 0.4mm solid #111111;
+}
+
+.gwf-deed-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+}
+
+.gwf-deed-brand .mey-wordmark {
+  font-size: 13pt;
+}
+
+.gwf-deed-mail {
+  font-family: var(--font-mono);
+  font-size: 6.5pt;
+  letter-spacing: 0.12em;
+}
+
+.gwf-deed-page {
+  padding: 1mm 2.5mm;
+  border: 0.4mm solid #111111;
+  font-family: var(--font-mono);
+  font-size: 6pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- way wordmark: white faces, black keyline, black chisel ---------- */
+.gwf-sheet[data-mey-bw="true"] .mey-wordmark--way .mey-wordmark__mark {
+  -webkit-text-stroke-color: #111111 !important;
+  --mey-wordmark-accent: #111111;
+}
+
+/* The faces stay WHITE and the chisel stays black — the way lockup's own
+ * inversion (white letters, coloured extrusion) read in ink. The B&W reset
+ * paints every descendant black, so the fill has to be forced back. */
+.gwf-sheet[data-mey-bw="true"] .mey-wordmark--way .mey-wordmark__face {
+  color: #ffffff !important;
+  -webkit-text-stroke-color: #111111 !important;
+}
+
+/* ---------- screen chrome ---------- */
+.gwf-root .mey-print-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.gwf-root .mey-print-fit[data-fit="unknown"] {
+  color: #c9c9d2;
+}
+
+.gwf-root .mey-print-fit[data-fit="true"] {
+  color: #7ee787;
+  border-color: #2ea043;
+  background: rgba(46, 160, 67, 0.14);
+}
+
+.gwf-root .mey-print-fit[data-fit="false"] {
+  color: #ff9b9b;
+  border-color: #d73a49;
+  background: rgba(215, 58, 73, 0.16);
+}
+
+.gwf-mono-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- print selection ---------- */
+.gwf-print {
+  position: relative;
+}
+
+.gwf-print__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.gwf-print__trigger[aria-expanded="true"] {
+  background: #ffffff;
+  color: #111111;
+}
+
+.gwf-print__panel {
+  position: absolute;
+  bottom: calc(100% + 0.55rem);
+  right: 0;
+  z-index: 40;
+  width: 21.5rem;
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.75rem;
+  background: #16161c;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+  color: #f4f4f5;
+  text-align: left;
+}
+
+.gwf-print__title {
+  margin: 0 0 0.7rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.gwf-print__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.gwf-print__toggle input {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0.1rem 0 0;
+  accent-color: #7ee787;
+  cursor: pointer;
+}
+
+.gwf-print__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.gwf-print__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.gwf-print__hint {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  opacity: 0.55;
+}
+
+.gwf-print__copies {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.15rem 0 0.35rem 1.5rem;
+}
+
+.gwf-print__copies[data-disabled="true"] {
+  opacity: 0.4;
+}
+
+.gwf-print__stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.gwf-print__stepper button {
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gwf-print__stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.gwf-print__stepper input {
+  width: 2.2rem;
+  height: 1.7rem;
+  border: 0;
+  border-inline: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.gwf-print__stepper input::-webkit-outer-spin-button,
+.gwf-print__stepper input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.gwf-print__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gwf-print__count {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+
+.gwf-print__go {
+  padding: 0.42rem 0.9rem;
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.gwf-print__go:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- print: one exact A4 page per sheet ---------- */
+@media print {
+  .gwf-root {
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .gwf-no-print {
+    display: none !important;
+  }
+
+  .gwf-stage {
+    display: block;
+    padding: 0;
+    gap: 0;
+  }
+
+  .gwf-sheet {
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .gwf-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .gwf-sheet .gwf-content {
+    min-height: 0;
+    height: 100%;
+  }
+}

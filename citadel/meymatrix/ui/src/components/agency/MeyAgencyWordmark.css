@@ -1,0 +1,15 @@
+/* MeyAgencyWordmark — agency's MeyWordmark re-build. The MeyAgency lockup, transplanted
+ * from the MeyAgency wordmark (shared brand glow from
+ * `meyagency/core` tokens GLOW.brandAgency). Mirrors `.mey-wordmark--avatar` in
+ * `wordmark.css`: "Mey" keeps the theme ink (the shared `.mey-wordmark__mey`
+ * rule), and the mark takes the agency face + the agency accent glow. */
+.mey-wordmark--agency .mey-wordmark__mark {
+  display: inline-block;
+  font-family: var(--mey-wordmark-agency, var(--font-cult, "New Rocker", "Chakra Petch", sans-serif));
+  color: var(--mey-wordmark-accent, var(--primary));
+  filter: var(
+    --mey-wordmark-glow,
+    drop-shadow(0 0 18px color-mix(in srgb, var(--mey-wordmark-accent, var(--primary)) 35%, transparent))
+      drop-shadow(0 0 64px color-mix(in srgb, var(--mey-wordmark-accent, var(--primary)) 18%, transparent))
+  );
+}

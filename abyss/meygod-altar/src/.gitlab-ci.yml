@@ -1,0 +1,19 @@
+image: node:22
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+  VERCEL_ORG_ID: "team_Clvo6a3wRORIuas3doFpfvTy"
+  VERCEL_PROJECT_ID: "prj_eznGfo1OVMI7Yxy8BwbZ9aO77rYb"
+
+deploy:
+  stage: deploy
+  only:
+    - main
+  script:
+    - corepack enable
+    - corepack pnpm install --frozen-lockfile
+    - npx --yes vercel@latest build --yes --token "$VERCEL_TOKEN"
+    - npx --yes vercel@latest deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
+  environment:
+    name: production
+    url: https://app.meygod.com

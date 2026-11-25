@@ -1,0 +1,136 @@
+/* MeyGlyphFrieze — the shared strip of the drawn element glyphs. Replaces
+ * the old hieroglyph text friezes on tablets, cards, dividers, nav. Undrawn
+ * glyphs are omitted by the component, never rendered as empty slots. */
+.meycult-frieze {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  overflow: hidden;
+  user-select: none;
+}
+.meycult-frieze-glyph {
+  flex: 0 0 auto;
+  display: block;
+  aspect-ratio: 1 / 1;
+}
+
+/* Vertical strip — glyphs run top → bottom (ticket edges, side rails). */
+.meycult-frieze--vertical {
+  flex-direction: column;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+/* MeyTablet styles — owned by @meycult/core, token-driven. */
+.meycult-tablet {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 6%, transparent) 0%, transparent 25%),
+    color-mix(in srgb, var(--card, #141414) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border-radius: 20px;
+  padding: 2.5rem 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 0 60px color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+.meycult-tablet-frieze {
+  color: var(--color-accent);
+  text-align: center;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.meycult-tablet-frieze:first-child {
+  margin-bottom: 1.5rem;
+}
+.meycult-tablet-frieze:last-child {
+  margin-top: 1.5rem;
+}
+
+/* MeyGlyphCard — mini tablet for explainer cards. Landing-card glass base
+ * with a mey glyph frieze strip top and bottom, tinted per cult. Perf:
+ * solid layered fill, no backdrop-filter (see card.css note). */
+.meycult-glyph-card {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--foreground) 5%, transparent) 0%, transparent 30%),
+    color-mix(in srgb, var(--card, #141414) 88%, transparent);
+  border: 1px solid;
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px rgba(0, 0, 0, 0.25);
+}
+.meycult-glyph-card-frieze {
+  text-align: center;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0.75;
+}
+.meycult-glyph-card-frieze:first-child {
+  margin-bottom: 0.75rem;
+}
+.meycult-glyph-card-frieze:last-child {
+  margin-top: 0.75rem;
+}
+
+/* MeyDivider — hairlines flanking a mey glyph mark. Structural
+ * pacing between cult sections; no extra markup beyond the glyph. */
+.meycult-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+}
+.meycult-divider-rule {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-accent) 35%, transparent),
+    transparent
+  );
+}
+.meycult-divider-glyph {
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Section tint rhythm — every other pair of sections washes toward its
+ * cult color so attention resets down the page. */
+.meycult-section[data-tint="cult"] {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    color-mix(in srgb, var(--tint) 5%, transparent),
+    transparent 70%
+  );
+}
+
+/* Sticky eye — the sigil holds on desktop while long module rows scroll
+ * past. Mobile keeps the normal stack. */
+@media (min-width: 640px) {
+  .meycult-section-eye {
+    position: sticky;
+    top: 6rem;
+    align-self: flex-start;
+  }
+}
+
+/* Landing glass card — shared panel for hero grids + cult fact blocks.
+ * Perf: solid layered fill, no backdrop-filter (see source card.css note). */
+.meycult-landing-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 30%),
+    rgba(26, 22, 3, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 40px color-mix(in srgb, var(--color-accent) 12%, transparent);
+}

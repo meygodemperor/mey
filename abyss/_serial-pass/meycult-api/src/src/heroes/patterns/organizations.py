@@ -1,0 +1,27 @@
+import re
+
+PATTERNS: list[tuple[re.Pattern, str, dict | None]] = [
+    (re.compile(r"\bFederal Reserve\b|Fed\b(?!\s+up)", re.I), "Federal Reserve", {"org_type": "central_bank", "jurisdiction": "US"}),
+    (re.compile(r"\bEuropean Central Bank\b|ECB\b", re.I), "European Central Bank", {"org_type": "central_bank", "jurisdiction": "EU"}),
+    (re.compile(r"\bBank of Japan\b|BOJ\b", re.I), "Bank of Japan", {"org_type": "central_bank", "jurisdiction": "Japan"}),
+    (re.compile(r"\bPeople['’]?s Bank of China\b|PBOC\b", re.I), "People's Bank of China", {"org_type": "central_bank", "jurisdiction": "China"}),
+    (re.compile(r"\bBank of England\b|BoE\b", re.I), "Bank of England", {"org_type": "central_bank", "jurisdiction": "UK"}),
+    (re.compile(r"\bUnited Nations\b|UN\b", re.I), "United Nations", {"org_type": "international_org", "jurisdiction": "global"}),
+    (re.compile(r"\bNATO\b|North Atlantic Treaty\b", re.I), "NATO", {"org_type": "alliance", "jurisdiction": "transatlantic"}),
+    (re.compile(r"\bEuropean Union\b|EU\b", re.I), "European Union", {"org_type": "supranational", "jurisdiction": "EU"}),
+    (re.compile(r"\bWorld Bank\b", re.I), "World Bank", {"org_type": "financial_institution", "jurisdiction": "global"}),
+    (re.compile(r"\bIMF\b|International Monetary Fund\b", re.I), "International Monetary Fund", {"org_type": "financial_institution", "jurisdiction": "global"}),
+    (re.compile(r"\bWorld Health Organization\b|WHO\b", re.I), "World Health Organization", {"org_type": "agency", "jurisdiction": "global"}),
+    (re.compile(r"\bWTO\b|World Trade Organization\b", re.I), "World Trade Organization", {"org_type": "international_org", "jurisdiction": "global"}),
+    (re.compile(r"\bOPEC\b|OPEC\+\b", re.I), "OPEC", {"org_type": "cartel", "jurisdiction": "global"}),
+    (re.compile(r"\bSEC\b|Securities and Exchange Commission\b", re.I), "SEC", {"org_type": "regulator", "jurisdiction": "US"}),
+    (re.compile(r"\bFDA\b|Food and Drug Administration\b", re.I), "FDA", {"org_type": "regulator", "jurisdiction": "US"}),
+    (re.compile(r"\bSupreme Court\b", re.I), "Supreme Court of the United States", {"org_type": "judicial", "jurisdiction": "US"}),
+    (re.compile(r"\bNAACP\b", re.I), "NAACP", {"org_type": "civil_rights", "jurisdiction": "US"}),
+    (re.compile(r"\bRed Cross\b|ICRC\b", re.I), "International Red Cross", {"org_type": "humanitarian", "jurisdiction": "global"}),
+    (re.compile(r"\bG7\b|Group of Seven\b", re.I), "G7", {"org_type": "intergovernmental", "jurisdiction": "global"}),
+    (re.compile(r"\bG20\b|Group of Twenty\b", re.I), "G20", {"org_type": "intergovernmental", "jurisdiction": "global"}),
+    (re.compile(r"\bCIA\b|Central Intelligence Agency\b", re.I), "CIA", {"org_type": "intelligence", "jurisdiction": "US"}),
+    (re.compile(r"\bFBI\b|Federal Bureau of Investigation\b", re.I), "FBI", {"org_type": "law_enforcement", "jurisdiction": "US"}),
+    (re.compile(r"\bNASA\b", re.I), "NASA", {"org_type": "space_agency", "jurisdiction": "US"}),
+]

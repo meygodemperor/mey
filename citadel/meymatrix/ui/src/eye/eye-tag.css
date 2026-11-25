@@ -1,0 +1,119 @@
+/* MeyEyeTag — the tag box that rides an eye's top/bottom rim.
+ * Structural defaults match the axial nav's centre plate: uppercase label
+ * font, hard offset shadow, square-ish comic box. The element theme supplies
+ * the accent/ink tokens through MeyEyeTag's self-scoped vars. */
+
+.mey-eye-tag {
+  --mey-eye-tag-accent: var(--color-accent, var(--foreground, #fafafa));
+  --mey-eye-tag-ink: var(--card, #1a0b0b);
+  --mey-eye-tag-shadow-color: color-mix(in srgb, var(--mey-eye-tag-accent) 40%, transparent);
+
+  /* Labels, never text — long-press toggles the seat, it must not select. */
+  user-select: none;
+  -webkit-user-select: none;
+  --mey-eye-tag-border-width: 0.16em;
+  --mey-eye-tag-shadow-size: 0.25em;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15em 0.7em;
+  border: var(--mey-eye-tag-border-width) solid var(--mey-eye-tag-accent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mey-eye-tag-accent) 12%, var(--background, #0e0a03));
+  color: var(--mey-eye-tag-accent);
+  box-shadow: var(--mey-eye-tag-shadow-size) var(--mey-eye-tag-shadow-size) 0
+    var(--mey-eye-tag-shadow-color);
+  font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---------- sizes ----------
+ * rem fallbacks for tags outside an eye; inside an eye the type scales with
+ * the rendered eye width (cqi), so plates stay proportional at any size.
+ *
+ * Ratio-lock rule: each preset is a rem floor plus a cqi ratio, with NO px
+ * ceiling. The floor covers eyes up to ~100px at the tuned size, so the
+ * mandala (phone AND desktop) renders exactly its tuned size and anything
+ * bigger extends the same ratio upward instead of slamming into a band.
+ * Never reintroduce a fixed-px max here — that is what starved hero eyes. */
+.mey-eye-tag--sm {
+  font-size: 0.55rem;
+}
+
+.mey-eye-tag--md {
+  font-size: 0.72rem;
+}
+
+.mey-eye-tag--lg {
+  font-size: 1.4rem;
+}
+
+.mey-eye .mey-eye-tag--sm {
+  --mey-eye-tag-border-width: 0.14em;
+  font-size: max(0.5rem, calc(var(--eye-unit, 100cqi) * 0.08));
+}
+
+/* Small screens: the floor drops with the viewport — mandala tags stay
+ * proportional instead of bottoming out at desktop minimums. */
+@media (max-width: 639px) {
+  .mey-eye .mey-eye-tag--sm {
+    font-size: max(0.25rem, calc(var(--eye-unit, 100cqi) * 0.06));
+  }
+}
+
+.mey-eye .mey-eye-tag--md {
+  font-size: clamp(0.6rem, calc(var(--eye-unit, 100cqi) * 0.077), 1.9rem);
+}
+
+.mey-eye .mey-eye-tag--lg {
+  font-size: clamp(1rem, calc(var(--eye-unit, 100cqi) * 0.11), 2.75rem);
+}
+
+/* ---------- variants ---------- */
+
+/* Accent: the default page-title box. Hard black shadow for the comic plate. */
+.mey-eye-tag--accent {
+  --mey-eye-tag-shadow-color: #000000;
+
+  background: color-mix(in srgb, var(--mey-eye-tag-accent) 12%, var(--background, #0e0a03));
+  color: var(--mey-eye-tag-accent);
+  border-color: var(--mey-eye-tag-accent);
+}
+
+/* Solid: lit accent plate with a theme-ink rule and hard shadow — the comic
+ * plate. The rule keys off `--foreground` (the true ink), never `--card`: on
+ * light themes the card is white and the plate would lose its edge. */
+.mey-eye-tag--solid {
+  --mey-eye-tag-shadow-color: var(--foreground, #1a0b0b);
+
+  border-radius: 0;
+  background: var(--mey-eye-tag-accent);
+  color: var(--primary-foreground, var(--background, #0e0a03));
+  border-color: var(--foreground, #1a0b0b);
+}
+
+/* Ink: dark card panel with accent lettering. Hard black shadow. */
+.mey-eye-tag--ink {
+  --mey-eye-tag-shadow-color: #000000;
+
+  border-radius: 0;
+  background: var(--mey-eye-tag-ink);
+  color: var(--mey-eye-tag-accent);
+  border-color: var(--mey-eye-tag-accent);
+  box-shadow: var(--mey-eye-tag-shadow-size) var(--mey-eye-tag-shadow-size) 0
+    var(--mey-eye-tag-shadow-color);
+}
+
+/* Outline: transparent box, accent rule only. */
+.mey-eye-tag--outline {
+  background: transparent;
+  color: var(--mey-eye-tag-accent);
+  border-color: var(--mey-eye-tag-accent);
+  box-shadow: none;
+}

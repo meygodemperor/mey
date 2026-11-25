@@ -1,0 +1,100 @@
+/* Static gateway board — vendored alongside StaticGateway.
+ * Eye/tag geometry mirrors @meymatrix/ui's eye.css + eye-tag.css; class names
+ * are gw-prefixed so they never collide with the stage's own .mey-eye.
+ */
+
+.gw-board {
+  position: relative;
+  /* Width derives from the fitted height via the inline aspect-ratio.
+   * Never set an explicit width here: with both axes definite the ratio
+   * is ignored and the board stretches across the container. */
+  width: auto;
+  max-width: 100%;
+}
+
+.gw-seat {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.gw-seat svg {
+  pointer-events: none;
+}
+
+.gw-eye {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  line-height: 0;
+}
+
+.gw-eye svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- tag slots (mirror MeyEye's anchors) ---------- */
+
+.gw-eye__tag {
+  position: absolute;
+  left: var(--gw-tag-left, 50%);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  line-height: 1.4;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--gw-tag-shift, 0px)), 70%);
+}
+
+.gw-eye__tag--bottom {
+  bottom: var(--gw-tag-bottom, 0%);
+}
+
+/* ---------- tag box (mirror MeyEyeTag ink/solid, sm only) ---------- */
+
+.gw-tag {
+  user-select: none;
+  -webkit-user-select: none;
+  --gw-tag-border-width: 0.16em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15em 0.7em;
+  border: var(--gw-tag-border-width, 0.16em) solid var(--gw-tag-accent);
+  border-radius: 0;
+  line-height: 1.4;
+  /* Sun voice, like MeyAvatar's board tags: Oswald, orange accent. */
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gw-tag--sm {
+  --gw-tag-border-width: 0.14em;
+  font-size: max(0.25rem, calc(var(--gw-tag-unit, 100cqi) * 0.06));
+}
+
+@media (min-width: 640px) {
+  .gw-tag--sm {
+    font-size: max(0.5rem, calc(var(--gw-tag-unit, 100cqi) * 0.08));
+  }
+}
+
+.gw-tag--solid {
+  background: var(--gw-tag-accent);
+  color: #ffffff;
+  border-color: #1a0b0b;
+  box-shadow: 0.25em 0.25em 0 #1a0b0b;
+}
+
+.gw-tag--ink {
+  background: #ffffff;
+  color: var(--gw-tag-accent);
+  border-color: var(--gw-tag-accent);
+  box-shadow: 0.25em 0.25em 0 #000000;
+}

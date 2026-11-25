@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import "./styles/cards/pokemon-card.css";
+
+@theme {
+  --color-crucible-bg: #05120a;
+  --color-crucible-surface: #0f2218;
+  --color-crucible-card: #0a1a10;
+  --color-crucible-panel: rgba(10, 26, 16, 0.55);
+  --color-crucible-accent: #22e06a;
+  --color-crucible-accent-2: #6effa0;
+  --color-crucible-foreground: #e8ecea;
+  --color-crucible-muted: #7a8680;
+  --color-crucible-line: rgba(34, 224, 106, 0.15);
+  --color-crucible-yes: #22e06a;
+  --color-crucible-no: #e04a4a;
+  --color-crucible-yes-bg: rgba(34, 224, 106, 0.12);
+  --color-crucible-no-bg: rgba(224, 74, 74, 0.12);
+  --color-crucible-warning: #b8ff33;
+  --color-crucible-info: #22e06a;
+
+  --color-rarity-common: #9d9d9d;
+  --color-rarity-uncommon: #1eff00;
+  --color-rarity-rare: #0070dd;
+  --color-rarity-epic: #a335ee;
+  --color-rarity-mythic: #ff8000;
+
+  --color-rarity-common-bg: rgba(157, 157, 157, 0.1);
+  --color-rarity-uncommon-bg: rgba(30, 255, 0, 0.1);
+  --color-rarity-rare-bg: rgba(0, 112, 221, 0.1);
+  --color-rarity-epic-bg: rgba(163, 53, 238, 0.1);
+  --color-rarity-mythic-bg: rgba(255, 128, 0, 0.1);
+
+  --color-rarity-common-border: rgba(157, 157, 157, 0.3);
+  --color-rarity-uncommon-border: rgba(30, 255, 0, 0.3);
+  --color-rarity-rare-border: rgba(0, 112, 221, 0.3);
+  --color-rarity-epic-border: rgba(163, 53, 238, 0.3);
+  --color-rarity-mythic-border: rgba(255, 128, 0, 0.3);
+
+  --color-rarity-common-glow: 0 0 10px rgba(157, 157, 157, 0.2);
+  --color-rarity-uncommon-glow: 0 0 10px rgba(30, 255, 0, 0.2);
+  --color-rarity-rare-glow: 0 0 10px rgba(0, 112, 221, 0.2);
+  --color-rarity-epic-glow: 0 0 10px rgba(163, 53, 238, 0.2);
+  --color-rarity-mythic-glow: 0 0 10px rgba(255, 128, 0, 0.2);
+
+  --font-heading: "Rajdhani", sans-serif;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --radius: 4px;
+
+  --color-sidebar: #05120a;
+  --color-sidebar-foreground: #e8ecea;
+  --color-sidebar-accent: #22e06a;
+  --color-sidebar-accent-foreground: #05120a;
+  --color-sidebar-border: rgba(34, 224, 106, 0.1);
+  --color-sidebar-ring: #22e06a;
+
+  --color-border: #1a3a24;
+  --color-input: #1a3a24;
+  --color-ring: #22e06a;
+  --color-background: #05120a;
+  --color-foreground: #e8ecea;
+  --color-primary: #22e06a;
+  --color-primary-foreground: #05120a;
+  --color-secondary: #0f2218;
+  --color-secondary-foreground: #e8ecea;
+  --color-destructive: #e04a4a;
+  --color-destructive-foreground: #f8f8f8;
+  --color-muted: #0f2218;
+  --color-muted-foreground: #7a8680;
+  --color-accent: #22e06a;
+  --color-accent-foreground: #05120a;
+  --color-popover: #0a1a10;
+  --color-popover-foreground: #e8ecea;
+  --color-card: #0a1a10;
+  --color-card-foreground: #e8ecea;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+  ::selection {
+    background: rgba(34, 224, 106, 0.3);
+    color: #e8ecea;
+  }
+}
+
+@utility scrollbar-thin {
+  &::-webkit-scrollbar { width: 6px; height: 6px; }
+  &::-webkit-scrollbar-track { background: var(--color-crucible-surface); }
+  &::-webkit-scrollbar-thumb { background: var(--color-crucible-accent); border-radius: 3px; }
+}
+
+@utility glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@utility glow-accent {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--color-crucible-accent) 30%, transparent),
+              0 0 60px color-mix(in srgb, var(--color-crucible-accent) 10%, transparent);
+}
+
+@utility rarity-common {
+  border-color: var(--color-rarity-common-border);
+  box-shadow: var(--color-rarity-common-glow);
+}
+@utility rarity-uncommon {
+  border-color: var(--color-rarity-uncommon-border);
+  box-shadow: var(--color-rarity-uncommon-glow);
+}
+@utility rarity-rare {
+  border-color: var(--color-rarity-rare-border);
+  box-shadow: var(--color-rarity-rare-glow);
+}
+@utility rarity-epic {
+  border-color: var(--color-rarity-epic-border);
+  box-shadow: var(--color-rarity-epic-glow);
+}
+@utility rarity-mythic {
+  border-color: var(--color-rarity-mythic-border);
+  box-shadow: var(--color-rarity-mythic-glow);
+}
+
+@keyframes flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@utility animate-flow {
+  animation: flow 3s ease infinite;
+  background-size: 200% 100%;
+}
+
+@utility animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@utility ui-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 10px;
+}

@@ -1,0 +1,322 @@
+/* KlipperKiller flyer — one-sided A4.
+ * Dark superhero-comic voice: purple ground, gold/red type. In B&W mode the
+ * sheet flips to paper white (sheet.css) and the `.colorable` cards + the
+ * wordmark are left white with black keylines for marker colouring. */
+
+.flyer-sheet--klipper {
+  --sheet-bg: #0a0513;
+  --sheet-fg: #f4efff;
+  --sheet-accent: #ffc300;
+  --kk-gold: #ffc300;
+  --kk-red: #ff2d4b;
+  --kk-purple: #6610f2;
+  --kk-ink: #05030a;
+  background-image:
+    radial-gradient(60% 40% at 12% 0%, rgba(102, 16, 242, 0.4), transparent 62%),
+    radial-gradient(50% 35% at 88% 6%, rgba(255, 45, 75, 0.28), transparent 66%),
+    radial-gradient(60% 45% at 50% 104%, rgba(255, 195, 0, 0.16), transparent 70%);
+}
+.flyer-sheet--klipper[data-mey-bw="true"] {
+  background-image: none;
+}
+
+/* ---------- hero: eye → title → box ---------- */
+.kfly-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+.kfly-eye {
+  display: block;
+  width: 46mm;
+}
+.kfly-titlewrap {
+  position: relative;
+  display: inline-block;
+  margin-top: -6mm;
+  margin-bottom: 3mm;
+}
+.kfly-wordmark {
+  display: inline-block;
+  line-height: 0.9;
+  font-size: 19mm;
+  padding: 0 0.2em;
+}
+.kfly-wordmark .kk-mey {
+  font-family: var(--font-logo);
+  font-weight: 700;
+}
+.kfly-wordmark .kk-killer {
+  font-family: var(--font-killer);
+  font-weight: 700;
+  margin-left: 0.03em;
+}
+.kfly-wordmark .kk-c-purple {
+  color: var(--kk-purple);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--kk-purple) 55%, transparent);
+}
+.kfly-wordmark .kk-c-red {
+  color: var(--kk-red);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--kk-red) 55%, transparent);
+}
+.kfly-wordmark .kk-c-yellow {
+  color: var(--kk-gold);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--kk-gold) 55%, transparent);
+}
+.kfly-box {
+  max-width: 162mm;
+  padding: 2.5mm 5mm;
+  border: 0.7mm solid var(--kk-gold);
+  border-radius: 2mm;
+  background: rgba(23, 13, 43, 0.62);
+}
+/* The caption rides the wordmark's bottom edge — a slight comic overlap. */
+.kfly-tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  z-index: 2;
+  transform: translate(-50%, -22%) rotate(-3deg);
+  white-space: nowrap;
+  padding: 0.8mm 3.5mm;
+  background-image: linear-gradient(
+    90deg,
+    var(--kk-red) 0%,
+    var(--kk-gold) 50%,
+    var(--kk-purple) 100%
+  );
+  color: var(--kk-ink);
+  border: 0.6mm solid var(--kk-ink);
+  box-shadow: 1.2mm 1.2mm 0 var(--kk-ink);
+  font-family: var(--font-heading);
+  font-size: 4.6mm;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.kfly-lede {
+  margin: 2mm auto 0;
+  max-width: 150mm;
+  font-size: 3mm;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--sheet-fg) 82%, transparent);
+}
+
+.kfly-rule {
+  margin: 3mm 0 4mm;
+}
+/* The shared divider mark is sized for viewports; pin it small on paper. */
+.kfly-rule .kk-style-divider {
+  padding: 0;
+  gap: 0.6rem;
+}
+.kfly-rule .kk-style-divider-mark {
+  width: 40mm;
+}
+
+/* ---------- services board ---------- */
+.kfly-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4mm;
+}
+.kfly-card {
+  display: flex;
+  flex-direction: column;
+  border: 0.7mm solid var(--kk-gold);
+  border-radius: 2mm;
+  background: rgba(23, 13, 43, 0.82);
+  box-shadow: 1.6mm 1.6mm 0 var(--kk-ink);
+  overflow: hidden;
+}
+.kfly-card__head {
+  padding: 1.8mm 2.4mm;
+  background: var(--kk-gold);
+  color: var(--kk-ink);
+}
+.kfly-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 4.4mm;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.kfly-card__caption {
+  display: block;
+  margin-top: 0.6mm;
+  font-family: var(--font-mono);
+  font-size: 2.2mm;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.kfly-list {
+  list-style: none;
+  margin: 0;
+  padding: 1.8mm 2.4mm 2.2mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+}
+.kfly-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 1px dotted color-mix(in srgb, var(--kk-gold) 40%, transparent);
+}
+.kfly-item__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.kfly-item__name strong {
+  font-family: var(--font-heading);
+  font-size: 3.1mm;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.kfly-item__name em {
+  font-style: normal;
+  font-size: 2.3mm;
+  color: color-mix(in srgb, var(--sheet-fg) 62%, transparent);
+}
+.kfly-item__price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+  font-family: var(--font-logo);
+  font-weight: 700;
+  font-size: 3.2mm;
+  color: var(--kk-gold);
+}
+.kfly-item__price i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 2mm;
+  opacity: 0.6;
+}
+
+/* ---------- add-ons ---------- */
+.kfly-addons {
+  margin-top: 5mm;
+  padding: 2.6mm 3.5mm;
+  border: 0.7mm solid var(--kk-red);
+  border-radius: 2mm;
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  flex-wrap: wrap;
+}
+.kfly-addons__label {
+  font-family: var(--font-heading);
+  font-size: 3.6mm;
+  text-transform: uppercase;
+  color: var(--kk-red);
+  white-space: nowrap;
+}
+.kfly-addons ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 6mm;
+}
+.kfly-addons li {
+  font-size: 2.8mm;
+  color: color-mix(in srgb, var(--sheet-fg) 85%, transparent);
+}
+.kfly-addons b {
+  color: var(--kk-gold);
+  font-family: var(--font-logo);
+}
+
+/* ---------- footer: booking CTA, then email at the bottom ---------- */
+.kfly-foot {
+  margin-top: auto;
+  padding-top: 8mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+.kfly-foot__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6mm;
+}
+.kfly-foot__eyebrow {
+  display: inline-block;
+  margin-bottom: 1.5mm;
+  font-family: var(--font-heading);
+  font-size: 5mm;
+  text-transform: uppercase;
+  color: var(--kk-red);
+}
+.kfly-book {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+}
+.kfly-book__url {
+  font-family: var(--font-logo);
+  font-weight: 700;
+  font-size: 7.5mm;
+  line-height: 1;
+  color: var(--kk-gold);
+}
+.kfly-book__hours,
+.kfly-book__base {
+  font-size: 2.9mm;
+  color: color-mix(in srgb, var(--sheet-fg) 82%, transparent);
+}
+.kfly-foot__qr {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+/* Recolour the QR modules to ink in marker mode (they use currentColor). */
+.flyer-sheet--klipper[data-mey-bw="true"] .kfly-foot__qr svg {
+  color: #111111 !important;
+}
+.kfly-foot__email {
+  margin: 0;
+  padding-top: 3mm;
+  border-top: 0.4mm solid color-mix(in srgb, var(--kk-gold) 40%, transparent);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 3mm;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--sheet-fg) 70%, transparent);
+}
+
+/* ---------- black & white: divider mark ----------
+ * Red scissors → black, yellow starburst → white, everything else → black. */
+.flyer-sheet--klipper[data-mey-bw="true"] .kk-style-divider-burst {
+  fill: #ffffff;
+  stroke: #111111;
+}
+.flyer-sheet--klipper[data-mey-bw="true"] .kk-style-divider-scissors-body {
+  stroke: #111111;
+}
+.flyer-sheet--klipper[data-mey-bw="true"] .kk-style-divider-ticks path {
+  stroke: #111111;
+}
+.flyer-sheet--klipper[data-mey-bw="true"] .kk-style-divider-rule,
+.flyer-sheet--klipper[data-mey-bw="true"] .kk-style-divider-rule--r {
+  background: #111111 !important;
+}
+
+/* ---------- black & white: the SUPER STYLIST caption ----------
+ * Opaque white so the wordmark behind it doesn't bleed through — a clean
+ * panel to colour in. */
+.flyer-sheet--klipper[data-mey-bw="true"] .kfly-tag {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+  box-shadow: 1.2mm 1.2mm 0 #111111 !important;
+}

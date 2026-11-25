@@ -1,0 +1,91 @@
+@import "@fontsource/rajdhani/300.css";
+@import "@fontsource/rajdhani/400.css";
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/700.css";
+@import "@fontsource/space-grotesk/300.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource/chakra-petch/300.css";
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "tailwindcss";
+/* Same skin as landing /festival: tokens + section/hero/tablet classes. */
+@import "@meygod/core/styles/theme.css";
+@source "../node_modules/@meygod/core/src/**/*.{ts,tsx}";
+
+h2 {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 12px var(--color-accent),
+    0 0 30px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.section {
+  position: relative;
+  z-index: 10;
+  padding: 6rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section--hero {
+  min-height: calc(100dvh - 64px);
+  padding-top: 4rem;
+  padding-bottom: 2rem;
+  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .section--hero {
+    min-height: calc(100dvh - 56px);
+    padding-top: 2.5rem;
+    padding-bottom: 1.5rem;
+    gap: 0.75rem;
+  }
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 12px var(--color-accent), 0 0 30px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.cookie-shell {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+.cookie-label {
+  aspect-ratio: 90 / 120;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.cookie-godline {
+  font-family: var(--font-god);
+  color: var(--color-accent);
+  text-shadow: 0 0 20px rgba(255, 6, 6, 0.5), 0 0 40px rgba(255, 6, 6, 0.25);
+}

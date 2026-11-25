@@ -1,0 +1,69 @@
+/* MeyAvatar lockup + hero tag, trimmed from `@meymatrix/ui`
+ * (`wordmark.css`, `hero-wordmark.css`). Only the sun voice ships. */
+
+.mey-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: none;
+}
+
+.mey-wordmark__mey {
+  color: var(--wordmark-ink, var(--foreground));
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.mey-wordmark--avatar .mey-wordmark__mark {
+  display: inline-block;
+  margin-left: 0;
+  margin-right: 0;
+  font-family: "Permanent Marker", "Asimovian", "Chakra Petch", cursive;
+  font-size: 1.22em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: normal;
+  transform: none;
+  color: var(--color-accent);
+  filter:
+    drop-shadow(0 0 18px color-mix(in srgb, var(--color-accent) 32%, transparent))
+    drop-shadow(0 0 64px color-mix(in srgb, var(--color-accent) 16%, transparent));
+}
+
+/* ---------------------------------------------------------------- hero -- */
+
+.mey-hero-wordmark {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  text-align: center;
+}
+
+.mey-hero-wordmark__mark-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.mey-hero-wordmark__tag {
+  position: absolute;
+  top: -0.69em;
+  right: -0.25em;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.26em 0.6em;
+  border: 2px solid #1a0b0b;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #1a0b0b;
+  font-family: "Oswald", system-ui, sans-serif;
+  font-size: 0.26em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(2deg);
+}

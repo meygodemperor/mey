@@ -52,11 +52,18 @@ echo "packages:" > "$BUNDLE/pnpm-workspace.yaml"
 
 while IFS= read -r pkgdir; do
   [[ -z "$pkgdir" ]] && continue
-  # A workspace glob is "top-level dir + /*" for every package dir.
-  top="${pkgdir%%/*}"
-  if ! grep -qx "$top" "$GLOBS_FILE"; then
-    echo "$top" >> "$GLOBS_FILE"
-    echo "  - \"$top/*\"" >> "$BUNDLE/pnpm-workspace.yaml"
+  # A workspace glob is "top-level dir + /*" for nested packages; a
+  # top-level app (e.g. `klipperkiller`) is its own exact glob.
+  if [[ "$pkgdir" == */* ]]; then
+    key="${pkgdir%%/*}"
+    glob="${key}/*"
+  else
+    key="$pkgdir"
+    glob="$pkgdir"
+  fi
+  if ! grep -qx "$key" "$GLOBS_FILE"; then
+    echo "$key" >> "$GLOBS_FILE"
+    echo "  - \"$glob\"" >> "$BUNDLE/pnpm-workspace.yaml"
   fi
 done < "$BUNDLE/.closure.txt"
 

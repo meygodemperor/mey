@@ -1,0 +1,128 @@
+/**
+ * Headless PWA mount — registers the worker, arms the sync flush, guards
+ * cached seats offline, and renders the install + update banners. Lives in
+ * the root layout so every page is covered.
+ */
+"use client";
+
+import { useEffect } from "react";
+import { MeyButton } from "@meymatrix/ui/button";
+import { MEY_SYNC_EVENT } from "@meymatrix/pwa/config";
+import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
+import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
+import { getBrowserClient } from "@meymatrix/supabase/client";
+import { MEY_GUARDED_PREFIXES } from "@/lib/pwa";
+import { flushMeySeatState } from "@/lib/seat-state";
+import { flushMeyEnlightenJournals } from "@/lib/enlighten";
+import {
+  flushMeyTranscend,
+  flushMeyTranscendConfig,
+  flushMeyTranscendReadConfig,
+  flushMeyTranscendReadSets,
+  flushMeyTranscendSets,
+} from "@/lib/transcend";
+
+function guardedFlush(
+  label: string,
+  run: (client: ReturnType<typeof getBrowserClient>) => Promise<{ pushed: number; failed: number; errors: string[] }>,
+  client: ReturnType<typeof getBrowserClient>,
+) {
+  return run(client).catch((err) => {
+    console.error(`[mey-pwa] ${label} flush failed:`, err);
+    return { pushed: 0, failed: 1, errors: [String(err)] };
+  });
+}
+
+export default function MeyPwaMount() {
+  const { canInstall, updateAvailable, install, dismissInstall, applyUpdate } = useMeyPwa();
+
+  useEffect(() => {
+    registerMeyServiceWorker("/sw.js");
+    registerMeyFlush(async () => {
+      const client = getBrowserClient();
+      const [seat, journal, board, sets, config, readSets, readConfig] = await Promise.all([
+        guardedFlush("seat-state", flushMeySeatState, client),
+        guardedFlush("journal", flushMeyEnlightenJournals, client),
+        guardedFlush("transcend", flushMeyTranscend, client),
+        guardedFlush("transcend-exercise", flushMeyTranscendSets, client),
+        guardedFlush("transcend-exercise-config", flushMeyTranscendConfig, client),
+        guardedFlush("transcend-read", flushMeyTranscendReadSets, client),
+        guardedFlush("transcend-read-config", flushMeyTranscendReadConfig, client),
+      ]);
+      const failed =
+        seat.failed + journal.failed + board.failed + sets.failed + config.failed + readSets.failed + readConfig.failed;
+      const errors = [
+        ...seat.errors,
+        ...journal.errors,
+        ...board.errors,
+        ...sets.errors,
+        ...config.errors,
+        ...readSets.errors,
+        ...readConfig.errors,
+      ];
+      if (failed > 0) console.error("[mey-pwa] flush errors:", errors);
+      // Mirror may have moved — pages reload from it on this event.
+      window.dispatchEvent(new Event(MEY_SYNC_EVENT));
+      return {
+        pushed:
+          seat.pushed +
+          journal.pushed +
+          board.pushed +
+          sets.pushed +
+          config.pushed +
+          readSets.pushed +
+          readConfig.pushed,
+        failed,
+        errors,
+      };
+    });
+    // Hard refresh pulls immediately instead of waiting out the interval.
+    kickMeyFlush();
+    // Offline guard — the worker serves cached seats with no server to ask,
+    // so a missing local session bounces to login like the proxy would.
+    const guard = async () => {
+      if (navigator.onLine) return;
+      const path = window.location.pathname;
+      const guarded = MEY_GUARDED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+      if (!guarded) return;
+      const { data } = await getBrowserClient().auth.getSession();
+      if (!data.session) window.location.replace(`/login?next=${encodeURIComponent(path)}`);
+    };
+    void guard();
+    window.addEventListener("offline", () => void guard());
+  }, []);
+
+  return (
+    <>
+      {canInstall && (
+        <div
+          role="dialog"
+          aria-label="Install MeyAvatar"
+          className="fixed inset-x-4 bottom-4 z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
+        >
+          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">
+            Carry the festival in your pocket — install MeyAvatar.
+          </p>
+          <MeyButton element="sun" size="sm" onClick={() => void install()}>
+            Install app
+          </MeyButton>
+          <MeyButton element="sun" size="sm" variant="ghost" onClick={dismissInstall}>
+            Not now
+          </MeyButton>
+        </div>
+      )}
+      {updateAvailable && (
+        <div
+          role="dialog"
+          aria-label="Update available"
+          className="fixed inset-x-4 bottom-4 z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
+        >
+          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">A fresher festival awaits — reload to update.</p>
+          <MeyButton element="sun" size="sm" onClick={applyUpdate}>
+            Update
+          </MeyButton>
+        </div>
+      )}
+    </>
+  );
+}

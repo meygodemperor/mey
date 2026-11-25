@@ -1,0 +1,24 @@
+# Omnitrix Pi 5 firmware config: stock Pi5 base + 3.5" SPI display + XPT2046 + RTC.
+# Overrides board/raspberrypi5/config_5.txt via BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE.
+
+kernel=Image
+disable_overscan=1
+
+# 3.5" ILI9486/ILI9488 480x320 on SPI0 CE0 (DRM mipi-dbi; DC=24 RST=25 BL=18)
+dtparam=spi=on
+dtoverlay=spi0-cs
+dtoverlay=mipi-dbi-spi,spi0-0,speed=32000000
+dtparam=compatible=adafruit,yx350hv15\0panel-mipi-dbi-spi
+dtparam=width=480,height=320,width-mm=73,height-mm=48
+dtparam=dc-gpio=24,reset-gpio=25,backlight-gpio=18,write-only
+
+# touch XPT2046 (=ADS7846) on SPI0 CE1
+dtoverlay=ads7846,cs=1,penirq=25,penirq_pull=2,speed=2000000,keep_vref_on=1,swapxy=1,xohms=60,xmin=200,xmax=3900,ymin=200,ymax=3900
+
+# RTC
+dtoverlay=i2c-rtc,ds3231
+
+# boot speed / silence
+boot_delay=0
+disable_splash=1
+gpu_mem=128

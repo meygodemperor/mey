@@ -1,0 +1,16 @@
+[Unit]
+Description=MeyCrucifix host screen feed (PC -> Pi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=:1
+Environment=PI=192.168.2.114
+Environment=FRAMERATE=15
+ExecStart=/mey/citadel/meycrucifix/host/screen.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

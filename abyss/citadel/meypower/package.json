@@ -1,0 +1,29 @@
+{
+  "name": "@meypower/site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MeyPower Academy — superhero life coaching for kids 7–14 and adults 18–45 in Bellville, Cape Town. Parent-first, one-to-one, built on @meymatrix/ui.",
+  "scripts": {
+    "dev": "next dev --port 3106",
+    "build": "next build",
+    "start": "next start --port 3106",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meymatrix/ui": "workspace:*",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

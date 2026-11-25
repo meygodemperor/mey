@@ -1,0 +1,8 @@
+[Unit]
+Description=MeyCrucifix Twitch title update (Crucify labor/day)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/meycrucifix/twitch/update_title.py

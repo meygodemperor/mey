@@ -1,0 +1,45 @@
+/* MeyFABSection — the page action rail. Fixed by default: desktop centers
+ * a pill row under the nav bar; mobile docks icon circles bottom-right
+ * above the nav, growing upward. The rail floats — pointer events pass
+ * everywhere but the buttons.
+ *
+ * NOTE: keep this sheet unlayered — `@layer` drops kit rules in this
+ * pipeline. One-off overrides go inline at the call site. */
+
+.mey-fab-section {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  pointer-events: none;
+}
+
+.mey-fab-section > * {
+  pointer-events: auto;
+}
+
+@media (min-width: 640px) {
+  .mey-fab-section {
+    top: var(--mey-fab-clear-top, 8rem);
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    align-items: center;
+    gap: var(--mey-fab-gap, 0.75rem);
+  }
+}
+
+@media (max-width: 639.5px) {
+  .mey-fab-section {
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--mey-fab-clear-bottom, 7rem) + env(safe-area-inset-bottom, 0px));
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: var(--mey-fab-gap, 0.75rem);
+  }
+}
+
+/* In-flow preview for the explorer canvas. */
+.mey-fab-section--inline {
+  position: static;
+  transform: none;
+}

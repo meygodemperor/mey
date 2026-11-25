@@ -1,0 +1,16 @@
+[Unit]
+Description=MeyCrucifix MediaMTX (VPS media router)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=meycrucifix
+Group=meycrucifix
+ExecStart=/opt/meycrucifix/bin/mediamtx /opt/meycrucifix/mediamtx.yml
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

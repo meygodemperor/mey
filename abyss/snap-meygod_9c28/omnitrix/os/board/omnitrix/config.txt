@@ -1,0 +1,17 @@
+# 3.5" ILI9486/ILI9488 480x320 + XPT2046 + DS3231 + Zero 2 W
+# NEVER edit /boot/config.txt on Bookworm — edit the firmware copy.
+dtparam=spi=on
+dtoverlay=spi0-cs
+# display on CE0 (DRM mipi-dbi; 32MHz; DC=24 RST=25 BL=18)
+dtoverlay=mipi-dbi-spi,spi0-0,speed=32000000
+dtparam=compatible=adafruit,yx350hv15\0panel-mipi-dbi-spi
+dtparam=width=480,height=320,width-mm=73,height-mm=48
+dtparam=dc-gpio=24,reset-gpio=25,backlight-gpio=18,write-only
+# touch XPT2046 (=ADS7846) on CE1
+dtoverlay=ads7846,cs=1,penirq=25,penirq_pull=2,speed=2000000,keep_vref_on=1,swapxy=1,xohms=60,xmin=200,xmax=3900,ymin=200,ymax=3900
+# RTC
+dtoverlay=i2c-rtc,ds3231
+# boot speed
+boot_delay=0
+disable_splash=1
+gpu_mem=128

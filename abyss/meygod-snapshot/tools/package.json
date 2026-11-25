@@ -1,0 +1,9 @@
+{
+  "name": "@meygod/tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Forge — MeyGOD CLI tooling workspace (flyer, shortgen, stencils)",
+  "engines": {
+    "node": ">=20"
+  }
+}

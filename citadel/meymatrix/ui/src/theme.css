@@ -1,0 +1,43 @@
+/* @meymatrix/ui — the Tailwind theme contract.
+ *
+ * Every app that builds on the kit has exactly one CSS file (its own
+ * `globals.css`) and styles everything else with Tailwind utilities. This
+ * file is the shared half of that contract: the role-token → utility mapping
+ * (`bg-primary`, `text-muted-foreground`, `border-border`, …) that the kit's
+ * own components render, so apps never hand-copy it.
+ *
+ * Apps import it first, then keep only their own extras (font vars, brand
+ * palettes) in a small `@theme inline` block:
+ *
+ *   @import "tailwindcss";
+ *   @import "@meymatrix/ui/theme";
+ *
+ * What lives here is deliberately the *intersection* — radius + role colors —
+ * so importing it changes nothing anywhere. Font vars stay app-side (each
+ * app ships its own faces), and `--color-destructive-foreground` stays
+ * app-side (only some apps define it; the kit must not invent it for them).
+ */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}

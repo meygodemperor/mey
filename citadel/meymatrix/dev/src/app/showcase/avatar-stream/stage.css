@@ -1,0 +1,481 @@
+/* MeyAvatar live stream — showcase mockup.
+ *
+ * The stage is a 16:9 query container; every measurement inside is `cqw`, so
+ * 1920×1080 is the reference frame and any other viewport is a proportional
+ * scale of it. `clamp()` floors keep copy legible once the canvas gets small.
+ * Rules here are unlayered, so they beat Tailwind's @layer utilities — that is
+ * how the kit's countdown is rescaled without forking it.
+ */
+
+.mey-stream-shell {
+  min-height: 100dvh;
+}
+
+/* ---------------------------------------------------------------- stage -- */
+
+.mey-stream-viewport {
+  /* The shell's inline element theme sets the font vars on the shell itself;
+   * re-point them here, one level down, at the faces this route loads. */
+  --font-heading: var(--font-oswald, "Oswald"), system-ui, sans-serif;
+  --font-body: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --font-label: var(--font-oswald, "Oswald"), system-ui, sans-serif;
+  --font-mono: var(--font-space-grotesk, "Space Grotesk"), ui-monospace, monospace;
+
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.mey-stream-stage {
+  width: min(100%, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+}
+
+.mey-stream-canvas {
+  --stream-pad: 1.2cqw;
+  --stream-gap: 1.05cqw;
+  --stream-strip-h: 21cqh;
+
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "stream rail"
+    "strip  rail";
+  gap: var(--stream-gap);
+  padding: var(--stream-pad);
+}
+
+.mey-stream-main {
+  grid-area: stream;
+  min-width: 0;
+  /* Height-driven: the stream fills the frame edge to edge, minus the strip
+   * and the margins, so no slack is left above or below. */
+  height: calc(100cqh - 2 * var(--stream-pad) - var(--stream-gap) - var(--stream-strip-h));
+}
+
+.mey-stream-main .mey-stream-panel {
+  height: 100%;
+  width: calc(
+    (100cqh - 2 * var(--stream-pad) - var(--stream-gap) - var(--stream-strip-h)) * 16 / 9
+  );
+}
+
+.mey-stream-rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stream-gap);
+  min-height: 0;
+}
+
+/* --------------------------------------------------------------- panels -- */
+
+.mey-stream-panel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid var(--foreground);
+  border-radius: clamp(10px, 1.15cqw, 24px);
+  background: #0d0b0a;
+  box-shadow: clamp(3px, 0.32cqw, 8px) clamp(3px, 0.32cqw, 8px) 0 var(--foreground);
+}
+
+.mey-stream-rail .mey-stream-panel {
+  flex: none;
+}
+
+.mey-stream-media {
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+
+/* ----------------------------------------------------------- screen mock -- */
+
+.mey-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #faf8f6;
+  container-type: inline-size;
+}
+
+.mey-screen-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3cqw;
+  padding: 2.4cqw;
+  text-align: center;
+  background:
+    radial-gradient(
+      120% 90% at 50% -20%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent 62%
+    ),
+    #faf8f6;
+  color: #1a0b0b;
+}
+
+.mey-screen-eye {
+  width: 9.5cqw;
+}
+
+.mey-screen-lockup {
+  font-size: 6.4cqw;
+}
+
+.mey-screen-clock .text-5xl,
+.mey-screen-clock .sm\:text-7xl {
+  font-size: 6.2cqw;
+  line-height: 0.92;
+}
+
+.mey-screen-clock [role="timer"],
+.mey-screen-clock [role="timer"] > div {
+  gap: 0.6cqw;
+}
+
+.mey-screen-clock .ui-label {
+  font-size: 0.82cqw;
+  letter-spacing: 0.2em;
+  color: #9a8583;
+}
+
+/* ----------------------------------------------------------------- chat -- */
+
+.mey-stream-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7px, 0.55cqw, 12px);
+  padding: clamp(12px, 0.9cqw, 20px) clamp(12px, 0.85cqw, 18px);
+  /* A panel with no border: a paper wash, nothing else. */
+  background: color-mix(in srgb, #fff 55%, transparent);
+  overflow: hidden;
+}
+
+.mey-stream-chat-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.45cqw, 10px);
+  padding-bottom: clamp(6px, 0.5cqw, 11px);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+.mey-stream-chat-live {
+  width: clamp(6px, 0.48cqw, 10px);
+  height: clamp(6px, 0.48cqw, 10px);
+  border-radius: 999px;
+  background: var(--color-accent);
+  animation: mey-stream-chat-pulse 1.8s ease-in-out infinite;
+}
+
+.mey-stream-chat-title {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: clamp(10px, 0.72cqw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.mey-stream-chat-count {
+  margin-left: auto;
+  padding: 0.24em 0.62em;
+  border: 1.5px solid var(--foreground);
+  background: #fff;
+  box-shadow: 2px 2px 0 var(--foreground);
+  font-family: var(--font-label);
+  font-size: clamp(9px, 0.62cqw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.mey-stream-chat-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(5px, 0.5cqw, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+}
+
+.mey-stream-chat-msg {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(6px, 0.5cqw, 10px);
+  align-items: start;
+  animation: mey-stream-chat-in 220ms ease-out both;
+}
+
+.mey-stream-chat-avatar {
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 1.5cqw, 34px);
+  height: clamp(20px, 1.5cqw, 34px);
+  border: 2px solid var(--foreground);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 2px 2px 0 var(--foreground);
+  font-family: var(--font-heading);
+  font-size: clamp(10px, 0.72cqw, 16px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+.mey-stream-chat-avatar[data-tone="hero"] {
+  background: var(--color-accent);
+}
+
+.mey-stream-chat-avatar[data-tone="mod"] {
+  background: var(--foreground);
+  color: #fff;
+}
+
+.mey-stream-chat-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.mey-stream-chat-nick {
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: clamp(12px, 0.98cqw, 20px);
+  font-weight: 700;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mey-stream-chat-nick[data-tone="hero"] {
+  color: #c23300;
+}
+
+.mey-stream-chat-nick[data-tone="mod"] {
+  color: var(--muted-foreground);
+}
+
+.mey-stream-chat-time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 0.6cqw, 12px);
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.mey-stream-chat-text {
+  margin: 0.14em 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(11px, 0.95cqw, 18px);
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--foreground) 76%, transparent);
+}
+
+@keyframes mey-stream-chat-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes mey-stream-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45cqw);
+  }
+}
+
+/* ---------------------------------------------------------------- strip -- */
+
+.mey-stream-strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 0.85cqw, 18px);
+  min-width: 0;
+  height: var(--stream-strip-h);
+}
+
+.mey-stream-strip-eye {
+  flex: none;
+  width: clamp(48px, 8.4cqw, 168px);
+}
+
+/* The festival lockup — the countdown page's own stack: date tag, wordmark,
+ * sticker. Sizes are em-relative, so each surface only sets a font-size. */
+.mey-festival-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0.12em;
+  line-height: 1;
+}
+
+.mey-festival-lockup__sticker {
+  display: inline-block;
+  margin-top: -0.45em;
+  padding: 0.3em 0.62em;
+  border: 2px solid var(--foreground);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--foreground);
+  font-family: var(--font-heading);
+  font-size: 0.36em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  box-shadow: 0.16em 0.16em 0 var(--foreground);
+}
+
+.mey-stream-strip-lockup {
+  font-size: clamp(26px, 3.6cqw, 74px);
+}
+
+.mey-stream-strip-clock {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* The kit's countdown rescaled for the strip. Unlayered rules beat the
+ * component's utility classes, so no fork and no !important. */
+.mey-stream-clock {
+  text-align: right;
+}
+
+.mey-stream-clock .text-5xl,
+.mey-stream-clock .sm\:text-7xl {
+  font-size: clamp(32px, 5.4cqw, 116px);
+  line-height: 0.95;
+}
+
+.mey-stream-clock [role="timer"],
+.mey-stream-clock [role="timer"] > div {
+  gap: clamp(4px, 0.55cqw, 12px);
+}
+
+/* Each unit is its own column: centre the digits over their label inside it,
+ * while the block as a whole stays flush right. */
+.mey-stream-clock [role="timer"] > div > div {
+  text-align: center;
+}
+
+.mey-stream-clock .ui-label {
+  font-size: clamp(10px, 0.93cqw, 20px);
+  letter-spacing: 0.22em;
+  color: var(--muted-foreground);
+}
+
+/* --------------------------------------------------------------- mobile -- */
+
+@media (max-width: 1023px) {
+  .mey-stream-viewport {
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+    overflow: visible;
+    padding: 4vw;
+  }
+
+  .mey-stream-stage {
+    width: 100%;
+    aspect-ratio: auto;
+    container-type: inline-size;
+  }
+
+  .mey-stream-canvas {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0;
+  }
+
+  /* The height-driven stream gives way to the stacked document flow. */
+  .mey-stream-main {
+    height: auto;
+  }
+
+  .mey-stream-main .mey-stream-panel {
+    height: auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .mey-stream-rail {
+    gap: 14px;
+  }
+
+  .mey-stream-chat {
+    flex: none;
+    height: min(52vh, 420px);
+  }
+
+  .mey-stream-strip {
+    height: auto;
+    flex-wrap: wrap;
+  }
+
+  .mey-stream-strip-clock {
+    width: 100%;
+    align-self: stretch;
+    margin-left: 0;
+    align-items: flex-start;
+  }
+
+  .mey-stream-clock {
+    text-align: left;
+  }
+
+  /* The screen mock is a scaled-down browser at this width; floor the fine
+   * print so it reads as text rather than a smear. */
+  .mey-screen-clock .ui-label {
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-stream-chat-msg {
+    animation: none;
+  }
+
+  .mey-stream-chat-live {
+    animation: none;
+  }
+}

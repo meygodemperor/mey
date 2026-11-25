@@ -1,0 +1,100 @@
+/* MeyGraphCanvas — the node/edge stage over MeyViewport. */
+
+.mey-graph-canvas {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.mey-graph-canvas__viewport {
+  height: 100%;
+  min-height: 0;
+}
+
+/* The world layer is zero-sized and centred; children position about it.
+   The edges SVG must be large enough to hold the graph and centred the
+   same way, so it shares the nodes' coordinate space. */
+.mey-graph-canvas .mey-viewport__world > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.mey-graph-canvas__edges {
+  overflow: visible;
+  width: 4000px;
+  height: 4000px;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.mey-graph-canvas__edge path {
+  stroke: color-mix(in srgb, var(--foreground, #f4f1ea) 30%, transparent);
+  stroke-width: 1.5;
+}
+
+.mey-graph-canvas__edge-label {
+  fill: color-mix(in srgb, var(--foreground, #f4f1ea) 45%, transparent);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.mey-graph-canvas__node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 16%, transparent);
+  background: color-mix(in srgb, var(--background, #0c0d12) 62%, var(--card, #12141c));
+  color: var(--foreground, #f4f1ea);
+  font-family: var(--font-mono, monospace);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    transform 140ms ease-out;
+  z-index: 1;
+}
+
+.mey-graph-canvas__node:hover {
+  border-color: color-mix(in srgb, var(--accent, #f9c440) 60%, transparent);
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+.mey-graph-canvas__node[data-state="locked"] {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.mey-graph-canvas__node[data-state="unlocked"] {
+  border-color: color-mix(in srgb, var(--accent, #f9c440) 55%, transparent);
+}
+
+.mey-graph-canvas__node[data-state="selected"] {
+  border-color: var(--accent, #f9c440);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #f9c440) 35%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent, #f9c440) 30%, transparent);
+  z-index: 2;
+}
+
+.mey-graph-canvas__node-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.mey-graph-canvas__node-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.mey-graph-canvas__node-sub {
+  font-size: 10px;
+  opacity: 0.6;
+}

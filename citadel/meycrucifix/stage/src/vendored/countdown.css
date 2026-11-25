@@ -1,0 +1,101 @@
+/* FestivalCountdown — vendored from `@meymatrix/ui/components/countdown.css`,
+ * re-expressed as component classes so the stage needs no utility framework.
+ * Sizes come from the caller: --clock-digit / --clock-label / --clock-gap. */
+
+.mey-countdown {
+  --clock-digit: 3rem;
+  --clock-label: 0.75rem;
+  --clock-gap: 0.55em;
+  text-align: center;
+}
+
+.mey-countdown__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--clock-gap);
+}
+
+.mey-countdown__cell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--clock-gap);
+}
+
+.mey-countdown__unit {
+  text-align: center;
+}
+
+.mey-countdown__digit,
+.mey-countdown__sep,
+.mey-countdown__skeleton {
+  font-family: var(--font-heading);
+  font-size: var(--clock-digit);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.mey-countdown__sep {
+  color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.mey-countdown__sep--angel {
+  color: var(--color-accent);
+}
+
+.mey-countdown__label {
+  margin-top: 0.18em;
+  font-family: var(--font-mono);
+  font-size: var(--clock-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.mey-countdown__skeleton {
+  color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  animation: mey-countdown-pulse 1.6s ease-in-out infinite;
+}
+
+.mey-countdown--done .mey-countdown__done {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--clock-digit);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+}
+
+.mey-countdown__row--bob {
+  animation: mey-countdown-bob 4s ease-in-out infinite;
+}
+
+@keyframes mey-countdown-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes mey-countdown-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-countdown__skeleton,
+  .mey-countdown__row--bob {
+    animation: none;
+  }
+}

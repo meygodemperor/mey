@@ -1,0 +1,121 @@
+/* MeyHeroWordmark — the hero lockup. A MeyWordmark with the element's hero
+ * tag/caption: agency gets the green call-sheet sticker, avatar gets the red "Wake up!"
+ * tag and the white caption sticker. Self-contained: importing the component
+ * pulls this sheet.
+ *
+ * Sizes are em-relative to the hero root, so `fontSize` on the component (or a
+ * parent) scales the whole lockup. */
+.mey-hero-wordmark {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1;
+}
+
+.mey-hero-wordmark__mark-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+/* ---------- tag ----------
+ * The tilted highlight above the mark. Sun's canon tag is the element accent;
+ * agency re-skins it below. */
+.mey-hero-wordmark__tag {
+  position: absolute;
+  top: -0.55em;
+  right: -0.15em;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.22em 0.55em;
+  border: 2px solid #1a0b0b;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #1a0b0b;
+  font-family: var(--font-heading, "Oswald", system-ui, sans-serif);
+  font-size: 0.22em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transform: rotate(2deg);
+  white-space: nowrap;
+}
+
+/* ---------- caption ----------
+ * The sticker under the mark. Base is the white narration box; agency and avatar
+ * fill their own canon voices below. */
+.mey-hero-wordmark__caption {
+  position: relative;
+  z-index: 1;
+  margin-top: -0.18em;
+}
+
+.mey-hero-wordmark__sticker {
+  display: inline-block;
+  padding: 0.4em 1em;
+  border: 2px solid #1a0b0b;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1a0b0b;
+  box-shadow: 4px 4px 0 #1a0b0b;
+  font-family: var(--font-heading, "Oswald", system-ui, sans-serif);
+  font-size: 0.24em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+
+/* ---------- agency → MeyAgency ----------
+ * The call-sheet sticker: agency accent, Rajdhani, hard ink border and offset
+ * shadow. */
+.mey-hero-wordmark--agency .mey-hero-wordmark__tag {
+  background: var(--primary);
+  color: #1a0b0b;
+}
+
+.mey-hero-wordmark--agency .mey-hero-wordmark__sticker {
+  padding: 0.5em 1.2em;
+  border-radius: 0;
+  background: var(--primary);
+  color: #1a0b0b;
+  font-family: var(--font-heading, "Rajdhani", system-ui, sans-serif);
+  font-size: 0.22em;
+  letter-spacing: 0.15em;
+  transform: rotate(-3deg);
+}
+
+/* ---------- avatar → MeyAvatar ----------
+ * The accent tag sits above the mark; the white narration box below is the
+ * captions' canon sticker. The mark renders unscaled, so the tag anchors to
+ * the real tail of the word. */
+.mey-hero-wordmark--sun .mey-hero-wordmark__tag {
+  top: -0.45em;
+  right: -2.5em;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.26em;
+  padding: 0.26em 0.6em;
+  transform: rotate(7deg);
+}
+
+.mey-hero-wordmark--sun .mey-hero-wordmark__caption {
+  z-index: 2;
+  margin-top: -0.5em;
+  transform: none;
+}
+
+.mey-hero-wordmark--sun .mey-hero-wordmark__sticker {
+  padding: 0.5em 1.15em;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1a0b0b;
+  font-family: var(--font-mono, "Oswald", system-ui, sans-serif);
+  font-size: calc(0.31em * 0.89);
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+}

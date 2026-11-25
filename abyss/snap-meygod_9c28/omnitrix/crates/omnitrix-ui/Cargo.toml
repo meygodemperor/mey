@@ -1,0 +1,22 @@
+[package]
+name = "omnitrix-ui"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+omnitrix-core = { path = "../omnitrix-core" }
+embedded-graphics = "0.8"
+mipidsi = "0.7"
+display-interface-spi = "0.5"
+linux-embedded-hal = "0.4"
+evdev = "0.12"
+fontdue = "0.9"
+jiff = "0.2"
+crossbeam-channel = "0.5"
+signal-hook = "0.3"
+nix = { version = "0.27", features = ["signal", "time"] }
+
+[features]
+default = ["sim"]
+sim = []
+pi = []

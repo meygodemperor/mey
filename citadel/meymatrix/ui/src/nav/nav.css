@@ -1,0 +1,179 @@
+/* MeyNav — the ordinary nav.
+ *
+ * Neutral voice: logo / links / CTA / mobile panel. Element themes voice the
+ * bar through `--nav-surface` + `--nav-font` (set inline by MeyNavImpl) and
+ * may re-skin the hooks below. No app-specific colours live here. */
+
+.mey-nav {
+  position: relative;
+  z-index: 50;
+  width: 100%;
+  background: var(--nav-surface, var(--background));
+  color: var(--foreground);
+  font-family: var(--nav-font, var(--font-body, system-ui, sans-serif));
+  backdrop-filter: blur(12px);
+}
+
+/* ---------- Silhouettes ---------- */
+
+.mey-nav--bar,
+.mey-nav--slant {
+  border-bottom: 1px solid var(--border);
+}
+
+.mey-nav--pill {
+  width: calc(100% - 1.5rem);
+  max-width: 1100px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.mey-nav--slab {
+  width: calc(100% - 1.5rem);
+  max-width: 1180px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 3px solid var(--nav-line, var(--foreground));
+  border-radius: 1rem;
+  box-shadow: 6px 6px 0 var(--nav-shadow, var(--primary));
+}
+
+.mey-nav--slant {
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+}
+
+.mey-nav--sticky {
+  position: sticky;
+  top: 0;
+}
+
+.mey-nav--pill.mey-nav--sticky,
+.mey-nav--slab.mey-nav--sticky {
+  top: 0.75rem;
+}
+
+/* ---------- Rail ---------- */
+
+.mey-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+}
+
+.mey-nav__logo {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mey-nav__links {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mey-nav__cta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: 0.5rem;
+}
+
+/* ---------- Links ---------- */
+
+.mey-nav__link {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: color-mix(in srgb, var(--foreground) 78%, transparent);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.mey-nav__link:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+.mey-nav__link--active {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35rem;
+}
+
+.mey-nav__link:focus-visible,
+.mey-nav__toggle:focus-visible,
+.mey-nav__panel :focus-visible {
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 2px;
+}
+
+/* ---------- Mobile ---------- */
+
+.mey-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mey-nav__toggle-icon {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.mey-nav__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+  background: var(--nav-surface, var(--background));
+}
+
+.mey-nav__panel[hidden] {
+  display: none;
+}
+
+.mey-nav__link--panel {
+  display: block;
+}
+
+.mey-nav__panel-cta {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .mey-nav__links {
+    display: flex;
+  }
+
+  .mey-nav__toggle,
+  .mey-nav__panel {
+    display: none;
+  }
+}

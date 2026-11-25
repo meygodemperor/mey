@@ -1,0 +1,711 @@
+/**
+ * Transcend daily board — local-first mirror of `meyavatar_transcend`.
+ * Rows are keyed by device-local day, so a new day reads empty (all off)
+ * with no reset job. Missing row means off.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { MeyGatewayElement } from "@meymatrix/ui";
+import { subscribeTableChanges } from "@meymatrix/supabase/realtime";
+import {
+  createMeySyncedStore,
+  meyDbDelete,
+  meyDbGet,
+  meyDbPut,
+  meyFlushOutbox,
+  meyPendingOps,
+  type MeyFlushResult,
+} from "@meymatrix/pwa/sync";
+
+export type MeyTranscendStatus = "off" | "done";
+
+export interface MeyTranscendRow {
+  id: string;
+  element: string;
+  day: string;
+  status: MeyTranscendStatus;
+  note: string;
+  updated_at: string;
+}
+
+/** Device-local day — the board's reset boundary. Days start at 3am, so the
+ * small hours still belong to yesterday. */
+export function meyToday(): string {
+  const now = new Date();
+  if (now.getHours() < 3) now.setDate(now.getDate() - 1);
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const date = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${date}`;
+}
+
+const transcendStore = createMeySyncedStore<MeyTranscendRow>("transcend");
+
+/** Live mirror — backs `useMeyStoreRows` so the board paints stored rows on first render. */
+export const meyTranscendStore = transcendStore;
+
+export async function readMeyTranscendToday(): Promise<MeyTranscendRow[]> {
+  const day = meyToday();
+  const rows = await transcendStore.readAll();
+  return rows.filter((row) => row.day === day);
+}
+
+export async function writeMeyTranscend(
+  element: MeyGatewayElement,
+  status: MeyTranscendStatus,
+  note: string,
+): Promise<void> {
+  const day = meyToday();
+  const id = `${element}:${day}`;
+  await transcendStore.write({
+    id,
+    element,
+    day,
+    status,
+    note,
+    updated_at: new Date().toISOString(),
+  });
+}
+
+export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox({
+    stores: ["transcend"],
+    async pushOp(op) {
+      if (op.store !== "transcend") return;
+      if (op.op === "remove") {
+        const [element, day] = op.rowId.split(":");
+        const { error } = await client
+          .from("meyavatar_transcend")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("element", element)
+          .eq("day", day);
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyTranscendRow>;
+      const { error } = await client.from("meyavatar_transcend").upsert(
+        {
+          user_id: user.id,
+          element: payload.element ?? "",
+          day: payload.day ?? "",
+          status: payload.status ?? "off",
+          note: payload.note ?? "",
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,element,day" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const day = meyToday();
+  const pending = new Set(
+    (await meyPendingOps()).filter((op) => op.store === "transcend").map((op) => op.rowId),
+  );
+  const { data: rows, error } = await client
+    .from("meyavatar_transcend")
+    .select("element,day,status,note,updated_at")
+    .eq("user_id", user.id)
+    .eq("day", day);
+  if (error) throw error;
+  for (const row of (rows ?? []) as Array<{
+    element: string;
+    day: string;
+    status: MeyTranscendStatus;
+    note: string;
+    updated_at: string;
+  }>) {
+    const id = `${row.element}:${row.day}`;
+    if (pending.has(id)) continue;
+    const local = await meyDbGet<MeyTranscendRow>("transcend", id);
+    if (!local || row.updated_at >= local.updated_at) {
+      await meyDbPut("transcend", { ...row, id });
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Realtime — the board live across sessions. Rows are owner-gated by RLS,
+// so no user_id filter is needed; events for other days are ignored and
+// the debounced pull reuses the flush merge (pending ops are skipped, so
+// our own echoes can never clobber queued writes).
+// ---------------------------------------------------------------------------
+
+/** Subscribe to today's board changes; `onRows` fires with fresh rows. */
+export function subscribeMeyTranscendToday(
+  client: SupabaseClient,
+  onRows: (rows: MeyTranscendRow[]) => void,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const pull = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      void flushMeyTranscend(client)
+        .then(() => readMeyTranscendToday())
+        .then(onRows)
+        .catch(() => {});
+    }, 1000);
+  };
+  return subscribeTableChanges(client, {
+    table: "meyavatar_transcend",
+    onEvent: (change) => {
+      const day = change.record["day"];
+      if (typeof day === "string" && day !== meyToday()) return;
+      pull();
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Exercise sets — the per-day log rows. Position-keyed, upsert-only (the UI
+// has no row deletion). Missing day rows mean an empty log.
+// ---------------------------------------------------------------------------
+
+export type MeyTranscendSet = {
+  id: string;
+  element: string;
+  day: string;
+  idx: number;
+  exercise: string;
+  amount: string;
+  verdict: "yes" | "no" | null;
+  updated_at: string;
+};
+
+export interface MeyTranscendSetInput {
+  exercise: string;
+  amount: string;
+  verdict: "yes" | "no" | null;
+}
+
+const exerciseStore = createMeySyncedStore<MeyTranscendSet>("transcend-exercise");
+
+/** Live mirror for the exercise log rows. */
+export const meyTranscendExerciseStore = exerciseStore;
+
+export async function readMeyTranscendSets(
+  element: MeyGatewayElement,
+  day: string,
+): Promise<MeyTranscendSet[]> {
+  const rows = await exerciseStore.readAll();
+  return rows
+    .filter((row) => row.element === element && row.day === day)
+    .sort((a, b) => a.idx - b.idx);
+}
+
+export async function writeMeyTranscendSets(
+  element: MeyGatewayElement,
+  day: string,
+  sets: MeyTranscendSetInput[],
+): Promise<void> {
+  const prefix = `${element}:${day}:`;
+  const nextIds = new Set<string>();
+  for (let idx = 0; idx < sets.length; idx++) {
+    const id = `${prefix}${idx}`;
+    nextIds.add(id);
+    await exerciseStore.write({
+      id,
+      element,
+      day,
+      idx,
+      exercise: sets[idx].exercise,
+      amount: sets[idx].amount,
+      verdict: sets[idx].verdict,
+      updated_at: new Date().toISOString(),
+    });
+  }
+  // Drop local rows that fell off the end (shorter log than before).
+  const existing = await exerciseStore.readAll();
+  for (const row of existing) {
+    if (row.id.startsWith(prefix) && !nextIds.has(row.id)) await exerciseStore.remove(row.id);
+  }
+}
+
+export async function flushMeyTranscendSets(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox({
+    stores: ["transcend-exercise"],
+    async pushOp(op) {
+      if (op.store !== "transcend-exercise") return;
+      if (op.op === "remove") {
+        const [element, day, idx] = op.rowId.split(":");
+        const { error } = await client
+          .from("meyavatar_transcend_exercise")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("element", element)
+          .eq("day", day)
+          .eq("idx", Number(idx));
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyTranscendSet>;
+      const { error } = await client.from("meyavatar_transcend_exercise").upsert(
+        {
+          user_id: user.id,
+          element: payload.element ?? "",
+          day: payload.day ?? "",
+          idx: typeof payload.idx === "number" ? payload.idx : 0,
+          exercise: payload.exercise ?? "",
+          amount: payload.amount === "" || payload.amount == null ? null : Number(payload.amount),
+          verdict: payload.verdict ?? null,
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,element,day,idx" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const day = meyToday();
+  const ops = await meyPendingOps();
+  const storePending = ops.filter((op) => op.store === "transcend-exercise");
+  const pendingIds = new Set(storePending.map((op) => op.rowId));
+  const pendingDirty = storePending.length > 0;
+  const { data: rows, error } = await client
+    .from("meyavatar_transcend_exercise")
+    .select("element,day,idx,exercise,amount,verdict,updated_at")
+    .eq("user_id", user.id)
+    .eq("day", day);
+  if (error) throw error;
+  const serverIds = new Set<string>();
+  for (const row of (rows ?? []) as Array<{
+    element: string;
+    day: string;
+    idx: number;
+    exercise: string;
+    amount: number | null;
+    verdict: "yes" | "no" | null;
+    updated_at: string;
+  }>) {
+    const id = `${row.element}:${row.day}:${row.idx}`;
+    serverIds.add(id);
+    if (pendingIds.has(id)) continue;
+    const local = await meyDbGet<MeyTranscendSet>("transcend-exercise", id);
+    const merged: MeyTranscendSet = {
+      id,
+      element: row.element,
+      day: row.day,
+      idx: row.idx,
+      exercise: row.exercise,
+      amount: row.amount == null ? "" : String(row.amount),
+      verdict: row.verdict,
+      updated_at: row.updated_at,
+    };
+    if (!local || row.updated_at >= local.updated_at) await meyDbPut("transcend-exercise", merged);
+  }
+  // Drop local rows the server no longer has — but never while this store
+  // still has queued ops (their push hasn't landed yet).
+  if (!pendingDirty) {
+    const local = await exerciseStore.readAll();
+    for (const row of local) {
+      if (row.day === day && !serverIds.has(row.id)) await meyDbDelete("transcend-exercise", row.id);
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Exercise config — one row per eye, day-independent. Created lazily on the
+// first customization; the code defaults rule until then.
+// ---------------------------------------------------------------------------
+
+export type MeyTranscendExerciseConfig = {
+  id: string;
+  element: string;
+  targetExercise: string;
+  targetAmount: string;
+  exercises: Array<{ name: string; unit: string }>;
+  updated_at: string;
+};
+
+export interface MeyTranscendExerciseConfigInput {
+  targetExercise: string;
+  targetAmount: string;
+  exercises: Array<{ name: string; unit: string }>;
+}
+
+const exerciseConfigStore = createMeySyncedStore<MeyTranscendExerciseConfig>(
+  "transcend-exercise-config",
+);
+
+/** Live mirror for the per-eye exercise config. */
+export const meyTranscendExerciseConfigStore = exerciseConfigStore;
+
+export function exerciseConfigId(element: MeyGatewayElement): string {
+  return element;
+}
+
+export async function readMeyTranscendConfig(
+  element: MeyGatewayElement,
+): Promise<MeyTranscendExerciseConfig | null> {
+  return exerciseConfigStore.read(exerciseConfigId(element));
+}
+
+export async function writeMeyTranscendConfig(
+  element: MeyGatewayElement,
+  config: MeyTranscendExerciseConfigInput,
+): Promise<void> {
+  await exerciseConfigStore.write({
+    id: exerciseConfigId(element),
+    element,
+    targetExercise: config.targetExercise,
+    targetAmount: config.targetAmount,
+    exercises: config.exercises,
+    updated_at: new Date().toISOString(),
+  });
+}
+
+export async function flushMeyTranscendConfig(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox({
+    stores: ["transcend-exercise-config"],
+    async pushOp(op) {
+      if (op.store !== "transcend-exercise-config") return;
+      if (op.op === "remove") {
+        const { error } = await client
+          .from("meyavatar_transcend_exercise_config")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("element", op.rowId);
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyTranscendExerciseConfig>;
+      const { error } = await client.from("meyavatar_transcend_exercise_config").upsert(
+        {
+          user_id: user.id,
+          element: payload.element ?? "",
+          target_exercise: payload.targetExercise ?? "",
+          target_amount:
+            payload.targetAmount === "" || payload.targetAmount == null
+              ? null
+              : Number(payload.targetAmount),
+          exercises: (payload.exercises ?? []) as Array<{ name: string; unit: string }>,
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,element" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const ops = await meyPendingOps();
+  const pendingDirty = ops.some((op) => op.store === "transcend-exercise-config");
+  if (!pendingDirty) {
+    const { data: rows, error } = await client
+      .from("meyavatar_transcend_exercise_config")
+      .select("element,target_exercise,target_amount,exercises,updated_at")
+      .eq("user_id", user.id);
+    if (error) throw error;
+    for (const row of (rows ?? []) as Array<{
+      element: string;
+      target_exercise: string;
+      target_amount: number | null;
+      exercises: Array<{ name: string; unit: string }>;
+      updated_at: string;
+    }>) {
+      const id = row.element;
+      const local = await meyDbGet<MeyTranscendExerciseConfig>("transcend-exercise-config", id);
+      if (!local || row.updated_at >= local.updated_at) {
+        await meyDbPut("transcend-exercise-config", {
+          id,
+          element: row.element,
+          targetExercise: row.target_exercise,
+          targetAmount: row.target_amount == null ? "" : String(row.target_amount),
+          exercises: Array.isArray(row.exercises) ? row.exercises : [],
+          updated_at: row.updated_at,
+        });
+      }
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Read sets — the per-day log rows. Position-keyed, upsert-only (the UI
+// has no row deletion). Missing day rows mean an empty log.
+// ---------------------------------------------------------------------------
+
+export type MeyTranscendReadSet = {
+  id: string;
+  element: string;
+  day: string;
+  idx: number;
+  book: string;
+  amount: string;
+  verdict: "yes" | "no" | null;
+  updated_at: string;
+};
+
+export interface MeyTranscendReadSetInput {
+  book: string;
+  amount: string;
+  verdict: "yes" | "no" | null;
+}
+
+const readStore = createMeySyncedStore<MeyTranscendReadSet>("transcend-read");
+
+/** Live mirror for the read log rows. */
+export const meyTranscendReadStore = readStore;
+
+export async function readMeyTranscendReadSets(
+  element: MeyGatewayElement,
+  day: string,
+): Promise<MeyTranscendReadSet[]> {
+  const rows = await readStore.readAll();
+  return rows
+    .filter((row) => row.element === element && row.day === day)
+    .sort((a, b) => a.idx - b.idx);
+}
+
+/** Latest completed (`yes`) book across all days in the local mirror. */
+export async function latestYesBookLocal(element: MeyGatewayElement): Promise<string | null> {
+  const rows = await readStore.readAll();
+  const done = rows.filter((row) => row.element === element && row.verdict === "yes");
+  done.sort((a, b) => (a.day === b.day ? b.idx - a.idx : a.day < b.day ? 1 : -1));
+  return done[0]?.book ?? null;
+}
+
+export async function writeMeyTranscendReadSets(
+  element: MeyGatewayElement,
+  day: string,
+  sets: MeyTranscendReadSetInput[],
+): Promise<void> {
+  const prefix = `${element}:${day}:`;
+  const nextIds = new Set<string>();
+  for (let idx = 0; idx < sets.length; idx++) {
+    const id = `${prefix}${idx}`;
+    nextIds.add(id);
+    await readStore.write({
+      id,
+      element,
+      day,
+      idx,
+      book: sets[idx].book,
+      amount: sets[idx].amount,
+      verdict: sets[idx].verdict,
+      updated_at: new Date().toISOString(),
+    });
+  }
+  // Drop local rows that fell off the end (shorter log than before).
+  const existing = await readStore.readAll();
+  for (const row of existing) {
+    if (row.id.startsWith(prefix) && !nextIds.has(row.id)) await readStore.remove(row.id);
+  }
+}
+
+export async function flushMeyTranscendReadSets(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox({
+    stores: ["transcend-read"],
+    async pushOp(op) {
+      if (op.store !== "transcend-read") return;
+      if (op.op === "remove") {
+        const [element, day, idx] = op.rowId.split(":");
+        const { error } = await client
+          .from("meyavatar_transcend_read")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("element", element)
+          .eq("day", day)
+          .eq("idx", Number(idx));
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyTranscendReadSet>;
+      const { error } = await client.from("meyavatar_transcend_read").upsert(
+        {
+          user_id: user.id,
+          element: payload.element ?? "",
+          day: payload.day ?? "",
+          idx: typeof payload.idx === "number" ? payload.idx : 0,
+          book: payload.book ?? "",
+          amount: payload.amount === "" || payload.amount == null ? null : Number(payload.amount),
+          verdict: payload.verdict ?? null,
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,element,day,idx" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const day = meyToday();
+  const ops = await meyPendingOps();
+  const storePending = ops.filter((op) => op.store === "transcend-read");
+  const pendingIds = new Set(storePending.map((op) => op.rowId));
+  const pendingDirty = storePending.length > 0;
+  const { data: rows, error } = await client
+    .from("meyavatar_transcend_read")
+    .select("element,day,idx,book,amount,verdict,updated_at")
+    .eq("user_id", user.id)
+    .eq("day", day);
+  if (error) throw error;
+  const serverIds = new Set<string>();
+  for (const row of (rows ?? []) as Array<{
+    element: string;
+    day: string;
+    idx: number;
+    book: string;
+    amount: number | null;
+    verdict: "yes" | "no" | null;
+    updated_at: string;
+  }>) {
+    const id = `${row.element}:${row.day}:${row.idx}`;
+    serverIds.add(id);
+    if (pendingIds.has(id)) continue;
+    const local = await meyDbGet<MeyTranscendReadSet>("transcend-read", id);
+    const merged: MeyTranscendReadSet = {
+      id,
+      element: row.element,
+      day: row.day,
+      idx: row.idx,
+      book: row.book,
+      amount: row.amount == null ? "" : String(row.amount),
+      verdict: row.verdict,
+      updated_at: row.updated_at,
+    };
+    if (!local || row.updated_at >= local.updated_at) await meyDbPut("transcend-read", merged);
+  }
+  // Drop local rows the server no longer has — but never while this store
+  // still has queued ops (their push hasn't landed yet).
+  if (!pendingDirty) {
+    const local = await readStore.readAll();
+    for (const row of local) {
+      if (row.day === day && !serverIds.has(row.id)) await meyDbDelete("transcend-read", row.id);
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Read config — one row per eye, day-independent. Created lazily on the
+// first customization; the code defaults rule until then.
+// ---------------------------------------------------------------------------
+
+export type MeyTranscendReadConfig = {
+  id: string;
+  element: string;
+  targetUnit: string;
+  targetAmount: string;
+  books: string[];
+  updated_at: string;
+};
+
+export interface MeyTranscendReadConfigInput {
+  targetUnit: string;
+  targetAmount: string;
+  books: string[];
+}
+
+const readConfigStore = createMeySyncedStore<MeyTranscendReadConfig>("transcend-read-config");
+
+/** Live mirror for the per-eye read config. */
+export const meyTranscendReadConfigStore = readConfigStore;
+
+export function readConfigId(element: MeyGatewayElement): string {
+  return element;
+}
+
+export async function readMeyTranscendReadConfig(
+  element: MeyGatewayElement,
+): Promise<MeyTranscendReadConfig | null> {
+  return readConfigStore.read(readConfigId(element));
+}
+
+export async function writeMeyTranscendReadConfig(
+  element: MeyGatewayElement,
+  config: MeyTranscendReadConfigInput,
+): Promise<void> {
+  await readConfigStore.write({
+    id: readConfigId(element),
+    element,
+    targetUnit: config.targetUnit,
+    targetAmount: config.targetAmount,
+    books: config.books,
+    updated_at: new Date().toISOString(),
+  });
+}
+
+export async function flushMeyTranscendReadConfig(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox({
+    stores: ["transcend-read-config"],
+    async pushOp(op) {
+      if (op.store !== "transcend-read-config") return;
+      if (op.op === "remove") {
+        const { error } = await client
+          .from("meyavatar_transcend_read_config")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("element", op.rowId);
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyTranscendReadConfig>;
+      const { error } = await client.from("meyavatar_transcend_read_config").upsert(
+        {
+          user_id: user.id,
+          element: payload.element ?? "",
+          target_unit: payload.targetUnit ?? "",
+          target_amount:
+            payload.targetAmount === "" || payload.targetAmount == null
+              ? null
+              : Number(payload.targetAmount),
+          books: (payload.books ?? []) as string[],
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,element" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const ops = await meyPendingOps();
+  const pendingDirty = ops.some((op) => op.store === "transcend-read-config");
+  if (!pendingDirty) {
+    const { data: rows, error } = await client
+      .from("meyavatar_transcend_read_config")
+      .select("element,target_unit,target_amount,books,updated_at")
+      .eq("user_id", user.id);
+    if (error) throw error;
+    for (const row of (rows ?? []) as Array<{
+      element: string;
+      target_unit: string;
+      target_amount: number | null;
+      books: string[];
+      updated_at: string;
+    }>) {
+      const id = row.element;
+      const local = await meyDbGet<MeyTranscendReadConfig>("transcend-read-config", id);
+      if (!local || row.updated_at >= local.updated_at) {
+        await meyDbPut("transcend-read-config", {
+          id,
+          element: row.element,
+          targetUnit: row.target_unit,
+          targetAmount: row.target_amount == null ? "" : String(row.target_amount),
+          books: Array.isArray(row.books) ? row.books : [],
+          updated_at: row.updated_at,
+        });
+      }
+    }
+  }
+  return result;
+}

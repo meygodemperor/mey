@@ -1,0 +1,54 @@
+/* MeyEyePicker — row of selectable static eyes in uniform circles.
+ * Unselected eyes dim; the selected ring voices the picker's element while
+ * the halo behind the eye burns the eye's own accent. */
+
+.mey-eye-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.mey-eye-picker__eye {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.4;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mey-eye-picker__eye:hover {
+  opacity: 0.7;
+}
+
+.mey-eye-picker__eye[data-selected="true"] {
+  opacity: 1;
+  border-color: var(--eye-picker-accent);
+}
+
+.mey-eye-picker__eye:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+
+.mey-eye-picker__eye:disabled:hover {
+  opacity: 0.25;
+}
+
+.mey-eye-picker__frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

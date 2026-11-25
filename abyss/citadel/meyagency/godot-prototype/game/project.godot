@@ -1,0 +1,31 @@
+; Engine configuration file.
+; Ember Forge — MeyAgency Godot prototype (fire-voice arcade clicker).
+
+config_version=5
+
+[application]
+
+config/name="Ember Forge"
+config/description="Hammer the rising embers before they escape the forge."
+run/main_scene="res://src/main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/resizable=true
+# Stretch OFF on web: the canvas backing IS the window (sized from the
+# element before boot, rebooted on settled resizes). No scale math, no
+# expand ambiguity — get_viewport_rect() is always exact canvas pixels.
+window/stretch/mode="disabled"
+window/dpi/allow_hidpi=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+# The page and the game share one ink. Any area the viewport doesn't cover
+# (stale window size, letterboxing, overdraw) reads as game, not chrome.
+environment/defaults/default_clear_color=Color(0.05098, 0.019608, 0.019608, 1)

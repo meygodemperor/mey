@@ -1,0 +1,114 @@
+/* MeyConsole — the validation output strip. */
+
+.mey-console {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: color-mix(in srgb, var(--background, #0c0d12) 76%, var(--card, #12141c));
+}
+
+.mey-console__strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  height: 24px;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 8%, transparent);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 55%, transparent);
+}
+
+.mey-console__counts {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.mey-console__count--error {
+  color: #ff6b6b;
+}
+
+.mey-console__count--warn {
+  color: #ffcc80;
+}
+
+.mey-console__count--info {
+  color: #7fd1ff;
+}
+
+.mey-console__rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+
+.mey-console__empty {
+  margin: 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 35%, transparent);
+}
+
+.mey-console__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 3px 6px;
+  text-align: left;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 82%, transparent);
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.mey-console__row:disabled {
+  cursor: default;
+}
+
+.mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground, #f4f1ea) 6%, transparent);
+}
+
+.mey-console__badge {
+  flex: 0 0 auto;
+  width: 12px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.mey-console__row--error .mey-console__badge {
+  color: #ff6b6b;
+}
+
+.mey-console__row--warn .mey-console__badge {
+  color: #ffcc80;
+}
+
+.mey-console__row--info .mey-console__badge {
+  color: #7fd1ff;
+}
+
+.mey-console__message {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mey-console__source {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 40%, transparent);
+  font-size: 10.5px;
+}

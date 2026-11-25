@@ -1,0 +1,7 @@
+/* MeyCard — the generic elemental frame. Kept in CSS (not inline) so the
+ * `interactive` hover utility can win over the resting accent tint. */
+@layer components {
+  .mey-card {
+    border-color: color-mix(in srgb, var(--color-accent) 22%, var(--border));
+  }
+}

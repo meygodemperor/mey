@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import type { CSSProperties } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MeyShell } from "../src/shell/MeyShell";
+import { MeyButton } from "../src/components/MeyButton";
+import type { MeyCustomizeConfig } from "../src/customize/MeyCustomizeProvider";
+
+const CONFIG: MeyCustomizeConfig = {
+  storageKey: "meymatrix-shell-test-v1",
+  defaultElement: "water",
+  fonts: {
+    heading: [{ key: "heading", label: "Heading", cssVar: "var(--font-test-heading)" }],
+    body: [{ key: "body", label: "Body", cssVar: "var(--font-test-body)" }],
+    logo: [{ key: "logo", label: "Logo", cssVar: "var(--font-test-logo)" }],
+    hero: [{ key: "hero", label: "Hero", cssVar: "var(--font-test-hero)" }],
+  },
+  effects: [],
+  presets: {},
+  defaultPreset: "default",
+  defaults: { accent: "#123456" },
+};
+
+describe("MeyShell", () => {
+  it("scopes raw content to the selected element", () => {
+    const html = renderToStaticMarkup(
+      <MeyShell element="sun">
+        <h1>Raw heading</h1>
+      </MeyShell>,
+    );
+    expect(html).toContain('data-element="sun"');
+    expect(html).toContain("--background:#faf8f6");
+    expect(html).toContain("color-scheme:light");
+    expect(html).toContain("Raw heading");
+  });
+
+  it("provides the element to children that omit it", () => {
+    const html = renderToStaticMarkup(
+      <MeyShell element="air">
+        <MeyButton>Ember</MeyButton>
+      </MeyShell>,
+    );
+    expect(html).toContain('data-element="air"');
+    expect(html).toContain("--primary:#22e06a");
+  });
+
+  it("lets config vars win, then explicit cssVars win last", () => {
+    const configHtml = renderToStaticMarkup(
+      <MeyShell config={CONFIG}>
+        <p>Configured</p>
+      </MeyShell>,
+    );
+    expect(configHtml).toContain("--color-accent:#123456");
+
+    const explicitHtml = renderToStaticMarkup(
+      <MeyShell config={CONFIG} cssVars={{ "--color-accent": "#abcdef" } as CSSProperties}>
+        <p>Explicit</p>
+      </MeyShell>,
+    );
+    expect(explicitHtml).toContain("--color-accent:#abcdef");
+  });
+
+  it("scopes lightning to its paper canon", () => {
+    const html = renderToStaticMarkup(
+      <MeyShell element="lightning">
+        <p>Paper</p>
+      </MeyShell>,
+    );
+    expect(html).toContain('data-element="lightning"');
+    expect(html).toContain("--background:#F6F3EA");
+    expect(html).toContain("color-scheme:light");
+    expect(html).toContain("mey-lightning-stage");
+  });
+
+  it("lets the element background override win over a passed node in a configured shell", () => {
+    const config: MeyCustomizeConfig = {
+      ...CONFIG,
+      storageKey: "meymatrix-shell-lightning-test-v1",
+      defaultElement: "lightning",
+    };
+    const html = renderToStaticMarkup(
+      <MeyShell config={config} background={<div id="passed-background" />}>
+        <p>Paper</p>
+      </MeyShell>,
+    );
+    expect(html).not.toContain('id="passed-background"');
+    expect(html).toContain("mey-lightning-stage");
+  });
+});

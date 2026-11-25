@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MeyEye } from "../src/eye/MeyEye";
+import { MeyEyeTag } from "../src/eye/MeyEyeTag";
+import { MeyProvider } from "../src/provider/MeyProvider";
+import { MeyGateway } from "../src/gateway/MeyGateway";
+
+describe("MeyEyeTag", () => {
+  it("inherits the enclosing eye's element, and an explicit element wins", () => {
+    const sunEye = renderToStaticMarkup(
+      <MeyProvider element="fire">
+        <MeyEye element="sun" bottomTag={<MeyEyeTag>Inherited</MeyEyeTag>} />
+      </MeyProvider>,
+    );
+    expect(sunEye).toContain("--background:#faf8f6");
+    expect(sunEye).not.toContain("--background:#0d0505");
+
+    const fireTag = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyEye element="sun" bottomTag={<MeyEyeTag element="fire">Override</MeyEyeTag>} />
+      </MeyProvider>,
+    );
+    expect(fireTag).toContain("--background:#0d0505");
+  });
+
+  it("carries variant, size and rotation hooks", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyEyeTag variant="ink" size="lg" rotate={-2}>
+          Avatar
+        </MeyEyeTag>
+      </MeyProvider>,
+    );
+    expect(html).toContain("mey-eye-tag--ink");
+    expect(html).toContain("mey-eye-tag--lg");
+    expect(html).toContain("transform:rotate(-2deg)");
+    expect(html).toContain("Avatar");
+  });
+});
+
+describe("MeyEye tag slots", () => {
+  it("renders a top and bottom slot against the emblem's tight box", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyEye
+          element="sun"
+          topTag={<MeyEyeTag variant="solid">Hero</MeyEyeTag>}
+          bottomTag={<MeyEyeTag variant="accent">Avatar</MeyEyeTag>}
+        />
+      </MeyProvider>,
+    );
+    expect(html).toContain("mey-eye__tag--top");
+    expect(html).toContain("mey-eye__tag--bottom");
+    expect(html).toContain("--eye-tag-left:");
+    expect(html).toContain("--eye-tag-top:");
+    expect(html).toContain("--eye-tag-bottom:");
+    expect(html).toContain("Hero");
+    expect(html).toContain("Avatar");
+  });
+
+  it("leaves the markup untouched when no tags are passed", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyEye element="sun" />
+      </MeyProvider>,
+    );
+    expect(html).not.toContain("mey-eye__tag");
+    expect(html).not.toContain("--eye-tag-left:");
+  });
+});
+
+describe("MeyGateway tags", () => {
+  it("passes per-seat tag slots through, and leaves other seats bare", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyGateway
+          width={444}
+          tags={(element) =>
+            element === "sun"
+              ? { bottomTag: <MeyEyeTag>Sun seat</MeyEyeTag> }
+              : undefined
+          }
+        />
+      </MeyProvider>,
+    );
+    expect(html).toContain("Sun seat");
+    expect((html.match(/mey-eye__tag--bottom/g) ?? []).length).toBe(1);
+    expect((html.match(/mey-eye__tag--top/g) ?? []).length).toBe(0);
+  });
+});

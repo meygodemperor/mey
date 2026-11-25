@@ -1,0 +1,86 @@
+/* MeySourceView — the code surface. */
+
+.mey-source-view {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--background, #0c0d12) 70%, var(--card, #12141c));
+  font-family: var(--font-mono, monospace);
+  font-size: var(--source-font-size, 12.5px);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 86%, transparent);
+  tab-size: 2;
+  cursor: text;
+}
+
+.mey-source-view__gutter {
+  position: sticky;
+  left: 0;
+  flex: 0 0 auto;
+  padding: 8px 0 8px 10px;
+  text-align: right;
+  user-select: none;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 30%, transparent);
+  background: color-mix(in srgb, var(--background, #0c0d12) 84%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 8%, transparent);
+  min-width: 44px;
+}
+
+.mey-source-view__lineno {
+  padding-right: 10px;
+  font-size: 0.9em;
+}
+
+.mey-source-view__code {
+  margin: 0;
+  padding: 8px 12px 8px 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mey-source-view__line {
+  white-space: pre;
+}
+
+/* Token palette — restrained, editor-standard. */
+.tok-key {
+  color: #7fd1ff;
+}
+
+.tok-string {
+  color: #a5d6a7;
+}
+
+.tok-literal {
+  color: #ffcc80;
+}
+
+.tok-plain {
+  color: inherit;
+}
+
+@media (prefers-reduced-color-scheme: light) {
+  .mey-source-view {
+    color: #1a0b0b;
+  }
+
+  .mey-source-view__gutter {
+    color: rgba(26, 11, 11, 0.45);
+    background: rgba(255, 255, 255, 0.86);
+    border-right-color: rgba(26, 11, 11, 0.12);
+  }
+
+  .tok-key {
+    color: #0b6bcb;
+  }
+
+  .tok-string {
+    color: #1c7c33;
+  }
+
+  .tok-literal {
+    color: #a05a00;
+  }
+}

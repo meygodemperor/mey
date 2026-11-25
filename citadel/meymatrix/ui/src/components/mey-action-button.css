@@ -1,0 +1,63 @@
+/* MeyActionButton — the solid accent circle. Geometry and color arrive
+ * inline; this sheet owns only shape and chrome.
+ *
+ * NOTE: keep this sheet unlayered — `@layer` drops kit rules in this
+ * pipeline. One-off overrides go inline at the call site. */
+.mey-action-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease;
+  }
+
+  .mey-action-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .mey-action-button:active {
+    transform: translateY(1px);
+  }
+
+  .mey-action-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+  }
+
+  /* Extended pill: the icon mark rides left, the name fills the body. Height
+   * stays the circle diameter; width follows the text. */
+  .mey-action-button--pill {
+    gap: 0.5rem;
+    padding-right: 1.1rem;
+    padding-left: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  a.mey-action-button {
+    text-decoration: none;
+  }
+
+  .mey-action-button__mark {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .mey-action-button__mark svg {
+    display: block;
+  }
+
+  .mey-action-button__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }

@@ -1,0 +1,34 @@
+@import "tailwindcss";
+/* Shared design tokens, brand fonts, and utilities — single source in core. */
+@import "@meygod/core/styles/theme.css";
+/* Core sources live outside festival/ (root-workspace link), so scan the canon directly. */
+@source "../../../core/src/**/*.{ts,tsx}";
+
+.section--hero {
+  min-height: calc(100dvh - 64px);
+  padding-top: 4rem;
+  padding-bottom: 2rem;
+  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 12px var(--color-accent), 0 0 30px rgba(255, 6, 6, 0.5);
+}
+
+.section-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}

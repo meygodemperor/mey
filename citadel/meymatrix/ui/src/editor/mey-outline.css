@@ -1,0 +1,78 @@
+/* MeyOutline — the left-rail hierarchical list (Obsidian sidebar). */
+
+.mey-outline {
+  display: block;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0;
+}
+
+.mey-outline__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mey-outline__row {
+  display: flex;
+  align-items: stretch;
+}
+
+.mey-outline__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 78%, transparent);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  text-align: left;
+  padding: 3px 8px 3px calc(8px + (var(--outline-depth, 0) * 12px));
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.mey-outline__item:hover {
+  background: color-mix(in srgb, var(--foreground, #f4f1ea) 6%, transparent);
+  color: var(--foreground, #f4f1ea);
+}
+
+.mey-outline__item--selected,
+.mey-outline__row[data-selected] .mey-outline__item {
+  background: color-mix(in srgb, var(--accent, #f9c440) 16%, transparent);
+  color: var(--foreground, #f4f1ea);
+  border-left-color: var(--accent, #f9c440);
+}
+
+.mey-outline__chevron {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  flex: 0 0 12px;
+  font-size: 9px;
+  opacity: 0.6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mey-outline__chevron--empty {
+  cursor: default;
+}
+
+.mey-outline__icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.mey-outline__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

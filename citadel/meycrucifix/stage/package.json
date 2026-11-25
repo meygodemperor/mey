@@ -1,0 +1,24 @@
+{
+  "name": "@meycrucifix/stage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MeyCrucifix stage — the Pi kiosk interface that IS the Twitch program. Self-contained: the MeyAvatar pieces are vendored, not imported.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 8900",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 8900",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hls.js": "1.7.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5",
+    "vite": "8.3.0"
+  }
+}

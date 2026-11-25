@@ -1,0 +1,102 @@
+/* Offline gateway board — fills the stream panel while the push is off.
+ *
+ * Column: $1B headline on top, the board centered below it, four day-counters
+ * pinned to the corners. The board is taller than wide, so it fits by height;
+ * width derives from the aspect ratio (.gw-board width:auto). Porcelain
+ * background, like the Transcend page.
+ */
+.mey-offline-gateway {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+  background: #faf8f6;
+}
+
+/* The billion — most of the top width, big Oswald, sun orange. */
+.mey-offline-billion {
+  flex: none;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 4.4cqw;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #ff4400;
+  padding-top: 0.5cqh;
+}
+
+.mey-offline-billion span {
+  color: #1a0b0b;
+}
+
+/* Board wrapper takes whatever the headline leaves; the board inside fits by
+ * height. One number (.gw-board height) controls the scale. */
+.mey-offline-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.mey-offline-board .gw-board {
+  height: 94%;
+  max-width: 100%;
+  flex: none;
+  /* Lift the composition: tight to the top, air below the bottom tags. */
+  transform: translateY(-15px);
+}
+
+/* Corner counters: label black on its own line, number below, bigger, sun
+ * orange. Inset from the panel edges, clear of the headline and the board. */
+.mey-offline-corner {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  font-family: "Oswald", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.mey-offline-corner span {
+  font-size: 1.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #1a0b0b;
+}
+
+.mey-offline-corner strong {
+  font-size: 3.4cqw;
+  font-weight: 700;
+  color: #ff4400;
+}
+
+.mey-offline-corner--tl {
+  top: 6%;
+  left: 5%;
+}
+
+.mey-offline-corner--tr {
+  top: 6%;
+  right: 5%;
+  left: auto;
+}
+
+.mey-offline-corner--bl {
+  bottom: 7%;
+  left: 5%;
+}
+
+.mey-offline-corner--br {
+  bottom: 7%;
+  right: 5%;
+  left: auto;
+}

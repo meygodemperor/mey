@@ -1,0 +1,1074 @@
+# The Crucible & The Nexus — Architecture & Build Plan
+
+**MeyCult · Labor 01 · July 2026**
+
+> *"Where the hero's worlds is forged"*
+
+Complete architecture and multi-phase build plan for The Crucible (game configuration tool) and The Nexus (API service for Godot consumption). Two new repos, Week 1 sprint, 39 routes, 7 modules, v2 itemization system.
+
+---
+
+## 1. System Overview
+
+### Two New Repos (submodules under `labors/01_meycult/`)
+
+| Repo | Stack | Deploy | Purpose |
+|------|-------|--------|---------|
+| **The Crucible** | Vite 8 + React 19 + shadcn/ui + Zustand + React Router v7 | Vercel → editor.meycult.com | Game configuration creation tool — items, spells, relics, recipes, games, cults |
+| **The Nexus** | FastAPI + Python + uv + Supabase | Railway → api.meycult.com | Serves game config to Godot games, blockchain sync, Supabase bridge, IPFS image upload |
+
+### Existing Integration Points
+
+| System | Role | Interaction |
+|--------|------|------------|
+| meycult-app | Player-facing SPA | None — The Crucible is admin-only, separate deploy |
+| Supabase | Game database | Both Crucible and Nexus read/write. Crucible writes via Nexus API |
+| Base L2 | Blockchain | Nexus handles on-chain item minting (MeyCultItems.sol) |
+| Pinata IPFS | Asset storage | Nexus uploads item images + metadata |
+| Godot Games | Game runtime | Read game config from Nexus endpoints |
+
+---
+
+## 2. Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                   The Crucible (React SPA)                       │
+│                                                                  │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │  Dashboard Layout (shadcn sidebar)                        │  │
+│  │  ┌─────────┐  ┌────────────────────────────────────────┐ │  │
+│  │  │  Items  │  │  Content Area (<Outlet />)              │ │  │
+│  │  │  Spells │  │  ┌────────────────────────────────┐    │ │  │
+│  │  │  Relics │  │  │  Item Catalog (TanStack Table) │    │ │  │
+│  │  │  Recipes│──┼──│  ┌──────────┐ ┌─────────────┐ │    │ │  │
+│  │  │  Games  │  │  │  │ Search   │ │ Filters     │ │    │ │  │
+│  │  │  Cults  │  │  │  └──────────┘ └─────────────┘ │    │ │  │
+│  │  │ Settings│  │  │  Sortable columns + pagination │    │ │  │
+│  │  └─────────┘  │  └────────────────────────────────┘    │ │  │
+│  │               │  ┌────────────────────────────────┐    │ │  │
+│  │               │  │  Item Detail (5-tab panel)      │    │ │  │
+│  │               │  │  Stats│Effects│Mods│Recipe│NFT  │    │ │  │
+│  │               │  └────────────────────────────────┘    │ │  │
+│  │               └────────────────────────────────────────┘ │  │
+│  └───────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│  Stores: itemStore · spellStore · relicStore · recipeStore       │
+│  · gameStore · cultStore · settingStore · crucibleStore          │
+│                                                                  │
+│  Specialized Builders (shared across modules):                   │
+│  EffectGrammar · StatDistribution · RaritySelector               │
+│  ModGroupEditor · ConditionOutcomePairs · LootTableVisualizer    │
+└────────────────────────────────┬────────────────────────────────┘
+                                 │ POST/PUT/DELETE (admin auth)
+                                 ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                       The Nexus (FastAPI)                        │
+│                                                                  │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │  /items/*           CRUD for item definitions             │  │
+│  │  /spells/*          CRUD for tarot cards                  │  │
+│  │  /relics/*          CRUD for relics + effects             │  │
+│  │  /recipes/*         CRUD for crafting recipes             │  │
+│  │  /games/*           CRUD for game + minigame config       │  │
+│  │  /cults/*           CRUD for cult definitions             │  │
+│  │  /assets/*          Image upload → IPFS Pinata            │  │
+│  │  /mint/*            Blockchain item minting               │  │
+│  │  /godot/*           Godot game consumption endpoints      │  │
+│  └───────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│  Services: supabaseService · ipfsService · mintService          │
+│  Auth: Supabase JWT validation middleware                        │
+│  Models: Pydantic schemas (mirrors Zod schemas in Crucible)      │
+└────────────────────────────────┬────────────────────────────────┘
+                                 │
+                    ┌────────────┼────────────┐
+                    ▼            ▼            ▼
+              ┌──────────┐ ┌──────────┐ ┌──────────┐
+              │ Supabase │ │  IPFS    │ │  Base L2 │
+              │ (game DB)│ │ (Pinata) │ │ (items)  │
+              └──────────┘ └──────────┘ └──────────┘
+```
+
+---
+
+## 3. Tech Stack
+
+### The Crucible
+
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| Framework | Vite 8 + React 19 + TypeScript 6 | App scaffold |
+| UI | shadcn/ui + Tailwind CSS 4 + Radix primitives | Component library |
+| State | Zustand (temporal for undo/redo, persist for drafts) | Form + list state |
+| Routing | React Router v7 (data mode with loaders) | Nested layout routes |
+| Tables | TanStack Table (v8) | Search, sort, faceted filters, pagination |
+| Charts | Recharts | Radar chart for stat distribution |
+| Drag-Drop | @dnd-kit/core + @dnd-kit/sortable | Recipe grid, reorderable lists |
+| Command Palette | cmdk + react-hotkeys-hook | ⌘K power user search |
+| Auth | Supabase Auth (shared with meycult-app) | Admin role gating |
+| API | Fetch client → The Nexus | All data operations |
+| Animations | Framer Motion 12.x | Page transitions, accordion, stagger |
+| Image Upload | react-dropzone + react-easy-crop | Drag-drop + crop |
+| Lint | oxlint | Code quality |
+
+### The Nexus
+
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| Framework | FastAPI + Python 3.12 | REST API |
+| Package Manager | uv (pip replacement) | Deps + venv |
+| Database | Supabase Python client | Game state read/write |
+| Auth | Supabase JWT middleware | Request validation |
+| Blockchain | web3.py | On-chain item minting |
+| IPFS | Pinata Python SDK + httpx | Image + metadata upload |
+| Serialization | Pydantic v2 | Request/response models |
+| Deployment | Railway | Serverless-friendly Python host |
+
+---
+
+## 4. Theme: Editor-Adapted MeyCult
+
+Adapted from the main meycult-app for a tool context. Same color palette, adjusted for dense form readability.
+
+### CSS Variable Comparison
+
+| Token | meycult-app | The Crucible | Change |
+|-------|-------------|-------------|--------|
+| `--background` | `#030d07` | `#05120a` | Slightly lighter for form comfort |
+| `--card` | `#0a1a10` | `#0a1a10` | Same |
+| `--surface` | `#0a1a10` | `#0f2218` | Higher contrast for dense fields |
+| `--border` | `#1a3a24` | `#1a3a24` | Same, at 1.5px |
+| `--primary` | `#22e06a` | `#22e06a` | Same jade green |
+| `--foreground` | `#e0e6e2` | `#e8ecea` | Slightly brighter text |
+| `--muted-foreground` | `#88948C` | `#7a8680` | Slightly lower contrast |
+
+### Differences from meycult-app
+
+- No network graph background particle canvas
+- No nav bar — Supabase-style sidebar dashboard layout
+- Fonts: Space Grotesk body, Rajdhani headings (same as meycult-app)
+- Sidebar: 280px, collapsible to icons (64px), Supabase-style submenu groups
+- Content area: breadcrumbs + page title + action bar
+
+### shadcn/ui Components Required
+
+```bash
+npx shadcn@latest add sidebar table button tabs dialog popover command
+npx shadcn@latest add input badge breadcrumb separator dropdown-menu toggle-group
+npx shadcn@latest add card tooltip form select checkbox textarea
+npx shadcn@latest add skeleton progress dialog alert-dialog collapsible
+```
+
+---
+
+## 5. Rarity Color System
+
+Standard game rarity colors, implemented as Tailwind v4 CSS custom properties:
+
+| Tier | Name | Hex | CSS Variable | Usage |
+|------|------|-----|-------------|-------|
+| 1 | Common | `#9d9d9d` | `--color-rarity-common` | Gray, no effects |
+| 2 | Uncommon | `#1eff00` | `--color-rarity-uncommon` | Green, 1 effect |
+| 3 | Rare | `#0070dd` | `--color-rarity-rare` | Blue, 1 effect |
+| 4 | Epic | `#a335ee` | `--color-rarity-epic` | Purple, 1 effect |
+| 5 | Mythic | `#ff8000` | `--color-rarity-mythic` | Gold, 2 effects |
+
+Each tier also has: background (`--color-rarity-*-bg`), border (`--color-rarity-*-border`), glow (`--color-rarity-*-glow`), and text (`--color-rarity-*-text`) variants. Items display with color-coded borders and glow effects matching their rarity.
+
+---
+
+## 6. File Structure
+
+### The Crucible
+
+```
+labors/01_meycult/crucible/
+├── src/
+│   ├── main.tsx                       # ReactDOM.createRoot + RouterProvider
+│   ├── router.tsx                     # React Router v7: all 39 routes
+│   ├── globals.css                    # Editor-adapted MeyCult theme
+│   ├── layouts/
+│   │   ├── DashboardLayout.tsx        # SidebarProvider + <Outlet /> + header
+│   │   ├── Sidebar.tsx                # 7 nav groups with submenus
+│   │   └── Breadcrumbs.tsx            # useMatches() + handle.breadcrumb
+│   ├── pages/
+│   │   ├── items/
+│   │   │   ├── ItemList.tsx           # TanStack Table, search, faceted filters
+│   │   │   ├── ItemNew.tsx            # 5-tab create form (Basic Info, Stats, Effects, Recipe, NFT)
+│   │   │   ├── ItemDetail.tsx         # Tabbed read-only inspection
+│   │   │   ├── ItemEdit.tsx           # 5-tab form pre-filled with existing data
+│   │   │   ├── ItemPreview.tsx        # In-game tooltip card mockup
+│   │   │   └── ItemCategories.tsx     # Tag taxonomy, tree view, color-coded
+│   │   ├── spells/
+│   │   │   ├── SpellList.tsx          # Table with arcana + suit filters
+│   │   │   ├── SpellNew.tsx           # Create form (major/minor conditional)
+│   │   │   ├── SpellDetail.tsx        # Read-only card display
+│   │   │   └── SpellCategories.tsx    # 22 Major + 56 Minor Arcana grid
+│   │   ├── relics/
+│   │   │   ├── RelicList.tsx          # Table with charge visualization
+│   │   │   ├── RelicNew.tsx           # Effect builder + charge config
+│   │   │   ├── RelicDetail.tsx        # Read-only
+│   │   │   └── EffectBuilder.tsx      # Standalone trigger→action builder
+│   │   ├── recipes/
+│   │   │   ├── RecipeList.tsx         # Grid with ingredient flow arrows
+│   │   │   ├── RecipeNew.tsx          # Ingredient slots + parameters form
+│   │   │   ├── RecipeDetail.tsx       # Read-only with simulate button
+│   │   │   ├── RecipeEdit.tsx         # Pre-filled form
+│   │   │   └── RecipeVisualGrid.tsx   # @dnd-kit 3×3 drag-drop grid
+│   │   ├── games/
+│   │   │   ├── GameList.tsx           # 4-card summary grid
+│   │   │   ├── GameMetadata.tsx       # Name, slug, banner, status
+│   │   │   ├── MinigameList.tsx       # Sortable list per game
+│   │   │   ├── MinigameConfig.tsx     # Difficulty curve, player count, time
+│   │   │   ├── GameItems.tsx          # Game-specific assets (cards, symbols)
+│   │   │   ├── LootTableEditor.tsx    # Weighted probability pie chart
+│   │   │   └── CultRewardMapping.tsx  # Per-cult reward tiers
+│   │   ├── cults/
+│   │   │   ├── CultList.tsx           # 4-column sigil grid
+│   │   │   ├── CultIdentity.tsx       # Element, sigil, colors, lore
+│   │   │   ├── CultLoadout.tsx        # Exclusive items multi-select
+│   │   │   ├── CultAbilities.tsx      # Passive + active config
+│   │   │   ├── CultGames.tsx          # Minigame preference sliders
+│   │   │   └── CultHierarchy.tsx      # 4-tier rank ladder per cult
+│   │   └── settings/
+│   │       ├── GlobalParams.tsx        # Economy knobs, quest timers
+│   │       ├── APIConnections.tsx      # RPC, contracts, webhooks
+│   │       ├── UserManagement.tsx      # Admin role tree
+│   │       └── ThemeSettings.tsx       # Editor theme presets
+│   ├── components/
+│   │   ├── ui/                        # shadcn primitives
+│   │   ├── builders/                  # Specialized form builders
+│   │   │   ├── EffectGrammar.tsx      # Trigger→Action→Target sentence builder
+│   │   │   ├── StatDistribution.tsx   # Point-buy + Recharts radar chart
+│   │   │   ├── RaritySelector.tsx     # Color-coded tier button group
+│   │   │   ├── ModGroupEditor.tsx     # PoE-style prefix/suffix config
+│   │   │   ├── ConditionOutcomePairs.tsx # If→Then pairs for relics
+│   │   │   └── LootTableVisualizer.tsx # Pie chart with draggable segments
+│   │   ├── data-table/                # Reusable TanStack Table components
+│   │   │   ├── data-table.tsx
+│   │   │   ├── data-table-column-header.tsx
+│   │   │   ├── data-table-faceted-filter.tsx
+│   │   │   └── data-table-pagination.tsx
+│   │   └── crucible/
+│   │       ├── CommandPalette.tsx     # cmdk ⌘K palette
+│   │       ├── UnsavedChangesBar.tsx  # Draft indicator + save/discard
+│   │       └── PageShell.tsx          # Reusable list page wrapper
+│   ├── hooks/
+│   │   ├── useSupabase.ts             # Supabase client singleton
+│   │   ├── useAdminGate.ts            # Auth + admin role check
+│   │   ├── useDirtyTabs.ts            # Per-tab dirty tracking
+│   │   ├── useCrucibleSearchParams.ts # URL param sync for filters
+│   │   └── useAutoSave.ts             # Debounced localStorage draft
+│   ├── stores/
+│   │   ├── itemStore.ts               # Items CRUD + search/filter state
+│   │   ├── spellStore.ts
+│   │   ├── relicStore.ts
+│   │   ├── recipeStore.ts
+│   │   ├── gameStore.ts
+│   │   ├── cultStore.ts
+│   │   ├── settingStore.ts
+│   │   └── crucibleStore.ts           # Combined Zustand store
+│   └── lib/
+│       ├── supabase.ts                # Supabase client config
+│       ├── api.ts                     # Fetch client for The Nexus
+│       ├── ipfs.ts                    # Pinata upload (with local dev fallback)
+│       └── rarity.ts                  # Rarity constants + color helpers
+├── public/
+│   └── assets/                        # Local dev image storage
+├── index.html
+├── package.json
+├── vite.config.ts
+├── tsconfig.json
+└── components.json                    # shadcn/ui config
+```
+
+### The Nexus
+
+```
+nexus/
+├── src/
+│   ├── main.py                        # FastAPI app, CORS, middleware
+│   ├── core/
+│   │   ├── config.py                  # Settings: SUPABASE_URL, PINATA_JWT, RPC_URL
+│   │   ├── database.py                # Supabase client singleton
+│   │   └── auth.py                    # Supabase JWT verification middleware
+│   ├── routers/
+│   │   ├── items.py                   # /items/* CRUD
+│   │   ├── spells.py                  # /spells/* CRUD
+│   │   ├── relics.py                  # /relics/* CRUD
+│   │   ├── recipes.py                 # /recipes/* CRUD
+│   │   ├── games.py                   # /games/* CRUD
+│   │   ├── cults.py                   # /cult-configs/* CRUD
+│   │   ├── assets.py                  # POST /assets/upload → IPFS
+│   │   └── godot.py                   # GET /godot/* — Godot consumption
+│   ├── models/
+│   │   ├── item.py                    # Pydantic Item, ItemCreate, ItemUpdate
+│   │   ├── spell.py
+│   │   ├── relic.py
+│   │   ├── recipe.py
+│   │   ├── game.py
+│   │   └── cult.py
+│   ├── services/
+│   │   ├── supabase_service.py        # Generalized DB operations
+│   │   └── ipfs_service.py            # Pinata upload + pin
+│   └── migrations/
+│       ├── 001_initial_schema.sql     # Existing schema (reference)
+│       └── 002_v2_itemization.sql     # New v2 itemization migration
+├── pyproject.toml                     # uv project config
+├── uv.lock
+└── .env.example
+```
+
+---
+
+## 7. Route Table (39 Routes)
+
+| # | Route | Page | Method |
+|---|-------|------|--------|
+| 1 | `/` | Redirect → `/items` | Redirect |
+| 2 | `/items` | ItemList | TanStack Table |
+| 3 | `/items/new` | ItemNew | 5-tab create form |
+| 4 | `/items/:id` | ItemDetail | Tabbed read-only |
+| 5 | `/items/:id/edit` | ItemEdit | 5-tab edit form |
+| 6 | `/items/:id/preview` | ItemPreview | Tooltip mockup |
+| 7 | `/items/categories` | ItemCategories | Tag tree |
+| 8 | `/spells` | SpellList | Table |
+| 9 | `/spells/new` | SpellNew | Create form |
+| 10 | `/spells/:id` | SpellDetail | Read-only |
+| 11 | `/spells/categories` | SpellCategories | Arcana grid |
+| 12 | `/relics` | RelicList | Table |
+| 13 | `/relics/new` | RelicNew | Create form |
+| 14 | `/relics/:id` | RelicDetail | Read-only |
+| 15 | `/relics/effects` | EffectBuilder | Standalone builder |
+| 16 | `/recipes` | RecipeList | Grid |
+| 17 | `/recipes/new` | RecipeNew | Create form |
+| 18 | `/recipes/:id` | RecipeDetail | Read-only |
+| 19 | `/recipes/:id/edit` | RecipeEdit | Edit form |
+| 20 | `/recipes/visual` | RecipeVisualGrid | dnd-kit 3×3 grid |
+| 21 | `/games` | GameList | 4-card grid |
+| 22 | `/games/:slug` | GameDetail | Tabbed |
+| 23 | `/games/:slug/metadata` | GameMetadata | Form |
+| 24 | `/games/:slug/minigames` | MinigameList | Sortable list |
+| 25 | `/games/:slug/minigames/:mid` | MinigameConfig | Form |
+| 26 | `/games/:slug/items` | GameItems | Table |
+| 27 | `/games/:slug/loot-tables` | LootTableEditor | Pie chart |
+| 28 | `/games/:slug/cult-rewards` | CultRewardMapping | Per-cult |
+| 29 | `/cults` | CultList | 4-column grid |
+| 30 | `/cults/:id` | CultDetail | Tabbed |
+| 31 | `/cults/:id/identity` | CultIdentity | Form |
+| 32 | `/cults/:id/loadout` | CultLoadout | Multi-select |
+| 33 | `/cults/:id/abilities` | CultAbilities | Passive/Active |
+| 34 | `/cults/:id/games` | CultGames | Sliders |
+| 35 | `/cults/:id/hierarchy` | CultHierarchy | 4-tier ladder |
+| 36 | `/settings` | GlobalParams | Form |
+| 37 | `/settings/api` | APIConnections | Form |
+| 38 | `/settings/users` | UserManagement | Table |
+| 39 | `/settings/theme` | ThemeSettings | Form |
+
+---
+
+## 8. Core Builders — The Key Components
+
+These 6 specialized form builders are what make The Crucible powerful. They are shared across multiple modules.
+
+### 8.1 Effect Grammar Builder (`EffectGrammar.tsx`)
+
+Builds sentences: **"When [trigger] then [action] [target] by [value]"** + optional condition.
+
+**30+ Triggers (When):**
+- Phase: `on_quest_start`, `on_quest_complete`, `on_quest_fail`, `on_combat_start`, `on_combat_end`, `on_turn_start`, `on_turn_end`
+- Action: `on_wager_placed`, `on_wager_won`, `on_wager_lost`, `on_fate_earned`, `on_market_buy`, `on_hero_died`, `on_hero_survived`, `on_item_equipped`, `on_item_unequipped`, `on_card_played`, `on_card_drawn`, `on_card_discarded`
+- Count: `every_N_quests`, `every_N_combats`, `every_N_turns`, `every_N_cards`
+- Conditional: `if_hp_below_X%`, `if_no_cards_in_hand`, `if_enemy_has_X`, `if_wager_pool_above_X`
+
+**20+ Actions (What):**
+- Math: `gain`, `lose`, `add`, `subtract`, `multiply`, `divide`
+- Stats: `increase`, `decrease`, `set`
+- Status: `apply`, `remove`, `cleanse`
+- Access: `grant`, `revoke`, `prevent`, `allow`
+- Life: `heal`, `deal_damage`, `resurrect`
+- Economy: `refund`, `tax`, `double`, `halve`
+- Cards: `draw`, `discard`, `exhaust`, `upgrade`
+
+**40+ Targets (What to affect):**
+- Battle: `hp`, `max_hp`, `block`, `energy`, `strength`, `dexterity`, `virtue:clarity`, `virtue:humility`, `virtue:endurance`, `virtue:overcoming`
+- Combat: `card_draw`, `card_cost`, `damage_dealt`, `damage_taken`
+- Economy: `fate`, `gold`, `tax_rate`, `earnings_mult`, `wager_mult`, `quest_difficulty`, `loot_quality`, `shop_discount`
+- State: `hero_life_status`, `vote_weight`, `wager_pool`, `sacrifice_penalty`, `oracle_insight`, `market_price`
+
+**UI pattern:** Dropdown chain (Trigger → Action → Target → Value → Condition) that updates a live preview sentence. E.g., *"When on_wager_won, multiply fate_earned by 1.15"*.
+
+### 8.2 Stat Distribution Editor (`StatDistribution.tsx`)
+
+6 virtues: Wisdom, Courage, Prudence, Skill, Temperance, Justice. Point-buy system with total pool.
+
+- Sliders (0-20) per virtue with +/- buttons and colored fill bars
+- Recharts RadarChart for visual distribution
+- Tier badges (Novice 0-4, Initiate 5-9, Adept 10-14, Master 15-20)
+- Points remaining counter
+- Quick presets: "Balanced" (10 each), "Glass Cannon" (Wisdom 18, Skill 18), "Fortress" (Prudence 18, Temperance 18)
+- Works with both 6-virtue (hero) and 4-virtue (cult) configurations
+
+### 8.3 Rarity Selector (`RaritySelector.tsx`)
+
+5 color-coded tier buttons. Each tier shows stat ranges and slot counts specific to its level.
+
+| Tier | Border | Stat Range | Prefix Slots | Suffix Slots | Effect Slots |
+|------|--------|-----------|-------------|-------------|-------------|
+| T1 Fragile | Gray | +1–2 | 1 | 0 | 0 |
+| T2 Steeled | Blue | +3–4 | 1 | 1 | 1 |
+| T3 Hallowed | Purple | +5–6 | 2 | 1 | 1 |
+| T4 Sovereign | Gold | +7–8 | 2 | 2 | 2 |
+
+Selecting a tier auto-sets available slot counts and roll ranges. Shows an ilvl range badge (T1: 1-9, T2: 10-19, T3: 20-29, T4: 30+).
+
+### 8.4 Mod Group Editor (`ModGroupEditor.tsx`)
+
+PoE-style prefix/suffix configuration with mutual exclusion.
+
+- Browse available mod groups (e.g., "virtue_overcoming", "max_hp_roll", "fate_multiplier")
+- Each group shows T1-T4 roll ranges with ilvl gating
+- Assign to prefix/suffix slots (limited by rarity tier)
+- Mutual exclusion: one mod per group per item — selecting a mod from group X grays out other mods in that group
+- Preview the item's final stat block
+
+### 8.5 Condition-Outcome Pairs (`ConditionOutcomePairs.tsx`)
+
+For relics: each relic can have multiple trigger→outcome pairs with charge tracking.
+
+```
+┌─────────────────────────────────────────────────┐
+│ Effect Pair #1                                  │
+│ ┌─────────┐ ┌──────────┐ ┌──────────┐          │
+│ │ Trigger │→│ Outcome  │→│ Value    │          │
+│ │ on_wager│ │ multiply │ │ 1.15     │          │
+│ └─────────┘ └──────────┘ └──────────┘          │
+│ Cooldown: 24h  Duration: permanent  Stack: none │
+│ ─────────────────────────────────────────────── │
+│ [+ Add Pair]                                    │
+└─────────────────────────────────────────────────┘
+```
+
+Pairs can be drag-reordered (priority matters). Stacking configuration: stackable toggle, stack_limit, stack_group for shared caps across different relics.
+
+### 8.6 Loot Table Visualizer (`LootTableVisualizer.tsx`)
+
+Recharts pie chart with draggable segments for weighted probability distribution.
+
+- Add/remove item entries from the loot pool
+- Each entry: item search + weight (sum normalizes to 10,000)
+- Pie chart updates in real-time as weights change
+- "Simulate 100 Drops" button runs weighted random selection and shows distribution
+- Guaranteed drops: items that always drop regardless of roll
+- Conditional drops: item + condition pair (if quest_tier >= 3 then item_X)
+
+---
+
+## 9. Database Schema (v2 Itemization Migration)
+
+The existing Supabase DB uses an old schema. The Nexus migration 002 adds new tables and alters existing ones.
+
+### 9.1 Items Table — Alter (Existing)
+
+```sql
+ALTER TABLE items
+  ADD COLUMN tier INTEGER CHECK (tier BETWEEN 1 AND 4) DEFAULT 1,
+  ADD COLUMN ilvl INTEGER DEFAULT 1,
+  ADD COLUMN effects JSONB DEFAULT '[]',
+  ADD COLUMN stackable BOOLEAN DEFAULT false,
+  ADD COLUMN stack_limit INTEGER DEFAULT 0,
+  ADD COLUMN stack_group TEXT,
+  ADD COLUMN prefix_count INTEGER DEFAULT 1,
+  ADD COLUMN suffix_count INTEGER DEFAULT 0,
+  ADD COLUMN base_type TEXT,
+  ADD COLUMN on_chain_token_id TEXT,
+  ADD COLUMN price_fate INTEGER DEFAULT 0;
+```
+
+### 9.2 New Tables
+
+**Relics** — stackable items with charge-based condition→outcome effects:
+
+```sql
+CREATE TABLE relics (
+  relic_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  description TEXT,
+  icon TEXT,
+  rarity TEXT NOT NULL CHECK (rarity IN ('common','uncommon','rare','epic','legendary')),
+  slot_type TEXT DEFAULT 'relic',
+  max_charges INTEGER DEFAULT 10,
+  recharge_rate INTEGER DEFAULT 0,
+  conditions JSONB DEFAULT '[]',
+  stackable BOOLEAN DEFAULT false,
+  stack_limit INTEGER DEFAULT 0,
+  stack_group TEXT,
+  on_chain_token_id TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+**Hero Relics** — bridge table with quantity for stackable relics:
+
+```sql
+CREATE TABLE hero_relics (
+  hero_id UUID NOT NULL REFERENCES heroes(hero_id),
+  relic_id UUID NOT NULL REFERENCES relics(relic_id),
+  player_id UUID NOT NULL,
+  quantity INTEGER DEFAULT 1 CHECK (quantity > 0),
+  UNIQUE(hero_id, relic_id, player_id)
+);
+```
+
+**Potions** — off-chain consumables (NOT NFTs):
+
+```sql
+CREATE TABLE potions (
+  potion_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  description TEXT,
+  rarity TEXT NOT NULL,
+  icon TEXT,
+  effect JSONB NOT NULL,
+  flavor TEXT
+);
+```
+
+**Tarot Cards** — Major Arcana (seasonal) + Minor Arcana (per-quest deck):
+
+```sql
+CREATE TABLE tarot_cards (
+  card_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  description TEXT,
+  arcana_type TEXT NOT NULL CHECK (arcana_type IN ('major','minor')),
+  suit TEXT CHECK (suit IN ('mirrors','pearls','hammers','sparks')),
+  virtue TEXT,
+  tier INTEGER CHECK (tier BETWEEN 1 AND 3),
+  card_type TEXT CHECK (card_type IN ('power','support','sustained')),
+  cost INTEGER DEFAULT 0,
+  effect JSONB NOT NULL,
+  prerequisites UUID[] DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+**Hero Deck** — per-player card collection per hero:
+
+```sql
+CREATE TABLE hero_decks (
+  hero_id UUID NOT NULL REFERENCES heroes(hero_id),
+  card_id UUID NOT NULL REFERENCES tarot_cards(card_id),
+  player_id UUID NOT NULL,
+  upgraded BOOLEAN DEFAULT false,
+  UNIQUE(hero_id, card_id, player_id)
+);
+```
+
+**Effect Templates** — reusable trigger→action→target definitions:
+
+```sql
+CREATE TABLE effect_templates (
+  template_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  description TEXT,
+  trigger TEXT NOT NULL,
+  action TEXT NOT NULL,
+  target TEXT NOT NULL,
+  parameters JSONB DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+**Games** — the 4 game projects (Card Combat, Slot Machine, Phone Arcade, Tarot Draw):
+
+```sql
+CREATE TABLE games (
+  game_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  description TEXT,
+  icon TEXT,
+  banner TEXT,
+  status TEXT DEFAULT 'active',
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+**Minigames** — sub-games within each game:
+
+```sql
+CREATE TABLE minigames (
+  minigame_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  game_id UUID NOT NULL REFERENCES games(game_id),
+  name TEXT NOT NULL,
+  type TEXT CHECK (type IN ('pve','pvp','coop','competitive')),
+  min_players INTEGER DEFAULT 1,
+  max_players INTEGER DEFAULT 4,
+  time_limit_seconds INTEGER DEFAULT 0,
+  difficulty_curve JSONB DEFAULT '[]',
+  entry_cost INTEGER DEFAULT 0,
+  cooldown_hours INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'active',
+  sort_order INTEGER DEFAULT 0
+);
+```
+
+**Loot Tables** — probability distributions per game:
+
+```sql
+CREATE TABLE loot_tables (
+  loot_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  game_id UUID REFERENCES games(game_id),
+  name TEXT NOT NULL,
+  entries JSONB DEFAULT '[]',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+**Cult Config** — extends the existing simple cult enum:
+
+```sql
+CREATE TABLE cult_configs (
+  cult_id TEXT PRIMARY KEY,
+  element TEXT,
+  sigil_url TEXT,
+  primary_color TEXT,
+  secondary_color TEXT,
+  accent_color TEXT,
+  description TEXT,
+  philosophy TEXT,
+  origin_story TEXT,
+  banner_url TEXT,
+  passive_name TEXT,
+  passive_description TEXT,
+  passive_mechanic TEXT,
+  passive_value NUMERIC,
+  active_name TEXT,
+  active_description TEXT,
+  active_mechanic TEXT,
+  active_value NUMERIC,
+  active_cooldown_days INTEGER DEFAULT 7,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+**Cult Hierarchy** — 4 tiers per cult:
+
+```sql
+CREATE TABLE cult_hierarchy (
+  cult_id TEXT NOT NULL,
+  tier INTEGER CHECK (tier BETWEEN 1 AND 4),
+  title TEXT NOT NULL,
+  required_wins INTEGER DEFAULT 0,
+  required_wagered INTEGER DEFAULT 0,
+  required_token_stake INTEGER DEFAULT 0,
+  voting_power_cap INTEGER DEFAULT 100,
+  PRIMARY KEY (cult_id, tier)
+);
+```
+
+**Cult Game Preferences** — which games each cult prefers:
+
+```sql
+CREATE TABLE cult_game_prefs (
+  cult_id TEXT NOT NULL,
+  game_id UUID NOT NULL REFERENCES games(game_id),
+  preference TEXT CHECK (preference IN ('avoided','neutral','preferred')),
+  bonus_multiplier NUMERIC DEFAULT 1.0,
+  PRIMARY KEY (cult_id, game_id)
+);
+```
+
+---
+
+## 10. The Nexus — API Endpoints
+
+### 10.1 Crucible Endpoints (PRIVATE — admin auth required)
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/items` | List all items |
+| `POST` | `/items` | Create item |
+| `GET` | `/items/{item_id}` | Get item by ID |
+| `PUT` | `/items/{item_id}` | Update item |
+| `DELETE` | `/items/{item_id}` | Delete item |
+| `GET` | `/spells` | List all spells |
+| `POST` | `/spells` | Create spell |
+| `GET` | `/spells/{card_id}` | Get spell by ID |
+| `PUT` | `/spells/{card_id}` | Update spell |
+| `DELETE` | `/spells/{card_id}` | Delete spell |
+| `GET` | `/relics` | List all relics |
+| `POST` | `/relics` | Create relic |
+| `GET` | `/relics/{relic_id}` | Get relic by ID |
+| `PUT` | `/relics/{relic_id}` | Update relic |
+| `DELETE` | `/relics/{relic_id}` | Delete relic |
+| `GET` | `/recipes` | List all recipes |
+| `POST` | `/recipes` | Create recipe |
+| `GET` | `/recipes/{recipe_id}` | Get recipe by ID |
+| `PUT` | `/recipes/{recipe_id}` | Update recipe |
+| `DELETE` | `/recipes/{recipe_id}` | Delete recipe |
+| `GET` | `/games` | List all games |
+| `POST` | `/games` | Create game |
+| `GET` | `/games/{slug}` | Get game by slug |
+| `PUT` | `/games/{slug}` | Update game |
+| `DELETE` | `/games/{slug}` | Delete game |
+| `GET` | `/games/{slug}/minigames` | List minigames for game |
+| `POST` | `/games/{slug}/minigames` | Create minigame |
+| `PUT` | `/games/{slug}/minigames/{mid}` | Update minigame |
+| `DELETE` | `/games/{slug}/minigames/{mid}` | Delete minigame |
+| `GET` | `/cult-configs` | List all cult configs |
+| `PUT` | `/cult-configs/{cult_id}` | Upsert cult config |
+| `GET` | `/cult-configs/{cult_id}/hierarchy` | Get hierarchy tiers |
+| `PUT` | `/cult-configs/{cult_id}/hierarchy` | Upsert hierarchy tiers |
+| `POST` | `/assets/upload` | Upload image → IPFS. Returns `{cid, url}` |
+| `POST` | `/mint/item` | Mint item on-chain (MeyCultItems.sol) |
+
+### 10.2 Godot Endpoints (PUBLIC — game runtime consumption)
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/godot/items` | All items (filter by `?game=card-combat`) |
+| `GET` | `/godot/spells` | All tarot cards |
+| `GET` | `/godot/relics` | All relics |
+| `GET` | `/godot/recipes` | All crafting recipes |
+| `GET` | `/godot/games/{slug}/config` | Full game config: metadata + minigames + loot tables + cult rewards |
+| `GET` | `/godot/cults/{cult_id}/config` | Full cult config: identity + abilities + hierarchy + game prefs |
+
+---
+
+## 11. Nexus Endpoint Detail — Godot Consumption
+
+The Godot games need a flat, parseable JSON structure. Each endpoint returns a denormalized response.
+
+### `GET /godot/games/{slug}/config`
+
+```json
+{
+  "game": {
+    "id": "card-combat",
+    "name": "Card Combat",
+    "description": "...",
+    "status": "active"
+  },
+  "minigames": [
+    {
+      "id": 1,
+      "name": "Standard Battle",
+      "type": "pve",
+      "max_players": 1,
+      "difficulty_curve": {
+        "rounds": [{"enemies": 1, "multiplier": 1.0}, {"enemies": 2, "multiplier": 1.5}]
+      }
+    }
+  ],
+  "loot_tables": [
+    {
+      "name": "Combat Rewards",
+      "items": [
+        {"item_id": "...", "weight": 5000, "rarity": "common"},
+        {"item_id": "...", "weight": 2000, "rarity": "rare"}
+      ]
+    }
+  ],
+  "cult_rewards": {
+    "driftless": {"tier_1": [...], "tier_2": [...]},
+    "leviathan": {"tier_1": [...], "tier_2": [...]}
+  }
+}
+```
+
+### `GET /godot/cults/{cult_id}/config`
+
+```json
+{
+  "cult": {
+    "id": "driftless",
+    "name": "The Driftless",
+    "element": "air",
+    "virtue": "clarity",
+    "sigil_url": "ipfs://...",
+    "primary_color": "#...",
+    "lore": {
+      "motto": "Empty, yet inexhaustible",
+      "description": "...",
+      "philosophy": "...",
+      "origin_story": "..."
+    },
+    "passive": {
+      "name": "The Unmoved Breeze",
+      "mechanic": "ignore_externality",
+      "value": 1.0
+    },
+    "active": {
+      "name": "The Emptying",
+      "mechanic": "remove_bane",
+      "cooldown_days": 7
+    },
+    "hierarchy": [
+      {"tier": 1, "title": "Seeker", "required_wins": 0, "voting_cap": 100},
+      {"tier": 2, "title": "Vessel", "required_wins": 5, "voting_cap": 200},
+      {"tier": 3, "title": "Hollow", "required_wins": 15, "voting_cap": 500},
+      {"tier": 4, "title": "The Driftless", "required_wins": 50, "voting_cap": 2000}
+    ],
+    "game_preferences": {
+      "card-combat": {"preference": "preferred", "multiplier": 1.2},
+      "slot-machine": {"preference": "neutral", "multiplier": 1.0}
+    }
+  }
+}
+```
+
+---
+
+## 12. Multi-Phase Build Plan
+
+### Phase 1: Foundation (Days 1-2)
+
+**Goal:** Working shell with auth, sidebar, theme, routing, and reusable builder components.
+
+**Deliverables:**
+
+| # | Task | Files |
+|---|------|-------|
+| 1 | Create gh repo `crucible`, clone as submodule in `labors/01_meycult/` | `.gitmodules` entry |
+| 2 | Scaffold Vite + React 19 + TypeScript 6 + pnpm | `package.json`, `vite.config.ts`, `tsconfig.json` |
+| 3 | Init shadcn/ui with editor-adapted theme | `components.json`, `globals.css` |
+| 4 | Add all shadcn components | 20+ component files in `components/ui/` |
+| 5 | Create React Router v7 route config with all 39 routes (basic pages as placeholders) | `router.tsx`, `main.tsx` |
+| 6 | Build DashboardLayout with sidebar + breadcrumbs | `layouts/DashboardLayout.tsx`, `Sidebar.tsx`, `Breadcrumbs.tsx` |
+| 7 | Sidebar with 7 collapsible nav groups + active state | `Sidebar.tsx` (complete with NavLink + useLocation) |
+| 8 | Auth gate: Supabase login + admin role check | `hooks/useAdminGate.ts`, `hooks/useSupabase.ts` |
+| 9 | Zustand crucibleStore with temporal (undo/redo) + persist middleware | `stores/crucibleStore.ts` |
+| 10 | Effect Grammar Builder (standalone, testable) | `components/builders/EffectGrammar.tsx` |
+| 11 | Stat Distribution Editor (point-buy + radar chart) | `components/builders/StatDistribution.tsx` |
+| 12 | Rarity Selector (color-coded tier buttons) | `components/builders/RaritySelector.tsx` |
+| 13 | TanStack Table reusable components | `components/data-table/*.tsx` |
+| 14 | Command Palette (cmdk ⌘K) | `components/crucible/CommandPalette.tsx` |
+
+**Validation gate:** Sidebar navigates all 39 routes. Auth gate blocks non-admins. EffectGrammar works as standalone component in isolation. StatDistribution shows live radar chart.
+
+### Phase 2: Item Forge (Days 3-5)
+
+**Goal:** Full Items + Spells + Relics CRUD. All 14 routes functioning.
+
+**Deliverables:**
+
+| # | Task | Files |
+|---|------|-------|
+| 1 | ItemList: TanStack Table with search, 8 faceted filters, sortable columns, pagination | `pages/items/ItemList.tsx` |
+| 2 | ItemNew Tab 1 (Basic Info): name, description, flavor, base type, source, icon upload | `pages/items/ItemNew.tsx` |
+| 3 | ItemNew Tab 2 (Stats & Mods): StatDistribution + ModGroupEditor | Same file, Tab 2 section |
+| 4 | ItemNew Tab 3 (Effects): EffectGrammar builder + passive cost slider | Same file, Tab 3 section |
+| 5 | ItemNew Tab 4 (Recipe): ingredient slots, station, craft time, failure rate | Same file, Tab 4 section |
+| 6 | ItemNew Tab 5 (NFT): on-chain metadata edit, OpenSea preview, attributes array builder | Same file, Tab 5 section |
+| 7 | Unsaved changes warning + dirty tab dots | `components/crucible/UnsavedChangesBar.tsx` |
+| 8 | ItemDetail: tabbed read-only view of all 5 tabs | `pages/items/ItemDetail.tsx` |
+| 9 | ItemEdit: same 5-tab form pre-filled | `pages/items/ItemEdit.tsx` |
+| 10 | ItemPreview: in-game tooltip card mockup | `pages/items/ItemPreview.tsx` |
+| 11 | ItemCategories: tag tree, color-coded, merge/rename | `pages/items/ItemCategories.tsx` |
+| 12 | SpellList + SpellNew + SpellDetail | `pages/spells/SpellList.tsx`, `SpellNew.tsx`, `SpellDetail.tsx` |
+| 13 | SpellCategories: 22 Major + 56 Minor Arcana grid | `pages/spells/SpellCategories.tsx` |
+| 14 | RelicList + RelicNew + RelicDetail + EffectBuilder | `pages/relics/RelicList.tsx`, `RelicNew.tsx`, `RelicDetail.tsx`, `EffectBuilder.tsx` |
+| 15 | Zustand stores: itemStore, spellStore, relicStore | `stores/itemStore.ts`, `spellStore.ts`, `relicStore.ts` |
+| 16 | API client: fetch layer connecting to The Nexus | `lib/api.ts` |
+
+**Validation gate:** Create item → save (persists to Zustand) → edit in all 5 tabs → preview renders tooltip → item appears in list with rarity color → undo/redo works across tabs. Same for spells and relics.
+
+### Phase 3: Game Config (Days 6-7)
+
+**Goal:** Recipes (5 routes) + Games (10 routes) + Cults (9 routes) + Settings (4 routes). All remaining 25 routes.
+
+**Deliverables:**
+
+| # | Task | Files |
+|---|------|-------|
+| 1 | RecipeList: grid with result cards + ingredient flow arrows | `pages/recipes/RecipeList.tsx` |
+| 2 | RecipeNew: ingredient slots (2-6) + parameters form | `pages/recipes/RecipeNew.tsx` |
+| 3 | RecipeVisualGrid: @dnd-kit DndContext + SortableContext, 3×3 grid of drop zones, sidebar catalog, result preview, shapeless toggle | `pages/recipes/RecipeVisualGrid.tsx` |
+| 4 | RecipeDetail + RecipeEdit | `pages/recipes/RecipeDetail.tsx`, `RecipeEdit.tsx` |
+| 5 | ConditionOutcomePairs builder | `components/builders/ConditionOutcomePairs.tsx` |
+| 6 | GameList: 4-card summary grid | `pages/games/GameList.tsx` |
+| 7 | Per-game metadata form | `pages/games/GameMetadata.tsx` |
+| 8 | MinigameList + MinigameConfig | `pages/games/MinigameList.tsx`, `MinigameConfig.tsx` |
+| 9 | GameItems: game-specific assets table | `pages/games/GameItems.tsx` |
+| 10 | LootTableEditor: weighted pie chart + simulate button | `pages/games/LootTableEditor.tsx` |
+| 11 | CultRewardMapping: per-cult reward tiers | `pages/games/CultRewardMapping.tsx` |
+| 12 | LootTableVisualizer reusable component | `components/builders/LootTableVisualizer.tsx` |
+| 13 | CultList: 4-column sigil grid | `pages/cults/CultList.tsx` |
+| 14 | Per-cult identity form | `pages/cults/CultIdentity.tsx` |
+| 15 | CultLoadout: multi-select columns | `pages/cults/CultLoadout.tsx` |
+| 16 | CultAbilities: passive/active config | `pages/cults/CultAbilities.tsx` |
+| 17 | CultGames: preference sliders | `pages/cults/CultGames.tsx` |
+| 18 | CultHierarchy: 4-tier rank ladder | `pages/cults/CultHierarchy.tsx` |
+| 19 | Settings pages (4 routes) | `pages/settings/*.tsx` |
+| 20 | Zustand stores: recipeStore, gameStore, cultStore, settingStore | `stores/recipeStore.ts`, `gameStore.ts`, `cultStore.ts`, `settingStore.ts` |
+
+**Validation gate:** Drag item from catalog into 3×3 grid → set quantities → save recipe → recipe appears in list with visual flow. Configure Card Combat → add 3 minigames → create loot table → set cult rewards. Set up Driftless cult with 4 tiers and abilities.
+
+### Phase 4: The Nexus (Parallel, Days 4-7)
+
+**Goal:** FastAPI service running, Supabase migrated, all endpoints functional, Godot consumption endpoints.
+
+**Deliverables:**
+
+| # | Task | Files |
+|---|------|-------|
+| 1 | Create gh repo `nexus`, clone as submodule | `.gitmodules` entry |
+| 2 | `uv init`, FastAPI scaffold | `pyproject.toml`, `main.py` |
+| 3 | Core config + database + auth | `core/config.py`, `database.py`, `auth.py` |
+| 4 | Pydantic models (mirrors Zod schemas) | `models/item.py`, `spell.py`, `relic.py`, `recipe.py`, `game.py`, `cult.py` |
+| 5 | Items CRUD router | `routers/items.py` |
+| 6 | Spells CRUD router | `routers/spells.py` |
+| 7 | Relics CRUD router | `routers/relics.py` |
+| 8 | Recipes CRUD router | `routers/recipes.py` |
+| 9 | Games CRUD router + minigames sub-router | `routers/games.py` |
+| 10 | Cults CRUD router | `routers/cults.py` |
+| 11 | Assets upload → Pinata IPFS | `routers/assets.py`, `services/ipfs_service.py` |
+| 12 | Godot consumption endpoints | `routers/godot.py` |
+| 13 | Supabase migration SQL (v2 schema) | `migrations/002_v2_itemization.sql` |
+| 14 | Supabase service layer | `services/supabase_service.py` |
+| 15 | Environment config | `.env.example` |
+| 16 | Railway deploy config | `railway.json` or `nixpacks.toml` |
+
+**Validation gate:** `POST /items` from curl → returns created item. `GET /godot/games/card-combat/config` → returns full denormalized game config. `POST /assets/upload` with image → returns IPFS CID.
+
+### Phase 5: Integration & Deploy (End of Day 7)
+
+| # | Task |
+|---|------|
+| 1 | Deploy The Crucible to Vercel → editor.meycult.com |
+| 2 | Deploy The Nexus to Railway → api.meycult.com |
+| 3 | Connect Crucible API client to live Nexus |
+| 4 | Full CRUD cycle: create in Crucible → save via Nexus → verify in Supabase → read back |
+| 5 | Admin auth gate verified end-to-end |
+| 6 | Image upload → IPFS → metadata URL flow working |
+| 7 | Final integration test across all 39 routes |
+
+---
+
+## 13. Image Upload Flow
+
+The Crucible supports both local dev and production IPFS upload:
+
+```
+Dev Mode (default):
+  Image selected → stored in public/assets/ → referenced by local URL
+  No IPFS costs. Fast iteration.
+
+Production Mode (env toggle):
+  Image selected → resize to target dimensions → upload to Pinata → get CID
+  → store ipfs://CID in item metadata
+  → display via gateway URL (gateway.pinata.cloud/ipfs/CID)
+
+Toggle: VITE_IPFS_UPLOAD=true in .env enables Pinata upload.
+```
+
+Image targets per entity:
+- Item icon: 64×64 PNG (square crop)
+- Item artwork: 512×512 PNG
+- Hero portrait: 256×256 PNG (circular crop)
+- Spell effect animation: 512×512 WebM/MP4
+- Cult sigil: 256×256 SVG/PNG
+- Game banner: 1200×300 PNG
+
+---
+
+## 14. Auth Model
+
+The Crucible shares Supabase auth with meycult-app:
+
+```
+User logs in (same credentials as meycult.com)
+  │
+  ▼
+Supabase session (JWT)
+  │
+  ▼
+The Crucible checks: is user admin?
+  ├─ YES → Dashboard loads normally
+  └─ NO  → 403 "Admin access required" page
+```
+
+Admin check: `supabase.from('oracles').select('is_admin').eq('oracle_id', user.id).single()`
+
+---
+
+## 15. Keyboard Shortcuts (Power Users)
+
+| Shortcut | Action |
+|----------|--------|
+| `⌘K` / `Ctrl+K` | Open command palette |
+| `?` | Show keyboard shortcuts help modal |
+| `⌘S` / `Ctrl+S` | Save current form |
+| `⌘Z` / `Ctrl+Z` | Undo last change |
+| `⌘⇧Z` / `Ctrl+Shift+Z` | Redo |
+| `/` | Focus search bar on list pages |
+| `Esc` | Close dialog / cancel editing |
+| `G D` | Go to Dashboard |
+| `G I` | Go to Items |
+| `G S` | Go to Spells |
+| `G R` | Go to Relics |
+| `G C` | Go to Cults |
+
+---
+
+## 16. Summary: File Count
+
+| Area | Files | Description |
+|------|-------|-------------|
+| **The Crucible** | | |
+| Layouts | 3 | DashboardLayout, Sidebar, Breadcrumbs |
+| Items pages | 6 | List, New, Detail, Edit, Preview, Categories |
+| Spells pages | 4 | List, New, Detail, Categories |
+| Relics pages | 4 | List, New, Detail, EffectBuilder |
+| Recipes pages | 5 | List, New, Detail, Edit, VisualGrid |
+| Games pages | 7 | List, Metadata, MinigameList, MinigameConfig, Items, LootTable, CultRewards |
+| Cults pages | 6 | List, Identity, Loadout, Abilities, Games, Hierarchy |
+| Settings pages | 4 | GlobalParams, API, Users, Theme |
+| Builders | 6 | EffectGrammar, StatDistribution, RaritySelector, ModGroupEditor, ConditionOutcomePairs, LootTableVisualizer |
+| Data-table | 4 | Table, ColumnHeader, FacetedFilter, Pagination |
+| Crucible | 3 | CommandPalette, UnsavedChangesBar, PageShell |
+| Hooks | 5 | useSupabase, useAdminGate, useDirtyTabs, useSearchParams, useAutoSave |
+| Stores | 8 | item, spell, relic, recipe, game, cult, setting, crucible |
+| Lib | 4 | supabase, api, ipfs, rarity |
+| Config | 5 | main.tsx, router.tsx, globals.css, package.json, vite.config.ts |
+| **The Nexus** | | |
+| Core | 3 | config, database, auth |
+| Routers | 8 | items, spells, relics, recipes, games, cults, assets, godot |
+| Models | 6 | item, spell, relic, recipe, game, cult |
+| Services | 2 | supabase, ipfs |
+| Migrations | 1 | v2 itemization SQL |
+| Config | 2 | main.py, pyproject.toml |
+| **Total** | **~84** | |
+
+---
+
+## 17. Deployment & Environment
+
+### The Crucible (Vercel)
+
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
+VITE_NEXUS_API_URL=https://api.meycult.com
+VITE_IPFS_UPLOAD=true
+VITE_PINATA_JWT=pina_jwt_...
+```
+
+### The Nexus (Railway)
+
+```env
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_your-key-here
+PINATA_JWT=pina_jwt_...
+PINATA_GATEWAY=gateway.pinata.cloud
+BASE_RPC_URL=https://sepolia.base.org
+MEYCULT_ITEMS_CONTRACT=0x... (MeyCultItems.sol deployed address)
+```
+
+---
+
+*Last updated: 2026-07-14*

@@ -1,0 +1,186 @@
+[
+  {
+    "venue": "Durbanville parkrun (Meerendal Wine Estate)",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Century City parkrun",
+    "lat": -33.88905,
+    "lon": 18.51196,
+    "walk_km": 14.72,
+    "walk_min": 197,
+    "route": "Century City, Milnerton, City of Cape Town, Western Cape, South Africa"
+  },
+  {
+    "venue": "Tygerberg Nature Reserve",
+    "lat": -33.858852,
+    "lon": 18.586757,
+    "walk_km": 9.05,
+    "walk_min": 117,
+    "route": "Tygerberg Nature Reserve, Bellville, City of Cape Town, Western Cape, South Africa"
+  },
+  {
+    "venue": "Majik Forest",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Durbanville Nature Reserve",
+    "lat": -33.840895,
+    "lon": 18.643609,
+    "walk_km": 7.18,
+    "walk_min": 96,
+    "route": "Durbanville Nature Reserve, Durbanville Hills, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, South Africa"
+  },
+  {
+    "venue": "Bracken Nature Reserve",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Bellville Athletics Club clubhouse (Danie Uys Park)",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Parow Athletics Club",
+    "lat": -33.89431,
+    "lon": 18.58333,
+    "walk_km": 5.32,
+    "walk_min": 71,
+    "route": "Parow North Athletics Track, Frans Conradie Drive, Cape Town Ward 2, Parow, City of Cape Town, Western Cape, 7500, South Africa"
+  },
+  {
+    "venue": "Vasco da Gama Athletic Club",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Bellville Golf Club",
+    "lat": -33.875435,
+    "lon": 18.626123,
+    "walk_km": 4.38,
+    "walk_min": 58,
+    "route": "Bellville Golf Club, Welgemoed Forum, Welgemoed, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Kenridge Primary / Kenridge",
+    "lat": -33.858056,
+    "lon": 18.637222,
+    "walk_km": 5.24,
+    "walk_min": 70,
+    "route": "Kenridge, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Hillcrest Wine Estate (Durbanville)",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Bloemendal Wine Estate",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Contermanskloof",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Kanonkop / Voelvlei side",
+    "lat": -33.825426,
+    "lon": 18.604574,
+    "walk_km": 12.03,
+    "walk_min": 161,
+    "route": "Kanonkop, Bellville, City of Cape Town, Western Cape, 7551, South Africa"
+  },
+  {
+    "venue": "Jack Muller Park north entrance",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Bellville Velodrome",
+    "lat": -33.879844,
+    "lon": 18.633496,
+    "walk_km": 2.76,
+    "walk_min": 37,
+    "route": "Bellville Velodrome, Sportica Crescent, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Willowbridge / Carl Cronje",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Tyger Valley",
+    "error": "no geocode"
+  },
+  {
+    "venue": "UWC sports fields",
+    "error": "no geocode"
+  },
+  {
+    "venue": "CPUT Bellville sports",
+    "lat": -33.933346,
+    "lon": 18.641744,
+    "walk_km": 5.21,
+    "walk_min": 70,
+    "route": "CPUT Bellville Campus, Engineering Way, Bellville South, Cape Town Ward 9, Bellville, City of Cape Town, Western Cape, 7493, South Africa"
+  },
+  {
+    "venue": "Boston Primary / Boston",
+    "lat": -33.901336,
+    "lon": 18.644886,
+    "walk_km": 2.33,
+    "walk_min": 31,
+    "route": "Boston Private School, 7, Leipoldt Street, Belgravia, Cape Town Ward 3, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Oakdale",
+    "lat": -33.891389,
+    "lon": 18.636389,
+    "walk_km": 1.73,
+    "walk_min": 23,
+    "route": "Oakdale, Cape Town Ward 3, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Bellville Stadium",
+    "lat": -33.879844,
+    "lon": 18.633496,
+    "walk_km": 2.76,
+    "walk_min": 37,
+    "route": "Bellville Velodrome, Sportica Crescent, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Parow Golf Club",
+    "error": "no geocode"
+  },
+  {
+    "venue": "Ravensmead",
+    "lat": -33.917298,
+    "lon": 18.603385,
+    "walk_km": 4.15,
+    "walk_min": 55,
+    "route": "Old Apostolic Church of Africa - Ravensmead Central, Stroebel Street, Ravensmead, Cape Town, City of Cape Town, Western Cape, 7493, South Africa"
+  },
+  {
+    "venue": "Uitsig / Ridgeworth",
+    "lat": -33.873889,
+    "lon": 18.644722,
+    "walk_km": 3.92,
+    "walk_min": 52,
+    "route": "Ridgeworth, Cape Town Ward 21, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  {
+    "venue": "Durbanville Rugby Club",
+    "lat": -33.832001,
+    "lon": 18.658261,
+    "walk_km": 8.81,
+    "walk_min": 118,
+    "route": "Durbanville Rugby Club, Sport Road, Tara, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  {
+    "venue": "Durbanville Golf Club",
+    "lat": -33.837481,
+    "lon": 18.660732,
+    "walk_km": 8.41,
+    "walk_min": 112,
+    "route": "Durbanville Golf Club, De Villiers Drive, Tara, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  {
+    "venue": "Meerendal trail parking",
+    "error": "no geocode"
+  }
+]

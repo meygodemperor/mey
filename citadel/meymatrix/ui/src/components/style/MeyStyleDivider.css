@@ -1,0 +1,61 @@
+/* MeyStyleDivider — the `style` element's divider mark: red scissors over a
+ * yellow comic starburst with purple speed ticks, flanked by faded red/gold
+ * rules. Token-driven; no element glyphs. */
+.kk-style-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem;
+}
+
+.kk-style-divider-rule {
+  height: 2px;
+  flex: 1;
+  min-width: 1.5rem;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--kk-red, var(--color-accent-2, #ff2d4b)) 60%, transparent),
+    transparent
+  );
+}
+.kk-style-divider-rule--r {
+  background: linear-gradient(
+    270deg,
+    transparent,
+    color-mix(in srgb, var(--kk-gold, #ffc300) 60%, transparent),
+    transparent
+  );
+}
+
+.kk-style-divider-mark {
+  flex: none;
+  width: clamp(148px, 26vw, 200px);
+  height: auto;
+  overflow: visible;
+}
+
+.kk-style-divider-burst {
+  fill: var(--kk-gold, #ffc300);
+  stroke: var(--kk-ink, var(--background, #0a0513));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.kk-style-divider-scissors-body {
+  fill: none;
+  stroke: var(--kk-red, var(--color-accent-2, #ff2d4b));
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kk-style-divider-ticks path {
+  stroke: var(--kk-purple, #6610f2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+}

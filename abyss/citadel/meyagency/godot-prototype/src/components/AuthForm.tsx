@@ -1,0 +1,135 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { signInWithPassword, signInWithGoogle, signUpWithPassword } from "@meymatrix/auth/client";
+import { MeyButton } from "@meymatrix/ui";
+import { MeyInput } from "@meymatrix/ui";
+import { MeyLabel } from "@meymatrix/ui";
+import { safeNextPath } from "@/lib/auth";
+
+/** Shared-account form against the one Supabase project. Fire-voiced. */
+export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const router = useRouter();
+  const search = useSearchParams();
+  const next = safeNextPath(search.get("next"));
+  const urlError = search.get("error");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [checkInbox, setCheckInbox] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      if (mode === "login") {
+        const { error: signInError } = await signInWithPassword(email, password);
+        if (signInError) throw signInError;
+        router.push(next);
+        router.refresh();
+      } else {
+        const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+        const { data, error: signUpError } = await signUpWithPassword(email, password, redirectTo);
+        if (signUpError) throw signUpError;
+        if (data.session) {
+          router.push(next);
+          router.refresh();
+        } else {
+          setCheckInbox(true);
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function continueWithGoogle() {
+    setBusy(true);
+    setError(null);
+    try {
+      const { data, error: oauthError } = await signInWithGoogle(next);
+      if (oauthError) throw oauthError;
+      if (!data.url) throw new Error("Google sign-in did not return a redirect.");
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setBusy(false);
+    }
+  }
+
+  if (checkInbox) {
+    return (
+      <div className="gp-panel max-w-xl p-6">
+        <p className="gp-h2">Check your inbox.</p>
+        <p className="gp-lede">
+          We sent a confirmation link to <strong>{email}</strong>. Follow it, then you are in.
+        </p>
+      </div>
+    );
+  }
+
+  const other =
+    mode === "login"
+      ? { href: `/signup?next=${encodeURIComponent(next)}`, label: "New here? Create an account." }
+      : { href: `/login?next=${encodeURIComponent(next)}`, label: "Have an account? Log in." };
+
+  return (
+    <form onSubmit={onSubmit} className="grid max-w-xl gap-4">
+      <MeyButton element="fire" variant="outline" type="button" disabled={busy} onClick={continueWithGoogle}>
+        Continue with Google
+      </MeyButton>
+      <div className="grid gap-1.5">
+        <MeyLabel element="fire" htmlFor="gp-email">
+          Email
+        </MeyLabel>
+        <MeyInput
+          element="fire"
+          id="gp-email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={busy}
+          placeholder="you@example.co.za"
+        />
+      </div>
+      <div className="grid gap-1.5">
+        <MeyLabel element="fire" htmlFor="gp-password">
+          Password
+        </MeyLabel>
+        <MeyInput
+          element="fire"
+          id="gp-password"
+          type="password"
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          required
+          minLength={6}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={busy}
+          placeholder="••••••••"
+        />
+      </div>
+      {error || urlError ? (
+        <p role="alert" className="gp-panel p-3 text-sm text-gp-ember">
+          {error ?? "That sign-in link is missing or expired. Try again."}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-4">
+        <MeyButton element="fire" type="submit" disabled={busy}>
+          {busy ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
+        </MeyButton>
+        <Link href={other.href} className="text-sm text-gp-ash-dim underline underline-offset-4">
+          {other.label}
+        </Link>
+      </div>
+    </form>
+  );
+}

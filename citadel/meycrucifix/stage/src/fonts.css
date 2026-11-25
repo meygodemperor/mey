@@ -1,0 +1,76 @@
+/* Self-hosted faces. `font-display: block` on purpose: the appliance boots
+ * straight into the program, and a flash of fallback type on stream is worse
+ * than a few hundred milliseconds of blank. */
+
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/oswald-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("./fonts/oswald-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Oswald";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("./fonts/oswald-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Chakra Petch";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("./fonts/chakra-petch-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/space-grotesk-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("./fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("./fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "My Soul";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/MySoul-Regular.woff2") format("woff2");
+}
+/* Permanent Marker — the sun / MeyAvatar mark face. Same block-display
+ * rule: no fallback flash on the program. */
+@font-face {
+  font-family: "Permanent Marker";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/PermanentMarker-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ruthless Wreckin";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/RuthlessWreckinOne-7YlK.ttf") format("truetype");
+}

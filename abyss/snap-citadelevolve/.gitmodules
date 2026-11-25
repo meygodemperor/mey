@@ -1,0 +1,13 @@
+[submodule "core"]
+	path = core
+	url = git@github.com:neoparadise/citadelevolve-core.git
+	branch = main
+[submodule "inspiration/frontend"]
+	path = inspiration/frontend
+	url = git@github.com:neoparadise/citadelevolve-frontend.git
+[submodule "inspiration/openclaw"]
+	path = inspiration/openclaw
+	url = https://github.com/openclaw/openclaw.git
+[submodule "inspiration/opencode"]
+	path = inspiration/opencode
+	url = https://github.com/opencode-ai/opencode.git

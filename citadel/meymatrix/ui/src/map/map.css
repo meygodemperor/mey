@@ -1,0 +1,285 @@
+/* MeyMap — themed, interactive vector basemap.
+ *
+ * Every colour resolves from the element token set the map is scoped to
+ * (--background, --foreground, --primary, --color-accent2), so sun renders
+ * porcelain/ink/orange, fire ink/red, shadow near-black/dark-red, with no
+ * per-element code. Override any --mey-map-* var from the app for finer art
+ * direction. */
+
+.mey-map {
+  /* Palette. */
+  --mey-map-ground: var(--background, #faf8f6);
+  --mey-map-ink: var(--foreground, #1a0b0b);
+  --mey-map-accent: var(--primary, #ff4400);
+  --mey-map-accent2: var(--color-accent2, var(--mey-map-accent));
+  --mey-map-green: color-mix(in srgb, var(--mey-map-accent) 12%, var(--mey-map-ground));
+  --mey-map-water: color-mix(in srgb, var(--mey-map-accent2) 24%, var(--mey-map-ground));
+  --mey-map-building: color-mix(in srgb, var(--mey-map-ink) 9%, var(--mey-map-ground));
+  --mey-map-building-line: color-mix(in srgb, var(--mey-map-ink) 20%, transparent);
+  --mey-map-rail: color-mix(in srgb, var(--mey-map-ink) 30%, transparent);
+  --mey-map-road-1: color-mix(in srgb, var(--mey-map-ink) 62%, transparent);
+  --mey-map-road-2: color-mix(in srgb, var(--mey-map-ink) 44%, transparent);
+  --mey-map-road-3: color-mix(in srgb, var(--mey-map-ink) 28%, transparent);
+  --mey-map-road-4: color-mix(in srgb, var(--mey-map-ink) 16%, transparent);
+  --mey-map-zone: color-mix(in srgb, var(--mey-map-accent) 13%, transparent);
+  --mey-map-zone-line: color-mix(in srgb, var(--mey-map-accent) 70%, transparent);
+  --mey-map-pin: var(--mey-map-accent);
+  --mey-map-pin-ink: var(--mey-map-ground);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--mey-map-ink) 22%, transparent);
+  border-radius: 14px;
+  background: var(--mey-map-ground);
+  color: var(--mey-map-ink);
+  isolation: isolate;
+}
+
+.mey-map__canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--mey-map-ground);
+}
+
+.mey-map__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.mey-map:not([data-interactive="true"]) .mey-map__svg {
+  touch-action: auto;
+}
+
+.mey-map[data-interactive="true"] .mey-map__svg {
+  cursor: grab;
+}
+.mey-map[data-interactive="true"] .mey-map__svg:active {
+  cursor: grabbing;
+}
+
+/* ---------- basemap layers ---------- */
+.mey-map__green {
+  fill: var(--mey-map-green);
+  stroke: none;
+}
+.mey-map__water {
+  fill: var(--mey-map-water);
+  stroke: none;
+}
+.mey-map__building {
+  fill: var(--mey-map-building);
+  stroke: var(--mey-map-building-line);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+.mey-map__rail {
+  fill: none;
+  stroke: var(--mey-map-rail);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+}
+.mey-map__road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.mey-map__road--1 {
+  stroke: var(--mey-map-road-1);
+  stroke-width: 3.5;
+}
+.mey-map__road--2 {
+  stroke: var(--mey-map-road-2);
+  stroke-width: 2.5;
+}
+.mey-map__road--3 {
+  stroke: var(--mey-map-road-3);
+  stroke-width: 1.6;
+}
+.mey-map__road--4 {
+  stroke: var(--mey-map-road-4);
+  stroke-width: 1;
+}
+
+/* ---------- zones ---------- */
+.mey-map__zone {
+  fill: var(--mey-map-zone);
+  stroke: var(--mey-map-zone-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 5;
+  vector-effect: non-scaling-stroke;
+  transition: fill 160ms ease;
+}
+.mey-map__zone--active {
+  fill: color-mix(in srgb, var(--mey-map-accent) 26%, transparent);
+  stroke-width: 2.5;
+}
+
+/* ---------- points ---------- */
+.mey-map__point {
+  cursor: pointer;
+  outline: none;
+}
+.mey-map__point .mey-map__pin {
+  fill: var(--mey-map-pin);
+  stroke: var(--mey-map-pin-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transition: r 120ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mey-map__point:hover .mey-map__pin,
+.mey-map__point:focus-visible .mey-map__pin {
+  transform: scale(1.25);
+}
+.mey-map__point--active .mey-map__pin {
+  fill: var(--mey-map-ink);
+  stroke: var(--mey-map-pin);
+}
+.mey-map__point-hit {
+  fill: transparent;
+  stroke: none;
+}
+.mey-map__label {
+  fill: var(--mey-map-ink);
+  paint-order: stroke;
+  stroke: var(--mey-map-ground);
+  stroke-width: 0.35em;
+  stroke-linejoin: round;
+  font-family: var(--font-heading, "Oswald", system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.mey-map__zone-label {
+  fill: var(--mey-map-ink);
+  paint-order: stroke;
+  stroke: var(--mey-map-ground);
+  stroke-width: 0.32em;
+  stroke-linejoin: round;
+  font-family: var(--font-heading, "Oswald", system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* ---------- controls ---------- */
+.mey-map__controls {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.mey-map__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--mey-map-ink);
+  border-radius: 6px;
+  background: var(--mey-map-ground);
+  color: var(--mey-map-ink);
+  font-family: var(--font-heading, "Oswald", system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.mey-map__control:hover {
+  background: var(--mey-map-accent);
+  color: var(--mey-map-ground);
+}
+.mey-map__control:focus-visible {
+  outline: 2px solid var(--mey-map-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- attribution / footer ---------- */
+.mey-map__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-top: 1px solid color-mix(in srgb, var(--mey-map-ink) 14%, transparent);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--mey-map-ink) 65%, transparent);
+}
+.mey-map__meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mey-map__footer {
+  padding: 0.6rem;
+}
+
+/* ---------- legend ---------- */
+.mey-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mey-map-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: none;
+  padding: 0.15rem 0;
+  color: inherit;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.75rem;
+  text-align: left;
+}
+button.mey-map-legend__item {
+  cursor: pointer;
+}
+button.mey-map-legend__item:hover,
+button.mey-map-legend__item:focus-visible {
+  color: var(--mey-map-accent, var(--primary));
+}
+.mey-map-legend__dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--mey-map-legend-tone, var(--mey-map-accent, var(--primary)));
+  border: 1px solid color-mix(in srgb, var(--mey-map-ink, currentColor) 45%, transparent);
+}
+.mey-map-legend__detail {
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-map__zone,
+  .mey-map__point .mey-map__pin,
+  .mey-map__control {
+    transition: none;
+  }
+}

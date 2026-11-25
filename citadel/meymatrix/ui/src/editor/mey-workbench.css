@@ -1,0 +1,90 @@
+/* MeyWorkbench — the editor grid. Rails resize via the 4px handles. */
+
+.mey-workbench {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mey-workbench__main {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.mey-workbench__rail--left {
+  flex: 0 0 var(--wb-left, 260px);
+  width: var(--wb-left, 260px);
+}
+
+.mey-workbench__rail--right {
+  flex: 0 0 var(--wb-right, 300px);
+  width: var(--wb-right, 300px);
+}
+
+.mey-workbench__center {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mey-workbench__bottom {
+  flex: 0 0 var(--wb-bottom, 140px);
+  height: var(--wb-bottom, 140px);
+}
+
+.mey-workbench__handle {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--foreground, #f4f1ea) 8%, transparent);
+  transition: background 120ms ease-out;
+}
+
+.mey-workbench__handle::after {
+  content: "";
+  position: absolute;
+  background: transparent;
+}
+
+.mey-workbench__handle--left,
+.mey-workbench__handle--right {
+  width: 4px;
+  cursor: col-resize;
+}
+
+.mey-workbench__handle--bottom {
+  height: 4px;
+  cursor: row-resize;
+}
+
+.mey-workbench__handle:hover,
+.mey-workbench__handle:active {
+  background: var(--accent, #f9c440);
+}
+
+/* Touch: the handle grows to a comfortable grab target without eating clicks. */
+.mey-workbench__handle--left::after {
+  inset: 0 -4px;
+}
+
+.mey-workbench__handle--right::after {
+  inset: 0 -4px;
+}
+
+.mey-workbench__handle--bottom::after {
+  inset: -4px 0;
+}
+
+@media (max-width: 899px) {
+  /* Rails fold into the center on small screens — no three-pane squish. */
+  .mey-workbench__rail--left,
+  .mey-workbench__rail--right,
+  .mey-workbench__handle--left,
+  .mey-workbench__handle--right {
+    display: none;
+  }
+}

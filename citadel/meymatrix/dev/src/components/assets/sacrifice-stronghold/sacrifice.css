@@ -1,0 +1,261 @@
+/* Sacrifice Stronghold — 420x480mm B/W paste-up board, preview + 6x A4 via
+ * MeyPrintDeck. Full-bleed OSM basemap; title and roster ride as solid bands
+ * over the empty north/south map reaches. Markers: outline emblem (colorable)
+ * + solid-white name tag above a stem down to the true-location dot. Markers
+ * are positioned by % so the same art windows into every tile. */
+
+.sac-art {
+  position: relative;
+  width: 420mm;
+  height: 480mm;
+  flex: none;
+  background: #ffffff;
+  color: #111111;
+  overflow: hidden;
+}
+
+.sac-map {
+  position: absolute;
+  inset: 0;
+}
+
+.sac-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Roll — boxed, solid white, top-right where the NE map quadrant is empty.
+ * The B/W reset (`.mey-print-sheet[data-mey-bw="true"] .mey-print-window *`)
+ * flattens EVERY descendant to transparent, punching holes through this box.
+ * It is (0,2,1) with !important, so this must be MORE specific with
+ * !important too — equal importance goes to specificity, which is why the
+ * earlier (0,2,0) rule lost on the split sheets. Painting the whole subtree
+ * also means no child can go see-through. */
+.sac-band,
+.sac-band *,
+.mey-print-sheet[data-mey-bw="true"] .sac-band,
+.mey-print-sheet[data-mey-bw="true"] .sac-band * {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+.sac-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.sac-title {
+  top: 0;
+  /* Room for the 54mm cross emblem in the lockup row; tight to the rule. */
+  padding: 4mm 12mm 1mm;
+  border-bottom: 1mm solid #111111;
+  font-family: var(--font-heading, system-ui, sans-serif);
+  text-transform: uppercase;
+}
+
+.sac-title h1 {
+  margin: 0;
+  font-size: 11mm;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Cross emblem sits LEFT of the title, sharing the row's height. */
+.sac-title__lockup {
+  display: flex;
+  align-items: center;
+  gap: 6mm;
+}
+
+.sac-title__eye {
+  flex: none;
+  line-height: 0;
+}
+
+.sac-title__eye svg {
+  display: block;
+  height: auto;
+}
+
+/* Roll — boxed, solid white, top-right. Specificity must beat the B/W reset's
+ * (0,2,1); see the .sac-band note above. */
+.sac-roster {
+  top: 3mm;
+  right: 3mm;
+  left: auto;
+  bottom: auto;
+  max-width: 150mm;
+  padding: 4mm 5mm;
+  border: 1mm solid #111111;
+}
+
+.sac-roster h2 {
+  margin: 0 0 4mm;
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: 4.5mm;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sac-roster ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm 4mm;
+}
+
+.sac-roster li {
+  display: flex;
+  align-items: center;
+  gap: 2.4mm;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 2.9mm;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.sac-roster__eye {
+  flex: none;
+  line-height: 0;
+}
+
+.sac-roster__eye svg {
+  height: auto;
+}
+
+.sac-roster__n {
+  font-weight: 700;
+}
+
+.sac-roster__d {
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+/* Marker plate — plain mm coordinates from JS. Anchor is the plate's
+ * bottom-centre (the stem foot), so left/top carry no transform at all. */
+.sac-mark {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 66mm;
+  pointer-events: none;
+}
+
+.sac-mark__eye {
+  line-height: 0;
+}
+
+.sac-mark__eye svg {
+  height: auto;
+  overflow: visible;
+}
+
+.sac-mark__dot {
+  width: 2.4mm;
+  height: 2.4mm;
+  border-radius: 999px;
+  background: #111111;
+}
+
+.sac-mark__tag {
+  /* Tag hangs just below the eye-white bottom edge (12.9mm above the box
+   * foot at this scale), overlapping only the lower surround — clear of the
+   * pupil, clear of the streets behind it. */
+  margin-top: -9mm;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.sac-mark--align-left .sac-mark__tag {
+  justify-content: flex-start;
+}
+
+/* One overlay for leader lines + location dots, in board mm. Sits above the
+ * emblem plates (later in DOM + explicit z-index) so leaders always read. */
+.sac-leaders {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Solid white name plates, always monochrome — !important because the B/W
+ * marker-mode reset itself uses !important to flatten artwork. */
+.mey-print-sheet[data-mey-bw="true"] .sac-mark__tag .mey-eye-tag,
+.sac-mark__tag .mey-eye-tag {
+  --mey-eye-tag-accent: #111111;
+  --mey-eye-tag-ink: #ffffff;
+  --mey-eye-tag-shadow-color: transparent;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+  box-shadow: none;
+}
+
+.sac-mark__tag .mey-eye-tag {
+  font-size: 2.9mm;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.sac-mark__stem {
+  width: 0.7mm;
+  height: 6mm;
+  background: #111111;
+}
+
+/* Screen-only preview: the full board at 45% for reference. It is a whole
+ * A4 sheet holding a shrunken board, so it always looks tiny next to the
+ * full-size tiles — keep it for screen, never print it. */
+@media print {
+  .sac-preview {
+    display: none !important;
+  }
+}
+
+/* Preview — the whole board scaled onto one A4, screen reference only. */
+.sac-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4mm;
+}
+
+.sac-preview__cap {
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 8pt;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.sac-preview__frame {
+  width: 189mm;
+  height: 216mm;
+  overflow: hidden;
+}
+
+.sac-preview__scale {
+  transform: scale(0.45);
+  transform-origin: top left;
+}
+
+/* Registration is dots only — no rings, no halos. */
+.sac-deck .mey-print-mark__ring,
+.sac-deck .mey-print-mark__halo {
+  display: none;
+}

@@ -1,0 +1,12 @@
+[submodule "landing"]
+	path = landing
+	url = https://gitlab.com/meygod/landing.git
+[submodule "app"]
+	path = app
+	url = https://gitlab.com/meygod/app.git
+[submodule "tools"]
+	path = tools
+	url = https://gitlab.com/meygod/tools.git
+[submodule "assets"]
+	path = assets
+	url = https://gitlab.com/meygod/assets.git

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "brand-wallpaper-fhd",
+  "title": "Brand Wallpaper",
+  "preset": "wallpaper-fhd",
+  "canvas": {
+    "w": 1920,
+    "h": 1080,
+    "bg": "#000000"
+  },
+  "layers": [
+    {
+      "id": "rain-1",
+      "name": "night rain",
+      "visible": true,
+      "locked": false,
+      "opacity": 1,
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "scale": 1,
+      "rotation": 0,
+      "kind": "rain",
+      "seed": 7,
+      "density": 0.2,
+      "speed": 1,
+      "glow": true
+    },
+    {
+      "id": "sigil-1",
+      "name": "sigil",
+      "visible": true,
+      "locked": false,
+      "opacity": 1,
+      "position": {
+        "x": 820,
+        "y": 300
+      },
+      "scale": 1,
+      "rotation": 0,
+      "kind": "sigil",
+      "variant": "snapshot",
+      "glow": true
+    },
+    {
+      "id": "text-1",
+      "name": "wake up",
+      "visible": true,
+      "locked": false,
+      "opacity": 1,
+      "position": {
+        "x": 760,
+        "y": 800
+      },
+      "scale": 1,
+      "rotation": 0,
+      "kind": "text",
+      "text": "ARISE MeyHero",
+      "font": "heading",
+      "size": 72,
+      "color": "#ffe2e2"
+    }
+  ],
+  "updatedAt": "2026-09-07T11:00:00.000Z"
+}

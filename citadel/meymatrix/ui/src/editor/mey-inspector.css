@@ -1,0 +1,85 @@
+/* MeyInspector — the right-rail property sheet. */
+
+.mey-inspector {
+  display: block;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px;
+}
+
+.mey-inspector__title {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 55%, transparent);
+  padding: 4px 2px 8px;
+}
+
+.mey-inspector__section + .mey-inspector__section {
+  margin-top: 12px;
+}
+
+.mey-inspector__group {
+  margin: 0 0 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent, #f9c440) 80%, transparent);
+}
+
+.mey-inspector__rows {
+  margin: 0;
+}
+
+.mey-inspector__row {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 4px;
+  border-radius: 3px;
+}
+
+.mey-inspector__row:hover {
+  background: color-mix(in srgb, var(--foreground, #f4f1ea) 5%, transparent);
+}
+
+.mey-inspector__label {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 55%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mey-inspector__value {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: var(--foreground, #f4f1ea);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mey-inspector__value--mono {
+  color: #7fd1ff;
+}
+
+.mey-inspector__value--color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mey-inspector__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 25%, transparent);
+  flex: 0 0 auto;
+}

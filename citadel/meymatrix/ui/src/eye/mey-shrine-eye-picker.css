@@ -1,0 +1,66 @@
+/* MeyShrineEyePicker — the enthroned eye plus its popover grid.
+ * The trigger is deliberately unframed: a bare eye, identical to a view
+ * sigil. Hover/focus lights it with its own accent glow and raises the
+ * "Change" tag; the tag is hidden otherwise so the resting state is pure
+ * sigil. The popover panel is the element's MeyCard (sun: flat white, 2px
+ * ink frame, hard offset shadow); options are uniform circles, the
+ * selected one ringed in ink with its own accent glow. */
+
+.mey-shrine-eye-picker {
+  position: relative;
+  display: inline-flex;
+}
+
+.mey-shrine-eye-picker__trigger {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* No app focus ring here — the glow below is the focus indicator. */
+.mey-shrine-eye-picker__trigger:focus,
+.mey-shrine-eye-picker__trigger:focus-visible {
+  outline: none;
+}
+
+.mey-shrine-eye-picker__trigger:disabled {
+  cursor: default;
+}
+
+/* Resting sigil: no glow. The "Change" tag rides the bottom rim at all
+ * times — the permanent affordance that this sigil is selectable. */
+.mey-shrine-eye-picker__trigger .mey-eye {
+  transition: filter 0.15s ease;
+}
+
+/* Selectable: the surround lights up in the eye's own accent. The tag is
+ * always present, so hover and focus only add the glow. */
+.mey-shrine-eye-picker__trigger:hover .mey-eye,
+.mey-shrine-eye-picker__trigger:focus-visible .mey-eye,
+.mey-shrine-eye-picker__trigger[aria-expanded="true"] .mey-eye {
+  filter: drop-shadow(0 0 10px var(--shrine-glow));
+}
+
+.mey-shrine-eye-picker__trigger:disabled {
+  cursor: default;
+}
+
+/* Popover: fixed-width comic card centered under the trigger. Definite
+ * width — the carousel's percentage track needs something to resolve
+ * against. */
+.mey-shrine-eye-picker__popover {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.75rem);
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(30rem, calc(100vw - 3rem));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-shrine-eye-picker__trigger .mey-eye {
+    transition: none;
+  }
+}

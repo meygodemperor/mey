@@ -1,0 +1,357 @@
+/**
+ * Offline-first sync — IndexedDB is the source of truth the UI reads;
+ * Supabase is the backend it converges with. Apps declare a store per table
+ * via `createMeySyncedStore`; the kit handles mirroring, the op outbox and
+ * every flush trigger (online, foreground, interval, worker sync message).
+ */
+import { MEY_FLUSH_INTERVAL_MS, MEY_FLUSH_MESSAGE, MEY_MAX_ATTEMPTS, MEY_SYNC_TAG } from "./config";
+import {
+  meyDbAll as dbAll,
+  meyDbDelete as dbDelete,
+  meyDbGet as dbGet,
+  meyDbPut as dbPut,
+} from "./db";
+
+export type MeySyncOpKind = "upsert" | "remove";
+
+export interface MeySyncOp {
+  id?: number;
+  /** Mirror store name — the app's table alias, e.g. "seat-state". */
+  store: string;
+  op: MeySyncOpKind;
+  rowId: string;
+  /** Full row for upserts; absent for removes. */
+  payload?: Record<string, unknown>;
+  updatedAt: string;
+  attempts: number;
+  lastError: string | null;
+}
+
+export interface MeyFlushResult {
+  pushed: number;
+  failed: number;
+  errors: string[];
+}
+
+const OUTBOX = "outbox";
+
+/** Append an op; coalesce with an older pending op for the same row. */
+export async function meyEnqueueOp(op: Omit<MeySyncOp, "id" | "attempts" | "lastError">): Promise<void> {
+  const pending = await meyDbAll<MeySyncOp>(OUTBOX);
+  const older = pending.find((p) => p.store === op.store && p.rowId === op.rowId);
+  if (older?.id !== undefined) await meyDbDelete(OUTBOX, older.id);
+  await meyDbPut(OUTBOX, { ...op, attempts: 0, lastError: null });
+}
+
+export async function meyPendingOps(): Promise<MeySyncOp[]> {
+  const ops = await meyDbAll<MeySyncOp>(OUTBOX);
+  return ops.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+}
+
+export const meyDbAll = dbAll;
+export const meyDbGet = dbGet;
+
+/**
+ * Direct mirror write that also patches the read-through cache, so flush
+ * pulls (which bypass the store) never leave mounted views stale. Only
+ * touches stores with a live snapshot; anything else loads on next prime.
+ */
+export async function meyDbPut(storeName: string, value: Record<string, unknown>): Promise<void> {
+  await dbPut(storeName, value);
+  const id = (value as { id?: unknown }).id;
+  if (typeof id === "string") cacheUpsert(storeName, value as { id: string });
+}
+
+/** Direct mirror delete — cache-patched like `meyDbPut`. */
+export async function meyDbDelete(storeName: string, id: IDBValidKey): Promise<void> {
+  await dbDelete(storeName, id);
+  if (typeof id === "string") cacheRemove(storeName, id);
+}
+export interface MeyPushHandler {
+  /** Stores this handler owns — foreign ops are left queued, never deleted. */
+  stores: string[];
+  pushOp: (op: MeySyncOp) => Promise<void>;
+  pullStore?: (store: string) => Promise<Record<string, unknown>[]>;
+}
+
+/**
+ * Push every queued op through the app's handler, oldest first. A throwing
+ * op stays queued with its error until `MEY_MAX_ATTEMPTS`, then drops so one
+ * poisoned row can't wedge the queue. Pull refreshes mirrors after pushing.
+ */
+export async function meyFlushOutbox(handler: MeyPushHandler): Promise<MeyFlushResult> {
+  const result: MeyFlushResult = { pushed: 0, failed: 0, errors: [] };
+  const owned = new Set(handler.stores);
+  for (const op of await meyPendingOps()) {
+    // Foreign stores belong to another flush — touching them deletes work
+    // that was never sent.
+    if (!owned.has(op.store)) continue;
+    try {
+      await handler.pushOp(op);
+      if (op.id !== undefined) await meyDbDelete(OUTBOX, op.id);
+      result.pushed += 1;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Sync failed.";
+      result.failed += 1;
+      result.errors.push(message);
+      if (op.id === undefined) continue;
+      if (op.attempts + 1 >= MEY_MAX_ATTEMPTS) {
+        await meyDbDelete(OUTBOX, op.id);
+      } else {
+        await meyDbPut(OUTBOX, { ...op, attempts: op.attempts + 1, lastError: message });
+      }
+    }
+  }
+  return result;
+}
+
+export interface MeySyncedStore<Row extends { id: string; updated_at: string }> {
+  store: string;
+  read(id: string): Promise<Row | null>;
+  readAll(): Promise<Row[]>;
+  /** Write locally now, converge with Supabase on flush. */
+  write(row: Row): Promise<void>;
+  /** Delete locally now, converge with Supabase on flush. */
+  remove(id: string): Promise<void>;
+  /** Replace the mirror with server rows (after pull). */
+  replaceAll(rows: Row[]): Promise<void>;
+  /**
+   * Live subscription — fires after every cache move (prime, write, remove,
+   * replace, flush-pull patch, reset). Backs `useMeyStoreRows`.
+   */
+  subscribe(listener: () => void): () => void;
+  /**
+   * Synchronous snapshot for first render: the cached rows, or `null` when
+   * the mirror hasn't loaded yet (loading — never render defaults as data).
+   */
+  getSnapshot(): Row[] | null;
+  /** Cached single row: the row, `null` when absent, `undefined` when loading. */
+  getCached(id: string): Row | null | undefined;
+  /** Ensure the mirror is loaded; resolves to a copy of the rows. */
+  prime(): Promise<Row[]>;
+  /** Drop the snapshot (sign-out / account switch). Next read reloads. */
+  reset(): void;
+}
+
+interface MeyStoreCacheEntry<Row> {
+  rows: Row[] | null;
+  inflight: Promise<Row[]> | null;
+  listeners: Set<() => void>;
+}
+
+const meyStoreCaches = new Map<string, MeyStoreCacheEntry<{ id: string }>>();
+
+function meyCacheEntry<Row extends { id: string }>(store: string): MeyStoreCacheEntry<Row> {
+  let entry = meyStoreCaches.get(store) as MeyStoreCacheEntry<Row> | undefined;
+  if (!entry) {
+    entry = { rows: null, inflight: null, listeners: new Set() };
+    meyStoreCaches.set(store, entry as MeyStoreCacheEntry<{ id: string }>);
+  }
+  return entry;
+}
+
+function notifyMeyStore(store: string): void {
+  const entry = meyStoreCaches.get(store);
+  if (!entry) return;
+  for (const listener of [...entry.listeners]) {
+    try {
+      listener();
+    } catch {
+      // A throwing subscriber must never wedge the store.
+    }
+  }
+}
+
+/** Patch one row into a live snapshot; no-op until the store has loaded. */
+function cacheUpsert(store: string, row: { id: string }): void {
+  const entry = meyStoreCaches.get(store);
+  if (!entry || entry.rows === null) return;
+  const rows = entry.rows as { id: string }[];
+  const idx = rows.findIndex((r) => r.id === row.id);
+  entry.rows = (idx === -1 ? [...rows, { ...row }] : rows.map((r) => (r.id === row.id ? { ...row } : r))) as {
+    id: string;
+  }[];
+  notifyMeyStore(store);
+}
+
+/** Drop one row from a live snapshot; no-op until the store has loaded. */
+function cacheRemove(store: string, id: string): void {
+  const entry = meyStoreCaches.get(store);
+  if (!entry || entry.rows === null) return;
+  const rows = entry.rows as { id: string }[];
+  if (!rows.some((r) => r.id === id)) return;
+  entry.rows = rows.filter((r) => r.id !== id) as { id: string }[];
+  notifyMeyStore(store);
+}
+
+/** Subscribe to cache moves for any store by name (hook plumbing). */
+export function subscribeMeyStore(store: string, listener: () => void): () => void {
+  const entry = meyCacheEntry(store);
+  entry.listeners.add(listener);
+  return () => {
+    entry.listeners.delete(listener);
+  };
+}
+
+/** Synchronous snapshot for any store by name — `null` while loading. */
+export function getMeyStoreSnapshot<Row extends { id: string }>(store: string): Row[] | null {
+  return (meyCacheEntry<Row>(store).rows ?? null) as Row[] | null;
+}
+
+/** Drop snapshots — one store, or all when switching accounts. */
+export function resetMeyStoreCache(store?: string): void {
+  if (store !== undefined) {
+    const entry = meyStoreCaches.get(store);
+    if (entry) {
+      entry.rows = null;
+      entry.inflight = null;
+    }
+    notifyMeyStore(store);
+    return;
+  }
+  for (const [name, entry] of meyStoreCaches) {
+    entry.rows = null;
+    entry.inflight = null;
+    notifyMeyStore(name);
+  }
+}
+
+/** Backfill the snapshot from IndexedDB; concurrent callers share one open. */
+async function primeMeyStore<Row extends { id: string; updated_at: string }>(store: string): Promise<Row[]> {
+  const entry = meyCacheEntry<Row>(store);
+  if (entry.rows !== null) return [...entry.rows];
+  if (entry.inflight) return entry.inflight.then((rows) => [...rows]);
+  if (typeof indexedDB === "undefined") return [];
+  const load: Promise<Row[]> = dbAll<Row>(store).then(
+    (rows) => {
+      entry.rows = [...rows];
+      entry.inflight = null;
+      notifyMeyStore(store);
+      return entry.rows;
+    },
+    (err) => {
+      entry.inflight = null;
+      throw err;
+    },
+  );
+  entry.inflight = load;
+  return load.then((rows) => [...rows]);
+}
+
+/**
+ * A local-first mirror of one Supabase table. The app owns the row shape and
+ * the push/pull mapping; the kit owns durability and ordering.
+ *
+ * Reads are read-through cached: once primed, `read`/`readAll` resolve from
+ * the in-memory snapshot with no IndexedDB open, so remounts paint stored
+ * rows on first render instead of flashing defaults. Flush pulls that write
+ * via `meyDbPut`/`meyDbDelete` patch the snapshot automatically.
+ */
+export function createMeySyncedStore<Row extends { id: string; updated_at: string }>(
+  store: string,
+): MeySyncedStore<Row> {
+  const entry = () => meyCacheEntry<Row>(store);
+  const prime = () => primeMeyStore<Row>(store);
+  return {
+    store,
+    async read(id) {
+      const snap = entry().rows;
+      if (snap !== null) return (snap.find((r) => r.id === id) ?? null) as Row | null;
+      const rows = await prime();
+      return rows.find((r) => r.id === id) ?? null;
+    },
+    async readAll() {
+      return prime();
+    },
+    async write(row) {
+      await dbPut(store, { ...row });
+      await meyEnqueueOp({
+        store,
+        op: "upsert",
+        rowId: row.id,
+        payload: { ...row },
+        updatedAt: row.updated_at,
+      });
+      cacheUpsert(store, { ...row });
+    },
+    async remove(id) {
+      await dbDelete(store, id);
+      await meyEnqueueOp({ store, op: "remove", rowId: id, updatedAt: new Date().toISOString() });
+      cacheRemove(store, id);
+    },
+    async replaceAll(rows) {
+      const seen = new Set<string>();
+      for (const row of rows) {
+        seen.add(row.id);
+        await dbPut(store, { ...row });
+      }
+      for (const local of await dbAll<Row>(store)) {
+        if (!seen.has(local.id)) await dbDelete(store, local.id);
+      }
+      entry().rows = rows.map((r) => ({ ...r }));
+      entry().inflight = null;
+      notifyMeyStore(store);
+    },
+    subscribe: (listener) => subscribeMeyStore(store, listener),
+    getSnapshot: () => entry().rows,
+    getCached(id) {
+      const snap = entry().rows;
+      if (snap === null) return undefined;
+      return (snap.find((r) => r.id === id) ?? null) as Row | null;
+    },
+    prime,
+    reset: () => resetMeyStoreCache(store),
+  };
+}
+
+type MeyFlushFn = () => Promise<MeyFlushResult>;
+let flushFn: MeyFlushFn | null = null;
+let flushTimer: ReturnType<typeof setInterval> | null = null;
+let flushScheduled = false;
+/**
+ * Register the app's flush (push + pull over its stores) and arm every
+ * trigger: back online, tab foregrounded, worker sync message, and a polling
+ * interval for platforms without Background Sync. Idempotent.
+ */
+export function registerMeyFlush(fn: MeyFlushFn): void {
+  if (typeof window === "undefined") return;
+  flushFn = fn;
+  if (flushScheduled) return;
+  flushScheduled = true;
+
+  const kick = () => {
+    void flushFn?.().catch(() => {});
+  };
+  window.addEventListener("online", kick);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") kick();
+  });
+  navigator.serviceWorker?.addEventListener("message", (event) => {
+    if (event.data === MEY_FLUSH_MESSAGE) kick();
+  });
+  flushTimer = setInterval(kick, MEY_FLUSH_INTERVAL_MS);
+  void requestMeyBackgroundSync();
+}
+
+/** Fire the registered flush on demand — a mount kick, not a schedule. */
+export function kickMeyFlush(): void {
+  void flushFn?.().catch(() => {});
+}
+
+/** Ask the worker to wake us for a sync — Chrome-only; harmless elsewhere. */
+export async function requestMeyBackgroundSync(): Promise<void> {
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    const sync = (reg as ServiceWorkerRegistration & { sync?: { register: (t: string) => Promise<void> } }).sync;
+    await sync?.register(MEY_SYNC_TAG);
+  } catch {
+    // Background Sync unsupported — online/visibility/interval cover it.
+  }
+}
+
+export function unregisterMeyFlush(): void {
+  if (flushTimer) clearInterval(flushTimer);
+  flushTimer = null;
+  flushScheduled = false;
+  flushFn = null;
+}

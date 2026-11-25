@@ -1,0 +1,314 @@
+{
+  "Jack Muller / Danie Uys Park": {
+    "venue": "Jack Muller / Danie Uys Park",
+    "lat": -33.890404,
+    "lon": 18.627595,
+    "walk_km": 1.31,
+    "walk_min": 18,
+    "route": "Jack Muller and Danie Uys Park, Cape Town Ward 2, Bellville, City of Cape Town, Western Cape, South Africa"
+  },
+  "Bellville Public Library": {
+    "venue": "Bellville Public Library",
+    "lat": -33.902378,
+    "lon": 18.624562,
+    "walk_km": 0.76,
+    "walk_min": 10,
+    "route": "Bellville Public Library, Carl van Aswegen Road, Cape Town Ward 10, Bellville, City of Cape Town, Western Cape, 7750, South Africa"
+  },
+  "Bellville Velodrome": {
+    "venue": "Bellville Velodrome",
+    "lat": -33.879844,
+    "lon": 18.633496,
+    "walk_km": 2.76,
+    "walk_min": 37,
+    "route": "Bellville Velodrome, Sportica Crescent, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "University of the Western Cape": {
+    "venue": "University of the Western Cape",
+    "lat": -33.93273,
+    "lon": 18.62864,
+    "walk_km": 5.33,
+    "walk_min": 71,
+    "route": "University of the Western Cape, Robert Sobukwe Road, Bellville South, Cape Town Ward 9, Bellville, City of Cape Town, Western Cape, 7750, South Africa"
+  },
+  "CPUT Bellville campus": {
+    "venue": "CPUT Bellville campus",
+    "lat": -33.931838,
+    "lon": 18.642145,
+    "walk_km": 4.84,
+    "walk_min": 65,
+    "route": "Cape Peninsula University of Technology (Bellville Campus), Mabaleng Way, Bellville South, Cape Town Ward 9, Bellville, City of Cape Town, Western Cape, 7532, South Africa"
+  },
+  "Edgemead Community Hall": {
+    "venue": "Edgemead Community Hall",
+    "lat": -33.875567,
+    "lon": 18.539953,
+    "walk_km": 10.73,
+    "walk_min": 143,
+    "route": "Edgemead, Cape Town, City of Cape Town, Western Cape, South Africa"
+  },
+  "Meridian School Pinehurst (All Star Market)": {
+    "venue": "Meridian School Pinehurst (All Star Market)",
+    "lat": -33.825075,
+    "lon": 18.695459,
+    "walk_km": 13.08,
+    "walk_min": 175,
+    "route": "Meridian Pinehurst Private School, Volcain Crescent, Hillwood, Pinehurst, Cape Town Ward 103, Kraaifontein, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  "Durbanville town centre": {
+    "venue": "Durbanville town centre",
+    "lat": -33.823498,
+    "lon": 18.567588,
+    "walk_km": 14.91,
+    "walk_min": 199,
+    "route": "Durbanville Hills Wine Estate, Cape Town Ward 105, Cape Town, City of Cape Town, Western Cape, 7435, South Africa"
+  },
+  "Parow Civic Centre": {
+    "venue": "Parow Civic Centre",
+    "lat": -33.905481,
+    "lon": 18.580831,
+    "walk_km": 4.73,
+    "walk_min": 63,
+    "route": "Parow Civic Centre, 1st Avenue, Cape Town Ward 26, Parow, City of Cape Town, Western Cape, 7535, South Africa"
+  },
+  "Goodwood town centre": {
+    "venue": "Goodwood town centre",
+    "lat": -33.885252,
+    "lon": 18.541971,
+    "walk_km": 9.88,
+    "walk_min": 132,
+    "route": "Goodwood Correctional Centre, Peninsula Road, Milnerton, Cape Town, City of Cape Town, Western Cape, 7640, South Africa"
+  },
+  "N1 City Mall": {
+    "venue": "N1 City Mall",
+    "lat": -33.891499,
+    "lon": 18.559326,
+    "walk_km": 7.57,
+    "walk_min": 101,
+    "route": "Bargain Books, Louwtjie Rothman Street, N1 City Mall, Goodwood, Parow, City of Cape Town, Western Cape, 7463, South Africa"
+  },
+  "Bellville Golf Club": {
+    "venue": "Bellville Golf Club",
+    "lat": -33.875435,
+    "lon": 18.626123,
+    "walk_km": 4.38,
+    "walk_min": 58,
+    "route": "Bellville Golf Club, Welgemoed Forum, Welgemoed, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Kuils River town centre": {
+    "venue": "Kuils River town centre",
+    "lat": -33.960435,
+    "lon": 18.670545,
+    "walk_km": 10.68,
+    "walk_min": 143,
+    "route": "Cape Town Ward 19, Kuilsrivier, City of Cape Town, Western Cape, 7581, South Africa"
+  },
+  "Brackenfell town centre": {
+    "venue": "Brackenfell town centre",
+    "lat": -33.880637,
+    "lon": 18.713383,
+    "walk_km": 9.69,
+    "walk_min": 129,
+    "route": "Brackenfell Nature Reserve, 2, Cape Town Ward 7, Cape Town, City of Cape Town, Western Cape, 7560, South Africa"
+  },
+  "Boston, Bellville": {
+    "venue": "Boston, Bellville",
+    "lat": -33.901336,
+    "lon": 18.644886,
+    "walk_km": 2.33,
+    "walk_min": 31,
+    "route": "Boston Private School, 7, Leipoldt Street, Belgravia, Cape Town Ward 3, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Oakdale, Bellville": {
+    "venue": "Oakdale, Bellville",
+    "lat": -33.891389,
+    "lon": 18.636389,
+    "walk_km": 1.73,
+    "walk_min": 23,
+    "route": "Oakdale, Cape Town Ward 3, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Kenridge, Bellville": {
+    "venue": "Kenridge, Bellville",
+    "lat": -33.858056,
+    "lon": 18.637222,
+    "walk_km": 5.24,
+    "walk_min": 70,
+    "route": "Kenridge, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Welgemoed, Bellville": {
+    "venue": "Welgemoed, Bellville",
+    "lat": -33.873147,
+    "lon": 18.619214,
+    "walk_km": 3.59,
+    "walk_min": 48,
+    "route": "Laerskool Welgemoed, Jip de Jager Drive, Welgemoed, Cape Town Ward 70, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Durbanville Craft Market (Durbanville Town Hall area)": {
+    "venue": "Durbanville Craft Market (Durbanville Town Hall area)",
+    "lat": -33.830107,
+    "lon": 18.645604,
+    "walk_km": 8.68,
+    "walk_min": 116,
+    "route": "Durbanville Municipality, Queen Street, Aurora, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  "Monte Vista (Bean Authentic market)": {
+    "venue": "Monte Vista (Bean Authentic market)",
+    "lat": -33.88041,
+    "lon": 18.54278,
+    "walk_km": 9.94,
+    "walk_min": 133,
+    "route": "Edgemead/Monte Vista Library, Edgemead Drive, Milnerton, Cape Town, City of Cape Town, Western Cape, 7238, South Africa"
+  },
+  "Protea Valley Church, Van Riebeeckshof": {
+    "venue": "Protea Valley Church, Van Riebeeckshof",
+    "lat": -33.858564,
+    "lon": 18.611216,
+    "walk_km": 6.48,
+    "walk_min": 86,
+    "route": "Protea Valley Church, 47, Van Riebeeckshof Road, Van Riebeeckshof, Cape Town Ward 70, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Bellville South": {
+    "venue": "Bellville South",
+    "lat": -33.919635,
+    "lon": 18.63761,
+    "walk_km": 3.39,
+    "walk_min": 45,
+    "route": "Bellville South High School, Oop Street, Bellville South, Cape Town Ward 9, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Ridgeworth, Bellville": {
+    "venue": "Ridgeworth, Bellville",
+    "lat": -33.873889,
+    "lon": 18.644722,
+    "walk_km": 3.92,
+    "walk_min": 52,
+    "route": "Ridgeworth, Cape Town Ward 21, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Stellenberg, Bellville": {
+    "venue": "Stellenberg, Bellville",
+    "lat": -33.867778,
+    "lon": 18.66,
+    "walk_km": 6.0,
+    "walk_min": 80,
+    "route": "Stellenberg, Cape Town Ward 21, Bellville, City of Cape Town, Western Cape, 7561, South Africa"
+  },
+  "Eversdal, Bellville": {
+    "venue": "Eversdal, Bellville",
+    "lat": -33.861877,
+    "lon": 18.651737,
+    "walk_km": 5.69,
+    "walk_min": 76,
+    "route": "Eversdal Primary School, Stepping Stones Road, Eversdal, Cape Town Ward 21, Cape Town, City of Cape Town, Western Cape, 7551, South Africa"
+  },
+  "Century City parkrun": {
+    "venue": "Century City parkrun",
+    "lat": -33.88905,
+    "lon": 18.51196,
+    "walk_km": 14.72,
+    "walk_min": 197,
+    "route": "Century City, Milnerton, City of Cape Town, Western Cape, South Africa"
+  },
+  "Tygerberg Nature Reserve": {
+    "venue": "Tygerberg Nature Reserve",
+    "lat": -33.858852,
+    "lon": 18.586757,
+    "walk_km": 9.05,
+    "walk_min": 117,
+    "route": "Tygerberg Nature Reserve, Bellville, City of Cape Town, Western Cape, South Africa"
+  },
+  "Durbanville Nature Reserve": {
+    "venue": "Durbanville Nature Reserve",
+    "lat": -33.840895,
+    "lon": 18.643609,
+    "walk_km": 7.18,
+    "walk_min": 96,
+    "route": "Durbanville Nature Reserve, Durbanville Hills, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, South Africa"
+  },
+  "Parow Athletics Club": {
+    "venue": "Parow Athletics Club",
+    "lat": -33.89431,
+    "lon": 18.58333,
+    "walk_km": 5.32,
+    "walk_min": 71,
+    "route": "Parow North Athletics Track, Frans Conradie Drive, Cape Town Ward 2, Parow, City of Cape Town, Western Cape, 7500, South Africa"
+  },
+  "Kenridge Primary / Kenridge": {
+    "venue": "Kenridge Primary / Kenridge",
+    "lat": -33.858056,
+    "lon": 18.637222,
+    "walk_km": 5.24,
+    "walk_min": 70,
+    "route": "Kenridge, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Kanonkop / Voelvlei side": {
+    "venue": "Kanonkop / Voelvlei side",
+    "lat": -33.825426,
+    "lon": 18.604574,
+    "walk_km": 12.03,
+    "walk_min": 161,
+    "route": "Kanonkop, Bellville, City of Cape Town, Western Cape, 7551, South Africa"
+  },
+  "CPUT Bellville sports": {
+    "venue": "CPUT Bellville sports",
+    "lat": -33.933346,
+    "lon": 18.641744,
+    "walk_km": 5.21,
+    "walk_min": 70,
+    "route": "CPUT Bellville Campus, Engineering Way, Bellville South, Cape Town Ward 9, Bellville, City of Cape Town, Western Cape, 7493, South Africa"
+  },
+  "Boston Primary / Boston": {
+    "venue": "Boston Primary / Boston",
+    "lat": -33.901336,
+    "lon": 18.644886,
+    "walk_km": 2.33,
+    "walk_min": 31,
+    "route": "Boston Private School, 7, Leipoldt Street, Belgravia, Cape Town Ward 3, Cape Town, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Oakdale": {
+    "venue": "Oakdale",
+    "lat": -33.891389,
+    "lon": 18.636389,
+    "walk_km": 1.73,
+    "walk_min": 23,
+    "route": "Oakdale, Cape Town Ward 3, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Bellville Stadium": {
+    "venue": "Bellville Stadium",
+    "lat": -33.879844,
+    "lon": 18.633496,
+    "walk_km": 2.76,
+    "walk_min": 37,
+    "route": "Bellville Velodrome, Sportica Crescent, Cape Town Ward 70, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Ravensmead": {
+    "venue": "Ravensmead",
+    "lat": -33.917298,
+    "lon": 18.603385,
+    "walk_km": 4.15,
+    "walk_min": 55,
+    "route": "Old Apostolic Church of Africa - Ravensmead Central, Stroebel Street, Ravensmead, Cape Town, City of Cape Town, Western Cape, 7493, South Africa"
+  },
+  "Uitsig / Ridgeworth": {
+    "venue": "Uitsig / Ridgeworth",
+    "lat": -33.873889,
+    "lon": 18.644722,
+    "walk_km": 3.92,
+    "walk_min": 52,
+    "route": "Ridgeworth, Cape Town Ward 21, Bellville, City of Cape Town, Western Cape, 7530, South Africa"
+  },
+  "Durbanville Rugby Club": {
+    "venue": "Durbanville Rugby Club",
+    "lat": -33.832001,
+    "lon": 18.658261,
+    "walk_km": 8.81,
+    "walk_min": 118,
+    "route": "Durbanville Rugby Club, Sport Road, Tara, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  },
+  "Durbanville Golf Club": {
+    "venue": "Durbanville Golf Club",
+    "lat": -33.837481,
+    "lon": 18.660732,
+    "walk_km": 8.41,
+    "walk_min": 112,
+    "route": "Durbanville Golf Club, De Villiers Drive, Tara, Cape Town Ward 112, Durbanville, City of Cape Town, Western Cape, 7550, South Africa"
+  }
+}

@@ -1,0 +1,79 @@
+/* MeyTreeView — the vault tree (files/trees/folders). */
+
+.mey-tree-view {
+  display: block;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 0;
+}
+
+.mey-tree-view__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mey-tree-view__row {
+  display: flex;
+  align-items: stretch;
+}
+
+.mey-tree-view__item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: color-mix(in srgb, var(--foreground, #f4f1ea) 76%, transparent);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  text-align: left;
+  padding: 4px 8px 4px calc(8px + (var(--tree-depth, 0) * 13px));
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.mey-tree-view__item:hover {
+  background: color-mix(in srgb, var(--foreground, #f4f1ea) 6%, transparent);
+  color: var(--foreground, #f4f1ea);
+}
+
+.mey-tree-view__row[data-selected] .mey-tree-view__item {
+  background: color-mix(in srgb, var(--accent, #f9c440) 16%, transparent);
+  color: var(--foreground, #f4f1ea);
+  border-left-color: var(--accent, #f9c440);
+}
+
+.mey-tree-view__chevron {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  flex: 0 0 12px;
+  font-size: 9px;
+  opacity: 0.6;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mey-tree-view__chevron--leaf {
+  opacity: 0.35;
+  cursor: default;
+  font-size: 8px;
+}
+
+.mey-tree-view__icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.mey-tree-view__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

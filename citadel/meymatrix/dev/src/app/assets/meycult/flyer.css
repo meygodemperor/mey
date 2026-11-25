@@ -1,0 +1,480 @@
+/* MeyCult early-access flyer — one-sided A4.
+ * Warm-black cult voice, gold accent. In B&W mode the sheet flips to paper
+ * white (sheet.css); the hero box + the early-access tablet are left white with
+ * black keylines for marker colouring, and the QR modules recolour to ink. */
+
+.flyer-sheet--meycult {
+  --sheet-bg: #141003;
+  --sheet-fg: #fff9db;
+  --sheet-accent: #22e06a;
+  --mey-gold: #22e06a;
+  --mey-amber: #ffb000;
+  background-image:
+    radial-gradient(65% 42% at 50% -6%, rgba(255, 230, 0, 0.16), transparent 62%),
+    radial-gradient(55% 35% at 10% 108%, rgba(255, 176, 0, 0.12), transparent 66%);
+}
+.flyer-sheet--meycult[data-mey-bw="true"] {
+  background-image: none;
+}
+
+/* ---------- hero: eye → title (tag overlapping) → box ---------- */
+.mfly-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+.mfly-eye {
+  display: block;
+  width: 66mm;
+}
+.mfly-titlewrap {
+  position: relative;
+  display: inline-block;
+  margin-top: -2mm;
+  margin-bottom: 4mm;
+}
+.mfly-wordmark {
+  font-size: 26mm;
+  line-height: 0.9;
+  padding: 0 0.2em;
+}
+.mfly-tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  z-index: 2;
+  transform: translate(-50%, -40%) rotate(-3deg);
+  white-space: nowrap;
+  padding: 0.8mm 3.5mm;
+  background: var(--mey-gold);
+  color: #1a0b0b;
+  border: 0.6mm solid #1a0b0b;
+  box-shadow: 1.2mm 1.2mm 0 #1a0b0b;
+  font-family: var(--font-heading);
+  font-size: 4.6mm;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.mfly-box {
+  max-width: 168mm;
+  padding: 2.5mm 6mm;
+  border: 0.7mm solid var(--mey-gold);
+  border-radius: 2mm;
+  background: rgba(31, 26, 5, 0.55);
+}
+.mfly-tagline {
+  margin: 0;
+  font-family: var(--font-cult);
+  font-size: 6mm;
+  letter-spacing: 0.03em;
+  color: var(--mey-gold);
+}
+.mfly-lede {
+  margin: 1.5mm auto 0;
+  max-width: 156mm;
+  font-size: 3mm;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--sheet-fg) 82%, transparent);
+}
+
+/* ---------- mid: the four beats flank the axial (2 left, 2 right) ---------- */
+.mfly-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3mm;
+  margin-top: -6mm;
+}
+.mfly-beats {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+  flex: 1 1 0;
+}
+/* Nudge the top card (1 and 3) down so the pair reads centred on the axial. */
+.mfly-beats .mfly-beat:first-child {
+  margin-top: 7mm;
+}
+
+/* ---------- seven cults — axial (regular hexagon) ----------
+ * Six cults on the vertices of a regular hexagon (equal sides = radius R),
+ * the seventh enthroned at the centre. The eyes are the shared @meymatrix/ui
+ * MeyEye frame — uniform by design. */
+.mfly-axial {
+  position: relative;
+  flex: 0 0 auto;
+  width: 76mm;
+  height: 80mm;
+  margin: 0;
+}
+.mfly-cult {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5mm;
+}
+.mfly-cult[data-slot="center"] { left: 50%; top: 50%; }
+.mfly-cult[data-slot="top"] { left: 50%; top: 17.5%; }
+.mfly-cult[data-slot="bottom"] { left: 50%; top: 82.5%; }
+.mfly-cult[data-slot="upperLeft"] { left: 20.4%; top: 33.75%; }
+.mfly-cult[data-slot="upperRight"] { left: 79.6%; top: 33.75%; }
+.mfly-cult[data-slot="lowerLeft"] { left: 20.4%; top: 66.25%; }
+.mfly-cult[data-slot="lowerRight"] { left: 79.6%; top: 66.25%; }
+.mfly-cult__eye {
+  display: block;
+  width: 28mm;
+  /* The shared eye frame carries vertical whitespace; pull the name back up
+   * so it sits just under the eye (uniform across cults). */
+  margin-bottom: -11mm;
+}
+.mfly-cult__name {
+  display: block;
+  font-size: 4mm;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- how it plays ---------- */
+.mfly-beat {
+  border: 0.4mm solid color-mix(in srgb, var(--mey-gold) 45%, transparent);
+  border-radius: 1.5mm;
+  padding: 2.4mm;
+}
+.mfly-beat__n {
+  font-family: var(--font-logo);
+  font-size: 4mm;
+  line-height: 1;
+  color: var(--mey-amber);
+}
+.mfly-beat__title {
+  margin: 1mm 0 0.8mm;
+  font-family: var(--font-heading);
+  font-size: 3.8mm;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--mey-gold);
+}
+.mfly-beat__text {
+  margin: 0;
+  font-size: 2.6mm;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--sheet-fg) 78%, transparent);
+}
+
+/* ---------- early access — tablet card ---------- */
+.mfly-access {
+  margin-top: 4.5mm;
+  display: flex;
+  align-items: stretch;
+  gap: 3mm;
+  padding: 4mm 5mm;
+  border: 0.9mm solid var(--mey-gold);
+  border-radius: 2.5mm;
+  background: rgba(31, 26, 5, 0.62);
+  box-shadow: 1.8mm 1.8mm 0 rgba(255, 230, 0, 0.35);
+}
+/* Full-height decorative down-arrows at each edge. */
+.mfly-access__arrow {
+  flex: 0 0 5mm;
+  position: relative;
+  align-self: stretch;
+}
+.mfly-access__arrow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  bottom: calc(4% + 2.6mm);
+  width: 0.6mm;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--mey-gold) 65%, transparent);
+}
+.mfly-access__arrow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 2mm solid transparent;
+  border-right: 2mm solid transparent;
+  border-top: 2.6mm solid var(--mey-gold);
+}
+/* Left column: frieze, the 123 steps, frieze. */
+.mfly-access__left {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3mm;
+  min-width: 0;
+}
+.mfly-access__frieze {
+  justify-content: flex-start;
+  opacity: 0.85;
+}
+.mfly-access__main {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 5mm;
+  min-width: 0;
+}
+.mfly-access__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3.5mm;
+}
+.mfly-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 3mm;
+}
+.mfly-step__n {
+  flex: 0 0 auto;
+  font-family: var(--font-logo);
+  font-weight: 700;
+  font-size: 6mm;
+  line-height: 0.95;
+  color: var(--mey-amber);
+}
+.mfly-step__body {
+  min-width: 0;
+}
+.mfly-step__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 4.4mm;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--mey-gold);
+}
+.mfly-step__text {
+  margin: 0.6mm 0 0;
+  font-size: 2.8mm;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--sheet-fg) 82%, transparent);
+}
+.mfly-access__right {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.5mm;
+  padding-left: 5mm;
+  border-left: 0.4mm solid color-mix(in srgb, var(--mey-gold) 45%, transparent);
+}
+.mfly-access__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 6.4mm;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--mey-gold);
+}
+.mfly-access__sub {
+  margin: 0;
+  font-size: 2.6mm;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--sheet-fg) 78%, transparent);
+}
+.mfly-access__bonus {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5mm;
+}
+.mfly-access__bonus li {
+  font-size: 2.5mm;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--sheet-fg) 85%, transparent);
+}
+.mfly-access__bonus b {
+  font-family: var(--font-logo);
+  font-size: 3.4mm;
+  line-height: 1;
+  margin-right: 0.6mm;
+  color: var(--mey-gold);
+}
+.mfly-access__unveil {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5mm;
+}
+.mfly-access__unveil span {
+  font-family: var(--font-mono);
+  font-size: 2.4mm;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mey-amber);
+}
+.mfly-access__unveil strong {
+  font-family: var(--font-heading);
+  font-size: 4.2mm;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--mey-gold);
+}
+
+/* ---------- golden ticket — the bottom band (Wonka raffle) ---------- */
+.gticket {
+  margin-top: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 3mm;
+  padding-top: 4mm;
+  /* The tear line across the page. */
+  border-top: 0.5mm dashed rgba(255, 230, 0, 0.55);
+}
+.gticket__rail {
+  flex: 0 0 auto;
+  align-self: center;
+  gap: 0.4mm;
+  opacity: 0.85;
+}
+.gticket__eye {
+  flex: 0 0 20mm;
+  display: flex;
+  align-items: center;
+}
+.gticket__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+.gticket__eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 2.2mm;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--mey-amber);
+}
+.gticket__name {
+  display: block;
+  font-size: 6mm;
+  line-height: 1.05;
+  margin-top: 1mm;
+}
+.gticket__facts {
+  margin: 1mm 0 0;
+  font-size: 3mm;
+  color: var(--sheet-fg);
+}
+.gticket__facts b {
+  color: var(--mey-gold);
+  font-family: var(--font-logo);
+}
+.gticket__creed {
+  margin: 1mm 0 0;
+  font-size: 2.8mm;
+  font-style: italic;
+  color: color-mix(in srgb, var(--sheet-fg) 85%, transparent);
+}
+.gticket__qr {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1mm;
+}
+.gticket__qr svg {
+  display: block;
+}
+.gticket__qr-code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 2.6mm;
+  letter-spacing: 0.03em;
+  color: var(--mey-gold);
+  white-space: nowrap;
+}
+.gticket__prize {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.gticket__prize-win {
+  font-family: var(--font-heading);
+  font-size: 3mm;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--mey-amber);
+}
+.gticket__prize-num {
+  font-family: var(--font-logo);
+  font-weight: 700;
+  font-size: 8mm;
+  line-height: 1;
+  color: var(--mey-gold);
+}
+.gticket__prize-unit {
+  font-size: 4mm;
+}
+
+/* ---------- black & white ---------- */
+.flyer-sheet--meycult[data-mey-bw="true"] .mfly-access__arrow::before {
+  background: #111111 !important;
+}
+.flyer-sheet--meycult[data-mey-bw="true"] .mfly-access__arrow::after {
+  border-top-color: #111111;
+}
+.flyer-sheet--meycult[data-mey-bw="true"] .mfly-access__qr svg,
+.flyer-sheet--meycult[data-mey-bw="true"] .gticket__qr svg {
+  color: #111111 !important;
+}
+.flyer-sheet--meycult[data-mey-bw="true"] .mfly-tag {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #111111 !important;
+  box-shadow: 1.2mm 1.2mm 0 #111111 !important;
+}
+/* "Mey" inks black (the reset); the hero "Cult" is left white + keylined for
+ * marker colouring. The cult-strip names print plainly black. */
+.flyer-sheet--meycult[data-mey-bw="true"] .mey-wordmark__mark {
+  color: #ffffff !important;
+  -webkit-text-stroke: 1.6px #111111;
+  paint-order: stroke fill;
+}
+
+/* ---------- bulk print — one full flyer per registered ticket ---------- */
+.bulk-print {
+  display: none;
+}
+@media print {
+  /* In bulk mode the single preview never prints — only the batch. */
+  [data-mey-bulk="true"] .asset-stage {
+    display: none !important;
+  }
+  [data-mey-bulk="true"] .bulk-print {
+    display: block;
+  }
+  .bulk-print__page {
+    break-after: page;
+  }
+  .bulk-print__page:last-child {
+    break-after: auto;
+  }
+}
+
+/* Tighter top — less sanctuary above the hero eye. */
+.flyer-sheet--meycult .asset-sheet__content {
+  padding-top: 5mm;
+}

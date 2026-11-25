@@ -1,0 +1,308 @@
+@import "tailwindcss";
+
+/* Scan the shared package for utility classes used inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+
+  /* shadcn-style token set the @meymatrix/ui primitives are written against. */
+  --background: #0a0513;
+  --foreground: #f4efff;
+  --card: #170d2b;
+  --card-foreground: #f4efff;
+  --popover: #170d2b;
+  --popover-foreground: #f4efff;
+  --primary: #6610f2;
+  --primary-foreground: #ffffff;
+  --secondary: #1e1236;
+  --secondary-foreground: #f4efff;
+  --muted: #1e1236;
+  --muted-foreground: #b7a7db;
+  --accent: #271845;
+  --accent-foreground: #f4efff;
+  --destructive: #ff2d4b;
+  --border: #34215a;
+  --input: #4b3184;
+  --ring: #6610f2;
+
+  /* KlipperKiller voice. */
+  --color-accent: #6610f2;
+  --color-accent-2: #ff2d4b;
+  --kk-purple: #6610f2;
+  --kk-red: #ff2d4b;
+  --kk-gold: #ffc300;
+  --kk-ink: #05030a;
+
+  /* Role fonts — the customize engine overrides these on the shell wrapper. */
+  --font-heading: var(--font-load-anton, "Anton", system-ui, sans-serif);
+  --font-body: var(--font-load-inter, "Inter", system-ui, sans-serif);
+  --font-logo: var(--font-load-chakra, "Chakra Petch", system-ui, sans-serif);
+  --font-hero: var(--font-load-anton, "Anton", system-ui, sans-serif);
+  --font-killer: var(--font-load-maname, "Maname", Georgia, serif);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+  [data-mode="light"] {
+    color-scheme: light;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * KlipperKiller comic primitives                                      *
+ * ------------------------------------------------------------------ */
+
+/* Page rhythm */
+.kk-section {
+  position: relative;
+  z-index: 10;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 4.5rem 1.5rem;
+}
+.kk-eyebrow {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--color-accent-2, var(--kk-red));
+}
+.kk-title {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.kk-sub {
+  color: var(--muted-foreground);
+  max-width: 46rem;
+}
+
+/* Comic panel — thick ink keyline + hard offset shadow. */
+.kk-panel {
+  position: relative;
+  border: 3px solid var(--kk-ink);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--kk-ink);
+}
+.kk-panel--accent {
+  box-shadow: 6px 6px 0 var(--color-accent);
+}
+.kk-panel--gold {
+  box-shadow: 6px 6px 0 var(--kk-gold);
+}
+.kk-panel--red {
+  box-shadow: 6px 6px 0 var(--kk-red);
+}
+
+/* The ordinary nav, inset as a comic panel (MeyNav shape="slab"). */
+.mey-nav--slab {
+  border-color: var(--kk-ink);
+  box-shadow: 6px 6px 0 var(--kk-gold);
+}
+
+/* Angled narration caption (the "SUPER STYLIST" tag) — gradient panel, ink text. */
+.kk-caption {
+  display: inline-block;
+  background-image: linear-gradient(
+    90deg,
+    var(--kk-red) 0%,
+    var(--kk-gold) 50%,
+    var(--kk-purple) 100%
+  );
+  color: var(--kk-ink);
+  border: 3px solid var(--kk-ink);
+  box-shadow: 5px 5px 0 var(--kk-ink);
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  transform: rotate(-3deg);
+}
+
+/* Outlined display type. */
+.kk-stroke {
+  color: #fff;
+  -webkit-text-stroke: 2px var(--kk-ink);
+  paint-order: stroke fill;
+}
+
+/* KlipperKiller wordmark — two faces, three tone runs. */
+.kk-mey {
+  font-family: var(--font-logo);
+  font-weight: 400;
+}
+.kk-killer {
+  font-family: var(--font-killer);
+  font-weight: 700;
+  margin-left: 0.04em;
+}
+.kk-c-purple {
+  color: var(--kk-purple);
+  text-shadow:
+    0 0 20px color-mix(in srgb, var(--kk-purple) 55%, transparent),
+    0 0 60px color-mix(in srgb, var(--kk-purple) 30%, transparent);
+}
+.kk-c-red {
+  color: var(--kk-red);
+  text-shadow:
+    0 0 20px color-mix(in srgb, var(--kk-red) 55%, transparent),
+    0 0 60px color-mix(in srgb, var(--kk-red) 30%, transparent);
+}
+.kk-c-yellow {
+  color: var(--kk-gold);
+  text-shadow:
+    0 0 20px color-mix(in srgb, var(--kk-gold) 55%, transparent),
+    0 0 60px color-mix(in srgb, var(--kk-gold) 30%, transparent);
+}
+
+/* ------------------------------------------------------------------ *
+ * Buttons — primary red, secondary (outline) purple                   *
+ * ------------------------------------------------------------------ */
+.mey-button--default {
+  background-color: var(--kk-red);
+  color: #ffffff;
+}
+.mey-button--default:hover {
+  background-color: color-mix(in srgb, var(--kk-red) 86%, #000);
+}
+.mey-button--outline {
+  border-color: var(--kk-gold);
+  color: var(--kk-gold);
+  background-color: transparent;
+}
+.mey-button--outline:hover {
+  border-color: var(--kk-gold);
+  background-color: color-mix(in srgb, var(--kk-gold) 16%, transparent);
+  color: var(--kk-gold);
+}
+
+/* ------------------------------------------------------------------ *
+ * Ambient comic stage layers (driven by KlipperBackground)            *
+ * ------------------------------------------------------------------ */
+
+.kk-stage-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Ben-Day halftone dot screen. */
+.kk-halftone {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 8%, transparent) 1.5px,
+    transparent 1.6px
+  );
+  background-size: 7px 7px;
+  mix-blend-mode: soft-light;
+}
+
+/* Purple / red / gold corner ambience. */
+.kk-glow {
+  background:
+    radial-gradient(60% 45% at 12% 0%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 62%),
+    radial-gradient(50% 42% at 88% 8%, color-mix(in srgb, var(--kk-red) 28%, transparent), transparent 66%),
+    radial-gradient(55% 50% at 60% 100%, color-mix(in srgb, var(--kk-gold) 16%, transparent), transparent 70%);
+}
+
+/* Newsprint grain. */
+.kk-grain {
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ------------------------------------------------------------------ *
+ * Ambient rays                                                        *
+ * ------------------------------------------------------------------ */
+
+/* Action rays — a slow rotating starburst behind the stage. */
+.kk-rays {
+  inset: auto;
+  left: 50%;
+  top: 30%;
+  width: 170vmax;
+  height: 170vmax;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  opacity: 0.35;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--kk-gold) 12%, transparent) 0deg 4deg,
+    transparent 4deg 13deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 4%,
+    #000 20%,
+    #000 52%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    transparent 4%,
+    #000 20%,
+    #000 52%,
+    transparent 72%
+  );
+  animation: kk-turn 120s linear infinite;
+}
+
+@keyframes kk-turn {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .kk-rays {
+    animation: none;
+  }
+}
