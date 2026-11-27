@@ -179,7 +179,7 @@ export function MeyDroneDeck() {
               {linkUp ? "link up" : bound ? "waiting for drone" : "relay offline"}
             </MeyTag>
             <MeyTag element="sun" variant="secondary">
-              {status ? `${status.relay.host}:${status.relay.port}` : "192.168.2.114:7098"}
+              {status ? `${status.relay.host}:${status.relay.port}` : "tvpi.local:7098"}
             </MeyTag>
             <MeyTag element="sun" variant="outline">
               telemetry {age(status?.telemetryAgeMs)}
@@ -363,7 +363,7 @@ export function MeyDroneDeck() {
         </div>
 
         <p className="mt-6 mb-0 text-[0.72rem] tracking-[0.04em] text-muted-foreground">
-          Controller: this PC → relay {status ? `${status.relay.host}:${status.relay.port}` : "192.168.2.114:7098"} →
+          Controller: this PC → relay {status ? `${status.relay.host}:${status.relay.port}` : "tvpi.local:7098"} →
           drone 192.168.1.1:7099. Indoor testing only.
         </p>
       </div>

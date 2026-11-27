@@ -6,7 +6,7 @@
 set -euo pipefail
 
 PROTO_DIR="$(cd "$(dirname "$0")" && pwd)"
-PI="${PI:-will@192.168.2.114}"
+PI="${PI:-will@tvpi.local}"
 DEST="${DEST:-meycrucifix-viewer}"
 
 scp "$PROTO_DIR/push-cam.sh" "$PROTO_DIR/push-mic.sh" "$PI:$DEST/"

@@ -14,7 +14,7 @@ this PC (192.168.2.150, X11 :1, RTX 2050 NVENC)
   └─ webcam.sh: integrated camera MJPG 960x540@30 → -r 15 → h264_nvenc
        (video only) → RTSP TCP push of path `cam`. Replaces the retired
        external action cam; the laptop encodes it, so the Pi only receives.
-       └─ Pi meycrucifixpi (192.168.2.114) camrelay docker (MediaMTX :8556)
+       └─ Pi meycrucifixpi (tvpi.local, WiFi) camrelay docker (MediaMTX :8556)
             ├─ paths `screen`, `cam`, `mic` (publishers) + `streamout`
             └─ display.py (pi-display/): ONE ffmpeg program —
                  screen fullscreen + webcam PiP (top-right, centred crop) +
@@ -26,7 +26,7 @@ this PC (192.168.2.150, X11 :1, RTX 2050 NVENC)
 Watch from the PC (stays on home WiFi):
 
 ```sh
-./watch.sh screen   # ffplay rtsp://192.168.2.114:8556/screen
+./watch.sh screen   # ffplay rtsp://tvpi.local:8556/screen
 ./watch.sh cam
 ```
 

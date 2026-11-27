@@ -10,7 +10,7 @@ the picture-in-picture and into the Twitch stream.
 
 - Sender: `proto/webcam.sh` (unit `meycrucifix-webcam.service`, always-on).
   MJPG 960x540@30 → `-r 15` → `h264_nvenc -preset p4 -tune ll` ~2.5 Mbps,
-  video only (`-an`) → `rtsp://192.168.2.114:8556/cam` (RTSP TCP).
+  video only (`-an`) → `rtsp://tvpi.local:8556/cam` (RTSP TCP).
 - The Pi's `cam` path is a **publisher** (`~/camrelay/mediamtx.yml`); the Pi
   never touches the camera, so a camera outage just drops the PiP.
 - The webcam is deliberately always live — no VLC privacy pause (unlike the
@@ -31,7 +31,10 @@ Superseded by the laptop webcam above; kept for reference. The Pi's WiFi
 - Camera quirks: WiFi times out fast (re-press Up/WiFi until SSID shows); USB menu is only `memory/charging` (no UVC webcam mode — USB is card-reader only, shows as `Buildwin Media-Player`); set Auto Power Off = Off, 1080p30, anti-flicker 50Hz; power from wall 5V1A while streaming (PC USB kills WiFi).
 
 ## Relay (meycrucifixpi, so the PC never switches WiFi)
-- Pi SSH: `will@192.168.2.114` (eth0, `192.168.2.114/24`, default route metric 100 → internet/SSH stays on cable).
+- Pi SSH: `will@tvpi.local` (wlan0 on Edimax-5, `192.168.2.181/24` via DHCP,
+  default route via wlan0 → all traffic on WiFi; eth0 `Wired connection 1`
+  is `autoconnect no` so the cable can be repurposed — the Pi stays on WiFi
+  across reboots. `ssh meycrucifixpi` works via mDNS + the new key).
 - Pi WiFi joins camera: NM profile `CameraCam` (SSID above, psk `12345678`, `ipv4.never-default yes`, metric 2000, `autoconnect yes` priority 100).
 - Watchdog: `/usr/local/bin/cam-watchdog.sh` + `cam-watchdog.service` (enabled) — every 5s, if `wlan0` isn't on `CameraCam` with `192.168.59.x`, runs `nmcli con up CameraCam`.
 - Relay: docker `camrelay` (`bluenviron/mediamtx:latest`), config `~/camrelay/mediamtx.yml`:
@@ -45,7 +48,7 @@ Superseded by the laptop webcam above; kept for reference. The Pi's WiFi
 
 ## Watch on the PC (stays on Edimax-5)
 ```
-ffplay -an -framedrop -rtsp_transport tcp rtsp://192.168.2.114:8556/cam
+ffplay -an -framedrop -rtsp_transport tcp rtsp://tvpi.local:8556/cam
 ```
 - `-an` = video only (audio track wedges ffplay; user wants no audio).
 - `404 Not Found` from relay = camera WiFi down/asleep → wake cam, Pi re-joins via watchdog, retry.

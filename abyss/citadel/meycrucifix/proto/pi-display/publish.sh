@@ -6,7 +6,7 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-PI="${PI:-will@192.168.2.114}"
+PI="${PI:-will@tvpi.local}"
 DEST="${DEST:-meycrucifix-display}"
 
 ssh "$PI" "mkdir -p ~/$DEST ~/camrelay"

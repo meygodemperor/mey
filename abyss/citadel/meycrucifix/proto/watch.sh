@@ -3,7 +3,7 @@
 # Usage: ./watch.sh [screen|cam]
 set -euo pipefail
 
-PI="${PI:-192.168.2.114}"
+PI="${PI:-tvpi.local}"
 RTSP_PORT="${RTSP_PORT:-8556}"
 PATH_NAME="${1:-screen}"
 

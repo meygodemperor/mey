@@ -16,7 +16,7 @@ import {
   type Telemetry,
 } from "./protocol";
 
-const RELAY_HOST = process.env.MEYDRONE_RELAY_HOST ?? "192.168.2.114";
+const RELAY_HOST = process.env.MEYDRONE_RELAY_HOST ?? "tvpi.local";
 const RELAY_PORT = Number(process.env.MEYDRONE_RELAY_PORT ?? 7098);
 
 const TICK_MS = 40;
