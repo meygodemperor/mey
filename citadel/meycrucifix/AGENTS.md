@@ -487,6 +487,10 @@ running push with `go-offline.sh`.
   title/category snapshot is `game_restore` and the live match is
   `game_active`. The PoE boost is `games.poe_boost.*` (`enabled`, `notify`,
   `kill`, `keep`) with logic in `tray/meycrucifix_tray/perf.py`.
+  A launch tree that never produces a game process reports
+  `verified=False` and is forced to leave after 33 min (its PIDs ignored
+  for 66 min), so a hung launcher cannot pin the title, the boost or the
+  wallpaper pause.
 - **Change the wallpaper:** the Wallpaper tab, or `wallpaper.*` in `tray.json`
   (`enabled`, `auto_pause`, `url`, `grace_seconds`). Hidamari
   (`io.github.jeffshee.Hidamari` Flatpak) renders the page as a DESKTOP-layer

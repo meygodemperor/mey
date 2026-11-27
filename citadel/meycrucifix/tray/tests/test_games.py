@@ -302,6 +302,124 @@ class SteamPoeTests(unittest.TestCase):
         with patch.object(SteamWatcher, "processes", return_value=[]):
             self.assertIsNone(watcher.detect())
 
+    def test_launcher_only_match_is_unverified(self):
+        processes = [
+            ProcessInfo(10, 1, "/usr/bin/steam"),
+            ProcessInfo(20, 10, "reaper SteamLaunch AppId=238960 -- proton waitforexitandrun PathOfExileSteam.exe"),
+            ProcessInfo(21, 20, "srt-bwrap -- proton waitforexitandrun /x/Path of Exile/PathOfExileSteam.exe"),
+        ]
+        detected = detect_steam_poe(processes)
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertFalse(detected.verified)
+
+    def test_game_exe_match_is_verified(self):
+        processes = [
+            ProcessInfo(10, 1, "/usr/bin/steam"),
+            ProcessInfo(20, 10, "pressure-vessel ... Z:/home/.../PathOfExile_x64Steam.exe"),
+        ]
+        detected = detect_steam_poe(processes)
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertTrue(detected.verified)
+
+    def test_lutris_exe_match_is_verified(self):
+        processes = [
+            ProcessInfo(12, 1, "wine .../drive_c/game/GraveyardKeeper2.exe"),
+        ]
+        detected = detect_lutris_game(processes, [GAME])
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertTrue(detected.verified)
+
+
+class StaleLauncherTests(unittest.TestCase):
+    """A hung launch must not pin the game state (title, boost, wallpaper)."""
+
+    def setUp(self):
+        self._debug_patch = patch("meycrucifix_tray.controller.debug")
+        self._debug_patch.start()
+        self.addCleanup(self._debug_patch.stop)
+
+        self.controller = Controller(assets_dir="")
+        self.controller.twitch_connected = lambda: True
+        self.controller._notify = lambda *args, **kwargs: None
+        self.controller.game_active = {}
+        self.controller.game_restore = {}
+        self.controller._game_busy = False
+        self.controller._game_retry_at = 0
+        self.controller._pid_alive = lambda _pid: True
+
+        class NoSteam:
+            enabled = True
+
+            def detect(self):
+                return None
+
+            @staticmethod
+            def pid_alive(_pid):
+                return False
+
+        self.controller.steam_watcher = NoSteam()
+
+    def _launcher_watcher(self, pids=(111,)):
+        class Watcher:
+            enabled = True
+
+            def detect(self):
+                return DetectedGame(POE_GAME, pids, verified=False)
+
+            @staticmethod
+            def pid_alive(_pid):
+                return True
+
+        return Watcher()
+
+    def test_fresh_launcher_arms_timer_without_leaving(self):
+        self.controller.game_watcher = self._launcher_watcher()
+        self.controller.game_active = {"slug": POE_GAME.slug, "pids": [111]}
+        self.controller.game_restore = {"title": "Old", "game_id": "509658"}
+        self.assertIsNone(self.controller._game_unverified_since)
+        with patch("meycrucifix_tray.controller.threading.Thread") as thread_cls:
+            self.controller._poll_game(0)
+        thread_cls.assert_not_called()
+        self.assertIsNotNone(self.controller._game_unverified_since)
+
+    def test_stale_launcher_forces_leave_and_ignores_pids(self):
+        self.controller.game_watcher = self._launcher_watcher()
+        self.controller.game_active = {"slug": POE_GAME.slug, "pids": [111]}
+        self.controller.game_restore = {"title": "Old", "game_id": "509658"}
+        self.controller._game_unverified_since = 0.0
+        with patch("meycrucifix_tray.controller.threading.Thread") as thread_cls:
+            self.controller._poll_game(0)
+        thread_cls.assert_called_once()
+        self.assertEqual(thread_cls.call_args.kwargs.get("target"), self.controller._leave_game)
+        self.assertIn(111, self.controller._game_stale_ignore)
+        self.assertIsNone(self.controller._game_unverified_since)
+
+    def test_ignored_tree_stays_suppressed(self):
+        self.controller.game_watcher = self._launcher_watcher()
+        self.controller._game_stale_ignore = {111: 9999999999.0}
+        self.assertIsNone(self.controller._detect_game())
+
+    def test_real_game_is_never_suppressed(self):
+        class Watcher:
+            enabled = True
+
+            def detect(self):
+                return DetectedGame(POE_GAME, (111, 222), verified=True)
+
+            @staticmethod
+            def pid_alive(_pid):
+                return True
+
+        self.controller.game_watcher = Watcher()
+        self.controller._game_stale_ignore = {111: 9999999999.0}
+        detected = self.controller._detect_game()
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertEqual(detected.pids, (111, 222))
+
     def test_twitch_category_matches_path_of_exile(self):
         results = [{"id": "29307", "name": "Path of Exile"}]
         self.assertEqual(pick_twitch_game(results, "Path of Exile")["id"], "29307")

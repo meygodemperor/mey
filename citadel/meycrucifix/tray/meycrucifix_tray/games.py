@@ -16,6 +16,10 @@ Stale launchers can survive for days (this machine had a Lutris one from
 when it has live descendants, and the watcher returns the PIDs it matched.
 The tray keeps those PIDs and restores the title/category when they exit,
 even if an old launcher is still sitting there.
+
+A launcher-only match (no game executable seen) reports verified=False: a
+launch phase is normal for minutes, but a launch that never produces a game
+process must not hold the game open forever, so the tray can expire it.
 """
 from __future__ import annotations
 
@@ -109,10 +113,16 @@ class ProcessInfo:
 
 @dataclass(frozen=True)
 class DetectedGame:
-    """The running game plus every PID that proves it is still alive."""
+    """The running game plus every PID that proves it is still alive.
+
+    `verified` is False when only a launcher tree was seen (no game
+    executable yet). A launcher phase is normal for minutes, but a launch
+    that never produces a game process must not hold the game open forever.
+    """
 
     game: LutrisGame | SteamGame
     pids: tuple[int, ...]
+    verified: bool = True
 
 
 def normalize_game_name(name: str) -> str:
@@ -292,7 +302,9 @@ def detect_lutris_game(
     # processes instead, falling back to the launcher only when no game
     # process is visible at all.
     pids = evidence.get(slug) or launchers.get(slug) or matches.get(slug) or set()
-    return DetectedGame(game=game, pids=tuple(sorted(pids)))
+    return DetectedGame(
+        game=game, pids=tuple(sorted(pids)), verified=bool(evidence.get(slug))
+    )
 
 
 def _exe_match(args: str, exe_lower: str) -> bool:
@@ -325,7 +337,8 @@ def detect_steam_poe(processes: list[ProcessInfo]) -> DetectedGame | None:
     counts while it is live — a first launch can sit in the launcher for
     minutes — but never alone: a launcher PID needs a live descendant in
     the tree or a launcherish parent, so a stale singleton or a stray
-    `steam://rungameid/238960` echo never counts. Only the returned PIDs
+    `steam://rungameid/238960` echo never counts. Launcher-only matches
+    report verified=False. Only the returned PIDs
     are used as the liveness signal; the reaper outlives the whole tree,
     so tracking stays stable across the launcher-to-game transition.
     """
@@ -351,7 +364,7 @@ def detect_steam_poe(processes: list[ProcessInfo]) -> DetectedGame | None:
             live.add(pid)  # leaf of a live tree (launcher before game spawns)
     if not live:
         return None
-    return DetectedGame(game=POE_GAME, pids=tuple(sorted(live)))
+    return DetectedGame(game=POE_GAME, pids=tuple(sorted(live)), verified=bool(game))
 
 
 def process_snapshot() -> list[ProcessInfo]:

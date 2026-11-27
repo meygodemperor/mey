@@ -40,6 +40,15 @@ from .twitch import DeviceDenied, DeviceExpired, DevicePending, DeviceSlowDown, 
 Event = Callable[[str, dict], None]
 DEBUG_LOG = os.path.expanduser("~/.local/state/meycrucifix/tray-debug.log")
 
+# A launch tree with no game process is normal for minutes (first-run
+# shader compiles sit in the launcher), but a launch that never produces
+# a game must not pin the stream title, the PoE boost or the wallpaper
+# pause forever. Past this age a launcher-only match is forced to leave,
+# and its PIDs are ignored for a while so the same stuck tree cannot
+# immediately re-enter.
+STALE_LAUNCHER_AFTER_S = 33 * 60
+STALE_LAUNCHER_IGNORE_S = 66 * 60
+
 
 def debug(message: str) -> None:
     try:
@@ -106,6 +115,8 @@ class Controller:
         self.perf_snapshot: perf_mod.PerfSnapshot | None = None
         self._game_busy = False
         self._game_retry_at = 0.0
+        self._game_unverified_since: float | None = None
+        self._game_stale_ignore: dict[int, float] = {}
         wall_cfg = self.config.get("wallpaper") or {}
         self.wallpaper = WallpaperController(
             url=str(wall_cfg.get("url") or wallpaper_mod.WALLPAPER_URL),
@@ -835,12 +846,31 @@ class Controller:
             detected = self.game_watcher.detect()
         except Exception:  # noqa: BLE001
             detected = None
+        if detected is None:
+            try:
+                detected = self.steam_watcher.detect()
+            except Exception:  # noqa: BLE001
+                detected = None
         if detected is not None:
-            return detected
-        try:
-            return self.steam_watcher.detect()
-        except Exception:  # noqa: BLE001
+            detected = self._drop_stale_ignored(detected)
+        return detected
+
+    def _drop_stale_ignored(self, detected: DetectedGame) -> DetectedGame | None:
+        """Hide a stuck launcher tree that was already forced to leave.
+
+        Only launcher-only PIDs are ever recorded, and a genuinely new
+        launch gets new PIDs, so a real game process (or a fresh launch) is
+        never suppressed — only the same dead tree is.
+        """
+        now = time.monotonic()
+        for pid, until in list(self._game_stale_ignore.items()):
+            if until <= now:
+                del self._game_stale_ignore[pid]
+        if detected.pids and all(
+            pid in self._game_stale_ignore for pid in detected.pids
+        ):
             return None
+        return detected
 
     def _save_game_state(self) -> None:
         self.config["game_active"] = dict(self.game_active) if self.game_active else {}
@@ -876,9 +906,34 @@ class Controller:
         # Keep the game active while any process we matched at launch is
         # alive. Stale launchers are excluded by the detectors, so they
         # cannot hold the game open after the real process tree exits.
+        # A launcher-only match that never produces a game process is
+        # expired here, so a hung launch cannot pin the title, the boost
+        # or the wallpaper pause forever.
         if active and active_pids and any(
             self._pid_alive(pid) for pid in active_pids
         ):
+            now = time.monotonic()
+            if (
+                detected is not None
+                and detected.game.slug == active.get("slug")
+                and not detected.verified
+            ):
+                if self._game_unverified_since is None:
+                    self._game_unverified_since = now
+                elif now - self._game_unverified_since >= STALE_LAUNCHER_AFTER_S:
+                    debug(
+                        "game: launcher-only for %ds, forcing leave"
+                        % int(now - self._game_unverified_since)
+                    )
+                    for pid in active_pids:
+                        self._game_stale_ignore[int(pid)] = now + STALE_LAUNCHER_IGNORE_S
+                    self._game_unverified_since = None
+                    if not self._game_busy:
+                        self._game_busy = True
+                        threading.Thread(target=self._leave_game, daemon=True).start()
+                    return
+            else:
+                self._game_unverified_since = None
             if detected is not None and detected.game.slug != active.get("slug"):
                 self._game_busy = True
                 threading.Thread(target=self._enter_game, args=(detected,), daemon=True).start()
@@ -946,6 +1001,9 @@ class Controller:
                 "started": int(time.time()),
             }
             self._game_retry_at = 0.0
+            self._game_unverified_since = (
+                None if detected.verified else time.monotonic()
+            )
             self._save_game_state()
             self._emit("game", {"state": "playing", **self.game_active})
             self._engage_poe_boost(detected)
@@ -1041,6 +1099,7 @@ class Controller:
             )
 
     def _leave_game(self) -> None:
+        self._game_unverified_since = None
         try:
             # Apps come back first: the RAM/CPU win must not wait on Twitch.
             self._restore_poe_boost()
