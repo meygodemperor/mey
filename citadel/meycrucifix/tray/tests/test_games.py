@@ -500,6 +500,24 @@ class PoeBoostControllerTests(unittest.TestCase):
         engage.assert_not_called()
         self.assertIsNone(self.controller.perf_snapshot)
 
+    def test_poe_unverified_does_not_engage_boost(self):
+        self.controller.twitch_channel = lambda: {
+            "title": "Old",
+            "game_id": "509658",
+            "game_name": "Just Chatting",
+        }
+        self.controller.twitch_search_games = lambda _name: [{"id": "29307", "name": "Path of Exile"}]
+        self.controller.twitch_search = lambda _name: []
+        with (
+            patch("meycrucifix_tray.controller.config_mod.save"),
+            patch("meycrucifix_tray.controller.perf_mod.engage") as engage,
+            patch("meycrucifix_tray.controller.perf_mod.save_snapshot_file"),
+            patch("meycrucifix_tray.controller.perf_mod.clear_snapshot_file"),
+        ):
+            self.controller._enter_game(DetectedGame(POE_GAME, (99999,), verified=False))
+        engage.assert_not_called()
+        self.assertIsNone(self.controller.perf_snapshot)
+
     def test_leave_restores_boost_without_twitch(self):
         from meycrucifix_tray.perf import PerfSnapshot
 

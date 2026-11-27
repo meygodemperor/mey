@@ -942,6 +942,12 @@ class Controller:
                 if merged != active_pids:
                     active["pids"] = merged
                     self._save_game_state()
+                if (
+                    detected.verified
+                    and self.perf_snapshot is None
+                    and is_poe_game(detected.game)
+                ):
+                    self._engage_poe_boost(detected)
             return
         if (
             active
@@ -1040,8 +1046,14 @@ class Controller:
         return boost
 
     def _engage_poe_boost(self, detected: DetectedGame) -> None:
-        """Close the desktop for Path of Exile; other games keep wallpaper-only."""
+        """Close the desktop for Path of Exile; other games keep wallpaper-only.
+
+        Launcher-only (unverified) never boosts: a stuck Steam/Lutris launch
+        with no game binary must not close the desktop.
+        """
         if not is_poe_game(detected.game):
+            return
+        if not detected.verified:
             return
         if not bool(self._poe_boost_cfg().get("enabled", True)):
             return
