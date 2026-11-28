@@ -104,13 +104,33 @@ body:has([data-gateway-page]) {
     padding-top: 8rem;
     padding-bottom: 0;
   }
-  [data-mey-shell]:has([data-page-fabs]) [data-avatar-content] {
-    padding-top: 8.5rem;
+  /* Any page rendering a FAB rail reserves its space automatically — no
+   * per-page marker needed, the rail's own presence triggers it. */
+  [data-mey-shell]:has([data-mey-fab-section]) [data-avatar-content] {
+    padding-top: 8.75rem;
   }
 }
 [data-mey-shell]:has([data-full-bleed]) [data-avatar-content] {
   padding-top: 0;
   padding-bottom: 0;
+}
+/* Wallpaper player (MeyCrucifix tray): the DESKTOP-layer WebKit view sits
+ * under the taskbar, so every page keeps a permanent strip at its end.
+ * Detection is the `MeyWallpaper` UA token on the shell — no URL param, no
+ * cookies, nothing to lose on navigation. Gateway reflow rides along: the
+ * same 66px clearance the old ?wallpaper=1 mode reserved. */
+[data-mey-shell][data-mey-wallpaper] [data-avatar-content] {
+  padding-bottom: calc(66px + 2rem);
+}
+[data-mey-shell][data-mey-wallpaper]:has([data-full-bleed]) [data-avatar-content] {
+  padding-top: 0;
+  padding-bottom: calc(66px + 2rem);
+}
+@media (min-width: 640px) {
+  [data-mey-shell][data-mey-wallpaper] [data-gateway-page] {
+    padding-bottom: 66px;
+    --gateway-clear: 21.5rem;
+  }
 }
 /* The nav stays mounted across navigations (no remount flash) and is only
  * visually hidden on standalone pages. */

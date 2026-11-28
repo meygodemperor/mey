@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { MeyShell } from "@meymatrix/ui";
 import AvatarFooter from "./AvatarFooter";
 import AvatarNav from "./AvatarNav";
@@ -8,6 +8,9 @@ import AvatarNav from "./AvatarNav";
 export interface AvatarShellProps {
   children: ReactNode;
 }
+
+/** UA token the MeyCrucifix wallpaper player appends to its WebKit view. */
+export const MEY_WALLPAPER_UA_TOKEN = "MeyWallpaper";
 
 /**
  * The app shell — one `sun` scope, mounted ONCE in the root layout.
@@ -24,6 +27,24 @@ export interface AvatarShellProps {
  * the footer.
  */
 export function AvatarShell({ children }: AvatarShellProps) {
+  // Wallpaper detection: the MeyCrucifix tray player appends `MeyWallpaper`
+  // to its WebKit UA. Flag the shell so CSS reserves the taskbar strip on
+  // every page — no URL param, no cookies, nothing to lose on navigation.
+  useEffect(() => {
+    try {
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.userAgent.includes(MEY_WALLPAPER_UA_TOKEN)
+      ) {
+        document
+          .querySelector("[data-mey-shell]")
+          ?.setAttribute("data-mey-wallpaper", "");
+      }
+    } catch {
+      // Non-browser render — normal site, no spacing needed.
+    }
+  }, []);
+
   return (
     <MeyShell
       element="sun"

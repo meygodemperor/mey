@@ -38,19 +38,6 @@ export default function GatewayStage() {
   const boardRows = useMeyStoreRows(meyTranscendStore);
   const awards = useMeyStoreRows(meyQuestAwardsStore);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
-  // Wallpaper mode (?wallpaper=1) reserves a 66px strip above the desktop
-  // taskbar: the page reflows inside the smaller box, so no seat hides
-  // under the panel. Read client-side to avoid a Suspense boundary.
-  // Otherwise this is the normal site: taps open seat pages, holds toggle.
-  const [wallpaperMode, setWallpaperMode] = useState(false);
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      setWallpaperMode(params.get("wallpaper") === "1");
-    } catch {
-      // Non-browser render — stay in normal mode.
-    }
-  }, []);
 
   const loading = boardRows === null || awards === null;
 
@@ -105,10 +92,7 @@ export default function GatewayStage() {
     <div
       data-gateway-page
       className={
-        "relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-24 pb-28 [--gateway-clear:7rem] select-none sm:px-8 sm:pt-52 " +
-        (wallpaperMode
-          ? "sm:pb-[66px] sm:[--gateway-clear:21.5rem]"
-          : "sm:pb-4 sm:[--gateway-clear:18rem]")
+        "relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-24 pb-28 [--gateway-clear:7rem] select-none sm:px-8 sm:pt-52 sm:pb-4 sm:[--gateway-clear:18rem]"
       }
       style={{ WebkitTapHighlightColor: "transparent" }}
     >

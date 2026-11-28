@@ -14,8 +14,8 @@ export default async function proxy(request: NextRequest) {
   if (guarded && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    // Keep the full incoming path (wallpaper mode rides on ?wallpaper=1)
-    // so a re-login returns to the exact seat, not just its pathname.
+    // Keep the full incoming path (query included) so a re-login returns
+    // to the exact seat, not just its pathname.
     url.searchParams.set("next", pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
