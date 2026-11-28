@@ -4,9 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signInWithGoogle, signUpWithPassword } from "@meymatrix/auth/client";
-import { MeyButton } from "@meymatrix/ui/button";
-import { MeyInput } from "@meymatrix/ui/input";
-import { MeyLabel } from "@meymatrix/ui/label";
+import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
 import { safeNextPath } from "@/lib/auth";
 
 /**

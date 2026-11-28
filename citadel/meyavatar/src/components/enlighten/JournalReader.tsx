@@ -32,5 +32,12 @@ export default function JournalReader({ markdown }: { markdown: string }) {
   }, [editor, markdown]);
 
   if (!ready) return <p className="av-body">Opening…</p>;
-  return <MeyBlockNoteView editor={editor} editable={false} theme="light" />;
+  // Left-measure: `.av-container` centers text, and default BlockNote blocks
+  // inherit it (only explicit per-block alignment wins). Without this, any
+  // paragraph wrapping past one line renders centered instead of left.
+  return (
+    <div className="mx-auto w-full max-w-2xl text-left">
+      <MeyBlockNoteView editor={editor} editable={false} theme="light" />
+    </div>
+  );
 }

@@ -139,7 +139,11 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
         </div>
       </div>
       {ready ? (
-        <MeyBlockNoteView editor={editor} theme="light" />
+        // Same left-measure as the reader: inherit nothing centered from
+        // `.av-container`; explicit per-block alignment still wins.
+        <div className="mx-auto w-full max-w-2xl text-left">
+          <MeyBlockNoteView editor={editor} theme="light" />
+        </div>
       ) : (
         <p className="av-body">Opening…</p>
       )}
