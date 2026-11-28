@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { MeyEye } from "../src/eye";
 import { MeyGateway } from "../src/gateway";
-import { MeyTitle } from "../src/title/MeyTitle";
+import { MeyWordmark } from "../src/wordmark/MeyWordmark";
 import type { MeyCoreElement, MeyElement } from "../src/elements";
 import type { MeyMode } from "../src/brand/types";
 import "../../font/css.css";
@@ -16,8 +16,8 @@ function App() {
   if (component === "gateway") {
     return <MeyGateway fluid />;
   }
-  if (component === "title") {
-    return <MeyTitle element={element} mode={mode} style={{ fontSize: size }} />;
+  if (component === "wordmark") {
+    return <MeyWordmark element={element} mode={mode} style={{ fontSize: size }} />;
   }
   return <MeyEye element={element as MeyCoreElement} fluid />;
 }

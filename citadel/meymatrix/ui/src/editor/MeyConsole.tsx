@@ -2,9 +2,10 @@
 
 import { type CSSProperties } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-console.css";
 
 export type MeyConsoleSeverity = "info" | "warn" | "error";
@@ -21,7 +22,7 @@ export interface MeyConsoleRow {
 
 export interface MeyConsoleProps {
   /** Element brand — voices the strip. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   rows: MeyConsoleRow[];
   /** Counters shown in the strip header. */
   counts?: Partial<Record<MeyConsoleSeverity, number>>;
@@ -31,7 +32,7 @@ export interface MeyConsoleProps {
 }
 
 export interface MeyConsoleImplProps extends MeyConsoleProps {
-  element: string;
+  element: MeyElement;
 }
 
 /**
@@ -55,7 +56,8 @@ export function MeyConsoleImpl({
   className,
   style,
 }: MeyConsoleImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   return (
     <div
       data-mey-console
@@ -63,7 +65,7 @@ export function MeyConsoleImpl({
       role="log"
       aria-label={label}
       className={cn("mey-console", className)}
-      style={{ ...theme.vars, ...style }}
+      style={{ ...theme, ...style }}
     >
       <div className="mey-console__strip">
         <span className="mey-console__title">{label}</span>

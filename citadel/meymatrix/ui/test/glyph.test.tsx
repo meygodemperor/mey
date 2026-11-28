@@ -3,24 +3,35 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ELEMENTS } from "../src/elements";
 import { MeyProvider } from "../src/provider/MeyProvider";
 import { MeyGlyph } from "../src/glyphs/MeyGlyph";
-import { GLYPHS, GLYPH_STROKE, GLYPH_VIEW_BOX, glyphSpec, isGlyphDrawn } from "../src/glyphs";
+import { GLYPHS, GLYPH_STROKE, GLYPH_VIEW_BOX, MEY_GLYPH_ELEMENTS, glyphSpec, isGlyphDrawn } from "../src/glyphs";
+import { MeyGlyphFrieze } from "../src/components/MeyGlyphFrieze";
 
 describe("GLYPHS", () => {
-  it("covers exactly the twelve elements", () => {
+  it("covers every element", () => {
     expect(Object.keys(GLYPHS).sort()).toEqual(ELEMENTS.map((e) => e.id).sort());
   });
 
-  it("holds all twelve landed glyphs as local stroke data", () => {
+  it("holds the landed glyphs as local stroke data; style is not yet drawn", () => {
     for (const e of ELEMENTS) {
-      expect(GLYPHS[e.id].length, e.id).toBeGreaterThan(0);
-      expect(isGlyphDrawn(e.id), e.id).toBe(true);
       expect(glyphSpec(e.id), e.id).toBe(GLYPHS[e.id]);
+      expect(isGlyphDrawn(e.id), e.id).toBe(GLYPHS[e.id].length > 0);
     }
+    const drawn = ELEMENTS.filter((e) => isGlyphDrawn(e.id)).map((e) => e.id);
+    expect(drawn).toEqual([
+      "fire", "air", "water", "earth", "sun", "sky",
+      "abyss", "cross", "shadow", "lightning", "wheel", "tree",
+    ]);
+    expect(isGlyphDrawn("style")).toBe(false);
     // spot-checks against the hand drawings (em square, base 800 / cap 200)
     expect(GLYPHS.fire).toContain("M120");
     expect(GLYPHS.sun.match(/Z/g)?.length).toBe(2);
     expect(GLYPHS.tree).toContain("C");
     expect(GLYPHS.wheel).toContain("C");
+  });
+
+  it("exposes only drawn glyphs to friezes", () => {
+    expect(MEY_GLYPH_ELEMENTS).toEqual(ELEMENTS.filter((e) => e.id !== "style").map((e) => e.id));
+    expect(MEY_GLYPH_ELEMENTS).not.toContain("style");
   });
 
   it("pins the shared viewBox and stroke", () => {
@@ -44,6 +55,12 @@ describe("MeyGlyph render", () => {
     expect(renderToStaticMarkup(<MeyGlyph element="sun" />)).toContain("width:120px");
     expect(renderToStaticMarkup(<MeyGlyph element="sun" size={66} />)).toContain("width:66px");
     expect(renderToStaticMarkup(<MeyGlyph element="sun" fluid />)).toContain("width:100%");
+  });
+
+  it("renders a frieze without an empty style slot", () => {
+    const html = renderToStaticMarkup(<MeyGlyphFrieze repeat={1} />);
+    expect(html).toContain('data-element="fire"');
+    expect(html).not.toContain('data-element="style"');
   });
 
   it("falls back to the provider, never guesses", () => {

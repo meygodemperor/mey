@@ -9,15 +9,16 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import { MeyPane, type MeyPaneProps } from "./MeyPane";
 import "./mey-workbench.css";
 
 export interface MeyWorkbenchProps {
   /** Element brand — voices the frames. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   /** Left rail: a pane (or undefined for none). */
   left?: MeyPaneProps;
   /** Right rail: a pane (or undefined for none). */
@@ -40,7 +41,7 @@ export interface MeyWorkbenchProps {
 }
 
 export interface MeyWorkbenchImplProps extends MeyWorkbenchProps {
-  element: string;
+  element: MeyElement;
 }
 
 /**
@@ -79,7 +80,8 @@ export function MeyWorkbenchImpl({
   className,
   style,
 }: MeyWorkbenchImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const [inner, setInner] = useState({ left: leftWidth, right: rightWidth, bottom: bottomHeight });
   const sizes = layout ?? inner;
   const dragRef = useRef<DragState | null>(null);
@@ -99,7 +101,7 @@ export function MeyWorkbenchImpl({
       side,
       startX: e.clientX,
       startY: e.clientY,
-      startSize: side === "left" ? sizes.left : side === "right" ? sizes.right : sizes.bottom,
+      startSize: side === "left" ? (sizes.left ?? leftWidth) : side === "right" ? (sizes.right ?? rightWidth) : (sizes.bottom ?? bottomHeight),
       sizeAt: (size: number) => setSide(side, size),
     };
   };
@@ -122,10 +124,12 @@ export function MeyWorkbenchImpl({
   };
 
   const gridStyle: CSSProperties = {
-    ...theme.vars,
-    "--wb-left": `${sizes.left}px`,
-    "--wb-right": `${sizes.right}px`,
-    "--wb-bottom": `${sizes.bottom}px`,
+    ...theme,
+    ...({
+      "--wb-left": `${sizes.left ?? leftWidth}px`,
+      "--wb-right": `${sizes.right ?? rightWidth}px`,
+      "--wb-bottom": `${sizes.bottom ?? bottomHeight}px`,
+    } as CSSProperties),
     ...style,
   };
 

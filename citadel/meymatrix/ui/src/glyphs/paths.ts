@@ -1,8 +1,10 @@
 /** Hand-drawn glyph paths — generated from /mey/abyss/glyphs.svg, do not edit.
  * Local coords: em square 0..1000, baseline y=800, cap y=200.
  * Rendered as GLYPH_STROKE-unit strokes (fill none, round caps/joins).
- * Empty strings are undrawn — they fill in as each glyph lands. */
-import type { MeyCoreElement } from "../elements";
+ * Empty strings are undrawn — they fill in as each glyph lands. *
+ * Canonical element names; the shapes are still the original hand drawings
+ * until the new glyph set lands. */
+import { ELEMENTS, type MeyCoreElement } from "../elements";
 
 /** Shared glyph viewBox — the 1000-UPM em square. */
 export const GLYPH_VIEW_BOX = "0 0 1000 1000" as const;
@@ -23,6 +25,7 @@ export const GLYPHS: Record<MeyCoreElement, string> = {
   lightning: "M617.411 83 L465.999 436.928 L665.999 533.81 L506.689 883",
   tree: "M400 200.209 C400 145.096 445.058 100.418 500.639 100.418 C556.221 100.418 601.279 145.096 601.279 200.209 C601.279 255.322 556.221 300 500.639 300 C445.058 300 400 255.322 400 200.209 Z M500 300 L500 800 M200.576 800 L500 500 L801.968 800",
   wheel: "M203.175 500.306 C203.175 334.174 336.701 199.497 501.414 199.497 C666.126 199.497 799.653 334.174 799.653 500.306 C799.653 666.438 666.126 801.115 501.414 801.115 C336.701 801.115 203.175 666.438 203.175 500.306 Z M200.347 198.885 L799.653 801.115 M799.653 201.727 L203.175 798.885 M501.414 100.306 L501.414 900.306 M101.414 500.306 L901.414 500.306",
+  style: "",
 };
 
 export function glyphSpec(element: MeyCoreElement): string {
@@ -32,3 +35,6 @@ export function glyphSpec(element: MeyCoreElement): string {
 export function isGlyphDrawn(element: MeyCoreElement): boolean {
   return GLYPHS[element] !== "";
 }
+
+/** Elements with a drawn glyph — the frieze feed skips the rest. */
+export const MEY_GLYPH_ELEMENTS: MeyCoreElement[] = ELEMENTS.map((e) => e.id).filter(isGlyphDrawn);

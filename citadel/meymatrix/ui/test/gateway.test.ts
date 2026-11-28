@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ELEMENTS } from "../src/elements";
 import {
+  GATEWAY_ELEMENTS,
+  GATEWAY_SEATLESS,
   GATEWAY_LAYOUT,
   GATEWAY_NUDGE,
   GATEWAY_POSITIONS,
@@ -16,11 +18,19 @@ import {
   MeyGateway,
 } from "../src/gateway";
 
-const at = (id: (typeof ELEMENTS)[number]["id"]) => GATEWAY_LAYOUT[id];
+const at = (id: (typeof GATEWAY_ELEMENTS)[number]) => GATEWAY_LAYOUT[id];
 
 describe("GATEWAY_LAYOUT", () => {
-  it("covers exactly the twelve elements", () => {
-    expect(Object.keys(GATEWAY_LAYOUT).sort()).toEqual(ELEMENTS.map((e) => e.id).sort());
+  it("seats every gateway element once — never the style extra", () => {
+    expect(new Set(GATEWAY_ELEMENTS).size).toBe(GATEWAY_ELEMENTS.length);
+    expect(Object.keys(GATEWAY_LAYOUT).sort()).toEqual([...GATEWAY_ELEMENTS].sort());
+    expect(GATEWAY_SEATLESS).toEqual(["style"]);
+    expect(GATEWAY_ELEMENTS).not.toContain("style");
+  });
+
+  it("accounts for every element — seated or explicitly seatless", () => {
+    const covered = [...GATEWAY_ELEMENTS, ...GATEWAY_SEATLESS].sort();
+    expect(covered).toEqual(ELEMENTS.map((e) => e.id).sort());
   });
 
   it("enthrons sun and lightning side by side on the center row", () => {
@@ -63,20 +73,20 @@ describe("GATEWAY_UNITS", () => {
   it("spreads about the midpoint with the agreed factors", () => {
     expect(GATEWAY_X_SPACING).toBe(1.5);
     expect(GATEWAY_Y_SPACING).toBe(2.22);
-    for (const e of ELEMENTS) {
-      const p = GATEWAY_LAYOUT[e.id];
-      const nudge = GATEWAY_NUDGE[e.id] ?? {};
-      expect(GATEWAY_POSITIONS[e.id].x).toBeCloseTo(
+    for (const id of GATEWAY_ELEMENTS) {
+      const p = GATEWAY_LAYOUT[id];
+      const nudge = GATEWAY_NUDGE[id] ?? {};
+      expect(GATEWAY_POSITIONS[id].x).toBeCloseTo(
         0.5 + (p.x - 0.5) * 1.5 + (nudge.dx ?? 0), 9,
       );
-      expect(GATEWAY_POSITIONS[e.id].y).toBeCloseTo(
+      expect(GATEWAY_POSITIONS[id].y).toBeCloseTo(
         1 + (p.y - 1) * 2.22 + (nudge.dy ?? 0), 9,
       );
     }
   });
   it("pins the agreed nudge values", () => {
     expect(GATEWAY_NUDGE.wheel).toEqual({ dy: 1.5 });
-    expect(GATEWAY_NUDGE.tree).toEqual({ dy: -0.5 });
+    expect(GATEWAY_NUDGE.tree).toEqual({ dy: -0.75 });
     expect(GATEWAY_NUDGE.fire).toEqual({ dy: 0.25 });
     expect(GATEWAY_NUDGE.air).toEqual({ dy: 0.25 });
     expect(GATEWAY_NUDGE.earth).toEqual({ dy: -0.25 });
@@ -86,12 +96,19 @@ describe("GATEWAY_UNITS", () => {
     expect(GATEWAY_NUDGE.sun).toEqual({ dx: 0.2 });
     expect(GATEWAY_NUDGE.lightning).toEqual({ dx: -0.2 });
   });
-  it("is the tight union box centered on the sun/lightning midpoint", () => {    const { x, y, w, h } = GATEWAY_UNITS;
+  it("centers the seats midpoint on X, hugs ink on Y", () => {
+    // The ink union is heavier on the right (air/water surrounds) — the box
+    // mirrors the farther extreme so the wheel pole sits on canvas center.
+    // Y still hugs: wheel ink tops the canvas, tree ink bottoms it, each one
+    // pad past the ink. Follows the emblem art — if art changes, recompute
+    // these from the tight boxes.
+    const { x, y, w, h } = GATEWAY_UNITS;
     expect([x, y, w, h].every(Number.isFinite)).toBe(true);
     expect(w).toBeGreaterThan(0);
     expect(h).toBeGreaterThan(0);
     expect(x + w / 2).toBeCloseTo(0.5, 9);
-    expect(y + h / 2).toBeCloseTo(1, 9);
+    expect(y).toBeCloseTo(-2.74, 1);
+    expect(h).toBeCloseTo(8.07, 1);
   });
 
   it("draws sun/lightning toward the axis — closer pair, same row", () => {
@@ -115,9 +132,9 @@ describe("GATEWAY_GLYPH_UNITS", () => {
   it("seats sun/lightning closer on the center row, all else on the raw grid", () => {
     expect(GATEWAY_GLYPH_POSITIONS.sun).toEqual({ x: 0.2, y: 1 });
     expect(GATEWAY_GLYPH_POSITIONS.lightning).toEqual({ x: 0.8, y: 1 });
-    for (const e of ELEMENTS) {
-      if (e.id === "sun" || e.id === "lightning") continue;
-      expect(GATEWAY_GLYPH_POSITIONS[e.id]).toEqual(GATEWAY_LAYOUT[e.id]);
+    for (const id of GATEWAY_ELEMENTS) {
+      if (id === "sun" || id === "lightning") continue;
+      expect(GATEWAY_GLYPH_POSITIONS[id]).toEqual(GATEWAY_LAYOUT[id]);
     }
   });
   it("is the raw 5+2 row grid padded by half a slot — no spread, no nudges", () => {
@@ -134,10 +151,11 @@ describe("GATEWAY_GLYPH_UNITS", () => {
 });
 
 describe("MeyGateway glyph", () => {
-  it("renders twelve glyphs in the raw layout seats", () => {
+  it("renders one glyph per seat in the raw layout seats", () => {
     const html = renderToStaticMarkup(createElement(MeyGateway, { width: 444, glyph: true }));
-    expect(html.match(/mey-glyph/g)?.length).toBe(12);
-    for (const e of ELEMENTS) expect(html).toContain(`data-element="${e.id}"`);
+    expect(html.match(/mey-glyph/g)?.length).toBe(GATEWAY_ELEMENTS.length);
+    for (const id of GATEWAY_ELEMENTS) expect(html).toContain(`data-element="${id}"`);
+    expect(html).not.toContain(`data-element="style"`);
     expect(html).not.toContain("mey-eye");
     expect(html).toContain("aspect-ratio:1 / 1");
   });

@@ -19,9 +19,9 @@ function token(vars: { [key: string]: unknown } | object, name: string): unknown
 }
 
 describe("element-brand registry", () => {
-  it("registers all twelve elements", () => {
+  it("registers every element", () => {
     const listed = listElementThemes();
-    expect(listed).toHaveLength(12);
+    expect(listed).toHaveLength(13);
     expect(new Set(listed.map((t) => t.element))).toEqual(new Set(ELEMENTS.map((e) => e.id)));
   });
 
@@ -43,6 +43,43 @@ describe("element-brand registry", () => {
     expect(resolveMeyComponent("shadow", "MeyCard", Placeholder)).toBe(Placeholder);
   });
 
+  it("resolves lightning to its full override set", () => {
+    for (const slot of ["MeyBackground", "MeyWordmark", "MeyButton", "MeyCard", "MeyNav", "MeyDivider"] as const) {
+      expect(resolveMeyComponent("lightning", slot, Placeholder), slot).not.toBe(Placeholder);
+    }
+    expect(resolveMeyComponent("lightning", "MeyTablet", Placeholder)).toBe(Placeholder);
+  });
+
+  it("makes lightning dual-mode with paper canonical", () => {
+    const theme = getElementTheme("lightning");
+    expect(theme.modes).toEqual(["light", "dark"]);
+    expect(theme.tokensAlt).toBeDefined();
+    expect(token(theme.tokens, "--background")).toBe("#F6F3EA");
+    expect(token(theme.tokens, "--foreground")).toBe("#0A0A0A");
+    expect(token(theme.tokens, "--primary")).toBe("#F9C440");
+    expect(token(theme.tokens, "--accent")).toBe("#FFE9A3");
+    expect(token(theme.tokens, "--border")).toBe("#0A0A0A");
+    expect(token(theme.tokens, "--radius")).toBe("0.75rem");
+    expect(token(theme.tokensAlt ?? {}, "--background")).toBe("#0A0A0A");
+    expect(token(theme.tokensAlt ?? {}, "--foreground")).toBe("#F6F3EA");
+    expect(token(theme.tokensAlt ?? {}, "--primary")).toBe("#F9C440");
+  });
+
+  it("keeps lightning colour accent-only", () => {
+    const extras = getElementTheme("lightning").extras ?? {};
+    expect(token(extras, "--color-accent")).toBe("#F9C440");
+    expect(token(extras, "--color-accent2")).toBeUndefined();
+    expect(token(extras, "--color-marker")).toBeUndefined();
+    expect(token(extras, "--font-heading")).toContain("--font-load-bricolage");
+    expect(token(extras, "--font-body")).toContain("--font-load-figtree");
+  });
+
+  it("resolves lightning by canonical position, not the literal mode name", () => {
+    expect(token(themeVarsFor("lightning", "light"), "--background")).toBe("#F6F3EA");
+    expect(token(themeVarsFor("lightning", "dark"), "--background")).toBe("#0A0A0A");
+    expect(token(themeVarsFor("lightning", "light"), "--color-accent")).toBe("#F9C440");
+  });
+
   it("resolves fire and sun to their overrides", () => {
     expect(resolveMeyComponent("fire", "MeyButton", Placeholder)).not.toBe(Placeholder);
     expect(resolveMeyComponent("fire", "MeyCard", Placeholder)).not.toBe(Placeholder);
@@ -51,6 +88,18 @@ describe("element-brand registry", () => {
     // sanity: the proxies themselves are real components
     expect(typeof MeyButton).toBe("function");
     expect(typeof MeyCard).toBe("function");
+  });
+
+  it("exposes an override slot for every elemental component", () => {
+    const slots = [
+      "MeyWordmark", "MeyHeroWordmark", "MeyQR", "MeyButton", "MeyCard", "MeyBackground",
+      "MeyTablet", "MeyGlyphCard", "MeyDivider", "MeyCountdown",
+      "MeySkeleton", "MeyError", "MeyEmpty", "MeyInput", "MeyLabel",
+      "MeySelect", "MeySwitch", "MeyTabs", "MeyTag",
+    ] as const;
+    for (const slot of slots) {
+      expect(resolveMeyComponent("shadow", slot, Placeholder), slot).toBe(Placeholder);
+    }
   });
 
   it("falls back to neutral for unknown elements — never throws", () => {
@@ -65,23 +114,23 @@ describe("element-brand registry", () => {
     expect(getElementTheme("sun").tokensAlt).toBeUndefined();
   });
 
-  it("voices fire canonical tokens in cult values", () => {
+  it("voices fire canonical tokens in agency values", () => {
     const tokens = getElementTheme("fire").tokens;
-    expect(token(tokens, "--background")).toBe("#141003");
-    expect(token(tokens, "--foreground")).toBe("#FFF9DB");
-    expect(token(tokens, "--primary")).toBe("#FFE600");
+    expect(token(tokens, "--background")).toBe("#0d0505");
+    expect(token(tokens, "--foreground")).toBe("#ffecec");
+    expect(token(tokens, "--primary")).toBe("#ffe600");
   });
 
   it("voices sun canonical tokens in porcelain values", () => {
     const tokens = getElementTheme("sun").tokens;
     expect(token(tokens, "--background")).toBe("#faf8f6");
     expect(token(tokens, "--foreground")).toBe("#1a0b0b");
-    expect(token(tokens, "--primary")).toBe("#ff0606");
+    expect(token(tokens, "--primary")).toBe("#ff4400");
   });
 
   it("themeVarsFor resolves single-mode elements unconditionally", () => {
-    expect(token(themeVarsFor("fire", "light"), "--primary")).toBe("#FFE600");
-    expect(token(themeVarsFor("fire", "dark"), "--primary")).toBe("#FFE600");
+    expect(token(themeVarsFor("fire", "light"), "--primary")).toBe("#ffe600");
+    expect(token(themeVarsFor("fire", "dark"), "--primary")).toBe("#ffe600");
     expect(token(themeVarsFor("sun", "dark"), "--background")).toBe("#faf8f6");
     expect(token(themeVarsFor("sun", "light"), "--background")).toBe("#faf8f6");
   });

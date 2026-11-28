@@ -5,7 +5,7 @@
  * hand-authored in src/elements.ts.
  *
  *   src/emblems/eye.ts          — the shared master eye + pupil (asserted
- *                                 identical across all 12 sources)
+ *                                 identical across all sources)
  *   src/emblems/<element>.ts    — SHAPE_D + tight origin-centered VIEW_BOX
  *
  * Run: pnpm --filter @meymatrix/ui gen:emblems
@@ -20,21 +20,22 @@ const outDir = join(root, "src", "emblems");
 mkdirSync(outDir, { recursive: true });
 
 const FILE_ELEMENT = {
-  "meycult.svg": "fire",
+  "meyagency.svg": "fire",
   "meyfoundry.svg": "earth",
   "meyhero.svg": "water",
-  "meybuddy.svg": "air",
-  "meygod.svg": "sun",
+  "meysanctuary.svg": "air",
+  "meyavatar.svg": "sun",
   "meyvanguard.svg": "abyss",
   "meyempire.svg": "sky",
   "meymatrix.svg": "shadow",
-  "meycrucifix.svg": "cross",
+  "meyresurgence.svg": "cross",
   "meypower.svg": "lightning",
-  "meyfig.svg": "tree",
+  "meygalaxy.svg": "tree",
   "meysingularity.svg": "wheel",
+  "meyklipperkiller.svg": "style",
 };
 
-const MARGIN = 0.05;
+const TIGHT_MARGIN = 0.02;
 const TIGHT_PAD_DIGITS = 3;
 
 const TOKEN = /[A-Za-z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g;
@@ -103,64 +104,114 @@ function bbox(pts) {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
-function pathD(svg, id) {
-  const m = svg.match(new RegExp(`<path[^>]*id="${id}"[^>]*d="([^"]+)"`)) ??
-            svg.match(new RegExp(`<path[^>]*d="([^"]+)"[^>]*id="${id}"`));
-  if (!m) throw new Error(`no #${id} in source`);
-  return m[1];
+function pathAttrs(svg) {
+  return [...svg.matchAll(/<path\b([^>]*)>/g)].map((m) => m[1]);
 }
 
-const eyeDs = new Set(), pupils = new Set();
+function attr(a, name) {
+  const m = a.match(new RegExp(`\\b${name}="([^"]*)"`));
+  return m?.[1];
+}
+
+function pathD(svg, id) {
+  const a = pathAttrs(svg).find((attrs) => attr(attrs, "id") === id);
+  const d = a ? attr(a, "d") : undefined;
+  if (!d) throw new Error(`no #${id} in source`);
+  return d;
+}
+
+function hasPath(svg, id) {
+  return pathAttrs(svg).some((attrs) => attr(attrs, "id") === id);
+}
+
+/** Optional named sub-parts of the surround (`<path id="shape-<name>">`).
+ * A source that splits its surround into coloured pieces (e.g. KlipperKiller's
+ * scissors + comb) declares them here; everyone else carries just `#shape`. */
+function pathDParts(svg) {
+  return pathAttrs(svg)
+    .map((attrs) => ({ id: attr(attrs, "id"), d: attr(attrs, "d") }))
+    .filter((p) => p.id?.startsWith("shape-") && p.d)
+    .map((p) => ({ name: p.id.slice("shape-".length), d: p.d }));
+}
+
+/** The visible surround path. Newer Inkscape exports use `id="path1"` (and
+ * sometimes a hidden duplicate) instead of `id="shape"`, so fall back to every
+ * visible non-eye path. Hidden duplicates must never contribute geometry. */
+function surroundD(svg) {
+  if (hasPath(svg, "shape")) return pathD(svg, "shape");
+  const parts = pathDParts(svg);
+  if (parts.length) return parts.map((p) => p.d).join(" ");
+  const visible = pathAttrs(svg).filter((attrs) => {
+    const id = attr(attrs, "id") ?? "";
+    if (id === "eye" || id === "pupil") return false;
+    const style = attr(attrs, "style") ?? "";
+    return !/display\s*:\s*none/.test(style) && Boolean(attr(attrs, "d"));
+  });
+  const d = visible.map((attrs) => attr(attrs, "d")).join(" ");
+  if (!d) throw new Error("no visible surround path in source");
+  return d;
+}
+
+const eyeDs = new Set(), pupils = new Set(), viewBoxes = new Set();
 const shapes = {};
 for (const [file, element] of Object.entries(FILE_ELEMENT)) {
   const svg = readFileSync(join(assets, file), "utf8");
-  const shapeD = pathD(svg, "shape");
+  const vb = svg.match(/<svg\b[^>]*\bviewBox="([^"]+)"/)?.[1];
+  if (vb) viewBoxes.add(vb);
+  const parts = pathDParts(svg);
+  const shapeD = surroundD(svg);
   const eyeD = pathD(svg, "eye");
   const pm = svg.match(/<circle[^>]*id="pupil"[^>]*cx="([^"]+)"[^>]*cy="([^"]+)"[^>]*r="([^"]+)"/) ??
              svg.match(/<circle[^>]*cx="([^"]+)"[^>]*cy="([^"]+)"[^>]*r="([^"]+)"[^>]*id="pupil"/);
   if (!pm) throw new Error(`no #pupil in ${file}`);
   eyeDs.add(eyeD);
-  pupils.add(`${pm[1]},${pm[2]},${pm[3]}`);
-  shapes[element] = { shapeD, pupil: [pm[1], pm[2], pm[3]] };
+  const pupil = [pm[1], pm[2], pm[3]].map((v) => Number(Number(v).toFixed(3)).toString());
+  pupils.add(pupil.join(","));
+  shapes[element] = { shapeD, pupil, parts };
 }
 if (eyeDs.size !== 1) throw new Error(`master eye differs across sources (${eyeDs.size} variants)`);
 if (pupils.size !== 1) throw new Error(`pupil differs across sources (${pupils.size} variants)`);
+if (viewBoxes.size !== 1) throw new Error(`sources disagree on the shared viewBox (${viewBoxes.size} variants)`);
 const [EYE_D] = [...eyeDs];
 const [pcx, pcy, pr] = [...pupils][0].split(",");
+const [SHARED_VB] = [...viewBoxes];
 
 writeFileSync(join(outDir, "eye.ts"),
 `/** Shared master eye + pupil — generated from assets/uni, do not edit.
- * Asserted byte-identical across all twelve sources at generation time. */
+ * Asserted byte-identical across all sources at generation time. */
 export const EYE_D = ${JSON.stringify(EYE_D)} as const;
 export const PUPIL = { cx: ${Number(pcx)}, cy: ${Number(pcy)}, r: ${Number(pr)} } as const;
 `);
 
-let Hx = 0, Hy = 0;
 const collected = {};
-for (const [element, { shapeD }] of Object.entries(shapes)) {
+for (const [element, { shapeD, parts }] of Object.entries(shapes)) {
   const pts = [...flatten(parseD(shapeD)), ...flatten(parseD(EYE_D))];
   const [x0, y0, x1, y1] = bbox(pts);
-  const hx = Math.max(Math.abs(x0), Math.abs(x1));
-  const hy = Math.max(Math.abs(y0), Math.abs(y1));
-  // One shared canvas for all twelve: the maximum half-extents, symmetric
-  // about the pupil-center origin — every eye renders at the same size in
-  // the same frame; only the surround changes.
-  Hx = Math.max(Hx, hx);
-  Hy = Math.max(Hy, hy);
-  collected[element] = shapeD;
-  console.log(`${element}: half-extents hx=${hx.toFixed(2)} hy=${hy.toFixed(2)}`);
+  // Tight box — this element's own asymmetric bbox (shape + eye), lightly
+  // padded. The hero/standalone crop so a small surround never carries the
+  // maximum canvas' empty margin.
+  const tpad = Math.max(x1 - x0, y1 - y0) * TIGHT_MARGIN;
+  const tightBox = [x0 - tpad, y0 - tpad, x1 - x0 + 2 * tpad, y1 - y0 + 2 * tpad]
+    .map((v) => Number(v.toFixed(TIGHT_PAD_DIGITS)))
+    .join(" ");
+  collected[element] = { shapeD, tightBox, parts };
+  console.log(`${element}: tight=${tightBox}${parts.length ? ` parts=${parts.map((p) => p.name).join("+")}` : ""}`);
 }
-const pad = Math.max(2 * Hx, 2 * Hy) * MARGIN;
-const SHARED_VB = [-(Hx + pad), -(Hy + pad), 2 * (Hx + pad), 2 * (Hy + pad)]
-  .map((v) => Number(v.toFixed(TIGHT_PAD_DIGITS)))
-  .join(" ");
-console.log(`shared viewBox: ${SHARED_VB}`);
-for (const [element, shapeD] of Object.entries(collected)) {
+console.log(`shared viewBox (source): ${SHARED_VB}`);
+for (const [element, { shapeD, tightBox, parts }] of Object.entries(collected)) {
+  const partsTs = parts.length
+    ? `/** Named surround sub-parts (id="shape-<name>" in the source). */
+export const PARTS = [
+${parts.map((p) => `  { name: ${JSON.stringify(p.name)}, d: ${JSON.stringify(p.d)} },`).join("\n")}
+] as const;
+`
+    : "";
   writeFileSync(join(outDir, `${element}.ts`),
 `/** ${element} emblem surround — generated from assets/uni, do not edit.
  * Geometry only; the accent lives hand-authored in src/elements.ts. */
 export const SHAPE_D = ${JSON.stringify(shapeD)} as const;
 export const VIEW_BOX = ${JSON.stringify(SHARED_VB)} as const;
-`);
+export const TIGHT_VIEW_BOX = ${JSON.stringify(tightBox)} as const;
+${partsTs}`);
 }
-console.log("gen:emblems done — eye + 12 surrounds");
+console.log(`gen:emblems done — eye + ${Object.keys(collected).length} surrounds`);

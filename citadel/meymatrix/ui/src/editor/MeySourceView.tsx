@@ -2,14 +2,15 @@
 
 import { useMemo, type CSSProperties } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-source-view.css";
 
 export interface MeySourceViewProps {
   /** Element brand — voices the surface. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   /** The source text. */
   value?: string;
   /** Line-count gutter starts at 1. */
@@ -24,7 +25,7 @@ export interface MeySourceViewProps {
 }
 
 export interface MeySourceViewImplProps extends MeySourceViewProps {
-  element: string;
+  element: MeyElement;
 }
 
 /**
@@ -87,7 +88,8 @@ export function MeySourceViewImpl({
   className,
   style,
 }: MeySourceViewImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const lines = useMemo(() => value.split("\n"), [value]);
   return (
     <div
@@ -97,7 +99,7 @@ export function MeySourceViewImpl({
       role="region"
       aria-label={label}
       className={cn("mey-source-view", className)}
-      style={{ ...theme.vars, "--source-font-size": `${fontSize}px`, ...style }}
+      style={{ ...theme, ...({ "--source-font-size": `${fontSize}px` } as CSSProperties), ...style }}
       tabIndex={0}
     >
       <div className="mey-source-view__gutter" aria-hidden="true">

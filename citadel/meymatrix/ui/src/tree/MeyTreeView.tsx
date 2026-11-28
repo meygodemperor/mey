@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
+import type { MeyElement } from "../elements";
 import { cn } from "../cn";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
-import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-tree-view.css";
 
 export interface MeyTreeViewItem {
@@ -17,7 +17,7 @@ export interface MeyTreeViewItem {
 
 export interface MeyTreeViewProps {
   /** Element brand — voices the rows. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   items: MeyTreeViewItem[];
   value?: string | null;
   defaultValue?: string | null;
@@ -30,10 +30,6 @@ export interface MeyTreeViewProps {
   style?: CSSProperties;
 }
 
-export interface MeyTreeViewImplProps extends MeyTreeViewProps {
-  element: string;
-}
-
 /**
  * MeyTreeView — the vault tree (files/trees/folders).
  *
@@ -44,8 +40,7 @@ export interface MeyTreeViewImplProps extends MeyTreeViewProps {
  */
 export function MeyTreeView(props: MeyTreeViewProps) {
   const element = resolveMeyElement(props.element, useMeyElement(), "MeyTreeView");
-  const Impl = resolveMeyComponent<MeyTreeViewImplProps>(element, "MeyTreeView", MeyTreeViewImpl);
-  return <Impl {...props} element={element} />;
+  return <MeyTreeViewImpl {...props} element={element} />;
 }
 
 function hasKids(items: MeyTreeViewItem[], id: string): boolean {
@@ -75,8 +70,9 @@ export function MeyTreeViewImpl({
   label = "Trees",
   className,
   style,
-}: MeyTreeViewImplProps) {
-  const theme = useMeyElementTheme(element);
+}: MeyTreeViewProps & { element: MeyElement }) {
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value ?? inner;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(defaultExpanded));
@@ -163,7 +159,7 @@ export function MeyTreeViewImpl({
       data-element={element}
       aria-label={label}
       className={cn("mey-tree-view", className)}
-      style={{ ...theme.vars, ...style }}
+      style={{ ...theme, ...style }}
     >
       <ul className="mey-tree-view__list" role="tree">
         {renderRows(items, 0)}

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import type { MeyCoreElement } from "../elements";
 import { isMeyCoreElement } from "../elements";
 import { emblemSpec, viewportForEye } from "../emblems";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
+import { MeyEyeElementProvider } from "./context";
 import { hashElement, subscribeGaze } from "./gaze";
 import "./eye.css";
 
@@ -19,7 +20,7 @@ export interface MeyEyeSize {
 export interface MeyEyeProps {
   /** The element to render. Falls back to the MeyProvider default. */
   element?: MeyCoreElement;
-  /** Eye width in px — uniform across all twelve elements. Height follows
+  /** Eye width in px — uniform across all thirteen geometry elements. Height follows
    * aspect. An object sizes per breakpoint (missing inherit downward);
    * omitted inherits an ancestor's --eye-w* vars (e.g. the nav). */
   size?: number | MeyEyeSize;
@@ -27,6 +28,27 @@ export interface MeyEyeProps {
   fluid?: boolean;
   /** Static mark: no follow, no blink, fixed pupil. Default off. */
   emblem?: boolean;
+  /** Crop to this element's own tight bounding box instead of the shared
+   * canvas — removes the maximum-canvas margin for hero / standalone use.
+   * Default off (gateway/axial rely on the shared frame). */
+  crop?: boolean;
+  /** Surround fill override. Falls back to the element's hand-authored accent. */
+  accent?: string;
+  /** Per-part fills for a multi-part surround, keyed by part name (e.g.
+   * `{ scissors: "#6610f2", comb: "#ff2d4b" }`). Missing parts fall back to
+   * `accent`. Ignored by single-shape elements. */
+  partFills?: Record<string, string>;
+  /** Eye (sclera) fill. Defaults to white. */
+  eyeFill?: string;
+  /** Glow color for the surround (drop-shadow). Omitted = no glow. */
+  glow?: string | false;
+  /** Optional tag box anchored over the eye's top rim. Use `<MeyEyeTag>` for
+   * the theme-aware box, or pass any node. The slot straddles the tight
+   * emblem edge and is presentational (the eye's `label` is the accessible
+   * name). */
+  topTag?: ReactNode;
+  /** Optional tag box anchored over the eye's bottom rim. */
+  bottomTag?: ReactNode;
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -38,20 +60,56 @@ export function MeyEye({
   size = 222,
   fluid = false,
   emblem = false,
+  crop = false,
+  accent,
+  partFills,
+  eyeFill,
+  glow,
+  topTag,
+  bottomTag,
   label,
   className,
   style,
-}: MeyEyeProps) {  const ctx = useMeyElement();
+}: MeyEyeProps) {
+  const ctx = useMeyElement();
   const element = resolveMeyElement(elementProp, ctx, "MeyEye");
   if (!isMeyCoreElement(element)) {
-    throw new Error(`MeyEye: "${element}" is a title-only element — no eye geometry.`);
+    throw new Error(`MeyEye: "${element}" is a wordmark-only element — no eye geometry.`);
   }
   const spec = emblemSpec(element);
-  const [vbx, vby, vbw, vbh] = spec.viewBox.split(" ").map(Number);
+  const fill = accent ?? spec.accent;
+  const glowFilter =
+    glow ? `drop-shadow(0 0 12px ${glow})` : undefined;
+  const frame = crop ? spec.tightViewBox : spec.viewBox;
+  const [vbx, vby, vbw, vbh] = frame.split(" ").map(Number);
+  // Tag slots key off the eye white, not the surround. The white is shared
+  // geometry — same path, origin-placed, in every frame — so the pupil center
+  // (x = 0) and the white's bottom edge are constants in viewBox units.
+  // Top tags ride the tight rim; bottom tags hang under the white and may
+  // overlap the surround. Every eye shares the anchors, so same-row tags
+  // sit level by construction.
+  const EYE_WHITE_CX = 0;
+  const EYE_WHITE_BOTTOM = 59;
+  // Tag slots anchor to the emblem's tight box, not the shared frame. The
+  // tight box maps to a sub-rectangle of whatever frame the SVG is using.
+  const [, ty] = spec.tightViewBox.split(" ").map(Number);
+  const tagVars = topTag != null || bottomTag != null
+    ? ({
+        "--eye-tag-left": `${((EYE_WHITE_CX - vbx) / vbw) * 100}%`,
+        "--eye-tag-top": `${((ty - vby) / vbh) * 100}%`,
+        "--eye-tag-bottom": `${((vby + vbh - EYE_WHITE_BOTTOM) / vbh) * 100}%`,
+      } as CSSProperties)
+    : undefined;
+  // Tag type scales with the EYE width (`size`), not the frame: `size` is
+  // eye px by construction (`viewportForEye` inverts it), while the frame —
+  // and the container — varies with crop. Fluid/object sizes leave the var
+  // unset and tags fall back to container scaling.
+  const eyeUnit =
+    typeof size === "number" ? ({ "--eye-unit": `${size}px` } as CSSProperties) : undefined;
   // Fixed number → exact legacy behavior (aspect-adjusted inline width),
   // vars seeded uniformly so breakpoints agree. Object → per-breakpoint
   // vars, width from eye.css. fluid → full-bleed, vars untouched.
-  const pxWidth = typeof size === "number" ? viewportForEye(spec.viewBox, size) : undefined;
+  const pxWidth = typeof size === "number" ? viewportForEye(frame, size) : undefined;
   const responsiveVars =
     size !== undefined && typeof size !== "number"
       ? (Object.fromEntries(
@@ -59,7 +117,7 @@ export function MeyEye({
             .filter(([, v]) => v !== undefined)
             .map(([bp, v]) => [
               bp === "base" ? "--eye-w" : `--eye-w-${bp}`,
-              `${viewportForEye(spec.viewBox, v as number)}px`,
+              `${viewportForEye(frame, v as number)}px`,
             ]),
         ) as CSSProperties)
       : undefined;
@@ -78,7 +136,12 @@ export function MeyEye({
   const maxTravel = spec.pupil.r * 0.16;
 
   useEffect(() => {
-    if (emblem) return;
+    if (emblem) {
+      // Static marks sit at rest: toggling living → emblem must not leave
+      // the pupil stranded at its last gaze offset.
+      pupilRef.current?.setAttribute("transform", "translate(0,0)");
+      return;
+    }
     let raf = 0;
     let last = performance.now();
     let pending: { clientX: number; clientY: number; wandering: boolean } | null = null;
@@ -93,6 +156,9 @@ export function MeyEye({
       last = now;
       const r = wrap.getBoundingClientRect();
       const pxPerUnit = r.width / vbw;
+      // A not-yet-laid-out eye (width 0) would divide by zero below and poison
+      // the pupil with NaN. Skip this frame; the next sized frame recovers.
+      if (!(pxPerUnit > 0) || !Number.isFinite(pxPerUnit)) return;
       const cx = r.left + (spec.pupil.cx - vbx) * pxPerUnit;
       const cy = r.top + (spec.pupil.cy - vby) * pxPerUnit;
       const dx = (pending.clientX - cx) / pxPerUnit;
@@ -101,7 +167,8 @@ export function MeyEye({
       const s = Math.min(1, maxTravel / dist);
       const tx = dx * s;
       const ty = dy * s;
-      if (!cur) {
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;
+      if (!cur || !Number.isFinite(cur.x) || !Number.isFinite(cur.y)) {
         cur = { x: tx, y: ty };
       } else {
         const rate = wandering ? 2.5 : 20;
@@ -146,44 +213,72 @@ export function MeyEye({
   }, [emblem, element, spec.pupil.cx, spec.pupil.cy, maxTravel, vbw, vbx, vby, blinkId]);
 
   return (
-    <div
-      ref={wrapRef}
-      className={["mey-eye", className].filter(Boolean).join(" ")}
-      style={{
-        ...(fluid
-          ? { width: "100%" }
-          : pxWidth !== undefined
-            ? ({ width: `min(${pxWidth}px, 100%)`, "--eye-w": `${pxWidth}px` } as CSSProperties)
-            : {}),
-        ...responsiveVars,
-        aspectRatio: `${vbw} / ${vbh}`,
-        ...style,
-      }}
-      role="img"
-      aria-label={label ?? (emblem ? `Mey${element} emblem` : `Mey${element} watchful eye`)}
-    >
-      <svg viewBox={spec.viewBox} width="100%" height="100%" style={{ overflow: "visible" }}>
-        <path id="shape" d={spec.shape} fill={spec.accent} />
-        <g className={blinkClass}>
-          <path id="eye" d={spec.eye} fill="#ffffff" />
-        </g>
-        <g className={blinkClass}>
-          <g ref={pupilRef}>
-            <circle
-              id="pupil"
-              cx={spec.pupil.cx}
-              cy={spec.pupil.cy}
-              r={spec.pupil.r}
-              fill="#030d07"
-            />
+    <MeyEyeElementProvider value={element}>
+      <div
+        ref={wrapRef}
+        className={["mey-eye", className].filter(Boolean).join(" ")}
+        style={{
+          ...(fluid
+            ? { width: "100%" }
+            : pxWidth !== undefined
+              ? ({ width: `min(${pxWidth}px, 100%)`, "--eye-w": `${pxWidth}px` } as CSSProperties)
+              : {}),
+          ...responsiveVars,
+          aspectRatio: `${vbw} / ${vbh}`,
+          ...(glowFilter ? { filter: glowFilter } : {}),
+          ...tagVars,
+          ...eyeUnit,
+          ...style,
+        }}
+        role="img"
+        aria-label={label ?? (emblem ? `Mey${element} emblem` : `Mey${element} watchful eye`)}
+      >
+        <svg viewBox={frame} width="100%" height="100%" style={{ overflow: "visible" }}>
+          {spec.parts ? (
+            spec.parts.map((part) => (
+              <path
+                key={part.name}
+                className="mey-eye-part"
+                data-part={part.name}
+                d={part.d}
+                fill={partFills?.[part.name] ?? fill}
+                fillRule="evenodd"
+              />
+            ))
+          ) : (
+            <path id="shape" d={spec.shape} fill={fill} />
+          )}
+          <g className={blinkClass}>
+            <path id="eye" d={spec.eye} fill={eyeFill ?? "#ffffff"} />
           </g>
-        </g>
-      </svg>
-      {!emblem && (
-        <style>{`.${blinkId} { transform-box: fill-box; transform-origin: center; animation: ${blinkId} 4.6s infinite; animation-delay: ${blinkDelay}; }
+          <g className={blinkClass}>
+            <g ref={pupilRef}>
+              <circle
+                id="pupil"
+                cx={spec.pupil.cx}
+                cy={spec.pupil.cy}
+                r={spec.pupil.r}
+                fill="#030d07"
+              />
+            </g>
+          </g>
+        </svg>
+        {!emblem && (
+          <style>{`.${blinkId} { transform-box: fill-box; transform-origin: center; animation: ${blinkId} 4.6s infinite; animation-delay: ${blinkDelay}; }
         @keyframes ${blinkId} { 0%, 93%, 100% { transform: scaleY(1); } 95%, 96% { transform: scaleY(0.08); } }
         @media (prefers-reduced-motion: reduce) { .${blinkId} { animation: none; } }`}</style>
-      )}
-    </div>
+        )}
+        {topTag != null && (
+          <span className="mey-eye__tag mey-eye__tag--top" aria-hidden="true">
+            {topTag}
+          </span>
+        )}
+        {bottomTag != null && (
+          <span className="mey-eye__tag mey-eye__tag--bottom" aria-hidden="true">
+            {bottomTag}
+          </span>
+        )}
+      </div>
+    </MeyEyeElementProvider>
   );
 }

@@ -1,9 +1,58 @@
 /* MeyEye responsive sizing. The eye reads its width from --eye-w* vars
  * (seeded by the size prop or an ancestor like the nav) with the mastered
  * 222px as the final fallback. Aspect is always inline (geometry-accurate).
+ * The eye is a sizing container: tags in its slots scale with it (cqi).
  */
 .mey-eye {
+  position: relative;
+  container-type: inline-size;
   width: min(var(--eye-w, 222px), 100%);
+}
+
+/* Cropped mount (pickers, marks): the svg zooms to the tight box and clips
+ * the surround spill (see the inline svg style). Circular masking (if any)
+ * belongs to the mount frame, never the eye — the tag slots stay unclipped
+ * siblings of the svg. */
+
+/* ---------- tag slots ----------
+ * Top tags anchor to the emblem's tight box rim (70% overlaps the surround,
+ * 30% hangs past); bottom tags anchor to the eye-white bottom edge with the
+ * straddle flipped (30% over the white, 70% past) so the label sits under
+ * the eye and pupil, overlapping the surround where it reaches up. Pointer
+ * events fall through to any enclosing link; tags are visual labels, so the
+ * slot is hidden from AT. */
+.mey-eye__tag {
+  position: absolute;
+  left: var(--eye-tag-left, 50%);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--eye-tag-shift, 0px)), -30%);
+}
+
+.mey-eye__tag--top {
+  top: var(--eye-tag-top, 0%);
+}
+
+.mey-eye__tag--bottom {
+  bottom: var(--eye-tag-bottom, 0%);
+  transform: translate(calc(-50% + var(--eye-tag-shift, 0px)), 70%);
+}
+
+/* Gateway hit-testing — each seat button is an atomic stacking context whose
+ * transparent frame overlaps its neighbors heavily (containers run ~2.7
+ * eye-widths tall), so whole-box hit areas steal taps from neighbors' ink
+ * and tags. The button and svg go click-through; only painted artwork and
+ * tags take the hit, and taps bubble to the owning seat. Empty surround
+ * taps nothing. Keyboard focus and hold-to-toggle are unaffected. */
+[data-gateway-seat],
+[data-gateway-seat] svg {
+  pointer-events: none;
+}
+[data-gateway-seat] :is(path, circle),
+[data-gateway-seat] .mey-eye__tag {
+  pointer-events: auto;
 }
 @media (min-width: 640px) {
   .mey-eye {

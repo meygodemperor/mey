@@ -1,4 +1,4 @@
-/* MeyAxialNav element voices — transplanted from MeyCult / MeyGod
+/* MeyAxialNav element voices — transplanted from Agency / Avatar
  * sources, diffable against them. This sheet travels with the nav
  * module (imported by MeyAxialNav.tsx) so voices apply without any
  * button/card override loaded. Structure hooks (mey-nav-item--*) come
@@ -12,67 +12,115 @@
 .mey-nav-label {
   display: none;
 }
+
+/* Shared label typography — every voice (so branded voices keep their type). */
+.mey-axial-nav .mey-nav-label {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
 @media (min-width: 640px) {
-  .mey-axial-nav:not(.force-mobile) .mey-nav-label {
-    display: block;
+  /* Labels show for every voice; branded voices re-skin the box below. */
+  .mey-axial-nav .mey-nav-label {
+    display: inline-block;
   }
+
+  /* ---------- Standard page-title box (base voice) ----------
+   * Every flank's label rides a straight box in the ACCENT OF THE ELEMENT
+   * VOICING THE BAR (the site element) — `--color-accent`, set by
+   * themeVarsFor on the header. So MeyMatrix (shadow) is always its accent and
+   * MeyAgency (fire) always red, regardless of which seat is selected.
+   * Branded voices (agency, avatar) re-skin below and are excluded here. */
+  .mey-axial-nav:not(.mey-axial-nav--fire):not(.mey-axial-nav--sun) .mey-nav-label {
+    padding: 0.1em 0.5em;
+    white-space: nowrap;
+    color: var(--color-accent, var(--foreground));
+    background: color-mix(in srgb, var(--color-accent, var(--foreground)) 12%, var(--background, #0e0a03));
+    border: 2px solid var(--color-accent, var(--foreground));
+    border-radius: 3px;
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--color-accent, var(--foreground)) 40%, transparent);
+  }
+}
+
+/* ---------- Centre title tag (MeyEyeTag) ----------
+ * The enthroned eye owns its title box; the nav only decides when it shows.
+ * Always visible — including the mobile dock, where the flanks stay
+ * labelless. Voice colours/sizes are re-skinned further down. */
+.mey-axial-nav .mey-axial-nav__center-tag {
+  display: inline-flex;
+  /* Pinned: the nav plate keeps its exact size while eye tags elsewhere
+   * scale with their eye — stepping down 20% on mobile. */
+  font-size: 0.72rem;
+}
+@media (max-width: 639px) {
+  .mey-axial-nav .mey-axial-nav__center-tag {
+    font-size: 0.576rem;
+  }
+}
+.force-mobile .mey-axial-nav .mey-nav-label {
+  display: none !important;
+}
+.force-mobile .mey-axial-nav .mey-axial-nav__center-tag {
+  display: inline-flex !important;
 }
 .force-mobile .mey-eye {
   width: min(var(--eye-w, 222px), 100%);
 }
 
-/* ---------- MeyFire nav — cult shrine voice ----------
- * Source: `meycult/core/styles/theme.css` (.meycult-shrinav), fed by
- * the --mey-frieze run in the fire theme. Thin bronze bar, letterpress
- * hieroglyph friezes on both edges, bleeding flank eyes, desktop spell
- * plates. No center plate — the enthroned eye stays labelless. */
-.mey-axial-nav--fire {
+/* ---------- MeyAgency nav — agency shrine voice ----------
+ * Source: `meycult/core/styles/theme.css` (.meycult-shrinav), fed by the
+ * `--mey-frieze-svg` run (see MeyAgencyNav). Thin bronze bar, letterpress
+ * glyph friezes on both edges, bleeding flank eyes, spell-name plates.
+ * The centre title rides the enthroned eye as a MeyEyeTag; this voice only
+ * re-skins that tag (see the centre-tag block below). */
+.mey-axial-nav--fire > nav {
+  position: relative;
   padding-top: 0;
   padding-bottom: 0;
-  border: 1px solid rgba(255, 230, 0, 0.35);
+  background: linear-gradient(180deg, rgba(26, 11, 11, 0.78) 0%, rgba(13, 5, 5, 0.78) 100%);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
   box-shadow:
     inset 0 2px 24px rgba(0, 0, 0, 0.22),
-    inset 0 -1px 0 rgba(255, 247, 161, 0.18),
-    0 0 60px rgba(255, 230, 0, 0.25);
+    inset 0 -1px 0 color-mix(in srgb, var(--primary) 18%, transparent),
+    0 0 60px color-mix(in srgb, var(--primary) 25%, transparent);
 }
-.mey-axial-nav--fire > div {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-.mey-axial-nav--fire::before,
-.mey-axial-nav--fire::after {
-  content: var(--mey-frieze, "");
+.mey-axial-nav--fire > nav::before,
+.mey-axial-nav--fire > nav::after {
+  /* Fed from MeyAgencyNav (`--mey-frieze-svg`): the drawn mey element glyphs
+   * as one SVG strip, repeated edge to edge and clipped by overflow. */
+  content: "";
   position: absolute;
   z-index: 0;
   left: 12px;
   right: 12px;
-  white-space: nowrap;
+  height: 10px;
   overflow: hidden;
-  text-align: left;
   pointer-events: none;
-  user-select: none;
-  font-family: var(--font-frieze);
-  font-size: 8px;
-  letter-spacing: 0.3em;
-  color: #6b5d00;
-  text-shadow:
-    0 -1px 0 rgba(255, 247, 161, 0.35),
-    0 1px 1px rgba(0, 0, 0, 0.8);
+  background-image: var(--mey-frieze-svg, none);
+  background-repeat: repeat-x;
+  background-position: left center;
+  background-size: auto 100%;
+  opacity: 0.9;
 }
-.mey-axial-nav--fire::before {
+.mey-axial-nav--fire > nav::before {
   top: 0;
 }
-.mey-axial-nav--fire::after {
+.mey-axial-nav--fire > nav::after {
   bottom: 0;
 }
-.mey-axial-nav--fire > * {
+/* Eyes, labels and links ride above the engraved friezes. */
+.mey-axial-nav--fire > nav > * {
   position: relative;
   z-index: 1;
 }
-/* Bleeding flank eyes — cult-exact widths and negative margins keep
- * the row height (labels untouched). */
-.mey-axial-nav--fire .mey-nav-item--flank-left > span:first-child,
-.mey-axial-nav--fire .mey-nav-item--flank-right > span:first-child {
+/* Flank eyes run larger and bleed past the bar's top edge (labels untouched).
+ * Negative vertical margins keep the row height — the bleed overlaps the
+ * frieze and border instead of stretching the bar. */
+.mey-axial-nav--fire > nav > div > .mey-nav-item--flank-left > span:first-child,
+.mey-axial-nav--fire > nav > div > .mey-nav-item--flank-right > span:first-child {
   position: relative;
   z-index: 1;
   width: 2rem;
@@ -80,27 +128,81 @@
   margin-bottom: -4px;
 }
 @media (min-width: 640px) {
-  .mey-axial-nav--fire .mey-nav-item--flank-left > span:first-child,
-  .mey-axial-nav--fire .mey-nav-item--flank-right > span:first-child {
+  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-left > span:first-child,
+  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-right > span:first-child {
     width: 3rem;
     margin-top: -18px;
     margin-bottom: -16px;
   }
-  /* Flank labels stay plain text like every voice — Rajdhani cream via
-   * --nav-font + foreground token. (Cult source plates them; matrix
-   * defers plates to a later pass.) */
+}
+/* ---------- Flank labels as spell-name plates (desktop only) ----------
+ * The comic tagbox look (cf. MeySpellButton's base tag): rotated accent
+ * fill, ink border, hard offset shadow. Left flanks lean left, right
+ * flanks lean right. Plates ride up over the eye (z-index above it).
+ * Below sm the labels are hidden by core anyway — and no plates at all. */
+@media (min-width: 640px) {
+  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-left > span:last-child,
+  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-right > span:last-child {
+    display: inline-block;
+    position: relative;
+    /* Plates ride ABOVE the eyes, sitting lower under them. */
+    z-index: 2;
+    margin-top: 4px;
+    padding: 0.1em 0.5em;
+    /* Unselected skin: black plate, accent letters. */
+    background: #1a0b0b;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-left > span:last-child {
+    transform: rotate(-2deg);
+  }
+  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-right > span:last-child {
+    transform: rotate(2deg);
+  }
+  /* ---------- Center eye, enthroned size (desktop) ---------- */
+  .mey-axial-nav--fire > nav > .mey-nav-item--center {
+    width: 8.5rem;
+  }
+  .mey-axial-nav--fire > nav > .mey-nav-item--center > span:first-child {
+    width: 150px;
+  }
+}
+/* ---------- Centre tag in the fire voice ----------
+ * The agency spell plate: black unselected, lit accent when the eye's own
+ * page is active, square corners, Rajdhani label. Position/visibility come
+ * from the shared `mey-axial-nav__center-tag` rules above. */
+.mey-axial-nav--fire .mey-axial-nav__center-tag {
+  border-radius: 0;
+  background: #1a0b0b;
+  color: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--primary) 40%, transparent);
+  font-size: 1.4rem;
+}
+.mey-axial-nav--fire[data-center-selected="true"] .mey-axial-nav__center-tag {
+  background: var(--primary);
+  color: #1a0b0b;
+  border-color: #1a0b0b;
+  box-shadow: 3px 3px 0 #1a0b0b;
+}
+@media (max-width: 639px) {
+  .mey-axial-nav--fire .mey-axial-nav__center-tag {
+    font-size: 0.7rem;
+  }
 }
 
-/* ---------- MeySun nav — god comic-box voice ----------
+/* ---------- MeyAvatar nav — god comic-box voice ----------
  * MeyNav's skin on cult posture: porcelain bar, 2px ink frame, hard
- * offset shadow, MeyNav 20px pill radius, red hairline. Labels stay
+ * offset shadow, MeyNav 20px pill radius, accent hairline. Labels stay
  * plain Oswald ink (god shrine exact, no plates). */
-.mey-axial-nav--sun {
+.mey-axial-nav--sun > nav {
   border: 2px solid #1a0b0b;
   border-radius: 20px;
   box-shadow: 4px 4px 0 #1a0b0b;
 }
-.mey-axial-nav--sun::before {
+.mey-axial-nav--sun > nav::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -108,6 +210,25 @@
   left: 15%;
   right: 15%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 6, 6, 0.4), rgba(255, 57, 57, 0.5), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--primary) 40%, transparent),
+    color-mix(in srgb, var(--color-accent2, var(--primary)) 50%, transparent),
+    transparent
+  );
   pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  /* Enthroned at a third over (120 → 160px), centred on the bar, which
+   * keeps its height and station. The eye breaches it top and bottom —
+   * only the crown's empty frame margin clips off-viewport, the ink
+   * itself clears it by ~25px. */
+  .mey-axial-nav--sun .mey-nav-item--center {
+    width: 138px;
+  }
+  .mey-axial-nav--sun .mey-nav-item--center > span {
+    width: 160px;
+  }
 }

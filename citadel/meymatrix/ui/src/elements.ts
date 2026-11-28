@@ -1,54 +1,57 @@
-/** The twelve Mey elements — the identity axis of @meymatrix/ui.
+/** The Mey elements — the identity axis of @meymatrix/ui.
  *
- * An element is the canonical answer to "which eye": every MeyEye and
- * MeyEmblem resolves its geometry from exactly one of these. Accents are
+ * An element is the canonical answer to "which eye": every MeyEye, glyph and
+ * emblem resolves its geometry from exactly one of these. Accents are
  * hand-authored in this table (surveyed from the source artwork); the
  * geometry codegen reads paths only, never colors.
  */
-/** The core twelve — the elements with full geometry (emblem, glyph,
- * gateway seat) and a theme. */
+/** The core elements — the elements with full geometry (emblem, glyph) and a
+ * theme. `style` is an extra geometry element: it has an emblem, glyph and
+ * theme, but no seat in the MeyGateway mandala. */
 export type MeyCoreElement =
   | "fire"
-  | "earth"
-  | "water"
   | "air"
+  | "water"
+  | "earth"
   | "sun"
-  | "abyss"
   | "sky"
-  | "shadow"
+  | "abyss"
   | "cross"
+  | "shadow"
   | "lightning"
+  | "wheel"
   | "tree"
-  | "wheel";
+  | "style";
 
-/** Title-only elements — real elements (their own title) that carry NO
+/** Wordmark-only elements — real elements (their own title) that carry NO
  * geometry or theme of their own. `way` = MeyGateway. */
-export const MEY_TITLE_ONLY_ELEMENTS = ["way"] as const;
-export type MeyTitleOnlyElement = (typeof MEY_TITLE_ONLY_ELEMENTS)[number];
+export const MEY_WORDMARK_ONLY_ELEMENTS = ["way"] as const;
+export type MeyWordmarkOnlyElement = (typeof MEY_WORDMARK_ONLY_ELEMENTS)[number];
 
-/** Every element — the core twelve plus the title-only ones. */
-export type MeyElement = MeyCoreElement | MeyTitleOnlyElement;
+/** Every element — the core geometry set plus the wordmark-only ones. */
+export type MeyElement = MeyCoreElement | MeyWordmarkOnlyElement;
 
 export interface MeyElementMeta {
   id: MeyCoreElement;
   label: string;
-  /** Default accent for the element's emblem surround. */
+  /** Accent for the element's emblem surround, theme and wordmark. */
   accent: string;
 }
 
 export const ELEMENTS: MeyElementMeta[] = [
-  { id: "fire", label: "Fire", accent: "#FFE600" },
-  { id: "earth", label: "Earth", accent: "#cc00ff" },
-  { id: "water", label: "Water", accent: "#0066ff" },
+  { id: "fire", label: "Fire", accent: "#ffe600" },
   { id: "air", label: "Air", accent: "#22e06a" },
-  { id: "sun", label: "Sun", accent: "#ff0606" },
-  { id: "abyss", label: "Abyss", accent: "#ff0066" },
+  { id: "water", label: "Water", accent: "#0066ff" },
+  { id: "earth", label: "Earth", accent: "#cc00ff" },
+  { id: "sun", label: "Sun", accent: "#ff4400" },
   { id: "sky", label: "Sky", accent: "#44ffff" },
-  { id: "shadow", label: "Shadow", accent: "#ff6600" },
-  { id: "cross", label: "Cross", accent: "#00a86b" },
+  { id: "abyss", label: "Abyss", accent: "#ff0066" },
+  { id: "cross", label: "Cross", accent: "#ff0606" },
+  { id: "shadow", label: "Shadow", accent: "#990000" },
   { id: "lightning", label: "Lightning", accent: "#f9c440" },
-  { id: "tree", label: "Tree", accent: "#c08400" },
   { id: "wheel", label: "Wheel", accent: "#6c004b" },
+  { id: "tree", label: "Tree", accent: "#00a86b" },
+  { id: "style", label: "Style", accent: "#6610f2" },
 ];
 
 export function elementMeta(id: MeyCoreElement): MeyElementMeta {
@@ -62,5 +65,5 @@ export function isMeyCoreElement(value: unknown): value is MeyCoreElement {
 }
 
 export function isMeyElement(value: unknown): value is MeyElement {
-  return isMeyCoreElement(value) || (MEY_TITLE_ONLY_ELEMENTS as readonly unknown[]).includes(value);
+  return isMeyCoreElement(value) || (MEY_WORDMARK_ONLY_ELEMENTS as readonly unknown[]).includes(value);
 }

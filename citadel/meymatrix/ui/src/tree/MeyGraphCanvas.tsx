@@ -1,10 +1,10 @@
 "use client";
 
 import { type CSSProperties, type ReactNode } from "react";
+import type { MeyElement } from "../elements";
 import { cn } from "../cn";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
-import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import { MeyViewport, type MeyViewportTransform } from "../editor/MeyViewport";
 import "./mey-graph-canvas.css";
 
@@ -34,7 +34,7 @@ export interface MeyGraphEdgeDef {
 
 export interface MeyGraphCanvasProps {
   /** Element brand — voices the nodes. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   nodes: MeyGraphNodeDef[];
   edges?: MeyGraphEdgeDef[];
   /** Controlled selection id. */
@@ -49,10 +49,6 @@ export interface MeyGraphCanvasProps {
   style?: CSSProperties;
 }
 
-export interface MeyGraphCanvasImplProps extends MeyGraphCanvasProps {
-  element: string;
-}
-
 /**
  * MeyGraphCanvas — the node/edge stage.
  *
@@ -63,8 +59,7 @@ export interface MeyGraphCanvasImplProps extends MeyGraphCanvasProps {
  */
 export function MeyGraphCanvas(props: MeyGraphCanvasProps) {
   const element = resolveMeyElement(props.element, useMeyElement(), "MeyGraphCanvas");
-  const Impl = resolveMeyComponent<MeyGraphCanvasImplProps>(element, "MeyGraphCanvas", MeyGraphCanvasImpl);
-  return <Impl {...props} element={element} />;
+  return <MeyGraphCanvasImpl {...props} element={element} />;
 }
 
 const NODE_W = 132;
@@ -99,8 +94,9 @@ export function MeyGraphCanvasImpl({
   label = "Graph",
   className,
   style,
-}: MeyGraphCanvasImplProps) {
-  const theme = useMeyElementTheme(element);
+}: MeyGraphCanvasProps & { element: MeyElement }) {
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const byId = new Map(nodes.map((n) => [n.id, n]));
 
   return (
@@ -108,7 +104,7 @@ export function MeyGraphCanvasImpl({
       data-mey-graph-canvas
       data-element={element}
       className={cn("mey-graph-canvas", className)}
-      style={{ ...theme.vars, ...style }}
+      style={{ ...theme, ...style }}
     >
       <MeyViewport
         element={element}

@@ -31,7 +31,7 @@ export function MeyGlyph({
   const ctx = useMeyElement();
   const element = resolveMeyElement(elementProp, ctx, "MeyGlyph");
   if (!isMeyCoreElement(element)) {
-    throw new Error(`MeyGlyph: "${element}" is a title-only element — no glyph geometry.`);
+    throw new Error(`MeyGlyph: "${element}" is a wordmark-only element — no glyph geometry.`);
   }
   return (
     <div

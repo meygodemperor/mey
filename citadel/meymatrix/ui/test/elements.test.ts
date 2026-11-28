@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { ELEMENTS, elementMeta, isMeyCoreElement, isMeyElement, type MeyCoreElement, type MeyElement } from "../src/elements";
 
 describe("ELEMENTS", () => {
-  it("holds exactly the twelve elements, each once", () => {
+  it("holds every element exactly once", () => {
     const ids = ELEMENTS.map((e) => e.id);
-    expect(ids).toHaveLength(12);
-    expect(new Set(ids).size).toBe(12);
+    expect(ids).toHaveLength(13);
+    expect(new Set(ids).size).toBe(13);
     const expected: MeyElement[] = [
       "fire", "earth", "water", "air", "sun", "abyss",
-      "sky", "shadow", "cross", "lightning", "tree", "wheel",
+      "sky", "shadow", "cross", "lightning", "tree", "wheel", "style",
     ];
     expect([...ids].sort()).toEqual([...expected].sort());
   });

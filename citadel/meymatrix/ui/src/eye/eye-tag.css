@@ -87,15 +87,15 @@
 }
 
 /* Solid: lit accent plate with a theme-ink rule and hard shadow — the comic
- * plate. The rule keys off `--foreground` (the true ink), never `--card`: on
- * light themes the card is white and the plate would lose its edge. */
+ * plate. The edge is always ink (like the accent/ink skins' black shadow):
+ * a comic plate never goes edgeless, in any mode. */
 .mey-eye-tag--solid {
-  --mey-eye-tag-shadow-color: var(--foreground, #1a0b0b);
+  --mey-eye-tag-shadow-color: #1a0b0b;
 
   border-radius: 0;
   background: var(--mey-eye-tag-accent);
   color: var(--primary-foreground, var(--background, #0e0a03));
-  border-color: var(--foreground, #1a0b0b);
+  border-color: #1a0b0b;
 }
 
 /* Ink: dark card panel with accent lettering. Hard black shadow. */

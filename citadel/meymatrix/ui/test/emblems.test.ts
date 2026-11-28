@@ -3,7 +3,7 @@ import { ELEMENTS, elementMeta } from "../src/elements";
 import { EMBLEMS, EMBLEM_EYE_WIDTH, viewportForEye } from "../src/emblems";
 
 describe("EMBLEMS", () => {
-  it("covers exactly the twelve elements", () => {
+  it("covers every element", () => {
     expect(Object.keys(EMBLEMS).sort()).toEqual(ELEMENTS.map((e) => e.id).sort());
   });
 
@@ -21,7 +21,7 @@ describe("EMBLEMS", () => {
     }
   });
 
-  it("all twelve share one pupil-centered viewBox", () => {
+  it("every element shares one pupil-centered viewBox", () => {
     const boxes = new Set(Object.values(EMBLEMS).map((s) => s.viewBox));
     expect(boxes.size).toBe(1);
     const [x, y, w, h] = [...boxes][0].split(" ").map(Number);
@@ -50,7 +50,7 @@ describe("EMBLEMS", () => {
   it("shape paths are non-trivial closed geometry", () => {
     for (const s of Object.values(EMBLEMS)) {
       expect(s.shape.length).toBeGreaterThan(100);
-      expect(s.shape).toMatch(/^M /);
+      expect(s.shape).toMatch(/^[Mm] /);
       expect(s.eye.length).toBeGreaterThan(100);
     }
   });

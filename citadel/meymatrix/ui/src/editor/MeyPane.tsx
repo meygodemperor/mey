@@ -7,14 +7,15 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-pane.css";
 
 export interface MeyPaneProps {
   /** Element brand — voices the frame. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   /** Pane title in the title bar. Omit for a bare pane. */
   title?: ReactNode;
   /** Collapsed by default. */
@@ -33,7 +34,7 @@ export interface MeyPaneProps {
 }
 
 export interface MeyPaneImplProps extends MeyPaneProps {
-  element: string;
+  element: MeyElement;
 }
 
 /**
@@ -61,7 +62,8 @@ export function MeyPaneImpl({
   style,
   children,
 }: MeyPaneImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const [inner, setInner] = useState(defaultCollapsed);
   const collapsed = collapsedProp ?? inner;
   const toggle = useCallback(() => {
@@ -76,7 +78,7 @@ export function MeyPaneImpl({
       data-element={element}
       data-collapsed={collapsed || undefined}
       className={cn("mey-pane", className)}
-      style={{ ...theme.vars, ...style }}
+      style={{ ...theme, ...style }}
     >
       {!bare && (
         <header className="mey-pane__bar">

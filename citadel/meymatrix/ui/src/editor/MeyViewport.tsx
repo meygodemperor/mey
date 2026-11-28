@@ -10,9 +10,10 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-viewport.css";
 
 export interface MeyViewportTransform {
@@ -25,7 +26,7 @@ export interface MeyViewportTransform {
 
 export interface MeyViewportProps {
   /** Element brand — voices the grid/glow. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   /** Controlled camera. Omit for an internal one. */
   transform?: MeyViewportTransform;
   /** Uncontrolled initial camera. */
@@ -46,7 +47,7 @@ export interface MeyViewportProps {
 }
 
 export interface MeyViewportImplProps extends MeyViewportProps {
-  element: string;
+  element: MeyElement;
 }
 
 const MIN_SCALE = 0.2;
@@ -81,7 +82,8 @@ export function MeyViewportImpl({
   className,
   style,
 }: MeyViewportImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const rootRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const [inner, setInner] = useState<MeyViewportTransform>(defaultTransform);
@@ -89,6 +91,10 @@ export function MeyViewportImpl({
   const dragStart = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
 
   const t = transformProp ?? inner;
+  // Mirror the live transform so callbacks (wheel zoom) read a fresh value
+  // without capturing a stale render closure.
+  const tRef = useRef(t);
+  tRef.current = t;
   const setT = useCallback(
     (next: MeyViewportTransform) => {
       if (transformProp === undefined) setInner(next);
@@ -104,16 +110,15 @@ export function MeyViewportImpl({
       const r = root.getBoundingClientRect();
       const cx = clientX ?? r.left + r.width / 2;
       const cy = clientY ?? r.top + r.height / 2;
-      setT((prev) => {
-        const next = clampScale(prev.scale * factor);
-        const k = next / prev.scale;
-        // Offset of the pointer from the camera centre, in world units at the
-        // old scale. Scaling about that point keeps the world point under the
-        // pointer fixed on screen.
-        const dx = cx - r.left - r.width / 2 - prev.x;
-        const dy = cy - r.top - r.height / 2 - prev.y;
-        return { x: prev.x - dx * (k - 1), y: prev.y - dy * (k - 1), scale: next };
-      });
+      const prev = tRef.current;
+      const next = clampScale(prev.scale * factor);
+      const k = next / prev.scale;
+      // Offset of the pointer from the camera centre, in world units at the
+      // old scale. Scaling about that point keeps the world point under the
+      // pointer fixed on screen.
+      const dx = cx - r.left - r.width / 2 - prev.x;
+      const dy = cy - r.top - r.height / 2 - prev.y;
+      setT({ x: prev.x - dx * (k - 1), y: prev.y - dy * (k - 1), scale: next });
     },
     [setT],
   );
@@ -156,10 +161,12 @@ export function MeyViewportImpl({
   const center = () => setT({ x: 0, y: 0, scale: 1 });
 
   const rootStyle: CSSProperties = {
-    ...theme.vars,
-    "--viewport-x": `${t.x}px`,
-    "--viewport-y": `${t.y}px`,
-    "--viewport-scale": `${t.scale}`,
+    ...theme,
+    ...({
+      "--viewport-x": `${t.x}px`,
+      "--viewport-y": `${t.y}px`,
+      "--viewport-scale": `${t.scale}`,
+    } as CSSProperties),
     ...style,
   };
 

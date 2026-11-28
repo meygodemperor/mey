@@ -1,8 +1,4 @@
 packages:
-  - "meygod/*"
-  - "meyvanguard/*"
-  - "inspiration/*"
-  - "meycult/*"
-  - "meystream/*"
+  - "meyavatar"
+  - "meygateway"
   - "meymatrix/*"
-  - "klipperkiller"

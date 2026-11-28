@@ -12,7 +12,7 @@ describe("hashElement", () => {
     }
   });
 
-  it("spreads the twelve elements across the blink cycle", () => {
+  it("spreads every element across the blink cycle", () => {
     const phases = new Set(ELEMENTS.map((e) => Math.floor(hashElement(e.id) * 46)));
     // 46 buckets (0.1s steps of the 4.6s loop) — expect no mass collision
     expect(phases.size).toBeGreaterThan(6);

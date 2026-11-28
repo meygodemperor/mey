@@ -4,8 +4,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Fill the viewport box under the fixed nav, above the mobile dock. */
-  height: calc(100dvh - var(--editor-top, 12rem) - var(--editor-bottom, 11rem));
+  /* Fill the page's box (set by the host, e.g. `100dvh` minus the fixed
+     nav's clearance). The shell never scrolls; panes do. */
+  height: 100%;
   min-height: 0;
   overflow: hidden;
   background: var(--background, #0c0d12);
@@ -33,11 +34,5 @@
   color: color-mix(in srgb, var(--foreground, #f4f1ea) 60%, transparent);
 }
 
-/* The frame lives on editor pages only; scoping to the shell keeps the rest
-   of the site's scrolling intact. */
-@media (min-width: 900px) {
-  body:has([data-mey-editor-shell]) {
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-}
+/* The shell fills the host's box. The host (page) decides the height —
+   e.g. `100dvh` minus the fixed nav's clearance. */

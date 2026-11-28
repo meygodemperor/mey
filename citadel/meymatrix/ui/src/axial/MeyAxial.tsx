@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import type { MeyCoreElement } from "../elements";
-import { EMBLEMS, EMBLEM_EYE_WIDTH } from "../emblems";
+import { SHARED_VIEW_BOX, EMBLEM_EYE_WIDTH } from "../emblems";
 import { MeyEye } from "../eye/MeyEye";
 import { GATEWAY_X_SPACING, GATEWAY_Y_SPACING } from "../gateway/MeyGateway";
 
@@ -91,7 +91,7 @@ export const AXIAL_POSITIONS: Record<MeyAxialSlot, { x: number; y: number }> =
 // Tight union box, derived from the shared spec frame — never hardcoded,
 // symmetrized about the origin center (the frame is fully symmetric, so the
 // union already is; the expansion is a no-op guard).
-const [, , SHARED_W, SHARED_H] = EMBLEMS.air.viewBox.split(" ").map(Number);
+const [, , SHARED_W, SHARED_H] = SHARED_VIEW_BOX.split(" ").map(Number);
 const FRAME_WU = SHARED_W / EMBLEM_EYE_WIDTH;
 const FRAME_HU = SHARED_H / EMBLEM_EYE_WIDTH;
 const PXS = Object.values(AXIAL_POSITIONS).map((p) => p.x);

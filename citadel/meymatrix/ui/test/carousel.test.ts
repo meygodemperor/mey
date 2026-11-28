@@ -5,6 +5,7 @@ import {
   teleportJumps,
   wrapIndex,
 } from "../src/carousel";
+import { GATEWAY_ELEMENTS } from "../src/gateway";
 
 describe("resolveCarouselElements", () => {
   it("resolves the sun preset in ring order, center enthroned first", () => {
@@ -19,10 +20,10 @@ describe("resolveCarouselElements", () => {
     ]);
   });
 
-  it("resolves the gateway origin to all twelve in mandala order", () => {
+  it("resolves the gateway origin to every gateway seat in mandala order", () => {
     const els = resolveCarouselElements({ origin: "gateway" });
-    expect(els).toHaveLength(12);
-    expect(new Set(els).size).toBe(12);
+    expect(els).toEqual(GATEWAY_ELEMENTS);
+    expect(els).not.toContain("style");
     expect(els[0]).toBe("wheel");
     expect(els.slice(-2)).toEqual(["sun", "lightning"]);
   });

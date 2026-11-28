@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 
 /**
- * Generic shadcn token sets. Every element theme is a full shadcn palette
- * with its accent as --primary — so the generic Mey* fallbacks (which are
- * shadcn's classes verbatim) render in element colors with zero per-element
- * code. Hex/rgba values: portable, no color-space dependency.
+ * Generic design-token sets. Every element theme is a full palette with its
+ * accent as --primary — so the generic Mey* fallbacks render in element
+ * colors with zero per-element code. Hex/rgba values: portable, no
+ * color-space dependency.
  */
 
 export interface ModeTokens {
@@ -12,7 +12,7 @@ export interface ModeTokens {
   light: CSSProperties;
 }
 
-/** Full shadcn token pair with the element accent injected as --primary. */
+/** Full token pair with the element accent injected as --primary. */
 export function themedTokens(primary: string, primaryForeground: string): ModeTokens {
   return {
     dark: {

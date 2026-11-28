@@ -2,9 +2,10 @@
 
 import { type CSSProperties, type ReactNode } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-inspector.css";
 
 export type MeyInspectorFieldType = "text" | "number" | "select" | "color" | "boolean" | "expression";
@@ -24,7 +25,7 @@ export interface MeyInspectorField {
 
 export interface MeyInspectorProps {
   /** Element brand — voices the rail. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   /** Rows, rendered in order; a `group` starts a new section. */
   fields: MeyInspectorField[];
   /** Section heading shown above the first group. */
@@ -35,7 +36,7 @@ export interface MeyInspectorProps {
 }
 
 export interface MeyInspectorImplProps extends MeyInspectorProps {
-  element: string;
+  element: MeyElement;
 }
 
 /**
@@ -67,7 +68,8 @@ export function MeyInspectorImpl({
   className,
   style,
 }: MeyInspectorImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const sections: Array<{ group: string | undefined; rows: MeyInspectorField[] }> = [];
   for (const field of fields) {
     const last = sections[sections.length - 1];
@@ -82,7 +84,7 @@ export function MeyInspectorImpl({
       role="region"
       aria-label={label}
       className={cn("mey-inspector", className)}
-      style={{ ...theme.vars, ...style }}
+      style={{ ...theme, ...style }}
     >
       {title != null && <div className="mey-inspector__title">{title}</div>}
       {sections.map((section, i) => (

@@ -21,7 +21,7 @@ export function useMeyElement(): MeyElement | undefined {
   return useContext(MeyElementContext);
 }
 
-/** Explicit prop wins, else provider, else throw — never guess among twelve.
+/** Explicit prop wins, else provider, else throw — never guess among the elements.
  * Generic over the element type so a component that needs a core element
  * narrows to `MeyCoreElement` while a title may stay `MeyElement`. */
 export function resolveMeyElement<E extends MeyElement = MeyElement>(

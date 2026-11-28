@@ -1,5 +1,8 @@
 export {
   MeyGateway,
+  GATEWAY_SEATS,
+  GATEWAY_SEATLESS,
+  GATEWAY_ELEMENTS,
   GATEWAY_LAYOUT,
   GATEWAY_POSITIONS,
   GATEWAY_ORDER,
@@ -11,5 +14,7 @@ export {
   GATEWAY_GLYPH_UNITS,
   GATEWAY_UNITS,
   gatewayEyeWidth,
+  type MeyGatewaySeat,
+  type MeyGatewayElement,
   type MeyGatewayProps,
 } from "./MeyGateway";

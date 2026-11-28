@@ -2,9 +2,10 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../cn";
+import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
-import { useMeyElementTheme } from "../brand/MeyMode";
+import { useMeyMode, themeVarsFor } from "../brand/MeyMode";
 import "./mey-outline.css";
 
 export interface MeyOutlineItem {
@@ -18,7 +19,7 @@ export interface MeyOutlineItem {
 
 export interface MeyOutlineProps {
   /** Element brand — voices the rail. Falls back to MeyProvider. */
-  element?: string;
+  element?: MeyElement;
   /** Rows, nested. */
   items: MeyOutlineItem[];
   /** Controlled selection id. */
@@ -36,7 +37,7 @@ export interface MeyOutlineProps {
 }
 
 export interface MeyOutlineImplProps extends MeyOutlineProps {
-  element: string;
+  element: MeyElement;
 }
 
 /**
@@ -80,7 +81,8 @@ export function MeyOutlineImpl({
   className,
   style,
 }: MeyOutlineImplProps) {
-  const theme = useMeyElementTheme(element);
+  const { mode } = useMeyMode();
+  const theme = themeVarsFor(element, mode);
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value ?? inner;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(defaultExpanded));
@@ -166,7 +168,7 @@ export function MeyOutlineImpl({
       data-element={element}
       aria-label={label}
       className={cn("mey-outline", className)}
-      style={{ ...theme.vars, ...style }}
+      style={{ ...theme, ...style }}
     >
       <ul className="mey-outline__list" role="tree">
         {renderRows(items, 0)}

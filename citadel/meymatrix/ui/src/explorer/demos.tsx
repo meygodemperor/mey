@@ -11,6 +11,154 @@ import { MeyAxialNav } from "../nav/MeyAxialNav";
 import { MeyGlyph } from "../glyphs/MeyGlyph";
 import { isGlyphDrawn } from "../glyphs/paths";
 import { MeyTitle } from "../title/MeyTitle";
+import {
+  MeyConsole,
+  MeyEditorShell,
+  MeyInspector,
+  MeyOutline,
+  MeyPane,
+  MeySourceView,
+  MeyViewport,
+  MeyWorkbench,
+  type MeyConsoleRow,
+  type MeyInspectorField,
+  type MeyOutlineItem,
+} from "../editor";
+import { MeyGraphCanvas, MeyTreeView, type MeyGraphEdgeDef, type MeyGraphNodeDef, type MeyTreeViewItem } from "../tree";
+
+/** Shared demo data — the explorer's editor/tree fixtures. */
+export const DEMO_OUTLINE: MeyOutlineItem[] = [
+  {
+    id: "aurorus",
+    label: "Perfect Order — Aurorus",
+    children: [
+      { id: "aurorus-art", label: "Art layer" },
+      { id: "aurorus-name", label: "Name plate" },
+    ],
+  },
+  { id: "holo", label: "Holo overlays" },
+];
+
+export const DEMO_SOURCE = `version: "1"
+kind: CardTemplate
+metadata:
+  name: Perfect Order — Aurorus
+  card_width: 63
+  card_height: 88
+variables:
+  - name: hp
+    type: integer
+    required: true`;
+
+export const DEMO_FIELDS: MeyInspectorField[] = [
+  { id: "name", label: "Name", type: "text", value: "Aurorus", group: "Template" },
+  { id: "width", label: "Width", type: "number", value: 63, group: "Template" },
+  { id: "hp", label: "HP", type: "expression", value: "{{hp}}", group: "Variables" },
+  { id: "color", label: "Color", type: "color", value: "#1a0b0b", group: "Name plate" },
+];
+
+export const DEMO_CONSOLE: MeyConsoleRow[] = [
+  { id: "c1", severity: "error", message: "Undefined variable \"hp2\" referenced.", source: "aurorus" },
+  { id: "c2", severity: "warn", message: "Layer has no source image yet.", source: "holo" },
+  { id: "c3", severity: "info", message: "Template validated — 4 layers.", source: "aurorus" },
+];
+
+export const DEMO_TREES: MeyTreeViewItem[] = [
+  { id: "research", label: "Research", children: [{ id: "fire", label: "Fire path" }, { id: "water", label: "Water path" }] },
+  { id: "skills", label: "Skills" },
+];
+
+export const DEMO_NODES: MeyGraphNodeDef[] = [
+  { id: "spark", x: 0, y: 120, label: "Spark", sub: "root", state: "unlocked", icon: "✦" },
+  { id: "flame", x: -160, y: 0, label: "Flame", sub: "tier 1", state: "unlocked", icon: "🔥" },
+  { id: "ember", x: 160, y: 0, label: "Ember", sub: "tier 1", state: "available", icon: "✧" },
+  { id: "inferno", x: -160, y: -140, label: "Inferno", sub: "tier 2", state: "locked", icon: "☄" },
+  { id: "cinder", x: 160, y: -140, label: "Cinder", sub: "tier 2", state: "locked", icon: "○" },
+];
+
+export const DEMO_EDGES: MeyGraphEdgeDef[] = [
+  { id: "e1", from: "spark", to: "flame" },
+  { id: "e2", from: "spark", to: "ember" },
+  { id: "e3", from: "flame", to: "inferno" },
+  { id: "e4", from: "ember", to: "cinder" },
+];
+
+/** A full editor frame: rails, stage, source, inspector, console. */
+export function WorkbenchDemo() {
+  return (
+    <MeyWorkbench
+      left={{
+        title: "Templates",
+        children: <MeyOutline items={DEMO_OUTLINE} value="aurorus-art" defaultExpanded={["aurorus"]} label="Demo outline" />,
+      }}
+      center={{
+        title: "Source",
+        children: <MeySourceView value={DEMO_SOURCE} language="yaml" />,
+      }}
+      right={{
+        title: "Inspector",
+        children: <MeyInspector title="Layer" fields={DEMO_FIELDS} />,
+      }}
+      bottom={{
+        title: "Console",
+        children: <MeyConsole rows={DEMO_CONSOLE} counts={{ error: 1, warn: 1, info: 1 }} />,
+      }}
+    />
+  );
+}
+
+/** The shell around the workbench, with a statusbar. */
+export function EditorShellDemo() {
+  return <MeyEditorShell statusbar={<span>cards · 4 layers · validated</span>}>{<WorkbenchDemo />}</MeyEditorShell>;
+}
+
+/** One titled pane. */
+export function PaneDemo() {
+  return (
+    <MeyPane title="Pane">
+      <div className="p-3 text-xs opacity-70">Body scrolls inside the pane.</div>
+    </MeyPane>
+  );
+}
+
+/** The pan/zoom stage. */
+export function ViewportDemo() {
+  return (
+    <MeyViewport label="Demo stage">
+      <div className="h-24 w-40 rounded border border-current/20" />
+    </MeyViewport>
+  );
+}
+
+/** The outline rail. */
+export function OutlineDemo() {
+  return <MeyOutline items={DEMO_OUTLINE} value="aurorus-art" defaultExpanded={["aurorus"]} label="Demo outline" />;
+}
+
+/** The code surface. */
+export function SourceViewDemo() {
+  return <MeySourceView value={DEMO_SOURCE} language="yaml" />;
+}
+
+/** The property sheet. */
+export function InspectorDemo() {
+  return <MeyInspector title="Layer" fields={DEMO_FIELDS} />;
+}
+
+/** The validation strip. */
+export function ConsoleDemo() {
+  return <MeyConsole rows={DEMO_CONSOLE} counts={{ error: 1, warn: 1, info: 1 }} />;
+}
+
+/** The vault tree. */
+export function TreeViewDemo() {
+  return <MeyTreeView items={DEMO_TREES} defaultExpanded={["research"]} label="Demo trees" />;
+}
+
+/** The node canvas. */
+export function GraphDemo() {
+  return <MeyGraphCanvas nodes={DEMO_NODES} edges={DEMO_EDGES} value="flame" label="Demo graph" />;
+}
 
 /** Twelve living eyes — gaze + blink on, sharing per-element idle loops. */
 export function EyeGrid({ size = 140 }: { size?: number }) {

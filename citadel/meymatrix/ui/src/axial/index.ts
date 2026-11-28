@@ -10,3 +10,4 @@ export {
   type MeyAxialSlot,
   type MeyAxialOrigin,
 } from "./MeyAxial";
+export { MeyAxialCards, type MeyAxialCardsProps } from "./MeyAxialCards";

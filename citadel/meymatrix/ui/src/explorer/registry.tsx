@@ -7,11 +7,13 @@ import { MeyAxialCarousel, type MeyAxialCarouselOrigin } from "../carousel/MeyAx
 import { MeyButton, type MeyButtonSize, type MeyButtonVariant } from "../components/MeyButton";
 import { MeyCard } from "../components/MeyCard";
 import { MeyAxialNav } from "../nav/MeyAxialNav";
+import { MeyEditorShell, MeyWorkbench, MeyPane, MeyViewport, MeyOutline, MeySourceView, MeyInspector, MeyConsole } from "../editor";
+import { MeyTreeView, MeyGraphCanvas } from "../tree";
 import { MeyGlyph } from "../glyphs/MeyGlyph";
 import { MeyTitle } from "../title/MeyTitle";
 import { MEY_TITLE_FONT_KEYS, meyTitleAccent, type MeyTitleFont } from "../title/vars";
 import type { MeyMode } from "../brand/types";
-import { EyeGrid, StaticGrid, GatewayDemo, GatewayStatic, GatewayGlyph, AxialEye, AxialEmblem, CarouselSun, CarouselCustom, CarouselGateway, ButtonShowcase, CardShowcase, AxialNavSun, AxialNavLightning, AxialNavVoices, GlyphGrid, TitleShowcase } from "./demos";
+import { EyeGrid, StaticGrid, GatewayDemo, GatewayStatic, GatewayGlyph, AxialEye, AxialEmblem, CarouselSun, CarouselCustom, CarouselGateway, ButtonShowcase, CardShowcase, AxialNavSun, AxialNavLightning, AxialNavVoices, GlyphGrid, TitleShowcase, WorkbenchDemo, EditorShellDemo, PaneDemo, ViewportDemo, OutlineDemo, SourceViewDemo, InspectorDemo, ConsoleDemo, TreeViewDemo, GraphDemo, DEMO_OUTLINE, DEMO_SOURCE, DEMO_FIELDS, DEMO_CONSOLE, DEMO_TREES, DEMO_NODES, DEMO_EDGES } from "./demos";
 
 /** Control metadata for the Test tab — which widget edits this prop.
  * Untagged props are documentation-only (Props tab) and hidden from Test. */
@@ -377,6 +379,267 @@ export const MEYMATRIX_EXPLORER: MeyExplorerEntry[] = [
           element={p.element as MeyElement | undefined}
           origin={p.origin as MeyAxialOrigin | undefined}
           emblem={p.emblem as boolean | undefined}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "MeyEditorShell",
+    name: "MeyEditorShell",
+    category: "Editor",
+    status: "beta",
+    description:
+      "The app frame for engine pages: fills the host's box, never scrolls itself (panes do), optional statusbar strip.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Which voice the chrome. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "statusbar", type: "ReactNode", description: "Optional bottom status strip." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [
+      { title: "Frame", description: "A shell with a statusbar over a pane grid.", render: () => <WorkbenchDemo /> },
+    ],
+    renderTest: (p) => (
+      <div className="h-72" key={String(p.element)}>
+        <MeyEditorShell element={p.element as MeyElement | undefined} statusbar={<span>Ready</span>}>
+          <WorkbenchDemo />
+        </MeyEditorShell>
+      </div>
+    ),
+  },
+  {
+    id: "MeyWorkbench",
+    name: "MeyWorkbench",
+    category: "Editor",
+    status: "beta",
+    description:
+      "The editor grid: left rail, center stage, right rail, optional bottom bar. Rails drag-resize; the grid never scrolls.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the frames. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "left", type: "MeyPaneProps", description: "Left rail pane (or undefined)." },
+      { name: "right", type: "MeyPaneProps", description: "Right rail pane (or undefined)." },
+      { name: "bottom", type: "MeyPaneProps", description: "Bottom bar pane (or undefined)." },
+      { name: "center", type: "MeyPaneProps", description: "Center stage pane (bare by default)." },
+      { name: "leftWidth", type: "number", default: "260", description: "Initial left rail width in px." },
+      { name: "rightWidth", type: "number", default: "300", description: "Initial right rail width in px." },
+      { name: "bottomHeight", type: "number", default: "140", description: "Initial bottom bar height in px." },
+      { name: "layout", type: "{ left?: number; right?: number; bottom?: number }", description: "Controlled rail sizes." },
+      { name: "onLayoutChange", type: "(l) => void", description: "Layout callback." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [
+      { title: "Grid", description: "Rails, stage, console — drag the handles.", render: () => <WorkbenchDemo /> },
+    ],
+    renderTest: (p) => (
+      <div className="h-72" key={String(p.element)}>
+        <MeyWorkbench element={p.element as MeyElement | undefined} left={{ title: "Rail", children: <div className="p-2 text-xs">Left</div> }} center={{ title: "Stage", children: <div className="p-2 text-xs">Stage</div> }} />
+      </div>
+    ),
+  },
+  {
+    id: "MeyPane",
+    name: "MeyPane",
+    category: "Editor",
+    status: "beta",
+    description: "One framed region: title bar with collapse, optional scrolling body.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the frame. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "title", type: "ReactNode", description: "Title bar content (click collapses)." },
+      { name: "bare", type: "boolean", default: "false", description: "Hide the title bar." },
+      { name: "scroll", type: "boolean", default: "true", description: "The body scrolls." },
+      { name: "collapsed", type: "boolean", description: "Controlled collapsed state." },
+      { name: "defaultCollapsed", type: "boolean", description: "Initial collapsed state." },
+      { name: "onCollapsedChange", type: "(c: boolean) => void", description: "Collapse callback." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Pane", description: "A titled pane with a scrolling body.", render: () => <PaneDemo /> }],
+    renderTest: (p) => (
+      <div className="h-40" key={`${String(p.element)}:${String(p.title)}`}>
+        <MeyPane element={p.element as MeyElement | undefined} title="Pane">
+          <div className="p-3 text-xs opacity-70">Body scrolls inside the pane.</div>
+        </MeyPane>
+      </div>
+    ),
+  },
+  {
+    id: "MeyViewport",
+    name: "MeyViewport",
+    category: "Editor",
+    status: "beta",
+    description: "The pan/zoom stage: wheel zooms about the pointer, drag pans, double-click centres. Non-passive wheel — the page never scrolls.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the grid. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "transform", type: "MeyViewportTransform", description: "Controlled camera {x, y, scale}." },
+      { name: "defaultTransform", type: "MeyViewportTransform", description: "Initial camera." },
+      { name: "onTransformChange", type: "(t) => void", description: "Camera callback." },
+      { name: "dots", type: "boolean", default: "false", description: "Dot grid instead of lines." },
+      { name: "controls", type: "boolean", default: "true", description: "Zoom/centre controls in the corner." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Stage", description: "Pan, zoom, centre.", render: () => <ViewportDemo /> }],
+    renderTest: (p) => (
+      <div className="h-56" key={String(p.element)}>
+        <MeyViewport element={p.element as MeyElement | undefined} label="Demo stage">
+          <div className="h-24 w-40 rounded border border-current/20" />
+        </MeyViewport>
+      </div>
+    ),
+  },
+  {
+    id: "MeyOutline",
+    name: "MeyOutline",
+    category: "Editor",
+    status: "beta",
+    description: "The left-rail hierarchical list: nested rows, chevron expand/collapse, arrow-key navigation, single selection.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the rail. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "items", type: "MeyOutlineItem[]", description: "Rows, nested." },
+      { name: "value", type: "string | null", description: "Controlled selection." },
+      { name: "defaultValue", type: "string | null", description: "Initial selection." },
+      { name: "onSelect", type: "(id: string) => void", description: "Selection callback." },
+      { name: "defaultExpanded", type: "string[]", description: "Ids expanded on mount." },
+      { name: "expandOnSelect", type: "boolean", default: "true", description: "Selecting expands children." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Outline", description: "Nested rows with selection.", render: () => <OutlineDemo /> }],
+    renderTest: (p) => (
+      <div className="h-56 overflow-hidden" key={`${String(p.element)}:${String(p.value)}`}>
+        <MeyOutline
+          element={p.element as MeyElement | undefined}
+          items={DEMO_OUTLINE}
+          value={p.value as string | undefined ?? "aurorus-art"}
+          defaultExpanded={["aurorus"]}
+          label="Demo outline"
+        />
+      </div>
+    ),
+  },
+  {
+    id: "MeySourceView",
+    name: "MeySourceView",
+    category: "Editor",
+    status: "beta",
+    description: "The code surface: line-numbered gutter, token-coloured text, read-only v1. YAML/JSON/text token palettes.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the surface. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "value", type: "string", description: "The source text." },
+      { name: "language", type: '"yaml" | "json" | "text"', default: '"yaml"', description: "Token palette.", control: { kind: "select", options: ["yaml", "json", "text"] } },
+      { name: "startLine", type: "number", default: "1", description: "First gutter line." },
+      { name: "fontSize", type: "number", default: "12.5", description: "Monospace size in px." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Source", description: "YAML with a gutter.", render: () => <SourceViewDemo /> }],
+    renderTest: (p) => (
+      <div className="h-56 overflow-hidden" key={`${String(p.element)}:${String(p.language)}`}>
+        <MeySourceView
+          element={p.element as MeyElement | undefined}
+          value={DEMO_SOURCE}
+          language={p.language as "yaml" | "json" | "text" | undefined}
+        />
+      </div>
+    ),
+  },
+  {
+    id: "MeyInspector",
+    name: "MeyInspector",
+    category: "Editor",
+    status: "beta",
+    description: "The right-rail property sheet: schema-driven typed rows (text/number/select/color/boolean/expression) in groups.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the rail. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "fields", type: "MeyInspectorField[]", description: "Rows, in order; `group` starts a section." },
+      { name: "title", type: "ReactNode", description: "Heading above the first group." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Inspector", description: "Grouped typed rows.", render: () => <InspectorDemo /> }],
+    renderTest: (p) => (
+      <div className="h-56 overflow-hidden" key={String(p.element)}>
+        <MeyInspector element={p.element as MeyElement | undefined} title="Layer" fields={DEMO_FIELDS} />
+      </div>
+    ),
+  },
+  {
+    id: "MeyConsole",
+    name: "MeyConsole",
+    category: "Editor",
+    status: "beta",
+    description: "The validation strip: severity-tinted rows with a source chip, counters in the header, click-to-source reserved.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the strip. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "rows", type: "MeyConsoleRow[]", description: "Messages." },
+      { name: "counts", type: "Partial<Record<severity, number>>", description: "Header counters." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Console", description: "Info/warn/error rows.", render: () => <ConsoleDemo /> }],
+    renderTest: (p) => (
+      <div className="h-40 overflow-hidden" key={String(p.element)}>
+        <MeyConsole element={p.element as MeyElement | undefined} rows={DEMO_CONSOLE} counts={{ info: 1, warn: 1, error: 1 }} />
+      </div>
+    ),
+  },
+  {
+    id: "MeyTreeView",
+    name: "MeyTreeView",
+    category: "Editor",
+    status: "beta",
+    description: "The vault tree: nested rows with leaf markers, chevron expand/collapse, arrow-key navigation.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the rows. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "items", type: "MeyTreeViewItem[]", description: "Rows, nested." },
+      { name: "value", type: "string | null", description: "Controlled selection." },
+      { name: "defaultValue", type: "string | null", description: "Initial selection." },
+      { name: "onSelect", type: "(id: string) => void", description: "Selection callback." },
+      { name: "defaultExpanded", type: "string[]", description: "Ids expanded on mount." },
+      { name: "expandOnSelect", type: "boolean", default: "true", description: "Selecting expands children." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Vault", description: "Nested tree rows.", render: () => <TreeViewDemo /> }],
+    renderTest: (p) => (
+      <div className="h-56 overflow-hidden" key={String(p.element)}>
+        <MeyTreeView element={p.element as MeyElement | undefined} items={DEMO_TREES} defaultExpanded={["research"]} label="Demo trees" />
+      </div>
+    ),
+  },
+  {
+    id: "MeyGraphCanvas",
+    name: "MeyGraphCanvas",
+    category: "Editor",
+    status: "beta",
+    description: "The node/edge stage: positioned node cards, curved SVG edges with optional labels, pan/zoom via the shared viewport.",
+    props: [
+      { name: "element", type: "MeyElement", description: "Voice for the nodes. Falls back to MeyProvider.", control: { kind: "element" } },
+      { name: "nodes", type: "MeyGraphNodeDef[]", description: "Nodes at world x/y." },
+      { name: "edges", type: "MeyGraphEdgeDef[]", description: "Edges between node ids." },
+      { name: "value", type: "string | null", description: "Controlled selection." },
+      { name: "onSelect", type: "(id: string) => void", description: "Selection callback." },
+      { name: "transform", type: "MeyViewportTransform", description: "Controlled camera." },
+      { name: "label", type: "string", description: "Accessible label." },
+      { name: "className", type: "string" },
+      { name: "style", type: "CSSProperties" },
+    ],
+    examples: [{ title: "Graph", description: "A small research tree.", render: () => <GraphDemo /> }],
+    renderTest: (p) => (
+      <div className="h-72 overflow-hidden" key={String(p.element)}>
+        <MeyGraphCanvas
+          element={p.element as MeyElement | undefined}
+          nodes={DEMO_NODES}
+          edges={DEMO_EDGES}
+          value={p.value as string | undefined ?? "flame"}
+          label="Demo graph"
         />
       </div>
     ),
