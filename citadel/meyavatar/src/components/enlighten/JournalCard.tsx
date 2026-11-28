@@ -51,10 +51,10 @@ export default function JournalCard({ entry }: { entry: MeyJournalRow }) {
             <MeyEye element={entry.eye} size={CARD_EYE_SIZE} label={GATEWAY_TAGS[entry.eye]} />
           </span>
           <span className="grid min-w-0 flex-1 gap-0.5">
+            <span className="av-kicker-tight m-0">{formatJournalDay(entry.day)}</span>
             <span className="font-heading block truncate text-xl leading-tight font-bold">
               {entry.title}
             </span>
-            <span className="av-kicker-tight m-0">{formatJournalDay(entry.day)}</span>
           </span>
           <span
             className="flex shrink-0 items-center gap-2"
