@@ -148,6 +148,19 @@
   border-color: var(--mey-editor-accent);
 }
 
+/* ---- block gutters --------------------------------------------------
+ * BlockNote pads the editor 54px inline — on a phone-width journal card
+ * (which carries its own 24px pad) that starves the blocks. Thin on
+ * mobile; on desktop keep a modest gutter the +/grip rail can live in. */
+.bn-editor {
+  padding-inline: 6px;
+}
+@media (min-width: 640px) {
+  .bn-editor {
+    padding-inline: 24px;
+  }
+}
+
 /* ---- paragraph rhythm -----------------------------------------------
  * BlockNote pads every block 3px top/bottom — paragraphs read as one
  * slab at 18px. Give paragraph blocks a touch more air (12px between
