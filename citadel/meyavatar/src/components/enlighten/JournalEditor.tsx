@@ -176,7 +176,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
             id: "cancel",
             label: "Back",
             icon: "arrowLeft",
-            color: "cross",
+            color: "sun",
             onClick: () => router.push(entry ? `/enlighten/${entry.id}` : "/enlighten"),
           },
         ]}
