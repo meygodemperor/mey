@@ -167,11 +167,14 @@
   box-shadow: 1px 1px 0 var(--foreground, #1a0b0b);
 }
 
-/* Sun calendar — comic panel, Oswald month plate, accent day. */
+/* Sun calendar — comic panel, Oswald month plate, accent day.
+ * A floating popup owns its rounding: it must NOT inherit a host
+ * surface's `--card-radius` (journal sheets pin 0 for their sharp
+ * rects) — `--popover-radius` is the popup's own knob. */
 .mey-calendar[data-element="sun"] {
   background: #ffffff;
   border: 2px solid var(--foreground, #1a0b0b);
-  border-radius: var(--card-radius, 12px);
+  border-radius: var(--popover-radius, 12px);
   box-shadow: 5px 5px 0 var(--foreground, #1a0b0b);
   color: var(--foreground, #1a0b0b);
   padding: 1rem;
