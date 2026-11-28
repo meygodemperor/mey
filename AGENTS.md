@@ -286,6 +286,57 @@ Rules:
 - `MeyCustomizeConfig.defaults` pins an app's canonical theme; `VANGUARD_CONFIG`
   is the reference example.
 
+## Git — local is free, shared is gated
+
+Local git work (staging, committing) is reversible and invisible to anyone
+else, so do it freely at task boundaries — no ask needed, no network, no
+waiting. The tree on disk is always committed: work is never left
+uncommitted, so there is nothing to lose. No history operation (`reset
+--hard`, `filter-repo`, `gc`, branch deletes) may run while uncommitted
+work exists — commit or back it up first. Anything that leaves the machine
+or rewrites the past is gated.
+
+**Gated — deploys only. Never during normal work:**
+- `git push` happens only inside the deploy flow below — never as a
+  standalone action, even on an explicit ask ("push now" means "deploy").
+  No `pull`/`fetch` during normal work either; agents work from the local
+  tree, which is always synced at task boundaries.
+- history rewrites (`rebase`, `reset --hard`, `filter-repo`, `commit --amend`
+  of published work), force-push
+- `git tag`, `git branch` deletion, `git clean`
+- Remote is `origin`, branch `master`. Agents never add/remove remotes,
+  switch branches, or create worktrees unprompted.
+
+**Free — no ask needed:**
+- reading git: `status`, `diff`, `log`, `show`, `blame`
+- staging and local commits at the end of a task, with a scoped message
+  (`feat(meyavatar): …`, `fix(auth): …`). Batch related edits into one commit;
+  never split one logical change into noise commits. Commit messages are
+  brand-bearing prose: full Mey names, always (see Naming).
+
+**Nudge, never silent write:**
+- If substantial uncommitted work is present that you didn't create (e.g. the
+  user's own WIP), do not commit it. Say: *"there's uncommitted work here
+  (N files, summary) — commit it separately or leave it?"*
+- If an explicit ask would mix user WIP with agent work, ask how to split.
+
+**Squash noise, not history:**
+- Before a gated push, agent-made local commits from the same unpushed batch
+  may be squashed silently into scoped commits (`fixup`-style cleanup). Never
+  squash or amend commits the user authored, or anything already pushed.
+
+**Deploy is the sync boundary:**
+- Before running `scripts/deploy.sh`, the tree must be clean: commit the work
+  being deployed (scoped message), push (the one sanctioned automatic push),
+  then deploy. Deploying means the work is finished and leaving the machine —
+  there is no feedback loop left to break.
+
+**Never without explicit confirmation, even on an ask:**
+- history rewrites (`filter-repo`, `reset --hard`, `rebase -i`, force-push) —
+  describe the blast radius first and wait for a yes
+- `git clean`, deleting branches/tags with work in them
+- touching `.git/` internals directly
+
 ## Verification — agent's discretion, feedback-first
 
 - Typecheck is the agent's call, not a ritual. Skip it for trivial changes
