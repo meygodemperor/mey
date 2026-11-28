@@ -37,11 +37,17 @@
 }
 
 /* ---- comic card: every floating box ------------------------------- */
-/* The slash menu, the color picker and any Menu.Dropdown render inside
- * `.bn-menu-dropdown`; the selection toolbar is `.bn-toolbar`; the emoji
- * picker is `.bn-frimousse-picker`. Structural utilities (overflow,
- * flex, padding) are missing with the rest, so they're restored here. */
+/* Each BlockNote popup is a bare div carrying its bn-* class plus
+ * never-generated Tailwind utilities — so each hook gets the card here.
+ * The slash menu's root IS the card (`.bn-suggestion-menu`, not a
+ * `.bn-menu-dropdown` wrapper); the link toolbar likewise; the color
+ * picker renders inside `.bn-menu-dropdown`; the selection toolbar is
+ * `.bn-toolbar`; the emoji picker is `.bn-frimousse-picker`. Their
+ * structural utilities (overflow, flex, padding) are missing with the
+ * rest, so they're restored here too. */
 .bn-menu-dropdown,
+.bn-suggestion-menu,
+.bn-link-toolbar,
 .bn-toolbar,
 .bn-frimousse-picker {
   background: var(--mey-editor-paper);
@@ -55,16 +61,27 @@
   overflow-y: auto;
   padding: 4px;
 }
+.bn-suggestion-menu {
+  min-width: 8rem;
+  max-height: var(--available-height, 66vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bn-link-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
 .bn-toolbar {
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 4px;
-}
-.bn-suggestion-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 /* ---- slash menu items ---------------------------------------------- */
@@ -103,7 +120,8 @@
  * down on hover like the site's cards: nudge + shadow shrink + accent
  * frame. */
 .bn-side-menu .bn-button,
-.bn-toolbar .bn-button {
+.bn-toolbar .bn-button,
+.bn-link-toolbar .bn-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,7 +141,8 @@
     background-color 120ms ease;
 }
 .bn-side-menu .bn-button:hover,
-.bn-toolbar .bn-button:hover {
+.bn-toolbar .bn-button:hover,
+.bn-link-toolbar .bn-button:hover {
   translate: 1px 1px;
   box-shadow: 1px 1px 0 var(--mey-editor-ink);
   border-color: var(--mey-editor-accent);
