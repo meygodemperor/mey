@@ -1,0 +1,13 @@
+/* The one skin decision so far: the editor speaks the host app's body
+ * voice. BlockNote ships and pins Inter (both `--bn-font-family` and a
+ * literal rule on `.bn-default-styles`); Mey apps define `--font-body`
+ * (Space Grotesk in MeyAvatar). Same token pattern as the kit's other
+ * surfaces, with a system fallback for hosts that define no fonts.
+ *
+ * Imported after BlockNote's stylesheets — equal specificity, later wins. */
+.bn-root {
+  --bn-font-family: var(--font-body, system-ui, sans-serif);
+}
+.bn-default-styles {
+  font-family: var(--font-body, system-ui, sans-serif);
+}
