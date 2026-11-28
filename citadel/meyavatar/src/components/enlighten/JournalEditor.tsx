@@ -5,12 +5,13 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { useCreateBlockNote } from "@meymatrix/editor";
 import { MeyBlockNoteView } from "@meymatrix/editor";
-import { MeyCalendarPicker, MeyFABSection, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
+import { MeyCalendarPicker, MeyCard, MeyFABSection, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
+import { meyBlockNoteOptions } from "@/lib/blocknote";
 import {
   createMeyJournalEntry,
   formatJournalDay,
@@ -23,7 +24,7 @@ const JOURNAL_EYES = Object.keys(GATEWAY_TAGS) as MeyGatewayElement[];
 
 export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
   const router = useRouter();
-  const editor = useCreateBlockNote();
+  const editor = useCreateBlockNote(meyBlockNoteOptions());
   const [title, setTitle] = useState(entry?.title ?? "");
   const [eye, setEye] = useState<MeyGatewayElement>(entry?.eye ?? "sun");
   const [day, setDay] = useState(entry?.day ?? meyToday());
@@ -92,7 +93,12 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
 
   return (
     <div className="grid gap-4">
-      <div className="grid justify-items-center gap-4 pt-2 text-center">
+      <MeyCard
+        element="sun"
+        className="mx-auto w-full max-w-2xl"
+        style={{ "--card-radius": "0px" } as CSSProperties}
+      >
+        <div className="grid justify-items-center gap-4 pt-2 text-center">
         <MeyShrineEyePicker
           element="sun"
           eyes={JOURNAL_EYES}
@@ -152,6 +158,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
           {error}
         </p>
       )}
+      </MeyCard>
       <MeyFABSection
         element="sun"
         items={[

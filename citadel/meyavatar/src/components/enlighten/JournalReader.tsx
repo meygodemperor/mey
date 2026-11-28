@@ -7,9 +7,10 @@
 import { useEffect, useState } from "react";
 import { useCreateBlockNote } from "@meymatrix/editor";
 import { MeyBlockNoteView } from "@meymatrix/editor";
+import { meyBlockNoteOptions } from "@/lib/blocknote";
 
 export default function JournalReader({ markdown }: { markdown: string }) {
-  const editor = useCreateBlockNote();
+  const editor = useCreateBlockNote(meyBlockNoteOptions());
   const [ready, setReady] = useState(!markdown);
 
   useEffect(() => {
