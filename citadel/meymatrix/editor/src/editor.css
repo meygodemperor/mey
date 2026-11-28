@@ -10,4 +10,7 @@
 }
 .bn-default-styles {
   font-family: var(--font-body, system-ui, sans-serif);
+  /* 18px long-form comfort (BlockNote pins 16px). Headings and list
+   * markers are em-scaled off this, so everything grows together. */
+  font-size: 18px;
 }
