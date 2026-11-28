@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="-225.649 -304.682 451.298 609.363"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="water.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="1.2947948"
+     inkscape:cx="225.51836"
+     inkscape:cy="304.68149"
+     inkscape:window-width="1068"
+     inkscape:window-height="992"
+     inkscape:window-x="426"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0"
+     inkscape:current-layer="svg1" />
+  <title
+     id="title1">Mey unified — meyhero</title>
+  <desc
+     id="desc1">Unified from meyhero.svg: master eye (width 222, from meysingularity.svg) at origin; shape similarity-mapped (scale 0.437352) preserving eye-relative position/scale; shared global canvas.</desc>
+  <path
+     id="shape"
+     d="M 71.98 100.436 C 44.236 95.863 19.016 87.28 -18.513 69.636 C -55.336 52.325 -57.994 51.865 -95.605 56.302 C -121.94 59.409 -169.626 59.376 -181.085 56.242 C -207.6 48.992 -202.189 32.022 -169.511 19.942 C -158.843 15.999 -150.617 14.971 -126.214 14.535 C -109.645 14.238 -95.323 13.178 -94.389 12.18 C -93.454 11.181 -88.91 1.59 -84.291 -9.134 C -79.178 -21.003 -74.354 -29.034 -71.961 -29.66 C -69.445 -30.318 -65.492 -37.462 -60.971 -49.528 C -57.087 -59.89 -44.743 -87.094 -33.539 -109.983 C -22.336 -132.871 -11.978 -154.129 -10.523 -157.222 C -8.57 -161.37 1.508 -167.433 27.883 -180.326 C 47.933 -190.127 65.292 -197.282 67.399 -196.614 C 73.067 -194.815 116.834 -148.726 127.092 -133.753 C 132.041 -126.53 139.919 -118.071 144.598 -114.955 C 149.277 -111.839 152.717 -108.18 152.243 -106.824 C 150.826 -102.773 133.269 -104.286 128.172 -108.899 C 125.647 -111.184 113.975 -117.771 102.235 -123.535 L 80.89 -134.016 L 73.061 -123.119 C 65.639 -112.789 65.231 -111.257 65.22 -93.669 C 65.205 -67.862 72 -10.625 75.575 -6.448 C 77.192 -4.56 79.662 6.575 81.066 18.296 C 84.456 46.61 86.182 49.771 101.596 55.887 C 133.526 68.556 167.945 73.2 183.042 66.876 C 194.567 62.047 197.951 62.274 197.951 67.873 C 197.951 75.454 193.955 80.738 183.656 86.773 C 160.761 100.191 108.951 106.529 71.98 100.436 L 71.98 100.436 Z"
+     fill="#0066ff" />
+</svg>

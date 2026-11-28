@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://fp3gdhyxayyg"]
+
+[ext_resource type="PackedScene" uid="uid://d2s4hcr0ac5qy" path="res://ui/eye/button/EyeButton.tscn" id="1_btdqp"]
+[ext_resource type="Script" uid="uid://cb3pafkfxy7l4" path="res://ui/nav/nav.gd" id="1_clwhb"]
+
+[node name="Nav" type="Control" unique_id=553741028]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+script = ExtResource("1_clwhb")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=780487915]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 100.0
+grow_horizontal = 2
+
+[node name="EyeButton2" parent="HBoxContainer" unique_id=1480111723 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+element = 7
+
+[node name="EyeButton3" parent="HBoxContainer" unique_id=2105005917 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+element = 2
+
+[node name="EyeButton4" parent="HBoxContainer" unique_id=729101147 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+element = 3
+
+[node name="EyeButton5" parent="HBoxContainer" unique_id=2026717066 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+
+[node name="EyeButton6" parent="HBoxContainer" unique_id=1109609552 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+element = 5
+
+[node name="EyeButton7" parent="HBoxContainer" unique_id=94434809 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+element = 0
+
+[node name="EyeButton8" parent="HBoxContainer" unique_id=1301636745 instance=ExtResource("1_btdqp")]
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 4
+element = 6

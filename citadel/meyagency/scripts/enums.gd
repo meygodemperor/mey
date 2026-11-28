@@ -1,0 +1,14 @@
+enum ELEMENT{
+	SUN,
+	LIGHTNING,
+	WATER,
+	EARTH,
+	FIRE,
+	AIR,
+	SKY,
+	ABYSS,
+	SHADOW,
+	CROSS,
+	TREE,
+	WHEEL
+}
