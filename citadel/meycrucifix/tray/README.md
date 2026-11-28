@@ -58,12 +58,11 @@ The **Wallpaper** tab turns `meyavatar.meyempire.com/transcend` into the
 desktop, rendered by a tiny player the tray owns
 (`meycrucifix_tray/meywallpaper_player.py`): a WebKit view in a real desktop
 layer window (DESKTOP type hint), so the taskbar, top bar and icons always
-stay above it. The page reserves a 66px strip for the taskbar itself
-(`?wallpaper=1` mode in MeyAvatar's gateway stage), so no seat hides
-under the panel — the porcelain background shows through as the white
-margin. This is the plain site, nothing else: taps open seat pages, holds
-toggle in place, exactly like the normal page. A **Desktop spacing** switch
-adds or removes the `?wallpaper=1` flag and reloads the page.
+stay above it. The view identifies itself with the `MeyWallpaper` UA token
+and every page reserves a 66px strip for the taskbar on its own — the
+porcelain background shows through as the white margin, on any page, and
+seat detours never lose the spacing. This is the plain site, nothing else:
+taps open seat pages, holds toggle in place, exactly like the normal page.
 
 Log in once in the wallpaper and it stays: cookies live on disk under
 `~/.config/meywallpaper`, so killing the player never logs out. Only a
@@ -74,9 +73,7 @@ While the wallpaper is up, the tray parks the desktop-icons extension
 icons return when the wallpaper is turned off. Taps open seat pages and
 holds toggle in place, exactly like the normal page.
 
-The player re-attaches `?wallpaper=1` whenever the view lands back on bare
-`/transcend`, so seat detours never lose the taskbar spacing. While a Lutris
-game runs (and **Pause for Lutris games** is on), the player process is
+While a game runs (and **Pause for games** is on), the player process is
 killed outright — zero GPU/CPU while gaming — and the static GNOME
 background shows through. Quitting the game relaunches it after the return
 delay (default 11 s), logged in as before. Turning the wallpaper off quits

@@ -97,17 +97,17 @@ class WallpaperUnitTests(unittest.TestCase):
         self.assertTrue(cmd[3].endswith("webdata"))
         self.assertTrue(ctrl.is_running())
 
-    def test_start_adds_wallpaper_param(self):
+    def test_start_passes_url_through_untouched(self):
         ctrl, _runner = make_controller()
         ok, _message = ctrl.start("https://example.com/page")
         self.assertTrue(ok)
-        self.assertEqual(ctrl.url, "https://example.com/page?wallpaper=1")
+        self.assertEqual(ctrl.url, "https://example.com/page")
 
     def test_start_keeps_existing_params(self):
         ctrl, _runner = make_controller()
-        ok, _message = ctrl.start("https://example.com/page?wallpaper=1&x=1")
+        ok, _message = ctrl.start("https://example.com/page?x=1")
         self.assertTrue(ok)
-        self.assertEqual(ctrl.url, "https://example.com/page?wallpaper=1&x=1")
+        self.assertEqual(ctrl.url, "https://example.com/page?x=1")
 
     def test_start_twice_keeps_first_process(self):
         ctrl, runner = make_controller()
@@ -117,10 +117,10 @@ class WallpaperUnitTests(unittest.TestCase):
 
     def test_start_reloads_new_url(self):
         ctrl, runner = make_controller()
-        self.assertTrue(ctrl.start("https://example.com/a?wallpaper=1")[0])
-        self.assertTrue(ctrl.start("https://example.com/b?wallpaper=1")[0])
+        self.assertTrue(ctrl.start("https://example.com/a")[0])
+        self.assertTrue(ctrl.start("https://example.com/b")[0])
         self.assertEqual(len(runner.launched), 2)
-        self.assertEqual(ctrl.url, "https://example.com/b?wallpaper=1")
+        self.assertEqual(ctrl.url, "https://example.com/b")
 
     def test_start_reports_launch_failure(self):
         ctrl, _runner = make_controller(fail_popen=True)
@@ -288,22 +288,22 @@ class WallpaperPollTests(unittest.TestCase):
         ok, _message = self.controller.set_wallpaper_url(WALLPAPER_URL)
         self.assertTrue(ok)
 
-    def test_spacing_adds_param(self):
+    def test_spacing_strips_legacy_param(self):
         self.controller.config["wallpaper"]["enabled"] = False
         self.controller.config["wallpaper"]["url"] = (
-            "https://meyavatar.meyempire.com/transcend"
+            "https://meyavatar.meyempire.com/transcend?wallpaper=1"
         )
         ok, _message = self.controller.set_wallpaper_spacing(True)
         self.assertTrue(ok)
         self.assertEqual(
             self.controller.config["wallpaper"]["url"],
-            "https://meyavatar.meyempire.com/transcend?wallpaper=1",
+            "https://meyavatar.meyempire.com/transcend",
         )
 
-    def test_spacing_removes_param(self):
+    def test_spacing_leaves_plain_url_alone(self):
         self.controller.config["wallpaper"]["enabled"] = False
         self.controller.config["wallpaper"]["url"] = (
-            "https://meyavatar.meyempire.com/transcend?wallpaper=1"
+            "https://meyavatar.meyempire.com/transcend"
         )
         ok, _message = self.controller.set_wallpaper_spacing(False)
         self.assertTrue(ok)

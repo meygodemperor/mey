@@ -81,7 +81,7 @@ DEFAULTS: dict[str, Any] = {
     "wallpaper": {
         "enabled": False,
         "auto_pause": True,
-        "url": "https://meyavatar.meyempire.com/transcend?wallpaper=1",
+        "url": "https://meyavatar.meyempire.com/transcend",
         "grace_seconds": 11,
     },
     "game_restore": {},

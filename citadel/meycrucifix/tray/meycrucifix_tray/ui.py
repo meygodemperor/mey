@@ -399,16 +399,6 @@ class MeyCrucifixWindow(Gtk.ApplicationWindow):
         pause_row.pack_start(self.wallpaper_pause_switch, False, False, 0)
         content.pack_start(pause_row, False, False, 0)
 
-        spacing_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        spacing_row.pack_start(_label("Desktop spacing (?wallpaper=1)", "hint"), True, True, 0)
-        self.wallpaper_spacing_switch = Gtk.Switch()
-        self.wallpaper_spacing_switch.set_active(
-            "wallpaper=1" in str((self.controller.config.get("wallpaper") or {}).get("url") or "")
-        )
-        self.wallpaper_spacing_switch.connect("notify::active", self._on_wallpaper_spacing)
-        spacing_row.pack_start(self.wallpaper_spacing_switch, False, False, 0)
-        content.pack_start(spacing_row, False, False, 0)
-
         self.wallpaper_url_entry = Gtk.Entry()
         self.wallpaper_url_entry.set_text(
             str((self.controller.config.get("wallpaper") or {}).get(
@@ -859,9 +849,6 @@ class MeyCrucifixWindow(Gtk.ApplicationWindow):
         try:
             self.wallpaper_enable_switch.set_active(bool(wall.get("enabled", False)))
             self.wallpaper_pause_switch.set_active(bool(wall.get("auto_pause", True)))
-            self.wallpaper_spacing_switch.set_active(
-                "wallpaper=1" in str(wall.get("url") or "")
-            )
             current_url = str(wall.get("url") or "")
             if current_url and self.wallpaper_url_entry.get_text() != current_url:
                 self.wallpaper_url_entry.set_text(current_url)
@@ -1124,18 +1111,6 @@ class MeyCrucifixWindow(Gtk.ApplicationWindow):
         if self._syncing_wallpaper:
             return
         self.controller.set_wallpaper_auto_pause(switch.get_active())
-
-    def _on_wallpaper_spacing(self, switch: Gtk.Switch, _pspec) -> None:
-        if self._syncing_wallpaper:
-            return
-        enabled = switch.get_active()
-        self.wallpaper_status.set_text("Reloading…")
-
-        def done(result) -> None:
-            ok, message = result
-            self.toast(message, error=not ok)
-
-        self._run(lambda: self.controller.set_wallpaper_spacing(enabled), done)
 
     def _on_wallpaper_url_save(self, _button) -> None:
         url = self.wallpaper_url_entry.get_text().strip()

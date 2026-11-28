@@ -160,7 +160,7 @@ appliance controller, not a web UI.
     fetch/push, and chat chime (built-in/custom sound, volume, **Test chime**).
   - **Camera** — shutter state, threshold, feed, live mean/σ sample.
   - **Wallpaper** — Transcend desktop switch, auto-pause for games, page URL,
-    browser pick, return delay, **Save page** / **Restart wallpaper**. State
+    return delay, **Save page** / **Restart wallpaper**. State
     also lives in the tray menu (`Wallpaper: on / off / paused` + on/off item).
   - **Connection** — Pi host, control token/port, RTSP port, host feed
     services.
@@ -424,9 +424,9 @@ running push with `go-offline.sh`.
   type hint) with cookies on disk under `~/.config/meywallpaper`, so killing
   it never logs out: game pauses resume logged in, and only a reboot or an
   expired cookie asks again. Replaces an earlier Hidamari D-Bus backend,
-  whose sandboxed WebKit kept cookies in memory. The page re-attaches
-  `?wallpaper=1` whenever the view lands back on bare `/transcend`, so seat
-  detours never lose the taskbar spacing. A manual wallpaper off kills the
+  whose sandboxed WebKit kept cookies in memory. The player appends the
+  `MeyWallpaper` UA token, so every page reserves the taskbar strip on its
+  own — seat detours never lose the spacing. A manual wallpaper off kills the
   player entirely; quitting the tray never kills it. Backend in
   `tray/meycrucifix_tray/wallpaper.py` (plain process supervision). While up,
   the tray parks whichever desktop-icon extensions are enabled (ding and
@@ -492,17 +492,12 @@ running push with `go-offline.sh`.
   for 66 min), so a hung launcher cannot pin the title, the boost or the
   wallpaper pause.
 - **Change the wallpaper:** the Wallpaper tab, or `wallpaper.*` in `tray.json`
-  (`enabled`, `auto_pause`, `url`, `grace_seconds`). Hidamari
-  (`io.github.jeffshee.Hidamari` Flatpak) renders the page as a DESKTOP-layer
-  window; the poll loop (`Controller._poll_wallpaper`) owns it over D-Bus
-  (`webpage` / player `quit_player` / `quit` in
-  `tray/meycrucifix_tray/wallpaper.py`). Critical Hidamari quirk: the player
-  loads its URL from `~/.var/app/io.github.jeffshee.Hidamari/config/hidamari/config.json`
-  on spawn — the `webpage()` D-Bus argument alone shows a stale page — so
-  every `start()` seeds that file first. A failed launch retries after 33 s.
-  There is intentionally no browser picker: Hidamari renders with its own
-  WebKit view. The page itself reserves a 66px taskbar strip in
-  `?wallpaper=1` mode (`GatewayStage`) and is otherwise the plain site:
+  (`enabled`, `auto_pause`, `url`, `grace_seconds`). The tray owns a tiny
+  player process (`tray/meycrucifix_tray/meywallpaper_player.py`, DESKTOP
+  type hint) under plain process supervision in
+  `tray/meycrucifix_tray/wallpaper.py`; a failed launch retries after 33 s.
+  The player appends the `MeyWallpaper` UA token, so every page reserves a
+  66px taskbar strip on its own and the site is otherwise the plain site:
   session login, taps navigate, holds toggle. (A `mey_wallpaper_tokens` key
   experiment was built and reverted — migrations 03–06 — because the plain
   site was wanted; the sandbox WebKit keeps cookies in memory, so each

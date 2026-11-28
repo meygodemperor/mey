@@ -10,15 +10,15 @@ Usage: meywallpaper_player.py <url> <data-dir>
 * Exits cleanly on SIGTERM/SIGINT so the tray can own its lifecycle with
   plain process supervision — no D-Bus, no config files, no server.
 
-Only the ?wallpaper=1 page mode is wallpaper-specific (a 66px taskbar
-strip); everything else is the normal site.
+The view identifies itself to the site with the `MeyWallpaper` UA token, so
+every page reserves the taskbar strip on its own — no URL param, no
+per-page modes, navigation-safe.
 """
 from __future__ import annotations
 
 import os
 import signal
 import sys
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import gi
 
@@ -28,6 +28,8 @@ gi.require_version("WebKit2", "4.1")
 from gi.repository import Gdk, Gio, Gtk, WebKit2  # noqa: E402
 
 APP_ID = "com.mey.meywallpaper.player"
+# The site reserves its taskbar strip for views carrying this token.
+WALLPAPER_UA_TOKEN = "MeyWallpaper/1.0"
 
 
 class MeyWallpaperApp(Gtk.Application):
@@ -37,9 +39,6 @@ class MeyWallpaperApp(Gtk.Application):
         )
         self.url = url
         self.data_dir = data_dir
-        self.keep_wallpaper = "wallpaper=1" in (
-            urlsplit(url).query.split("&")
-        )
         self.window: Gtk.ApplicationWindow | None = None
 
     def do_startup(self) -> None:
@@ -63,6 +62,17 @@ class MeyWallpaperApp(Gtk.Application):
             WebKit2.CookiePersistentStorage.SQLITE,
         )
         view = WebKit2.WebView.new_with_context(context)
+        # Identify this view to the site: every page reserves the taskbar
+        # strip for the token, so navigation never loses the spacing.
+        try:
+            settings = view.get_settings()
+            current = settings.get_property("user-agent") or ""
+            if WALLPAPER_UA_TOKEN not in current:
+                settings.set_property(
+                    "user-agent", (current + " " + WALLPAPER_UA_TOKEN).strip()
+                )
+        except Exception:  # noqa: BLE001 - spacing degrades, page still loads
+            pass
         window = Gtk.ApplicationWindow(application=self)
         window.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
         window.set_skip_taskbar_hint(True)
@@ -72,35 +82,8 @@ class MeyWallpaperApp(Gtk.Application):
         window.add(view)
         view.show()
         window.show_all()
-        view.connect("notify::uri", self._on_uri)
         view.load_uri(self.url)
         self.window = window
-
-    def _on_uri(self, view: WebKit2.WebView, _pspec) -> None:
-        """Keep the taskbar spacing on /transcend across in-page navigation.
-
-        Seat pages intentionally load without it; coming back to the bare
-        /transcend would lose the bottom clearance, so re-attach the flag.
-        Reloading is idempotent — the flag's presence stops the loop.
-        """
-        if not self.keep_wallpaper:
-            return
-        uri = view.get_uri() or ""
-        try:
-            parts = urlsplit(uri)
-        except ValueError:
-            return
-        if parts.path.rstrip("/") != "/transcend":
-            return
-        query = parse_qsl(parts.query, keep_blank_values=True)
-        if any(key == "wallpaper" for key, _ in query):
-            return
-        query.append(("wallpaper", "1"))
-        view.load_uri(
-            urlunsplit(
-                (parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
-            )
-        )
 
 
 def main(argv: list[str]) -> int:

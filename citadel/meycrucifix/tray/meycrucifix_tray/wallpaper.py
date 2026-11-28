@@ -11,13 +11,12 @@ This backend instead owns a tiny player process
 * Persistent WebsiteDataManager under ~/.config/meywallpaper: cookies live
   on disk, so killing the player never logs out. Log in once; game pauses,
   restarts and reboots keep working until the cookie itself expires.
-* The player re-attaches ?wallpaper=1 whenever the view lands back on bare
-  /transcend, so seat detours never lose the taskbar spacing.
+* The player identifies itself with the `MeyWallpaper` UA token, so every
+  page reserves the taskbar strip on its own — seat detours included.
 
 The tray starts the player when the wallpaper is wanted and kills it
-otherwise — fully gone when off, zero GPU while gaming. Only the
-?wallpaper=1 page mode is wallpaper-specific (a 66px taskbar strip);
-everything else is the plain site: taps navigate, holds toggle.
+otherwise — fully gone when off, zero GPU while gaming. The site is the
+same plain site everywhere: taps navigate, holds toggle.
 """
 from __future__ import annotations
 
@@ -26,7 +25,7 @@ import subprocess
 import sys
 import threading
 
-WALLPAPER_URL = "https://meyavatar.meyempire.com/transcend?wallpaper=1"
+WALLPAPER_URL = "https://meyavatar.meyempire.com/transcend"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLAYER_SCRIPT = os.path.join(HERE, "meywallpaper_player.py")
@@ -73,8 +72,6 @@ class WallpaperController:
     def start(self, url: str = "") -> tuple[bool, str]:
         """Show the page, launching the player first if needed."""
         target = (url or self.url).strip() or WALLPAPER_URL
-        if "wallpaper=" not in target:
-            target += ("&" if "?" in target else "?") + "wallpaper=1"
         with self._lock:
             if self._proc is not None and self._proc.poll() is None:
                 if target != self.url:

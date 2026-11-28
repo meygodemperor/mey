@@ -1265,7 +1265,12 @@ class Controller:
         config_mod.save(self.config)
 
     def set_wallpaper_spacing(self, enabled: bool) -> tuple[bool, str]:
-        """Toggle the ?wallpaper=1 desktop-spacing mode on the stored URL."""
+        """Legacy no-op: spacing is inherent now (UA token, every page).
+
+        Strips any leftover ?wallpaper=1 from the stored URL so old configs
+        converge on the plain URL. Kept so saved tray state calling it stays
+        working.
+        """
         from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
         raw = str(
@@ -1281,8 +1286,6 @@ class Controller:
             for key, value in parse_qsl(parts.query, keep_blank_values=True)
             if key != "wallpaper"
         ]
-        if enabled:
-            query.append(("wallpaper", "1"))
         new_url = urlunsplit(
             (parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
         )
@@ -1293,7 +1296,7 @@ class Controller:
         if bool(wall.get("enabled", False)):
             return self.restart_wallpaper()
         self._wake.set()
-        return True, "Saved — spacing applies when the wallpaper is on"
+        return True, "Saved — spacing is automatic on every page now"
 
     def restart_wallpaper(self) -> tuple[bool, str]:
         # start() is idempotent: it ensures the server and (re)loads the URL.
