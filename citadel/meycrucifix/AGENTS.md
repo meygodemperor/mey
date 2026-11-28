@@ -339,7 +339,7 @@ back offline, and the tray (or `go-live.sh`) starts it over the control API.
 # from the repo
 cd citadel/meycrucifix/stage && pnpm install --ignore-workspace && pnpm build
 cd ../pi && SKIP_BUILD=1 ./deploy.sh    # reuse the stage build; rsync dist + runtime
-ssh will@192.168.2.114 '~/meycrucifix-stage/install.sh'      # autostart + control token
+ssh will@tvpi.local '~/meycrucifix-stage/install.sh'      # autostart + control token
 cd ../host && ./install.sh              # laptop screen/webcam user services
 cd ../tray && ./install.sh              # pair, autostart, host feeds
 ```

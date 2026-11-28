@@ -13,13 +13,13 @@
 # composites without the PiP — a camera outage never takes the stream down).
 #
 # Env overrides:
-#   PI=192.168.2.114  RTSP_PORT=8556  PATH_NAME=cam
+#   PI=tvpi.local  RTSP_PORT=8556  PATH_NAME=cam
 #   CAM_DEV=/dev/video0  CAM_W=640 CAM_H=360  OUT_W=480 OUT_H=270  FRAMERATE=15
 #
 # Self-test: ./webcam.sh --check   (exit 0=camera present 1=unavailable)
 set -euo pipefail
 
-PI="${PI:-192.168.2.114}"
+PI="${PI:-tvpi.local}"
 RTSP_PORT="${RTSP_PORT:-8556}"
 PATH_NAME="${PATH_NAME:-cam}"
 CAM_DEV="${CAM_DEV:-/dev/video0}"

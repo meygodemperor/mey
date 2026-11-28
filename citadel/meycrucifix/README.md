@@ -77,7 +77,7 @@ pnpm build                        # -> dist/  (~240 KB gzip, fonts included)
 ```sh
 cd citadel/meycrucifix/pi
 ./deploy.sh                       # build + rsync dist and runtime to the Pi
-ssh will@192.168.2.114 '~/meycrucifix-stage/install.sh'   # autostart + control token
+ssh will@tvpi.local '~/meycrucifix-stage/install.sh'   # autostart + control token
 cd ../host && ./install.sh        # screen/webcam user services
 cd ../tray && ./install.sh        # pair the tray, autostart, host feeds
 ```

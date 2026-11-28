@@ -11,14 +11,14 @@
 # The Pi holds its last frame, then webcam-fullscreen after 2 min.
 #
 # Env overrides:
-#   PI=192.168.2.114  RTSP_PORT=8556  PATH_NAME=screen  DISPLAY=:1
+#   PI=tvpi.local  RTSP_PORT=8556  PATH_NAME=screen  DISPLAY=:1
 #   OUT_W=854 OUT_H=480 FRAMERATE=15
 #   AUDIO_SOURCE=<pulse monitor> | AUDIO_SOURCE=none for video-only
 #
 # Self-test: ./screen.sh --check   (prints state, exit 0=streaming 1=paused)
 set -euo pipefail
 
-PI="${PI:-192.168.2.114}"
+PI="${PI:-tvpi.local}"
 RTSP_PORT="${RTSP_PORT:-8556}"
 PATH_NAME="${PATH_NAME:-screen}"
 DISPLAY_NAME="${DISPLAY:-:1}"

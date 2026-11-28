@@ -13,10 +13,10 @@
 # `pkill -f run-stage` — the pattern would match this script's own ssh
 # command line (the bracket trick below avoids that).
 #
-# Env overrides: PI_HOST (default will@192.168.2.114).
+# Env overrides: PI_HOST (default will@tvpi.local).
 set -euo pipefail
 
-HOST="${PI_HOST:-will@192.168.2.114}"
+HOST="${PI_HOST:-will@tvpi.local}"
 
 ssh_run() { ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$@"; }
 

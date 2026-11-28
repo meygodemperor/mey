@@ -26,7 +26,7 @@ STATE_DIR = os.path.expanduser("~/.local/state/meycrucifix")
 
 DEFAULTS: dict[str, Any] = {
     "pi": {
-        "host": "192.168.2.114",
+        "host": "tvpi.local",
         "port": 8900,
         "token": "",
         "rtsp_port": 8556,

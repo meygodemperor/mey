@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 Environment=DISPLAY=:1
-Environment=PI=192.168.2.114
+Environment=PI=tvpi.local
 Environment=FRAMERATE=15
 ExecStart=/mey/citadel/meycrucifix/host/screen.sh
 Restart=always

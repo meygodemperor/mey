@@ -9,7 +9,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 STAGE="$HERE/../stage"
-HOST="${PI_HOST:-will@192.168.2.114}"
+HOST="${PI_HOST:-will@tvpi.local}"
 DEST="${PI_DEST:-/home/will/meycrucifix-stage}"
 
 if [ "${SKIP_BUILD:-0}" != "1" ]; then

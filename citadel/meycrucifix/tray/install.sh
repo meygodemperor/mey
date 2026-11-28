@@ -13,7 +13,7 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-PI_SSH="${PI_SSH:-will@192.168.2.114}"
+PI_SSH="${PI_SSH:-will@tvpi.local}"
 AUTOSTART="$HOME/.config/autostart/meycrucifix-tray.desktop"
 SKIP_FEEDS=0
 [ "${1:-}" = "--no-feeds" ] && SKIP_FEEDS=1
