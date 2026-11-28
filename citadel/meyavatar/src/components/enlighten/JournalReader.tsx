@@ -37,7 +37,7 @@ export default function JournalReader({ markdown }: { markdown: string }) {
   // inherit it (only explicit per-block alignment wins). Without this, any
   // paragraph wrapping past one line renders centered instead of left.
   return (
-    <div className="mx-auto w-full max-w-2xl text-left">
+    <div className="mt-3 w-full text-left">
       <MeyBlockNoteView editor={editor} editable={false} theme="light" />
     </div>
   );

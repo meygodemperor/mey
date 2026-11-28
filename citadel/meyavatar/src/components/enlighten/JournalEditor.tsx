@@ -95,7 +95,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
     <div className="grid gap-4">
       <MeyCard
         element="sun"
-        className="mx-auto w-full max-w-2xl"
+        className="mx-auto w-full max-w-4xl"
         style={{ "--card-radius": "0px" } as CSSProperties}
       >
         <div className="grid justify-items-center gap-4 pt-2 text-center">
@@ -107,14 +107,8 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
           labels={GATEWAY_TAGS}
           label="Entry eye"
         />
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Title"
-          aria-label="Entry title"
-          className="w-full bg-transparent text-center font-heading text-3xl font-bold outline-none placeholder:text-av-ink/30"
-        />
-        <div ref={dateRef} className="relative w-fit">
+        <div className="grid justify-items-center gap-0.5">
+          <div ref={dateRef} className="relative w-fit">
           <button
             type="button"
             onClick={() => setDateOpen((v) => !v)}
@@ -143,11 +137,19 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
             </div>
           )}
         </div>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Title"
+            aria-label="Entry title"
+            className="w-full bg-transparent text-center font-heading text-3xl font-bold outline-none placeholder:text-av-ink/30"
+          />
+        </div>
       </div>
       {ready ? (
         // Same left-measure as the reader: inherit nothing centered from
         // `.av-container`; explicit per-block alignment still wins.
-        <div className="mx-auto w-full max-w-2xl text-left">
+        <div className="mt-3 w-full text-left">
           <MeyBlockNoteView editor={editor} theme="light" />
         </div>
       ) : (

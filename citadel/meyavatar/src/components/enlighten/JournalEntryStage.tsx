@@ -77,15 +77,17 @@ export default function JournalEntryStage({ id }: { id: string }) {
       <div className="av-container grid gap-6">
         <MeyCard
           element="sun"
-          className="mx-auto w-full max-w-2xl"
+          className="mx-auto w-full max-w-4xl"
           style={{ "--card-radius": "0px" } as CSSProperties}
         >
           <div className="grid justify-items-center gap-4 pt-2 text-center">
             <MeyEye element={entry.eye} size={ENTRY_EYE_SIZE} crop label={GATEWAY_TAGS[entry.eye]} />
-            <h1 className="font-heading m-0 max-w-[28ch] text-balance text-3xl leading-tight font-bold">
-              {entry.title}
-            </h1>
-            <p className="av-kicker-tight m-0">{formatJournalDay(entry.day)}</p>
+            <div className="grid justify-items-center gap-0.5">
+              <p className="av-kicker-tight m-0">{formatJournalDay(entry.day)}</p>
+              <h1 className="font-heading m-0 max-w-[28ch] text-balance text-3xl leading-tight font-bold">
+                {entry.title}
+              </h1>
+            </div>
           </div>
           <JournalReader markdown={entry.content} />
         </MeyCard>
