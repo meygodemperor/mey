@@ -148,6 +148,14 @@
   border-color: var(--mey-editor-accent);
 }
 
+/* ---- paragraph rhythm -----------------------------------------------
+ * BlockNote pads every block 3px top/bottom — paragraphs read as one
+ * slab at 18px. Give paragraph blocks a touch more air (12px between
+ * two); headings, lists and quotes keep their own spacing. */
+.bn-block-content[data-content-type="paragraph"] {
+  padding-block: 6px;
+}
+
 /* ---- headings always sit centered ----------------------------------
  * BlockNote's alignment rules carry !important on the same element's
  * data-text-alignment attribute; equal specificity + !important + later
