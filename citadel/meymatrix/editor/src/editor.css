@@ -1,10 +1,31 @@
-/* The one skin decision so far: the editor speaks the host app's body
- * voice. BlockNote ships and pins Inter (both `--bn-font-family` and a
- * literal rule on `.bn-default-styles`); Mey apps define `--font-body`
- * (Space Grotesk in MeyAvatar). Same token pattern as the kit's other
- * surfaces, with a system fallback for hosts that define no fonts.
+/* The editor's skin file — imported after BlockNote's stylesheets, so
+ * equal-specificity rules win by order.
  *
- * Imported after BlockNote's stylesheets — equal specificity, later wins. */
+ * BlockNote's shadcn flavor styles its popups and buttons with Tailwind
+ * utilities that only exist if the HOST app generates them (bg-popover,
+ * rounded-md, shadow-md, flex, px-2 …). Mey hosts never do — the package
+ * is unscanned node_modules and the shadcn tokens aren't in @theme — so
+ * every popup renders transparent and frameless. This file owns those
+ * surfaces instead, in the Mey comic voice: flat white, 2px ink frame,
+ * hard offset shadow (the `.mey-card--avatar` constants).
+ *
+ * The palette rides `--mey-editor-*` vars on `.bn-root` so hosts can
+ * retune without editing this file. */
+
+/* ---- tokens ------------------------------------------------------- */
+.bn-root {
+  --mey-editor-ink: #1a0b0b;
+  --mey-editor-paper: #ffffff;
+  --mey-editor-accent: #ff4400;
+  --mey-editor-accent-tint: color-mix(in srgb, var(--mey-editor-accent) 14%, transparent);
+  --mey-editor-card-radius: 12px;
+  --mey-editor-chip-radius: 6px;
+}
+
+/* ---- the host app's body voice ------------------------------------ */
+/* BlockNote pins Inter (both `--bn-font-family` and a literal rule on
+ * `.bn-default-styles`); Mey apps define `--font-body` (Space Grotesk
+ * in MeyAvatar). Same token pattern as the kit's other surfaces. */
 .bn-root {
   --bn-font-family: var(--font-body, system-ui, sans-serif);
 }
@@ -13,4 +34,107 @@
   /* 18px long-form comfort (BlockNote pins 16px). Headings and list
    * markers are em-scaled off this, so everything grows together. */
   font-size: 18px;
+}
+
+/* ---- comic card: every floating box ------------------------------- */
+/* The slash menu, the color picker and any Menu.Dropdown render inside
+ * `.bn-menu-dropdown`; the selection toolbar is `.bn-toolbar`; the emoji
+ * picker is `.bn-frimousse-picker`. Structural utilities (overflow,
+ * flex, padding) are missing with the rest, so they're restored here. */
+.bn-menu-dropdown,
+.bn-toolbar,
+.bn-frimousse-picker {
+  background: var(--mey-editor-paper);
+  border: 2px solid var(--mey-editor-ink);
+  border-radius: var(--mey-editor-card-radius);
+  box-shadow: 4px 4px 0 var(--mey-editor-ink);
+  color: var(--mey-editor-ink);
+}
+.bn-menu-dropdown {
+  max-height: var(--available-height, 66vh);
+  overflow-y: auto;
+  padding: 4px;
+}
+.bn-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+}
+.bn-suggestion-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---- slash menu items ---------------------------------------------- */
+/* BlockNote roves DOM focus through items as the keyboard selection
+ * moves, so :focus is the selected state; :hover covers the mouse. */
+.bn-suggestion-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--mey-editor-chip-radius);
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+.bn-suggestion-menu-item:hover,
+.bn-suggestion-menu-item:focus {
+  background: var(--mey-editor-accent-tint);
+}
+.bn-suggestion-menu-item-small {
+  padding: 4px 10px;
+}
+.bn-suggestion-menu-label {
+  padding: 8px 10px 4px;
+  font-family: var(--font-heading, "Oswald", system-ui, sans-serif);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mey-editor-ink);
+  opacity: 0.62;
+}
+
+/* ---- comic mini-buttons: side menu (+ / grip) & toolbar ------------- */
+/* Their flex/centering utilities are missing too — restored here. Press
+ * down on hover like the site's cards: nudge + shadow shrink + accent
+ * frame. */
+.bn-side-menu .bn-button,
+.bn-toolbar .bn-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--mey-editor-paper);
+  border: 2px solid var(--mey-editor-ink);
+  border-radius: var(--mey-editor-chip-radius);
+  box-shadow: 2px 2px 0 var(--mey-editor-ink);
+  color: var(--mey-editor-ink);
+  cursor: pointer;
+  transition:
+    translate 120ms ease,
+    box-shadow 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.bn-side-menu .bn-button:hover,
+.bn-toolbar .bn-button:hover {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--mey-editor-ink);
+  border-color: var(--mey-editor-accent);
+}
+
+/* ---- headings always sit centered ----------------------------------
+ * BlockNote's alignment rules carry !important on the same element's
+ * data-text-alignment attribute; equal specificity + !important + later
+ * import order wins. Covers every heading level, editor and read view,
+ * regardless of the alignment stored in the block. */
+[data-content-type="heading"] {
+  text-align: center !important;
+  justify-content: center !important;
 }
