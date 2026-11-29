@@ -54,6 +54,14 @@ class MeyWallpaperApp(Gtk.Application):
             base_cache_directory=os.path.join(self.data_dir, "cache"),
         )
         context = WebKit2.WebContext.new_with_website_data_manager(manager)
+        # Spellcheck is off by default in WebKit: without this the journal
+        # blocks never mark misspellings, no matter what the site asks for.
+        # The hunspell/enchant dictionaries it reads are distro packages.
+        try:
+            context.set_spell_checking_enabled(True)
+            context.set_spell_checking_languages(["en_US"])
+        except Exception:  # noqa: BLE001 - plain text still loads
+            pass
         # Belt and suspenders: cookies must survive process death, or every
         # game pause logs out. The data manager persists website data, and
         # this pins the cookie jar to SQLite explicitly.
