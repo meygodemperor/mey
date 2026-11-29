@@ -14,18 +14,30 @@ export interface MeyBlockNoteComfortOptions {
   _tiptapOptions: {
     editorProps: {
       scrollThreshold: { top: number; right: number; bottom: number; left: number };
+      attributes?: { spellcheck?: string };
     };
   };
 }
 
-let cached: MeyBlockNoteComfortOptions | null = null;
+const cached: Record<string, MeyBlockNoteComfortOptions> = {};
 
-export function meyBlockNoteOptions(): MeyBlockNoteComfortOptions {
-  if (cached) return cached;
+export function meyBlockNoteOptions(opts?: {
+  /**
+   * Pin `spellcheck="true"` on the editable element so the browser marks
+   * misspellings and offers suggestions on right-click. Nothing in the
+   * stack disables it, but nothing asserts it either — browser/OS
+   * defaults (and missing distro dictionaries) decide silently. Only the
+   * write surface opts in; the read surface stays clean.
+   */
+  spellcheck?: boolean;
+}): MeyBlockNoteComfortOptions {
+  const key = opts?.spellcheck ? "spell" : "plain";
+  const hit = cached[key];
+  if (hit) return hit;
   const desktop =
     typeof window !== "undefined" && window.innerWidth >= 640;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-  cached = {
+  const built: MeyBlockNoteComfortOptions = {
     _tiptapOptions: {
       editorProps: {
         scrollThreshold: desktop
@@ -34,5 +46,9 @@ export function meyBlockNoteOptions(): MeyBlockNoteComfortOptions {
       },
     },
   };
-  return cached;
+  if (opts?.spellcheck) {
+    built._tiptapOptions.editorProps.attributes = { spellcheck: "true" };
+  }
+  cached[key] = built;
+  return built;
 }

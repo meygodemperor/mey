@@ -24,7 +24,7 @@ const JOURNAL_EYES = Object.keys(GATEWAY_TAGS) as MeyGatewayElement[];
 
 export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
   const router = useRouter();
-  const editor = useCreateBlockNote(meyBlockNoteOptions());
+  const editor = useCreateBlockNote(meyBlockNoteOptions({ spellcheck: true }));
   const [title, setTitle] = useState(entry?.title ?? "");
   const [eye, setEye] = useState<MeyGatewayElement>(entry?.eye ?? "sun");
   const [day, setDay] = useState(entry?.day ?? meyToday());
@@ -115,7 +115,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
             aria-haspopup="dialog"
             aria-expanded={dateOpen}
             aria-label="Entry date"
-            className="av-kicker-tight w-fit cursor-pointer"
+            className="av-kicker-tight m-0 w-fit cursor-pointer"
           >
             {formatJournalDay(day)}
           </button>
