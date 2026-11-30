@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MeyPageChrome } from "@meymatrix/ui";
+import { MeyFABSection, MeyPageChrome } from "@meymatrix/ui";
 import CitadelDayStage from "@/components/citadel/CitadelDayStage";
 import { meyDayLabel, meyDayValid } from "@/lib/citadel";
 
@@ -18,14 +18,18 @@ export async function generateMetadata({ params }: DayPageProps): Promise<Metada
   };
 }
 
-/** One day's finished board — read-only, gated by the day key's validity. */
+/** One day's finished board — the Transcend layout, read-only. */
 export default async function CitadelDayPage({ params }: DayPageProps) {
   const { day } = await params;
   if (!meyDayValid(day)) notFound();
   return (
     <>
-      <MeyPageChrome />
+      <MeyPageChrome fullBleed fabs />
       <CitadelDayStage day={day} />
+      <MeyFABSection
+        element="sun"
+        items={[{ id: "back", label: "Back", icon: "arrowLeft", color: "water", href: "/citadel" }]}
+      />
     </>
   );
 }
