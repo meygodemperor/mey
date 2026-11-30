@@ -27,14 +27,19 @@ export interface MeyTranscendRow {
   updated_at: string;
 }
 
+/** Day key for a Date — `YYYY-MM-DD`, the board's day shape everywhere. */
+export function meyDayKey(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 /** Device-local day — the board's reset boundary. Days start at 3am, so the
  * small hours still belong to yesterday. */
 export function meyToday(): string {
   const now = new Date();
   if (now.getHours() < 3) now.setDate(now.getDate() - 1);
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const date = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${date}`;
+  return meyDayKey(now);
 }
 
 const transcendStore = createMeySyncedStore<MeyTranscendRow>("transcend");
@@ -101,15 +106,16 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     },
   });
 
-  const day = meyToday();
   const pending = new Set(
     (await meyPendingOps()).filter((op) => op.store === "transcend").map((op) => op.rowId),
   );
+  // Pull every day — the citadel's history view rides this mirror, so the
+  // whole board converges here, not just today. Rows are owner-gated by RLS,
+  // and the merge below only lands rows newer than the local copy.
   const { data: rows, error } = await client
     .from("meyavatar_transcend")
     .select("element,day,status,note,updated_at")
-    .eq("user_id", user.id)
-    .eq("day", day);
+    .eq("user_id", user.id);
   if (error) throw error;
   for (const row of (rows ?? []) as Array<{
     element: string;
@@ -135,7 +141,9 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
 // our own echoes can never clobber queued writes).
 // ---------------------------------------------------------------------------
 
-/** Subscribe to today's board changes; `onRows` fires with fresh rows. */
+/** Subscribe to the board's changes; `onRows` fires with today's fresh rows.
+ * Every day's event pulls — the flush converges the whole mirror, so the
+ * citadel's history view stays live too. */
 export function subscribeMeyTranscendToday(
   client: SupabaseClient,
   onRows: (rows: MeyTranscendRow[]) => void,
@@ -152,11 +160,7 @@ export function subscribeMeyTranscendToday(
   };
   return subscribeTableChanges(client, {
     table: "meyavatar_transcend",
-    onEvent: (change) => {
-      const day = change.record["day"];
-      if (typeof day === "string" && day !== meyToday()) return;
-      pull();
-    },
+    onEvent: () => pull(),
   });
 }
 

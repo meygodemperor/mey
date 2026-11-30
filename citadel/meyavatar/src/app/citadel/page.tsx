@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
+import CitadelStage from "@/components/citadel/CitadelStage";
 
 export const metadata: Metadata = {
   title: "Citadel",
-  description: "Citadel — the air seat of MeyAvatar.",
+  description: "Citadel — the board's history, the air seat of MeyAvatar.",
   alternates: { canonical: "/citadel" },
   robots: { index: false, follow: true },
 };
 
-/** The air seat — blank until its stage lands. */
+/** The air seat — the board's last 111 days as a heatmap and day cards. */
 export default function CitadelPage() {
   return (
     <>
       <MeyPageChrome />
-      <section className="av-section-tight">
-        <div className="av-container">
-          <p className="av-kicker">Air seat</p>
-          <h1 className="av-h1">Citadel</h1>
-        </div>
-      </section>
+      <CitadelStage />
     </>
   );
 }

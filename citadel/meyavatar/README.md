@@ -18,6 +18,8 @@ MeyAvatar Superhero Festival.
 | -------------------- | ----------------------------------------------------------------------- |
 | `/`                  | The cover: eye, lockup, the event line, what this is, what's on, next festival |
 | `/transcend`       | The sun seat: the MeyGateway mandala, full-viewport and scroll-free |
+| `/citadel`           | The air seat: the board's last 111 days as a heatmap and a card per day |
+| `/citadel/[day]`     | One day's finished board, read-only: mandala, grade, notes |
 | `/festival`          | The detail: what's on, cosplay, games, stage, coming later, where, tickets, before you come, questions |
 | `/festival/countdown`| The countdown screen: eye, name, day, clock. No nav, no footer, noindex |
 
