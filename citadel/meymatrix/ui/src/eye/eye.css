@@ -54,6 +54,15 @@
 [data-gateway-seat] .mey-eye__tag {
   pointer-events: auto;
 }
+/* Axial seat hit-testing — same contract as the gateway seats above. */
+[data-axial-seat],
+[data-axial-seat] svg {
+  pointer-events: none;
+}
+[data-axial-seat] :is(path, circle),
+[data-axial-seat] .mey-eye__tag {
+  pointer-events: auto;
+}
 @media (min-width: 640px) {
   .mey-eye {
     width: min(var(--eye-w-sm, var(--eye-w, 222px)), 100%);

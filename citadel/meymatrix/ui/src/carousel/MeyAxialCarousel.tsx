@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { MeyCoreElement } from "../elements";
 import { AXIAL_ORIGINS, type MeyAxialOrigin, type MeyAxialSlot } from "../axial/MeyAxial";
 import { GATEWAY_ORDER } from "../gateway/MeyGateway";
@@ -101,6 +101,12 @@ export interface MeyAxialCarouselProps {
   /** Uncontrolled initial selection. Default 0 (the enthroned center). */
   defaultValue?: number;
   onChange?: (index: number) => void;
+  /** Optional tag slots per eye — keyed by element and index. Rendered on
+   * the eye inside the scaled wrapper, so tags scale with the eye. */
+  tags?: (
+    element: MeyCoreElement,
+    index: number,
+  ) => { topTag?: ReactNode; bottomTag?: ReactNode } | undefined;
   /** Static marks: no follow, no blink. Default off. */
   emblem?: boolean;
   label?: string;
@@ -116,6 +122,7 @@ export function MeyAxialCarousel({
   value,
   defaultValue = 0,
   onChange,
+  tags,
   emblem = false,
   label,
   className,
@@ -221,6 +228,7 @@ export function MeyAxialCarousel({
         const chosen = i === featured;
         const snapping = snapIds?.has(i) ?? false;
         const gutter = slot === 0 ? 0 : Math.sign(slot) * CENTER_GAP_PCT;
+        const tagSlots = tags?.(element, i);
         return (
           <div
             key={element}
@@ -247,7 +255,13 @@ export function MeyAxialCarousel({
                 pointerEvents: "none",
               }}
             >
-              <MeyEye element={element} fluid emblem={emblem} />
+              <MeyEye
+                element={element}
+                fluid
+                emblem={emblem}
+                topTag={tagSlots?.topTag}
+                bottomTag={tagSlots?.bottomTag}
+              />
             </div>
           </div>
         );

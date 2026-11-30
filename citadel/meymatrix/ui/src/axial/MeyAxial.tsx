@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { MeyCoreElement } from "../elements";
 import { SHARED_VIEW_BOX, EMBLEM_EYE_WIDTH } from "../emblems";
 import { MeyEye } from "../eye/MeyEye";
@@ -120,9 +120,18 @@ export interface MeyAxialProps {
   width?: number;
   /** Fill the parent width instead of a fixed width. */
   fluid?: boolean;
+  /** Optional tag slots per seated element. Return undefined to leave that
+   * eye bare. MeyEye's own anchors keep same-row tags level by construction. */
+  tags?: (element: MeyCoreElement) => {
+    topTag?: ReactNode;
+    bottomTag?: ReactNode;
+  } | undefined;
   label?: string;
   className?: string;
   style?: CSSProperties;
+  /** Called when a seat is picked. When present, seats render as buttons
+   * tagged `data-axial-seat` (same hit-testing contract as the gateway). */
+  onSeat?: (element: MeyCoreElement) => void;
 }
 
 /** MeyAxial — seven eyes: origin center, sky above, abyss below, four diagonals. */
@@ -131,9 +140,11 @@ export function MeyAxial({
   emblem = false,
   width = 444,
   fluid = false,
+  tags,
   label,
   className,
   style,
+  onSeat,
 }: MeyAxialProps) {
   const seating = AXIAL_ORIGINS[origin];
   const { x: bx, y: by, w: bw, h: bh } = AXIAL_UNITS;
@@ -154,19 +165,48 @@ export function MeyAxial({
       {AXIAL_ORDER.map((slot) => {
         const p = AXIAL_POSITIONS[slot];
         const element = seating[slot];
-        return (
-          <div
+        const tagSlots = tags?.(element);
+        const seatStyle = {
+          position: "absolute",
+          left: `${((p.x - bx) / bw) * 100}%`,
+          top: `${((p.y - by) / bh) * 100}%`,
+          width: `${itemW}%`,
+          aspectRatio: `${SHARED_W} / ${SHARED_H}`,
+          transform: "translate(-50%, -50%)",
+        } as CSSProperties;
+        const seatContent = (
+          <MeyEye
+            element={element}
+            fluid
+            emblem={emblem}
+            topTag={tagSlots?.topTag}
+            bottomTag={tagSlots?.bottomTag}
+          />
+        );
+        return onSeat ? (
+          <button
             key={slot}
+            type="button"
+            data-axial-seat={element}
+            aria-label={`Mark ${element}`}
+            onClick={() => onSeat(element)}
             style={{
-              position: "absolute",
-              left: `${((p.x - bx) / bw) * 100}%`,
-              top: `${((p.y - by) / bh) * 100}%`,
-              width: `${itemW}%`,
-              aspectRatio: `${SHARED_W} / ${SHARED_H}`,
-              transform: "translate(-50%, -50%)",
+              ...seatStyle,
+              background: "none",
+              border: "none",
+              padding: 0,
+              cursor: "pointer",
+              userSelect: "none",
+              WebkitTouchCallout: "none",
+              WebkitTapHighlightColor: "transparent",
+              touchAction: "manipulation",
             }}
           >
-            <MeyEye element={element} fluid emblem={emblem} />
+            {seatContent}
+          </button>
+        ) : (
+          <div key={slot} data-axial-seat={element} style={seatStyle}>
+            {seatContent}
           </div>
         );
       })}

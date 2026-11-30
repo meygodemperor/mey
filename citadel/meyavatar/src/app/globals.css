@@ -89,6 +89,13 @@ body:has([data-gateway-page]) {
   overflow: hidden;
 }
 
+/* Mandala stages — the whole mandala owns the viewport; no page scroll. */
+html:has([data-mandala-page]),
+body:has([data-mandala-page]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
 /* Persistent shell chrome — per-page `MeyPageChrome` markers, applied via
  * `:has()` on the server render, so navigating never remounts the shell,
  * nav, footer or ambient background to change them.

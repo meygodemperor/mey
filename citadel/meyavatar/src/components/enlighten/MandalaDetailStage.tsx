@@ -1,0 +1,270 @@
+/**
+ * One mandala — the title over the mandala itself: the way gateway or a
+ * sun/lightning axial, each seated eye wearing its word as a bottom tag.
+ * The stage owns the viewport (full-bleed, no scroll) and the mandala is
+ * sized so the whole thing fits above the fold.
+ *
+ * Clicking a seat starts editing that eye's word: the eye flashes while an
+ * input sits exactly where the tag was (measured off the live tag, or off
+ * the eye-white rim for a first word), and stops flashing when you stop
+ * focusing it — blur or Enter commits, Escape discards. Clicking the
+ * editing eye again closes it; clicking another eye carries the edit over.
+ */
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import {
+  AXIAL_UNITS,
+  GATEWAY_UNITS,
+  MeyAxial,
+  MeyEyeTag,
+  MeyFABSection,
+  MeyGateway,
+  SHARED_VIEW_BOX,
+  type MeyCoreElement,
+  type MeyGatewayElement,
+} from "@meymatrix/ui";
+import { useMeyStoreRow } from "@meymatrix/pwa/react";
+import { meyMandalaStore, setMeyMandalaWord } from "@/lib/mandala";
+
+// MeyEye anchors bottom tags at the eye-white rim — (vby + vbh - 59) / vbh of
+// the shared frame above its bottom edge. Bare eyes place their first word there.
+const [, VBY, , VBH] = SHARED_VIEW_BOX.split(" ").map(Number);
+const TAG_ANCHOR_PCT = ((VBY + VBH - 59) / VBH) * 100;
+
+interface EditSpot {
+  left: number;
+  top: number;
+  fontSize: string;
+}
+
+export default function MandalaDetailStage({ id }: { id: string }) {
+  // Live row — `undefined` while the mirror loads, `null` when the id is dead.
+  const row = useMeyStoreRow(meyMandalaStore, id);
+  const [editing, setEditing] = useState<MeyGatewayElement | null>(null);
+  const [draft, setDraft] = useState("");
+  const [spot, setSpot] = useState<EditSpot | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // The eye whose editor a blur-commit just closed — the seat click that
+  // follows a commit is the close tap, never a reopen.
+  const justClosedRef = useRef<{ element: MeyGatewayElement; at: number } | null>(null);
+
+  function openEditor(element: MeyCoreElement) {
+    const key = element as MeyGatewayElement; // axial seats are gateway eyes; "style" never seats
+    const closed = justClosedRef.current;
+    if (closed && closed.element === key && Date.now() - closed.at < 333) {
+      justClosedRef.current = null;
+      return;
+    }
+    justClosedRef.current = null;
+    const root = wrapRef.current;
+    if (!root) return;
+    const rootRect = root.getBoundingClientRect();
+    const seat = root.querySelector(
+      `[data-gateway-seat="${key}"], [data-axial-seat="${key}"]`,
+    );
+    if (!(seat instanceof HTMLElement)) return;
+    let left: number;
+    let top: number;
+    let fontSize: string;
+    const tag = seat.querySelector(".mey-eye__tag--bottom");
+    if (tag instanceof HTMLElement) {
+      // The live tag's own box: its center and type, pair-shift included.
+      const r = tag.getBoundingClientRect();
+      left = r.left + r.width / 2 - rootRect.left;
+      top = r.top - rootRect.top;
+      // The tag's cqi type drops to ~4px on phones — floor the input so the
+      // caret stays workable; the committed tag keeps the measured size.
+      fontSize = `max(${getComputedStyle(tag).fontSize}, 0.66rem)`;
+    } else {
+      // Bare eye — hang the input under the eye-white rim, where a tag would.
+      const r = seat.getBoundingClientRect();
+      left = r.left + r.width / 2 - rootRect.left;
+      top = r.bottom - rootRect.top - (TAG_ANCHOR_PCT / 100) * r.height;
+      fontSize = "0.66rem";
+    }
+    setEditing(key);
+    setDraft(row?.words[key] ?? "");
+    setSpot({ left, top, fontSize });
+  }
+
+  async function commit() {
+    const element = editing;
+    if (!element || !row) return;
+    justClosedRef.current = { element, at: Date.now() };
+    setEditing(null);
+    setSpot(null);
+    const value = draft.trim();
+    setDraft("");
+    if (value === (row.words[element] ?? "")) return;
+    await setMeyMandalaWord(row.id, element, value);
+  }
+
+  function cancelEdit() {
+    justClosedRef.current = null;
+    setEditing(null);
+    setSpot(null);
+    setDraft("");
+  }
+
+  if (row === undefined) {
+    return (
+      <section className="av-section-tight">
+        <div className="av-container">
+          <p className="av-body">Opening…</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (row === null) {
+    return (
+      <section className="av-section-tight">
+        <div className="av-container grid gap-4">
+          <p className="av-body">That mandala isn&apos;t here — it may have been deleted.</p>
+          <Link className="av-link" href="/enlighten/mandala">
+            Back to the shelf
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  // Fit the whole mandala above the fold: width caps at the nav-, title- and
+  // dock-safe height through the box's own aspect. The title row and FAB
+  // clearances ride in --mandala-clear.
+  const aspect = (
+    row.type === "way" ? GATEWAY_UNITS.w / GATEWAY_UNITS.h : AXIAL_UNITS.w / AXIAL_UNITS.h
+  ).toFixed(4);
+  const mandalaWidth = `min(100%, calc((100dvh - var(--mandala-clear)) * ${aspect}))`;
+
+  const tags = (element: MeyCoreElement) => {
+    const key = element as MeyGatewayElement; // axial seats are gateway eyes; "style" never seats
+    if (editing === key) return undefined; // the input takes the tag's place
+    const word = row.words[key];
+    if (!word) return undefined;
+    return {
+      bottomTag: (
+        <MeyEyeTag element="sun" variant="solid" size="sm">
+          {word}
+        </MeyEyeTag>
+      ),
+    };
+  };
+
+  return (
+    <>
+      <section
+        data-mandala-page
+        className="relative grid h-[100dvh] w-full grid-rows-[auto_1fr] justify-items-center overflow-hidden px-0 pt-16 pb-28 [--mandala-clear:16rem] select-none sm:px-8 sm:pt-44 sm:pb-6 sm:[--mandala-clear:18rem]"
+      >
+        <h1 className="font-heading m-0 max-w-[28ch] text-balance text-center text-2xl leading-tight font-bold sm:text-3xl">
+          {row.title}
+        </h1>
+        <div className="grid w-full place-items-center">
+          <div ref={wrapRef} className="relative" style={{ width: mandalaWidth }}>
+            {row.type === "way" ? (
+              <MeyGateway
+                fluid
+                label={`${row.title} — the way mandala`}
+                tags={tags}
+                onSeat={openEditor}
+              />
+            ) : (
+              <MeyAxial
+                origin={row.type}
+                fluid
+                label={`${row.title} — the ${row.type} axial`}
+                tags={tags}
+                onSeat={openEditor}
+              />
+            )}
+            {editing && spot && (
+              <MeyEyeTag
+                element="sun"
+                variant="solid"
+                size="sm"
+                style={{
+                  position: "absolute",
+                  left: `${spot.left}px`,
+                  top: `${spot.top}px`,
+                  transform: "translateX(-50%)",
+                  fontSize: spot.fontSize,
+                  zIndex: 20,
+                }}
+              >
+                <input
+                  autoFocus
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onBlur={() => void commit()}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void commit();
+                    }
+                    if (e.key === "Escape") {
+                      e.preventDefault();
+                      cancelEdit();
+                    }
+                  }}
+                  aria-label={`Word for the ${editing} eye`}
+                  maxLength={24}
+                  spellCheck={false}
+                  autoComplete="off"
+                  style={{
+                    width: "6.5rem",
+                    minWidth: "5.5rem",
+                    border: "none",
+                    margin: 0,
+                    padding: 0,
+                    background: "transparent",
+                    color: "inherit",
+                    font: "inherit",
+                    letterSpacing: "inherit",
+                    textTransform: "uppercase",
+                    textAlign: "center",
+                    outline: "none",
+                    userSelect: "text",
+                    WebkitUserSelect: "text",
+                  }}
+                />
+              </MeyEyeTag>
+            )}
+            {editing && (
+              <style>{`
+                @keyframes mey-mandala-flash {
+                  0%, 100% { opacity: 1; }
+                  50% { opacity: 0.33; }
+                }
+                [data-gateway-seat="${editing}"] > .mey-eye,
+                [data-axial-seat="${editing}"] > .mey-eye {
+                  animation: mey-mandala-flash 1.11s ease-in-out infinite;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                  [data-gateway-seat="${editing}"] > .mey-eye,
+                  [data-axial-seat="${editing}"] > .mey-eye {
+                    animation: none;
+                  }
+                }
+              `}</style>
+            )}
+          </div>
+        </div>
+      </section>
+      <MeyFABSection
+        element="sun"
+        items={[
+          {
+            id: "back",
+            label: "Back",
+            icon: "arrowLeft",
+            color: "sun",
+            href: "/enlighten/mandala",
+          },
+        ]}
+      />
+    </>
+  );
+}
