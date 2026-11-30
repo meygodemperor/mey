@@ -75,24 +75,33 @@ export default function CitadelStage() {
     return subscribeMeyTranscendToday(getBrowserClient(), () => {});
   }, []);
 
-  // The window scales with the heatmap's measured width — as many days as
-  // the cells fit, capped at the full window and never below a week. The
-  // effect runs before paint on mount, so there's no count flash.
+  // Desktop gets the full 33-day window; phones scale the count to the
+  // measured width so the grid always fits. The effect runs before paint
+  // on mount, so there's no count flash.
   const gridBoxRef = useRef<HTMLDivElement | null>(null);
   const [dayCount, setDayCount] = useState(CITADEL_WINDOW_DAYS);
 
   useLayoutEffect(() => {
     const box = gridBoxRef.current;
+    const mq = window.matchMedia("(min-width: 640px)");
     if (!box) return;
     const measure = () => {
+      if (mq.matches) {
+        setDayCount((prev) => (prev === CITADEL_WINDOW_DAYS ? prev : CITADEL_WINDOW_DAYS));
+        return;
+      }
       const count = Math.floor((box.clientWidth - HEAD_PX - TOTAL_SPAN_PX) / PITCH_PX);
       const next = Math.max(MIN_WINDOW_DAYS, Math.min(CITADEL_WINDOW_DAYS, count));
       setDayCount((prev) => (prev === next ? prev : next));
     };
     measure();
+    mq.addEventListener("change", measure);
     const ro = new ResizeObserver(measure);
     ro.observe(box);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", measure);
+    };
   }, []);
 
   const days = useMemo(() => citadelWindowDays(dayCount), [dayCount]);
@@ -145,12 +154,13 @@ function CitadelHeatmap({
   dayCount: number;
   gridBoxRef: RefObject<HTMLDivElement | null>;
 }) {
-  // The heatmap fills the card and the day count scales to the measured
-  // width, so nothing ever overflows and no scrollbar ever appears.
+  // The wrapper is the space the heatmap may fill — the stage measures it
+  // and picks the day count. The card hugs the grid and centers in the
+  // space, so it is never bigger than the space nor dwarfed by it.
   return (
-    <MeyCard element="sun" className="w-full min-w-0" style={{ "--card-pad": "1rem" } as CSSProperties}>
-      <p className="av-kicker-tight">The last {dayCount} days</p>
-      <div ref={gridBoxRef} className="w-full">
+    <div ref={gridBoxRef} className="w-full min-w-0">
+      <MeyCard element="sun" className="w-max mx-auto" style={{ "--card-pad": "1rem" } as CSSProperties}>
+        <p className="av-kicker-tight">The last {dayCount} days</p>
         <div
           role="group"
           aria-label={`The board's last ${dayCount} days, one row per element`}
@@ -214,8 +224,8 @@ function CitadelHeatmap({
             })}
           </div>
         </div>
-      </div>
-    </MeyCard>
+      </MeyCard>
+    </div>
   );
 }
 
