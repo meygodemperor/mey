@@ -203,7 +203,7 @@ function CitadelDayCard({
         className="w-full min-w-0 h-full"
         style={{ "--card-pad": "0.9rem" } as CSSProperties}
       >
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-full min-w-0 items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
             <p className="m-0 font-heading text-lg leading-none font-bold">
               {meyDayCardLabel(day)}
