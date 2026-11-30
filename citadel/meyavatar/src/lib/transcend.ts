@@ -127,7 +127,10 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     const id = `${row.element}:${row.day}`;
     if (pending.has(id)) continue;
     const local = await meyDbGet<MeyTranscendRow>("transcend", id);
-    if (!local || row.updated_at >= local.updated_at) {
+    // Strictly newer only — equal timestamps are already merged, and
+    // re-putting them would churn the snapshot (and re-render every
+    // reading page) on each flush for no data change.
+    if (!local || row.updated_at > local.updated_at) {
       await meyDbPut("transcend", { ...row, id });
     }
   }

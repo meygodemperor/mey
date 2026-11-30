@@ -9,8 +9,9 @@ import { GATEWAY_ORDER } from "@meymatrix/ui";
 import type { MeyQuestAwardRow } from "./quests";
 import { meyDayKey, meyToday, type MeyTranscendRow } from "./transcend";
 
-/** The rolling window — 111 days of the board, today pinned at the edge. */
-export const CITADEL_WINDOW_DAYS = 111;
+/** The rolling window — 66 days of the board, today pinned at the edge.
+ * Sized to fit the container on desktop without scrolling. */
+export const CITADEL_WINDOW_DAYS = 66;
 
 /** The window's day keys, oldest first. */
 export function citadelWindowDays(): string[] {

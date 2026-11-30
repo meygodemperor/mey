@@ -119,12 +119,16 @@ function CitadelHeatmap({
   marks: Map<string, "done" | "off">;
 }) {
   return (
-    <MeyCard element="sun" className="w-full" style={{ "--card-pad": "1rem" } as CSSProperties}>
+    <MeyCard
+      element="sun"
+      className="w-full min-w-0"
+      style={{ "--card-pad": "1rem" } as CSSProperties}
+    >
       <p className="av-kicker-tight">The last {CITADEL_WINDOW_DAYS} days</p>
       <div className="-mx-1 overflow-x-auto px-1 pb-1">
         <div
           role="group"
-          aria-label="The board's last 111 days, one row per element"
+          aria-label={`The board's last ${CITADEL_WINDOW_DAYS} days, one row per element`}
           style={{ width: "max-content" }}
         >
           {/* Month ticks — the short month on each month's first day. */}
@@ -198,25 +202,25 @@ function CitadelDayCard({
   return (
     <Link
       href={`/citadel/${day}`}
-      className="block"
+      className="block min-w-0"
       aria-label={`${meyDayLabel(day)} — grade ${grade}`}
     >
       <MeyCard
         element="sun"
         interactive
-        className="w-full"
+        className="w-full min-w-0"
         style={{ "--card-pad": "0.9rem" } as CSSProperties}
       >
         <div className="flex min-w-0 items-center gap-3">
-          <div className="grid min-w-0 flex-1 justify-items-start gap-1.5">
-            <p className="m-0 flex items-baseline gap-2 font-heading text-lg leading-none font-bold">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
+            <p className="m-0 font-heading text-lg leading-none font-bold">
               {meyDayCardLabel(day)}
-              {day === today && (
-                <MeyEyeTag element="sun" variant="accent" size="sm">
-                  Today
-                </MeyEyeTag>
-              )}
             </p>
+            {day === today && (
+              <MeyEyeTag element="sun" variant="accent" size="sm">
+                Today
+              </MeyEyeTag>
+            )}
             {doneElements.length > 0 && (
               <span
                 className="flex flex-wrap items-center gap-1"
