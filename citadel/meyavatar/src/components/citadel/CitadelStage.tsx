@@ -228,7 +228,10 @@ function CitadelDayCard({
             </MeyEyeTag>
           </div>
           {doneElements.length > 0 && (
-            <span className="grid gap-1" aria-label={`${doneElements.length} eyes done`}>
+            <span
+              className="grid flex-1 content-center gap-1"
+              aria-label={`${doneElements.length} eyes done`}
+            >
               {/* Centered rows of at most six eyes. */}
               {chunkMeyEyes(doneElements, 6).map((row, i) => (
                 <span key={i} className="flex items-center justify-center gap-1">
