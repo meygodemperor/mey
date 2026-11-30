@@ -66,7 +66,8 @@ export default function NewMandalaDialog({
     if (!option) return undefined;
     return {
       bottomTag: (
-        <MeyEyeTag element="sun" variant="solid" size="sm">
+        // Fixed type — the eye's cqi tag rule balloons on a picker-sized eye.
+        <MeyEyeTag element="sun" variant="solid" size="sm" style={{ fontSize: "0.55rem" }}>
           {option.label}
         </MeyEyeTag>
       ),
@@ -74,7 +75,7 @@ export default function NewMandalaDialog({
   };
 
   return (
-    <MeyDialog element="sun" open={open} onClose={onClose} label="New mandala" size="md">
+    <MeyDialog element="sun" open={open} onClose={onClose} label="New mandala" size="lg">
       <div className="grid gap-4">
         <p className="av-h3 m-0">New mandala</p>
         <MeyInput
