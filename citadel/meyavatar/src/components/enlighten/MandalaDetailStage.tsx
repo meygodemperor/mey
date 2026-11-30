@@ -1,8 +1,9 @@
 /**
  * One mandala — the title over the mandala itself: the way gateway or a
  * sun/lightning axial, each seated eye wearing its word as a bottom tag.
- * The stage owns the viewport (full-bleed, no scroll) and the mandala is
- * sized so the whole thing fits above the fold.
+ * The stage owns the viewport (full-bleed, no scroll); title and mandala
+ * ride one centered column, so the slack above the title always matches
+ * the slack below the mandala.
  *
  * Clicking a seat starts editing that eye's word: the eye flashes while an
  * input sits exactly where the tag was (measured off the live tag, or off
@@ -131,9 +132,9 @@ export default function MandalaDetailStage({ id }: { id: string }) {
     );
   }
 
-  // Fit the whole mandala above the fold: width caps at the nav-, title- and
-  // dock-safe height through the box's own aspect. The title row and FAB
-  // clearances ride in --mandala-clear.
+  // Fit the whole group above the fold: the mandala's width caps at the
+  // nav-, title- and dock-safe height through the box's own aspect. The
+  // paddings, title row and FAB rail ride in --mandala-clear.
   const aspect = (
     row.type === "way" ? GATEWAY_UNITS.w / GATEWAY_UNITS.h : AXIAL_UNITS.w / AXIAL_UNITS.h
   ).toFixed(4);
@@ -157,12 +158,12 @@ export default function MandalaDetailStage({ id }: { id: string }) {
     <>
       <section
         data-mandala-page
-        className="relative grid h-[100dvh] w-full grid-rows-[auto_1fr] justify-items-center overflow-hidden px-0 pt-16 pb-28 [--mandala-clear:16rem] select-none sm:px-8 sm:pt-44 sm:pb-6 sm:[--mandala-clear:18rem]"
+        className="relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-16 pb-28 [--mandala-clear:15rem] select-none sm:px-8 sm:pt-44 sm:pb-6 sm:[--mandala-clear:17rem]"
       >
-        <h1 className="font-heading m-0 max-w-[28ch] text-balance text-center text-2xl leading-tight font-bold sm:text-3xl">
-          {row.title}
-        </h1>
-        <div className="grid w-full place-items-center">
+        <div className="grid w-full justify-items-center gap-3 sm:gap-4">
+          <h1 className="font-heading m-0 max-w-[28ch] text-balance text-center text-2xl leading-tight font-bold sm:text-3xl">
+            {row.title}
+          </h1>
           <div ref={wrapRef} className="relative" style={{ width: mandalaWidth }}>
             {row.type === "way" ? (
               <MeyGateway
