@@ -10,15 +10,16 @@ import type { MeyQuestAwardRow } from "./quests";
 import { meyDayKey, meyToday, type MeyTranscendRow } from "./transcend";
 
 /** The rolling window — 33 days of the board, today pinned at the edge.
- * Sized to fit the container on desktop without scrolling. */
+ * Sized to fit the container on desktop; phones pass a smaller count that
+ * fits their viewport (the stage picks it from the sm breakpoint). */
 export const CITADEL_WINDOW_DAYS = 33;
 
 /** The window walked newest-first: today, yesterday, back through the window. */
-function walkMeyWindowDays(): string[] {
+function walkMeyWindowDays(count: number): string[] {
   const cursor = new Date();
   if (cursor.getHours() < 3) cursor.setDate(cursor.getDate() - 1);
   const days: string[] = [];
-  for (let i = 0; i < CITADEL_WINDOW_DAYS; i++) {
+  for (let i = 0; i < count; i++) {
     days.push(meyDayKey(cursor));
     cursor.setDate(cursor.getDate() - 1);
   }
@@ -26,13 +27,13 @@ function walkMeyWindowDays(): string[] {
 }
 
 /** Oldest first — the heatmap's left-to-right order, today at its right edge. */
-export function citadelWindowDays(): string[] {
-  return walkMeyWindowDays().reverse();
+export function citadelWindowDays(count: number = CITADEL_WINDOW_DAYS): string[] {
+  return walkMeyWindowDays(count).reverse();
 }
 
 /** Newest-first — the day cards' list order, today at the top. */
-export function citadelDaysNewestFirst(): string[] {
-  return walkMeyWindowDays();
+export function citadelDaysNewestFirst(count: number = CITADEL_WINDOW_DAYS): string[] {
+  return walkMeyWindowDays(count);
 }
 
 /** The score split for one day — board dones plus that day's banked bonus. */

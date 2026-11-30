@@ -12,7 +12,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   GATEWAY_ORDER,
   MeyCard,
@@ -51,6 +51,10 @@ const ROW_PITCH = CELL_PX + GAP_PX;
 const HEAD_PX = 40;
 const HEAD_EYE_PX = 22;
 
+// Phones show a shorter window — nine days fit a ~350px viewport at the
+// full cell size, so nothing scrolls and nothing overflows.
+const MOBILE_WINDOW_DAYS = 9;
+
 export default function CitadelStage() {
   // Live snapshots — `null` while the mirror loads (cold start only).
   const boardRows = useMeyStoreRows(meyTranscendStore);
@@ -62,9 +66,21 @@ export default function CitadelStage() {
     return subscribeMeyTranscendToday(getBrowserClient(), () => {});
   }, []);
 
-  // The window anchors once per mount — it shouldn't shift under the reader.
-  const days = useMemo(() => citadelWindowDays(), []);
-  const cards = useMemo(() => citadelDaysNewestFirst(), []);
+  // The window tracks the sm breakpoint: 33 days from sm up, 9 on phones.
+  // Initialized lazily so desktop never flashes the short window.
+  const [wide, setWide] = useState(() =>
+    typeof window === "undefined" ? false : window.matchMedia("(min-width: 640px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const update = () => setWide(mq.matches);
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const dayCount = wide ? CITADEL_WINDOW_DAYS : MOBILE_WINDOW_DAYS;
+  const days = useMemo(() => citadelWindowDays(dayCount), [dayCount]);
+  const cards = useMemo(() => citadelDaysNewestFirst(dayCount), [dayCount]);
   const today = meyToday();
 
   // `element:day` → the day's mark state for the heatmap cells.
@@ -109,21 +125,22 @@ function CitadelHeatmap({
   days: string[];
   marks: Map<string, "done" | "off">;
 }) {
-  // The card grows rightward with the grid — no internal scrolling; the
-  // grid is the card's content, exactly as wide as the window. Centered
-  // in the container.
+  // The card grows rightward with the grid on desktop — no internal
+  // scrolling. On phones the same card is container-width and the grid
+  // scrolls inside it, eyes pinned at the left.
   return (
     <MeyCard
       element="sun"
-      className="w-max justify-self-center"
+      className="w-full min-w-0 sm:w-max justify-self-center"
       style={{ "--card-pad": "1rem" } as CSSProperties}
     >
       <p className="av-kicker-tight">The last {CITADEL_WINDOW_DAYS} days</p>
-      <div
-        role="group"
-        aria-label={`The board's last ${CITADEL_WINDOW_DAYS} days, one row per element`}
-        style={{ width: "max-content" }}
-      >
+      <div className="overflow-x-auto sm:overflow-visible">
+        <div
+          role="group"
+          aria-label={`The board's last ${CITADEL_WINDOW_DAYS} days, one row per element`}
+          style={{ width: "max-content" }}
+        >
         {/* Month ticks — the short month on each month's first day. */}
         <div className="flex" aria-hidden="true">
           <span className="shrink-0" style={{ width: HEAD_PX }} />
@@ -150,7 +167,7 @@ function CitadelHeatmap({
               return (
                 <div key={element} className="flex items-center">
                   <span
-                    className="flex shrink-0 items-center justify-center bg-white"
+                    className="sticky left-0 z-10 flex shrink-0 items-center justify-center bg-white"
                     style={{ width: HEAD_PX, height: ROW_PITCH }}
                   >
                     <MeyEye element={element} size={HEAD_EYE_PX} label={GATEWAY_TAGS[element]} />
@@ -182,6 +199,7 @@ function CitadelHeatmap({
             })}
           </div>
         </div>
+      </div>
     </MeyCard>
   );
 }
