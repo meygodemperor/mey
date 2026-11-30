@@ -1,6 +1,6 @@
 /**
- * The citadel stage — the board's last 111 days. On top, a GitHub-style
- * heatmap: one row per gateway element (glyph heads), one column per day,
+ * The citadel stage — the board's last 33 days. On top, a GitHub-style
+ * heatmap: one row per gateway element (eye heads), one column per day,
  * accent-filled where the eye was done that day. Below, one card per day —
  * its done eyes and its letter grade — each linking to the day's frozen
  * board at `/citadel/[day]`.
@@ -16,8 +16,8 @@ import { useEffect, useMemo, type CSSProperties } from "react";
 import {
   GATEWAY_ORDER,
   MeyCard,
+  MeyEye,
   MeyEyeTag,
-  MeyGlyph,
   MeySkeletonText,
 } from "@meymatrix/ui";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
@@ -43,13 +43,13 @@ import {
   meyDayScore,
 } from "@/lib/citadel";
 
-// Heatmap rhythm — 11px cells on a 3px gap, 14px row pitch, so the glyph
-// heads (14px) sit level with their rows and the window stays compact.
-const CELL_PX = 11;
+// Heatmap rhythm — 22px cells on a 3px gap, 25px row pitch, so the eye
+// heads (22px) sit level with their rows and the marks read at a glance.
+const CELL_PX = 22;
 const GAP_PX = 3;
 const ROW_PITCH = CELL_PX + GAP_PX;
-const HEAD_PX = 44;
-const HEAD_GLYPH_PX = 14;
+const HEAD_PX = 40;
+const HEAD_EYE_PX = 22;
 
 export default function CitadelStage() {
   // Live snapshots — `null` while the mirror loads (cold start only).
@@ -90,15 +90,6 @@ export default function CitadelStage() {
   return (
     <section className="av-section-tight">
       <div className="av-container grid gap-8">
-        <div>
-          <p className="av-kicker">Air seat</p>
-          <h1 className="av-h1">Citadel</h1>
-          <p className="av-body">
-            The board&rsquo;s last {CITADEL_WINDOW_DAYS} days — the marks you made, the grades you
-            earned.
-          </p>
-        </div>
-
         <CitadelHeatmap days={days} marks={marks} />
 
         <div className="grid gap-4" aria-label="Days on the board">
@@ -118,44 +109,41 @@ function CitadelHeatmap({
   days: string[];
   marks: Map<string, "done" | "off">;
 }) {
+  // The card grows rightward with the grid — no internal scrolling; the
+  // grid is the card's content, exactly as wide as the window.
   return (
-    <MeyCard
-      element="sun"
-      className="w-full min-w-0"
-      style={{ "--card-pad": "1rem" } as CSSProperties}
-    >
+    <MeyCard element="sun" className="w-max" style={{ "--card-pad": "1rem" } as CSSProperties}>
       <p className="av-kicker-tight">The last {CITADEL_WINDOW_DAYS} days</p>
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
-        <div
-          role="group"
-          aria-label={`The board's last ${CITADEL_WINDOW_DAYS} days, one row per element`}
-          style={{ width: "max-content" }}
-        >
-          {/* Month ticks — the short month on each month's first day. */}
-          <div className="flex" aria-hidden="true">
-            <span className="shrink-0" style={{ width: HEAD_PX }} />
-            {days.map((day) => {
-              const tick = meyDayMonthTick(day);
-              return (
-                <span key={day} className="flex-none" style={{ width: CELL_PX, marginRight: GAP_PX }}>
-                  {tick && (
-                    <span className="font-heading block text-left text-[10px] leading-none font-bold whitespace-nowrap text-av-ink-soft">
-                      {tick}
-                    </span>
-                  )}
-                </span>
-              );
-            })}
-          </div>
-          {/* One row per gateway element, glyph head sticky at the left. */}
+      <div
+        role="group"
+        aria-label={`The board's last ${CITADEL_WINDOW_DAYS} days, one row per element`}
+        style={{ width: "max-content" }}
+      >
+        {/* Month ticks — the short month on each month's first day. */}
+        <div className="flex" aria-hidden="true">
+          <span className="shrink-0" style={{ width: HEAD_PX }} />
+          {days.map((day) => {
+            const tick = meyDayMonthTick(day);
+            return (
+              <span key={day} className="flex-none" style={{ width: CELL_PX, marginRight: GAP_PX }}>
+                {tick && (
+                  <span className="font-heading block text-left text-sm leading-none font-bold whitespace-nowrap text-av-ink-soft">
+                    {tick}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+          {/* One row per gateway element, its eye head sticky at the left. */}
           <div className="grid pt-1">
             {GATEWAY_ORDER.map((element) => (
               <div key={element} className="flex items-center">
                 <span
-                  className="sticky left-0 z-10 flex shrink-0 items-center justify-center bg-white text-av-ink"
+                  className="flex shrink-0 items-center justify-center bg-white"
                   style={{ width: HEAD_PX, height: ROW_PITCH }}
                 >
-                  <MeyGlyph element={element} size={HEAD_GLYPH_PX} label={GATEWAY_TAGS[element]} />
+                  <MeyEye element={element} size={HEAD_EYE_PX} label={GATEWAY_TAGS[element]} />
                 </span>
                 {days.map((day) => {
                   const mark = marks.get(`${element}:${day}`);
@@ -179,7 +167,6 @@ function CitadelHeatmap({
             ))}
           </div>
         </div>
-      </div>
     </MeyCard>
   );
 }

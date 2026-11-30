@@ -1,6 +1,6 @@
 /**
- * Citadel — the board's history window. 111 days ending at the board's
- * today (its 3am day rule), one mark per element-day. The mirror holds the
+ * Citadel — the board's history window. 66 days ending at the board's
+ * today (its 3am rule), one mark per element-day. The mirror holds the
  * whole history; the citadel views window it, so everything here is a pure
  * function over day keys and the stores' live snapshots — no extra fetches.
  */
@@ -9,12 +9,12 @@ import { GATEWAY_ORDER } from "@meymatrix/ui";
 import type { MeyQuestAwardRow } from "./quests";
 import { meyDayKey, meyToday, type MeyTranscendRow } from "./transcend";
 
-/** The rolling window — 66 days of the board, today pinned at the edge.
+/** The rolling window — 33 days of the board, today pinned at the edge.
  * Sized to fit the container on desktop without scrolling. */
-export const CITADEL_WINDOW_DAYS = 66;
+export const CITADEL_WINDOW_DAYS = 33;
 
-/** The window's day keys, oldest first. */
-export function citadelWindowDays(): string[] {
+/** The window walked newest-first: today, yesterday, back through the window. */
+function walkMeyWindowDays(): string[] {
   const cursor = new Date();
   if (cursor.getHours() < 3) cursor.setDate(cursor.getDate() - 1);
   const days: string[] = [];
@@ -25,9 +25,14 @@ export function citadelWindowDays(): string[] {
   return days;
 }
 
-/** Newest-first — the day cards' list order. */
+/** Oldest first — the heatmap's left-to-right order, today at its right edge. */
+export function citadelWindowDays(): string[] {
+  return walkMeyWindowDays().reverse();
+}
+
+/** Newest-first — the day cards' list order, today at the top. */
 export function citadelDaysNewestFirst(): string[] {
-  return [...citadelWindowDays()].reverse();
+  return walkMeyWindowDays();
 }
 
 /** The score split for one day — board dones plus that day's banked bonus. */
