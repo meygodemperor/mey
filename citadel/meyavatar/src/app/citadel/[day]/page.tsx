@@ -28,7 +28,7 @@ export default async function CitadelDayPage({ params }: DayPageProps) {
       <CitadelDayStage day={day} />
       <MeyFABSection
         element="sun"
-        items={[{ id: "back", label: "Back", icon: "arrowLeft", color: "water", href: "/citadel" }]}
+        items={[{ id: "back", label: "Back", icon: "arrowLeft", color: "sun", href: "/citadel" }]}
       />
     </>
   );

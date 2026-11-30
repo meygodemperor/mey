@@ -67,11 +67,11 @@ export default function CitadelDayStage({ day }: { day: string }) {
     <div
       data-gateway-page
       className={
-        "relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-24 pb-28 [--gateway-clear:7rem] select-none sm:px-8 sm:pt-52 sm:pb-4 sm:[--gateway-clear:18rem]"
+        "relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-24 pb-28 [--gateway-clear:9rem] select-none sm:px-8 sm:pt-52 sm:pb-4 sm:[--gateway-clear:22rem]"
       }
       style={{ WebkitTapHighlightColor: "transparent" }}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-20 flex flex-col items-center sm:top-36">
+      <div className="pointer-events-none absolute inset-x-0 top-24 flex flex-col items-center sm:top-44">
         <button
           type="button"
           aria-expanded={breakdownOpen}
@@ -81,7 +81,7 @@ export default function CitadelDayStage({ day }: { day: string }) {
           disabled={loading}
         >
           <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="lg">
-            <span className="font-heading text-[3.5rem] leading-none font-bold text-av-paper sm:text-[4.5rem]">
+            <span className="font-heading text-[3rem] leading-none font-bold text-av-paper sm:text-[3.75rem]">
               {loading ? "…" : meyScoreGrade(score.score)}
             </span>
           </MeyEyeTag>
