@@ -176,6 +176,13 @@ function CitadelHeatmap({
   );
 }
 
+/** Split a list into rows of at most `per` items — the eyes' row cap. */
+function chunkMeyEyes<T>(items: T[], per: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += per) rows.push(items.slice(i, i + per));
+  return rows;
+}
+
 function CitadelDayCard({
   day,
   today,
@@ -221,12 +228,14 @@ function CitadelDayCard({
             </MeyEyeTag>
           </div>
           {doneElements.length > 0 && (
-            <span
-              className="flex flex-wrap items-center gap-1"
-              aria-label={`${doneElements.length} eyes done`}
-            >
-              {doneElements.map((element) => (
-                <DayMarkEye key={element} element={element} />
+            <span className="grid gap-1" aria-label={`${doneElements.length} eyes done`}>
+              {/* Centered rows of at most six eyes. */}
+              {chunkMeyEyes(doneElements, 6).map((row, i) => (
+                <span key={i} className="flex items-center justify-center gap-1">
+                  {row.map((element) => (
+                    <DayMarkEye key={element} element={element} />
+                  ))}
+                </span>
               ))}
             </span>
           )}
