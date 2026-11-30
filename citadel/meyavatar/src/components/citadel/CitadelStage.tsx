@@ -50,7 +50,6 @@ const GAP_PX = 3;
 const ROW_PITCH = CELL_PX + GAP_PX;
 const HEAD_PX = 40;
 const HEAD_EYE_PX = 22;
-const TOTAL_PX = 56;
 
 export default function CitadelStage() {
   // Live snapshots — `null` while the mirror loads (cold start only).
@@ -175,10 +174,7 @@ function CitadelHeatmap({
                     );
                   })}
                   {/* The row's total — done days over the window. */}
-                  <span
-                    className="flex-none pl-3 text-right font-heading text-sm leading-none font-bold text-av-ink-soft"
-                    style={{ width: TOTAL_PX }}
-                  >
+                  <span className="flex-none pl-3 font-heading text-sm leading-none font-bold text-av-ink-soft">
                     {doneCount}
                   </span>
                 </div>
