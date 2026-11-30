@@ -203,9 +203,10 @@ function CitadelDayCard({
         className="w-full min-w-0 h-full"
         style={{ "--card-pad": "0.9rem" } as CSSProperties}
       >
-        {/* Date top left with the Today chip, grade top right, eyes on the
-         * bottom row — the column spreads them across the card's height. */}
-        <div className="flex h-full min-w-0 flex-col justify-between gap-2">
+        {/* Date top left with the Today chip, grade top right, eyes directly
+         * under the date row — the column flows from the top, so cards whose
+         * eyes wrap still start level with their neighbor's. */}
+        <div className="flex h-full min-w-0 flex-col gap-2">
           <div className="flex min-w-0 items-center justify-between gap-3">
             <p className="m-0 flex min-w-0 items-baseline gap-2 font-heading text-lg leading-none font-bold">
               {meyDayCardLabel(day)}
