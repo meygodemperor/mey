@@ -1,17 +1,24 @@
 /**
- * Enlighten mandalas — local-first mirror of the future `meyavatar_mandalas`
- * table. Frontend only for now: writes land in the IndexedDB mirror and queue
- * in the sync outbox (coalesced per row, pushed by nothing yet); the backend
- * phase adds the flush mapping and these rows converge unchanged.
+ * Enlighten mandalas — local-first mirror of `meyavatar_mandalas`. The
+ * IndexedDB mirror is what the pages render; `flushMeyMandalas` converges it
+ * with Supabase, oldest op first, last-writer-wins per row. Server rows only
+ * replace local rows that have nothing pending.
  *
  * A mandala is a title, a type — sun or lightning axial (MeyAxial, seven
  * eyes) or the way gateway (MeyGateway, twelve eyes) — and one custom
- * bottom-tag word per seated eye. Newest first. "Crowns", the way mandala,
- * seeds once so the shelf is never empty on first visit.
+ * bottom-tag word per seated eye. Newest first.
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MeyGatewayElement } from "@meymatrix/ui";
 import { AXIAL_ORIGINS, GATEWAY_ORDER } from "@meymatrix/ui";
-import { createMeySyncedStore } from "@meymatrix/pwa/sync";
+import {
+  createMeySyncedStore,
+  meyDbGet,
+  meyDbPut,
+  meyFlushOutbox,
+  meyPendingOps,
+  type MeyFlushResult,
+} from "@meymatrix/pwa/sync";
 
 export type MeyMandalaType = "sun" | "lightning" | "way";
 
@@ -94,48 +101,66 @@ export async function setMeyMandalaWord(
   notifyMandalaChanged();
 }
 
-/* ------------------------------ Crowns seed ------------------------------ */
-
-const SEED_ID = "m-crowns";
-const SEED_FLAG = "mey-mandala-seed-v1";
-
-/** The twelve Crowns words — the bottom tag per gateway eye. */
-export const MEY_CROWNS_WORDS: Partial<Record<MeyGatewayElement, string>> = {
-  sun: "Superhero",
-  tree: "Guru",
-  shadow: "Lord",
-  fire: "Philosopher",
-  earth: "Architect",
-  abyss: "Dictator",
-  lightning: "Professor",
-  sky: "Emperor",
-  air: "Visionary",
-  water: "Philanthropist",
-  cross: "Messiah",
-  wheel: "Revolutionary",
-};
-
-/**
- * Seed Crowns once per browser. The localStorage flag runs before the store
- * check so a future delete is never undone by a reseed; the fixed id makes a
- * raced tab pair idempotent anyway (same put, same row).
- */
-export async function ensureMeyMandalaSeed(): Promise<void> {
-  if (typeof window === "undefined") return;
-  try {
-    if (localStorage.getItem(SEED_FLAG)) return;
-    localStorage.setItem(SEED_FLAG, "1");
-  } catch {
-    // Storage unavailable (private mode) — skip rather than reseed every visit.
-    return;
-  }
-  if (await mandalaStore.read(SEED_ID)) return;
-  await mandalaStore.write({
-    id: SEED_ID,
-    updated_at: nowIso(),
-    title: "Crowns",
-    type: "way",
-    words: MEY_CROWNS_WORDS,
-  });
+export async function deleteMeyMandala(id: string): Promise<void> {
+  if (!(await mandalaStore.read(id))) return;
+  await mandalaStore.remove(id);
   notifyMandalaChanged();
+}
+
+export async function flushMeyMandalas(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox({
+    stores: ["mandala"],
+    async pushOp(op) {
+      if (op.store !== "mandala") return;
+      if (op.op === "remove") {
+        const { error } = await client
+          .from("meyavatar_mandalas")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("id", op.rowId);
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyMandalaRow>;
+      const { error } = await client.from("meyavatar_mandalas").upsert(
+        {
+          user_id: user.id,
+          id: op.rowId,
+          title: payload.title ?? "",
+          type: payload.type ?? "sun",
+          words: payload.words ?? {},
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,id" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const pending = new Set(
+    (await meyPendingOps()).filter((op) => op.store === "mandala").map((op) => op.rowId),
+  );
+  const { data: rows, error } = await client
+    .from("meyavatar_mandalas")
+    .select("id,title,type,words,updated_at")
+    .eq("user_id", user.id);
+  if (error) throw error;
+  for (const row of (rows ?? []) as Array<{
+    id: string;
+    title: string;
+    type: MeyMandalaType;
+    words: Partial<Record<MeyGatewayElement, string>>;
+    updated_at: string;
+  }>) {
+    if (pending.has(row.id)) continue;
+    const local = await meyDbGet<MeyMandalaRow>("mandala", row.id);
+    if (!local || row.updated_at >= local.updated_at) {
+      await meyDbPut("mandala", { ...row });
+    }
+  }
+  return result;
 }

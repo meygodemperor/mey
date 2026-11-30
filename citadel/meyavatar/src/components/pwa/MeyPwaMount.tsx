@@ -14,6 +14,7 @@ import { getBrowserClient } from "@meymatrix/supabase/client";
 import { MEY_GUARDED_PREFIXES } from "@/lib/pwa";
 import { flushMeySeatState } from "@/lib/seat-state";
 import { flushMeyEnlightenJournals } from "@/lib/enlighten";
+import { flushMeyMandalas } from "@/lib/mandala";
 import {
   flushMeyTranscend,
   flushMeyTranscendConfig,
@@ -40,9 +41,10 @@ export default function MeyPwaMount() {
     registerMeyServiceWorker("/sw.js");
     registerMeyFlush(async () => {
       const client = getBrowserClient();
-      const [seat, journal, board, sets, config, readSets, readConfig] = await Promise.all([
+      const [seat, journal, mandala, board, sets, config, readSets, readConfig] = await Promise.all([
         guardedFlush("seat-state", flushMeySeatState, client),
         guardedFlush("journal", flushMeyEnlightenJournals, client),
+        guardedFlush("mandala", flushMeyMandalas, client),
         guardedFlush("transcend", flushMeyTranscend, client),
         guardedFlush("transcend-exercise", flushMeyTranscendSets, client),
         guardedFlush("transcend-exercise-config", flushMeyTranscendConfig, client),
@@ -50,10 +52,11 @@ export default function MeyPwaMount() {
         guardedFlush("transcend-read-config", flushMeyTranscendReadConfig, client),
       ]);
       const failed =
-        seat.failed + journal.failed + board.failed + sets.failed + config.failed + readSets.failed + readConfig.failed;
+        seat.failed + journal.failed + mandala.failed + board.failed + sets.failed + config.failed + readSets.failed + readConfig.failed;
       const errors = [
         ...seat.errors,
         ...journal.errors,
+        ...mandala.errors,
         ...board.errors,
         ...sets.errors,
         ...config.errors,
@@ -67,6 +70,7 @@ export default function MeyPwaMount() {
         pushed:
           seat.pushed +
           journal.pushed +
+          mandala.pushed +
           board.pushed +
           sets.pushed +
           config.pushed +

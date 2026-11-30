@@ -2,14 +2,14 @@
  * The mandala shelf — the tab strip, the mandala cards, the New mandala FAB
  * and its dialog. The live mirror paints stored mandalas on first render;
  * the empty invite only shows once the mirror confirms the shelf is really
- * empty. Mounting seeds Crowns once, so the first visit is never bare.
+ * empty.
  */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection } from "@meymatrix/ui";
-import { ensureMeyMandalaSeed, meyMandalaStore } from "@/lib/mandala";
+import { meyMandalaStore } from "@/lib/mandala";
 import EnlightenTabs from "./EnlightenTabs";
 import MandalaCard from "./MandalaCard";
 import NewMandalaDialog from "./NewMandalaDialog";
@@ -17,10 +17,6 @@ import NewMandalaDialog from "./NewMandalaDialog";
 export default function MandalaStage() {
   const rows = useMeyStoreRows(meyMandalaStore);
   const [creating, setCreating] = useState(false);
-
-  useEffect(() => {
-    void ensureMeyMandalaSeed();
-  }, []);
 
   const mandalas = useMemo(
     () => (rows === null ? null : [...rows].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))),

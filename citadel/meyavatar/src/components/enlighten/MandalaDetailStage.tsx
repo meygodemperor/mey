@@ -15,6 +15,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AXIAL_UNITS,
   GATEWAY_UNITS,
@@ -27,7 +28,8 @@ import {
   type MeyGatewayElement,
 } from "@meymatrix/ui";
 import { useMeyStoreRow } from "@meymatrix/pwa/react";
-import { meyMandalaStore, setMeyMandalaWord } from "@/lib/mandala";
+import { deleteMeyMandala, meyMandalaStore, setMeyMandalaWord } from "@/lib/mandala";
+import MandalaDeleteDialog from "./MandalaDeleteDialog";
 
 // MeyEye anchors bottom tags at the eye-white rim — (vby + vbh - 59) / vbh of
 // the shared frame above its bottom edge. Bare eyes place their first word there.
@@ -47,6 +49,9 @@ export default function MandalaDetailStage({ id }: { id: string }) {
   const [draft, setDraft] = useState("");
   const [spot, setSpot] = useState<EditSpot | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
   // The eye whose editor a blur-commit just closed — the seat click that
   // follows a commit is the close tap, never a reopen.
   const justClosedRef = useRef<{ element: MeyGatewayElement; at: number } | null>(null);
@@ -107,6 +112,18 @@ export default function MandalaDetailStage({ id }: { id: string }) {
     setEditing(null);
     setSpot(null);
     setDraft("");
+  }
+
+  async function remove() {
+    if (busy || !row) return;
+    setBusy(true);
+    try {
+      await deleteMeyMandala(row.id);
+      router.push("/enlighten/mandala");
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
   }
 
   if (row === undefined) {
@@ -264,7 +281,22 @@ export default function MandalaDetailStage({ id }: { id: string }) {
             color: "sun",
             href: "/enlighten/mandala",
           },
+          {
+            id: "delete",
+            label: "Delete",
+            icon: "x",
+            color: "cross",
+            onClick: () => setConfirming(true),
+            disabled: busy,
+          },
         ]}
+      />
+      <MandalaDeleteDialog
+        mandala={row}
+        open={confirming}
+        busy={busy}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => void remove()}
       />
     </>
   );
