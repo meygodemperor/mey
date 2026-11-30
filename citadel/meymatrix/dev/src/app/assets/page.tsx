@@ -58,6 +58,14 @@ const ASSETS: AssetLink[] = [
       "Z-fold tri-fold: the gate and QRs, the twelve in fours of three, the founder — native black & white.",
     accent: "#ffffff",
   },
+  {
+    href: "/assets/meygateway-cover",
+    title: "MeyGateway book cover",
+    kind: "Book cover · 2×A4 landscape",
+    blurb:
+      "Cut-and-paste A5 panels: the billion, gate and lockup outside-front, the tagged gate outside-back, the twelve inside — native black & white.",
+    accent: "#ffffff",
+  },
 ];
 
 export const metadata = {
