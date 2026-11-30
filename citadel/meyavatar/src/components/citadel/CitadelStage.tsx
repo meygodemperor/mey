@@ -50,6 +50,7 @@ const GAP_PX = 3;
 const ROW_PITCH = CELL_PX + GAP_PX;
 const HEAD_PX = 40;
 const HEAD_EYE_PX = 22;
+const TOTAL_PX = 56;
 
 export default function CitadelStage() {
   // Live snapshots — `null` while the mirror loads (cold start only).
@@ -142,34 +143,47 @@ function CitadelHeatmap({
         </div>
           {/* One row per gateway element, its eye head sticky at the left. */}
           <div className="grid pt-1">
-            {GATEWAY_ORDER.map((element) => (
-              <div key={element} className="flex items-center">
-                <span
-                  className="flex shrink-0 items-center justify-center bg-white"
-                  style={{ width: HEAD_PX, height: ROW_PITCH }}
-                >
-                  <MeyEye element={element} size={HEAD_EYE_PX} label={GATEWAY_TAGS[element]} />
-                </span>
-                {days.map((day) => {
-                  const mark = marks.get(`${element}:${day}`);
-                  return (
-                    <span
-                      key={day}
-                      aria-hidden="true"
-                      title={`${GATEWAY_TAGS[element]} — ${meyDayLabel(day)}`}
-                      className={
-                        mark === "done"
-                          ? "flex-none rounded-[3px] bg-av-accent"
-                          : mark === "off"
-                            ? "flex-none rounded-[3px] bg-av-ink/15"
-                            : "flex-none rounded-[3px] bg-av-paper-2"
-                      }
-                      style={{ width: CELL_PX, height: CELL_PX, marginRight: GAP_PX }}
-                    />
-                  );
-                })}
-              </div>
-            ))}
+            {GATEWAY_ORDER.map((element) => {
+              const doneCount = days.reduce(
+                (n, day) => (marks.get(`${element}:${day}`) === "done" ? n + 1 : n),
+                0,
+              );
+              return (
+                <div key={element} className="flex items-center">
+                  <span
+                    className="flex shrink-0 items-center justify-center bg-white"
+                    style={{ width: HEAD_PX, height: ROW_PITCH }}
+                  >
+                    <MeyEye element={element} size={HEAD_EYE_PX} label={GATEWAY_TAGS[element]} />
+                  </span>
+                  {days.map((day) => {
+                    const mark = marks.get(`${element}:${day}`);
+                    return (
+                      <span
+                        key={day}
+                        aria-hidden="true"
+                        title={`${GATEWAY_TAGS[element]} — ${meyDayLabel(day)}`}
+                        className={
+                          mark === "done"
+                            ? "flex-none rounded-[3px] bg-av-accent"
+                            : mark === "off"
+                              ? "flex-none rounded-[3px] bg-av-ink/15"
+                              : "flex-none rounded-[3px] bg-av-paper-2"
+                        }
+                        style={{ width: CELL_PX, height: CELL_PX, marginRight: GAP_PX }}
+                      />
+                    );
+                  })}
+                  {/* The row's total — done days over the window. */}
+                  <span
+                    className="flex-none pl-3 text-right font-heading text-sm leading-none font-bold text-av-ink-soft"
+                    style={{ width: TOTAL_PX }}
+                  >
+                    {doneCount}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
     </MeyCard>
