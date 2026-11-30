@@ -92,7 +92,7 @@ export default function CitadelStage() {
       <div className="av-container grid gap-8">
         <CitadelHeatmap days={days} marks={marks} />
 
-        <div className="grid gap-4" aria-label="Days on the board">
+        <div className="grid gap-4 sm:grid-cols-2" aria-label="Days on the board">
           {cards.map((day) => (
             <CitadelDayCard key={day} day={day} today={today} boardRows={boardRows} awards={awards} />
           ))}
@@ -110,9 +110,14 @@ function CitadelHeatmap({
   marks: Map<string, "done" | "off">;
 }) {
   // The card grows rightward with the grid — no internal scrolling; the
-  // grid is the card's content, exactly as wide as the window.
+  // grid is the card's content, exactly as wide as the window. Centered
+  // in the container.
   return (
-    <MeyCard element="sun" className="w-max" style={{ "--card-pad": "1rem" } as CSSProperties}>
+    <MeyCard
+      element="sun"
+      className="w-max justify-self-center"
+      style={{ "--card-pad": "1rem" } as CSSProperties}
+    >
       <p className="av-kicker-tight">The last {CITADEL_WINDOW_DAYS} days</p>
       <div
         role="group"
@@ -189,13 +194,13 @@ function CitadelDayCard({
   return (
     <Link
       href={`/citadel/${day}`}
-      className="block min-w-0"
+      className="block min-w-0 h-full"
       aria-label={`${meyDayLabel(day)} — grade ${grade}`}
     >
       <MeyCard
         element="sun"
         interactive
-        className="w-full min-w-0"
+        className="w-full min-w-0 h-full"
         style={{ "--card-pad": "0.9rem" } as CSSProperties}
       >
         <div className="flex min-w-0 items-center gap-3">
