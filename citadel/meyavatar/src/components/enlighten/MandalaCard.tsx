@@ -22,9 +22,12 @@ export default function MandalaCard({ mandala }: { mandala: MeyMandalaRow }) {
       data-mandala-id={mandala.id}
     >
       <div className="flex min-w-0 max-w-2xl items-center gap-4">
-        <span className="block shrink-0">
-          <MeyEye element={MANDALA_TYPE_EYE[mandala.type]} size={CARD_EYE_SIZE} crop />
-        </span>
+        <MeyEye
+          element={MANDALA_TYPE_EYE[mandala.type]}
+          size={CARD_EYE_SIZE}
+          crop
+          className="shrink-0"
+        />
         <span className="font-heading block truncate text-xl leading-tight font-bold">
           {mandala.title}
         </span>
