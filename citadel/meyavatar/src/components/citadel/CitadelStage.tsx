@@ -12,7 +12,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import {
   GATEWAY_ORDER,
   MeyCard,
@@ -47,13 +55,14 @@ import {
 // heads (22px) sit level with their rows and the marks read at a glance.
 const CELL_PX = 22;
 const GAP_PX = 3;
-const ROW_PITCH = CELL_PX + GAP_PX;
+const PITCH_PX = CELL_PX + GAP_PX;
+const ROW_PITCH = PITCH_PX;
 const HEAD_PX = 40;
 const HEAD_EYE_PX = 22;
-
-// Phones show a shorter window — nine days fit a ~350px viewport at the
-// full cell size, so nothing scrolls and nothing overflows.
-const MOBILE_WINDOW_DAYS = 9;
+// The row total's span — the 12px lead plus up to two bold digits.
+const TOTAL_SPAN_PX = 33;
+// The window never dips below a week, however narrow the viewport.
+const MIN_WINDOW_DAYS = 7;
 
 export default function CitadelStage() {
   // Live snapshots — `null` while the mirror loads (cold start only).
@@ -66,19 +75,26 @@ export default function CitadelStage() {
     return subscribeMeyTranscendToday(getBrowserClient(), () => {});
   }, []);
 
-  // The window tracks the sm breakpoint: 33 days from sm up, 9 on phones.
-  // Initialized lazily so desktop never flashes the short window.
-  const [wide, setWide] = useState(() =>
-    typeof window === "undefined" ? false : window.matchMedia("(min-width: 640px)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const update = () => setWide(mq.matches);
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+  // The window scales with the heatmap's measured width — as many days as
+  // the cells fit, capped at the full window and never below a week. The
+  // effect runs before paint on mount, so there's no count flash.
+  const gridBoxRef = useRef<HTMLDivElement | null>(null);
+  const [dayCount, setDayCount] = useState(CITADEL_WINDOW_DAYS);
+
+  useLayoutEffect(() => {
+    const box = gridBoxRef.current;
+    if (!box) return;
+    const measure = () => {
+      const count = Math.floor((box.clientWidth - HEAD_PX - TOTAL_SPAN_PX) / PITCH_PX);
+      const next = Math.max(MIN_WINDOW_DAYS, Math.min(CITADEL_WINDOW_DAYS, count));
+      setDayCount((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
   }, []);
 
-  const dayCount = wide ? CITADEL_WINDOW_DAYS : MOBILE_WINDOW_DAYS;
   const days = useMemo(() => citadelWindowDays(dayCount), [dayCount]);
   const cards = useMemo(() => citadelDaysNewestFirst(dayCount), [dayCount]);
   const today = meyToday();
@@ -106,7 +122,7 @@ export default function CitadelStage() {
   return (
     <section className="av-section-tight">
       <div className="av-container grid gap-8">
-        <CitadelHeatmap days={days} marks={marks} />
+        <CitadelHeatmap days={days} marks={marks} dayCount={dayCount} gridBoxRef={gridBoxRef} />
 
         <div className="grid gap-4 sm:grid-cols-2" aria-label="Days on the board">
           {cards.map((day) => (
@@ -121,24 +137,23 @@ export default function CitadelStage() {
 function CitadelHeatmap({
   days,
   marks,
+  dayCount,
+  gridBoxRef,
 }: {
   days: string[];
   marks: Map<string, "done" | "off">;
+  dayCount: number;
+  gridBoxRef: RefObject<HTMLDivElement | null>;
 }) {
-  // The card grows rightward with the grid on desktop — no internal
-  // scrolling. On phones the same card is container-width and the grid
-  // scrolls inside it, eyes pinned at the left.
+  // The heatmap fills the card and the day count scales to the measured
+  // width, so nothing ever overflows and no scrollbar ever appears.
   return (
-    <MeyCard
-      element="sun"
-      className="w-full min-w-0 sm:w-max justify-self-center"
-      style={{ "--card-pad": "1rem" } as CSSProperties}
-    >
-      <p className="av-kicker-tight">The last {CITADEL_WINDOW_DAYS} days</p>
-      <div className="overflow-x-auto sm:overflow-visible">
+    <MeyCard element="sun" className="w-full min-w-0" style={{ "--card-pad": "1rem" } as CSSProperties}>
+      <p className="av-kicker-tight">The last {dayCount} days</p>
+      <div ref={gridBoxRef} className="w-full">
         <div
           role="group"
-          aria-label={`The board's last ${CITADEL_WINDOW_DAYS} days, one row per element`}
+          aria-label={`The board's last ${dayCount} days, one row per element`}
           style={{ width: "max-content" }}
         >
         {/* Month ticks — the short month on each month's first day. */}
