@@ -178,6 +178,30 @@ def san_label(text: str, font_size: int, fg: str) -> Label:
     return label
 
 
+def hero_card(header_text: str, medallion_source: str, san_text: str,
+              sub_text: str) -> BoxLayout:
+    """Shared YOU PLAYED / MEYCHESS PLAYS hero — identical geometry.
+
+    Header (18) + centered row (medallion 92 + SAN 48) + sub-line (28).
+    Both reply screens build from this so piece and text sit in exactly
+    the same place; only the bottom bar and rare warning lines differ.
+    """
+    root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+    root.add_widget(Label(text=header_text, font_size=13,
+                          font_name="SpaceGrotesk",
+                          color=_hex(COLORS["dim"])[:3] + [1],
+                          size_hint=(1, None), height=18))
+    row = CenterRow(height=92, spacing=14)
+    row.add_widget(Medallion(medallion_source, size=92))
+    row.add_widget(san_label(san_text, 48, COLORS["accent_soft"]))
+    root.add_widget(row)
+    root.add_widget(Label(text=sub_text, font_size=20,
+                          font_name="DejaVuSans",
+                          color=_hex(COLORS["text"])[:3] + [1],
+                          size_hint=(1, None), height=28))
+    return root
+
+
 def _hex(h: str) -> list[float]:
     h = h.lstrip("#")
     return [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]

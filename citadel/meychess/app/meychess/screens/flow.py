@@ -188,12 +188,6 @@ class DestScreen(FlowScreen):
         self.manager.current = "confirm"
 
 
-def _san_label(text: str, font_size: int) -> Label:
-    from ..widgets import san_label
-
-    return san_label(text, font_size, COLORS["accent_soft"])
-
-
 class ConfirmScreen(FlowScreen):
     def on_pre_enter(self):
         self.clear_widgets()
@@ -209,21 +203,11 @@ class ConfirmScreen(FlowScreen):
         kind = _KIND[piece.piece_type] if piece else "P"
         frm, to = chess.square_name(move.from_square), chess.square_name(move.to_square)
 
-        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
-        root.add_widget(Label(text="YOU PLAYED", font_size=13,
-                              font_name="SpaceGrotesk",
-                              color=_hex(COLORS["dim"])[:3] + [1],
-                              size_hint=(1, None), height=18))
-        from ..widgets import CenterRow, Medallion
+        from ..widgets import Tile, hero_card
 
-        mid = CenterRow(height=92, spacing=14)
-        mid.add_widget(Medallion(piece_png(white, kind, 256), size=92))
-        mid.add_widget(_san_label(san, 48))
-        root.add_widget(mid)
-        root.add_widget(Label(text=f"{frm} → {to}", font_size=20,
-                              font_name="DejaVuSans",
-                              color=_hex(COLORS["text"])[:3] + [1],
-                              size_hint=(1, None), height=28))
+        frm, to = chess.square_name(move.from_square), chess.square_name(move.to_square)
+        root = hero_card("YOU PLAYED", piece_png(white, kind, 256), san,
+                         f"{frm} → {to}")
         bar = BoxLayout(orientation="horizontal", spacing=12,
                         size_hint=(1, None), height=58)
         bar.add_widget(Tile(text="‹ Back", font_size=22,

@@ -97,37 +97,20 @@ class ReplyScreen(MetaScreen):
         piece = ctx.controller.board.piece_at(to_sq)
         kind = _KIND[piece.piece_type] if piece else "P"
 
-        from ..widgets import CenterRow, Medallion, san_label
+        from ..widgets import Tile, hero_card
 
-        root = BoxLayout(orientation="vertical", padding=10, spacing=6)
-        root.add_widget(Label(text="MEYCHESS PLAYS", font_size=13,
-                              font_name="SpaceGrotesk",
-                              color=_hex(COLORS["dim"])[:3] + [1],
-                              size_hint=(1, None), height=18))
-        mid = CenterRow(height=92, spacing=14)
-        mid.add_widget(Medallion(piece_png(engine_white, kind, 256),
-                                 size=92))
-        mid.add_widget(san_label(info.get("san", "?"), 52,
-                                COLORS["accent_soft"]))
-        root.add_widget(mid)
-        root.add_widget(Label(text=info.get("plain", ""), font_size=19,
-                              font_name="SpaceGrotesk",
-                              color=_hex(COLORS["text"])[:3] + [1],
-                              size_hint=(1, None), height=26))
+        root = hero_card("MEYCHESS PLAYS", piece_png(engine_white, kind, 256),
+                         info.get("san", "?"), info.get("plain", ""))
         for line in info.get("extra", []):
             root.add_widget(Label(text="⚠ " + line, font_size=16,
                                   font_name="DejaVuSans",
                                   color=_hex(COLORS["warn"])[:3] + [1],
                                   size_hint=(1, None), height=24))
-        from ..widgets import Tile
-
-        played = Tile(text="PLAYED IT ✓", font_size=23, bg=COLORS["accent"],
-                      size_hint=(1, None), height=54,
-                      on_tap=lambda: self.tap(lambda: setattr(
-                          self.manager, "current", "piece")))
-        wrap = BoxLayout(orientation="horizontal", padding=[40, 0, 40, 0])
-        wrap.add_widget(played)
-        root.add_widget(wrap)
+        root.add_widget(Tile(text="PLAYED IT ✓", font_size=23,
+                             bg=COLORS["accent"],
+                             size_hint=(1, None), height=58,
+                             on_tap=lambda: self.tap(lambda: setattr(
+                                 self.manager, "current", "piece"))))
         self.add_widget(root)
 
 
