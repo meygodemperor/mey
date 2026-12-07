@@ -221,7 +221,7 @@ class CountdownRing(AnchorLayout):
 
 def hero_card(header_text: str, medallion_source: str, san_text: str,
               sub_text: str) -> BoxLayout:
-    """Shared YOU PLAYED / MEYCHESS PLAYS hero — identical geometry.
+    """MEYCHESS PLAYS hero: header + centered medallion + centered SAN.
 
     Header (18) + centered medallion (100) + centered SAN (52) + sub (28).
     Both screens build from this so the piece sits dead-center in exactly

@@ -50,11 +50,7 @@ def test_full_flow(mgr):
     assert e4 in mgr.ctx.controller.destinations(chess.E2)
     dest.pick(e4)
     settle()
-    assert mgr.current == "confirm"
-    assert mgr.ctx.controller.pending is not None
-    mgr.get_screen("confirm").tap_commit()
-    settle()
-    assert mgr.current == "thinking"
+    assert mgr.current == "thinking"  # no confirm step: straight to calculating
     # engine works in a thread; wait up to 20 s for the reply screen
     for _ in range(200):
         settle(1)
@@ -80,8 +76,8 @@ def test_piece_screen_two_knights(mgr):
     assert sorted(mgr.ctx.controller.destinations(chess.B1)) == [chess.A3, chess.C3]
     dest.pick(chess.C3)
     settle()
-    assert mgr.current == "confirm"
-    assert mgr.ctx.controller.board.san(mgr.ctx.controller.pending) == "Nc3"
+    assert mgr.current == "thinking"  # committed at once, engine calculating
+    assert "Nc3" in mgr.ctx.controller.history_sans()
 
 
 def test_piece_header_actions(mgr):
@@ -114,13 +110,10 @@ def test_screens_fit_canvas(mgr):
     from meychess.theme import H, W
 
     ctx = mgr.ctx
-    for name in ("piece", "dest", "confirm", "reply",
+    for name in ("piece", "dest", "reply",
                  "newgame", "gameover"):
         if name == "dest":
             ctx.sel_from = next(iter(ctx.controller.movable_squares()))
-        if name == "confirm":
-            mv = next(iter(ctx.controller.board.legal_moves))
-            ctx.controller.propose(mv.from_square, mv.to_square)
         if name == "reply":
             ctx.last_info = {"san": "Nf3", "uci": "g1f3", "dest": "f3",
                              "plain": "Knight to f3", "extra": [],

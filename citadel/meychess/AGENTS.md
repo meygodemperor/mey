@@ -35,7 +35,7 @@ app/
     state.py               shared status (turn/check/result) + COLORS
     theme.py               palette, fonts, sizes, asset paths (style as data)
     widgets.py             touch tiles, header bar, history strip
-    screens/               flow.py (piece/which/file/rank/promote/confirm)
+    screens/               flow.py (piece/dest/promote), meta.py (thinking/reply)
                            meta.py (home/thinking/reply/newgame/gameover)
 assets_src/pieces/         vendored cburnett SVGs (GPLv2+, CREDIT.md)
 assets/pieces/             rendered PNGs: 48/64/96/128/256 + @2x (committed)

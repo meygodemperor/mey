@@ -66,7 +66,7 @@ class MeyChessApp(App):
         Window.clearcolor = _hex1(COLORS["base"])
         Window.show_cursor = self._show_cursor
 
-        from .screens.flow import ConfirmScreen, DestScreen, PieceScreen
+        from .screens.flow import DestScreen, PieceScreen
         from .screens.meta import (
             GameOverScreen, NewGameScreen, ReplyScreen, ThinkingScreen,
         )
@@ -76,7 +76,7 @@ class MeyChessApp(App):
         for cls, name in (
             (PieceScreen, "piece"),
             (DestScreen, "dest"),
-            (ConfirmScreen, "confirm"), (ThinkingScreen, "thinking"),
+            (ThinkingScreen, "thinking"),
             (ReplyScreen, "reply"), (NewGameScreen, "newgame"),
             (GameOverScreen, "gameover"),
         ):

@@ -3,7 +3,7 @@
 The controller owns the board, the side the human plays, and the
 tap-driven move pipeline:
 
-    piece type -> (which piece, if ambiguous) -> destination -> confirm
+    piece type -> (which piece, if ambiguous) -> destination (-> engine reply)
 
 Every query the UI needs is a method; every answer comes from
 python-chess, so illegal states are unrepresentable on screen.

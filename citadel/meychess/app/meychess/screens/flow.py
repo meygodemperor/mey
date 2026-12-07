@@ -1,5 +1,6 @@
 """Move-entry screens: PieceScreen (every movable piece) -> DestScreen
-(all destinations, full screen) -> ConfirmScreen."""
+(all destinations, full screen). Tapping a destination commits at once
+and goes straight to calculating the AI move."""
 
 from __future__ import annotations
 
@@ -161,7 +162,7 @@ class DestScreen(FlowScreen):
         except IllegalTap:
             self.manager.current = "piece"
             return
-        self.manager.current = "confirm"
+        self.commit_and_go()
 
     def pick_promotion(self, from_sq: int, to_sq: int):
         self.clear_widgets()
@@ -187,46 +188,16 @@ class DestScreen(FlowScreen):
         except IllegalTap:
             self.manager.current = "piece"
             return
-        self.manager.current = "confirm"
+        self.commit_and_go()
 
-
-class ConfirmScreen(FlowScreen):
-    def on_pre_enter(self):
-        self.clear_widgets()
+    def commit_and_go(self):
+        """Commit the proposed move; straight to calculating or gameover."""
         ctx = self.ctx
-        move = ctx.controller.pending
-        if move is None:
+        try:
+            ctx.controller.commit()
+        except IllegalTap:
             self.manager.current = "piece"
             return
-        board = ctx.controller.board
-        san = board.san(move)
-        piece = board.piece_at(move.from_square)
-        white = piece.color == chess.WHITE if piece else True
-        kind = _KIND[piece.piece_type] if piece else "P"
-        frm, to = chess.square_name(move.from_square), chess.square_name(move.to_square)
-
-        from ..widgets import Tile, hero_card
-
-        frm, to = chess.square_name(move.from_square), chess.square_name(move.to_square)
-        root = hero_card("YOU PLAYED", piece_png(white, kind, 256), san,
-                         f"{frm} → {to}")
-        bar = BoxLayout(orientation="horizontal", spacing=12,
-                        size_hint=(1, None), height=58)
-        bar.add_widget(Tile(text="‹ Back", font_size=22,
-                            on_tap=lambda: self.tap_back()))
-        bar.add_widget(Tile(text="Confirm ✓", font_size=24,
-                            bg=COLORS["accent"],
-                            on_tap=lambda: self.tap_commit()))
-        root.add_widget(bar)
-        self.add_widget(root)
-
-    def tap_back(self):
-        self.ctx.controller.cancel()
-        self.manager.current = "dest"
-
-    def tap_commit(self):
-        ctx = self.ctx
-        ctx.controller.commit()
         status, _ = ctx.controller.status()
         if status in (GameStatus.CHECKMATE, GameStatus.STALEMATE, GameStatus.DRAW):
             ctx.finish_game(human_move=True)
