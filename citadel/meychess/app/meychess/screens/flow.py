@@ -26,15 +26,15 @@ class FlowScreen(Screen):
         return self.manager.ctx
 
     def header(self, title: str, back_target: str) -> BoxLayout:
-        """Small back + title; content below owns the whole screen."""
+        """Big back + title; content below owns the whole screen."""
         bar = BoxLayout(orientation="horizontal", spacing=8,
-                        size_hint=(1, None), height=34)
-        back = BoxLayout(size_hint=(None, None), size=(52, 34))
-        back.add_widget(Tile(text="‹", font_size=20,
+                        size_hint=(1, None), height=66)
+        back = BoxLayout(size_hint=(None, None), size=(104, 66))
+        back.add_widget(Tile(text="‹", font_size=36,
                              on_tap=lambda: setattr(
                                  self.manager, "current", back_target)))
         bar.add_widget(back)
-        bar.add_widget(Label(text=title, font_size=19,
+        bar.add_widget(Label(text=title, font_size=22,
                              font_name="ChakraPetch",
                              color=_hex(COLORS["text"])[:3] + [1]))
         return bar
@@ -55,16 +55,16 @@ class PieceScreen(FlowScreen):
         n = ctx.controller.board.ply() // 2 + 1
         side = "White" if ctx.controller.human_color == chess.WHITE else "Black"
         bar = BoxLayout(orientation="horizontal", spacing=8,
-                        size_hint=(1, None), height=34)
-        undo = BoxLayout(size_hint=(None, None), size=(52, 34))
-        undo.add_widget(Tile(text="↩", font_size=22,
+                        size_hint=(1, None), height=66)
+        undo = BoxLayout(size_hint=(None, None), size=(104, 66))
+        undo.add_widget(Tile(text="↩", font_size=38,
                              on_tap=lambda: self.undo()))
         bar.add_widget(undo)
-        bar.add_widget(Label(text=f"Move {n} · {side}", font_size=19,
+        bar.add_widget(Label(text=f"Move {n} · {side}", font_size=22,
                              font_name="ChakraPetch",
                              color=_hex(COLORS["text"])[:3] + [1]))
-        new = BoxLayout(size_hint=(None, None), size=(52, 34))
-        new.add_widget(Tile(text="+", font_size=24,
+        new = BoxLayout(size_hint=(None, None), size=(104, 66))
+        new.add_widget(Tile(text="+", font_size=40,
                             on_tap=lambda: setattr(
                                 self.manager, "current", "newgame")))
         bar.add_widget(new)

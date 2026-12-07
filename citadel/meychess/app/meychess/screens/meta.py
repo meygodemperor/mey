@@ -12,6 +12,7 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
+from kivy.uix.widget import Widget
 
 from ..engine import LEVELS
 from ..state import COLORS, GameStatus
@@ -36,6 +37,8 @@ class ThinkingScreen(MetaScreen):
 
     def on_pre_enter(self):
         self.clear_widgets()
+        from ..widgets import Tile
+
         root = BoxLayout(orientation="vertical", padding=40, spacing=8)
         self.dots = Label(text="MeyChess is thinking", font_size=26,
                           font_name="ChakraPetch",
@@ -45,10 +48,29 @@ class ThinkingScreen(MetaScreen):
                          font_name="SpaceGrotesk",
                          color=_hex(COLORS["dim"])[:3] + [1])
         root.add_widget(self.sub)
+        bar = BoxLayout(orientation="horizontal", spacing=12,
+                        size_hint=(1, None), height=58)
+        bar.add_widget(Tile(text="‹ Back", font_size=22,
+                            on_tap=lambda: self.tap_back()))
+        root.add_widget(bar)
         self.add_widget(root)
         self._pulse = 0
+        self._cancelled = False
         self._tick_ev = Clock.schedule_interval(self._tick, 0.4)
         threading.Thread(target=self._work, daemon=True).start()
+
+    def on_pre_leave(self):
+        self._cancelled = True
+        ev = getattr(self, "_tick_ev", None)
+        if ev is not None:
+            ev.cancel()
+
+    def tap_back(self):
+        # Human move is committed but engine hasn't replied: pop just
+        # our move and re-pick the destination.
+        self._cancelled = True
+        self.ctx.controller.takeback_fullmove()
+        self.manager.current = "dest"
 
     def _tick(self, _dt):
         self._pulse = (self._pulse + 1) % 4
@@ -66,6 +88,8 @@ class ThinkingScreen(MetaScreen):
             Clock.schedule_once(lambda _dt: self._failed(exc), 0)
 
     def _done(self, move):
+        if getattr(self, "_cancelled", False):
+            return
         self._tick_ev.cancel()
         ctx = self.ctx
         info = ctx.controller.apply_engine_move(move)
@@ -78,6 +102,8 @@ class ThinkingScreen(MetaScreen):
             self.manager.current = "reply"
 
     def _failed(self, exc):
+        if getattr(self, "_cancelled", False):
+            return
         self._tick_ev.cancel()
         self.sub.text = f"Engine error: {exc}"
         self.sub.color = _hex(COLORS["bad"])[:3] + [1]
@@ -97,7 +123,7 @@ class ReplyScreen(MetaScreen):
         piece = ctx.controller.board.piece_at(to_sq)
         kind = _KIND[piece.piece_type] if piece else "P"
 
-        from ..widgets import Tile, hero_card
+        from ..widgets import Tile, hero_card, CountdownRing
 
         root = hero_card("MEYCHESS PLAYS", piece_png(engine_white, kind, 256),
                          info.get("san", "?"), info.get("plain", ""))
@@ -106,12 +132,34 @@ class ReplyScreen(MetaScreen):
                                   font_name="DejaVuSans",
                                   color=_hex(COLORS["warn"])[:3] + [1],
                                   size_hint=(1, None), height=24))
-        root.add_widget(Tile(text="PLAYED IT ✓", font_size=23,
-                             bg=COLORS["accent"],
-                             size_hint=(1, None), height=58,
-                             on_tap=lambda: self.tap(lambda: setattr(
-                                 self.manager, "current", "piece"))))
+        top = BoxLayout(orientation="horizontal", spacing=8,
+                        size_hint=(1, None), height=66)
+        back = BoxLayout(size_hint=(None, None), size=(104, 66))
+        back.add_widget(Tile(text="‹", font_size=36,
+                             on_tap=lambda: self.tap_back()))
+        top.add_widget(back)
+        top.add_widget(Widget())  # spacer: back stays top-left like headers
+        ring = CountdownRing(duration=10.0, size_px=60,
+                             on_done=lambda: self._auto_next())
+        top.add_widget(ring)
+        root.add_widget(top, index=len(root.children))
         self.add_widget(root)
+        self._ring = ring
+        ring.start()
+
+    def on_pre_leave(self):
+        ring = getattr(self, "_ring", None)
+        if ring is not None:
+            ring.stop()
+            self._ring = None
+
+    def _auto_next(self):
+        self.manager.current = "piece"
+
+    def tap_back(self):
+        # Undo the full move (engine reply + our move) and re-enter.
+        self.ctx.controller.takeback_fullmove()
+        self.manager.current = "piece"
 
 
 class NewGameScreen(MetaScreen):

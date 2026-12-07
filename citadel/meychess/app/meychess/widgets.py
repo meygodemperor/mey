@@ -5,7 +5,7 @@ from __future__ import annotations
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.clock import Clock
-from kivy.graphics import Color, RoundedRectangle
+from kivy.graphics import Color, Line, RoundedRectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
@@ -16,20 +16,35 @@ RADIUS = 14
 
 
 class Medallion(BoxLayout):
-    """Light disc behind a chess piece so black pieces read on dark UI."""
+    """Light disc behind a chess piece so black pieces read on dark UI.
+
+    Soft drop shadow + thin accent ring so the disc sits proud of the
+    background instead of looking pasted on.
+    """
 
     def __init__(self, source: str, size: int = 88,
-                 bg: str = COLORS["white_sq"], **kwargs) -> None:
+                 bg: str = COLORS["white_sq"],
+                 ring: str = COLORS["accent_soft"], **kwargs) -> None:
         super().__init__(size_hint=(None, None), size=(size, size), **kwargs)
         with self.canvas.before:
+            Color(0, 0, 0, 0.35)
+            self._shadow = RoundedRectangle(radius=[size // 2])
             Color(*_hex(bg))
             self._rect = RoundedRectangle(radius=[size // 2])
+        with self.canvas.after:
+            Color(*_hex(ring))
+            self._ring = Line(circle=(0, 0, 1, 0, 360), width=3)
         self.bind(pos=self._sync, size=self._sync)
         self.add_widget(Image(source=source, size_hint=(1, 1)))
+        self._sync()
 
     def _sync(self, *_):
+        s = min(self.width, self.height)
         self._rect.pos = self.pos
-        self._rect.size = self.size
+        self._rect.size = (s, s)
+        self._shadow.pos = (self.x + 2, self.y - 3)
+        self._shadow.size = (s, s)
+        self._ring.circle = (self.center_x, self.center_y, s / 2 - 2, 0, 360)
 
 
 class Tile(ButtonBehavior, BoxLayout):
@@ -143,58 +158,90 @@ def fill_grid(grid, cols: int) -> None:
         grid.add_widget(Widget())
 
 
-class CenterRow(AnchorLayout):
-    """A row of fixed-height content, centered as one unit.
+class CountdownRing(AnchorLayout):
+    """Circular countdown: accent arc shrinks clockwise from the top.
 
-    Horizontal BoxLayouts bottom-anchor fixed-size children, which is
-    why hero art ends up "in the corner". This centers the whole row.
+    Seconds shown in the middle. Calls on_done once at zero; the owner
+    must stop() it when leaving early so it never fires on a dead screen.
     """
 
-    def __init__(self, height: int = 92, spacing: int = 14, **kwargs) -> None:
-        super().__init__(anchor_x="center", anchor_y="center", **kwargs)
-        inner = BoxLayout(orientation="horizontal", spacing=spacing,
-                          size_hint=(None, None), height=height)
-        inner.bind(minimum_width=inner.setter("width"))
-        self.inner = inner
-        AnchorLayout.add_widget(self, inner)
+    def __init__(self, duration: float = 10.0, size_px: int = 64,
+                 on_done=None, **kwargs) -> None:
+        super().__init__(anchor_x="center", anchor_y="center",
+                         size_hint=(None, None), size=(size_px, size_px),
+                         **kwargs)
+        import math
 
-    def add_widget(self, widget, *args, **kwargs):  # noqa: D102
-        if "inner" in self.__dict__:
-            return self.inner.add_widget(widget, *args, **kwargs)
-        return super().add_widget(widget, *args, **kwargs)
+        self._math = math
+        self.duration = duration
+        self._on_done = on_done
+        self._t = 0.0
+        self._frac = 1.0
+        self._ev = None
+        with self.canvas.before:
+            Color(*_hex(COLORS["panel_hi"]))
+            self._track = Line(circle=(0, 0, 1, 0, 360), width=5)
+            Color(*_hex(COLORS["accent"]))
+            self._arc = Line(circle=(0, 0, 1, 90, 450),
+                             width=5, cap="round")
+        self._label = Label(text="", font_size=20, font_name="DejaVuSans",
+                            color=_hex(COLORS["text"])[:3] + [1])
+        self.add_widget(self._label)
+        self.bind(pos=self._sync, size=self._sync)
+        self._sync()
 
+    def _sync(self, *_):
+        # Canvas coords live in the parent's space: offset by our pos.
+        cx = self.x + self.width / 2
+        cy = self.y + self.height / 2
+        r = min(self.width, self.height) / 2 - 5
+        self._track.circle = (cx, cy, r, 0, 360)
+        self._arc.circle = (cx, cy, r, 90 - 360 * self._frac, 90)
 
-def san_label(text: str, font_size: int, fg: str) -> Label:
-    """SAN text sized exactly to its texture, vertically centered."""
-    label = Label(text=text, font_size=font_size, font_name="ChakraPetch",
-                  color=_hex(fg)[:3] + [1],
-                  size_hint=(None, None), halign="center", valign="middle")
+    def start(self) -> None:
+        self.stop()
+        self._t = 0.0
+        self._ev = Clock.schedule_interval(self._step, 0.05)
 
-    def _fit(inst, tex):
-        inst.size = (tex[0], 92)
-        inst.text_size = (tex[0], 92)
+    def stop(self) -> None:
+        if self._ev is not None:
+            self._ev.cancel()
+            self._ev = None
 
-    label.bind(texture_size=_fit)
-    return label
+    def _step(self, dt: float) -> None:
+        self._t += dt
+        self._frac = max(0.0, 1.0 - self._t / self.duration)
+        self._sync()
+        self._label.text = str(max(0, self._math.ceil(self.duration - self._t)))
+        if self._frac <= 0:
+            self.stop()
+            if self._on_done is not None:
+                self._on_done()
 
 
 def hero_card(header_text: str, medallion_source: str, san_text: str,
               sub_text: str) -> BoxLayout:
     """Shared YOU PLAYED / MEYCHESS PLAYS hero — identical geometry.
 
-    Header (18) + centered row (medallion 92 + SAN 48) + sub-line (28).
-    Both reply screens build from this so piece and text sit in exactly
-    the same place; only the bottom bar and rare warning lines differ.
+    Header (18) + centered medallion (100) + centered SAN (52) + sub (28).
+    Both screens build from this so the piece sits dead-center in exactly
+    the same place; only surrounding bars and rare warning lines differ.
     """
     root = BoxLayout(orientation="vertical", padding=10, spacing=8)
     root.add_widget(Label(text=header_text, font_size=13,
                           font_name="SpaceGrotesk",
                           color=_hex(COLORS["dim"])[:3] + [1],
                           size_hint=(1, None), height=18))
-    row = CenterRow(height=92, spacing=14)
-    row.add_widget(Medallion(medallion_source, size=92))
-    row.add_widget(san_label(san_text, 48, COLORS["accent_soft"]))
-    root.add_widget(row)
+    med_wrap = AnchorLayout(anchor_x="center", anchor_y="center",
+                            size_hint=(1, None), height=100)
+    med_wrap.add_widget(Medallion(medallion_source, size=96))
+    root.add_widget(med_wrap)
+    san = Label(text=san_text, font_size=48, font_name="ChakraPetch",
+                color=_hex(COLORS["accent_soft"])[:3] + [1],
+                size_hint=(1, None), height=52,
+                halign="center", valign="middle")
+    san.bind(size=lambda inst, v: setattr(inst, "text_size", (v[0], v[1])))
+    root.add_widget(san)
     root.add_widget(Label(text=sub_text, font_size=20,
                           font_name="DejaVuSans",
                           color=_hex(COLORS["text"])[:3] + [1],
