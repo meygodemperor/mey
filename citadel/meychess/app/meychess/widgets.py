@@ -15,17 +15,19 @@ from .state import COLORS
 RADIUS = 14
 
 
-class Medallion(BoxLayout):
+class Medallion(AnchorLayout):
     """Light disc behind a chess piece so black pieces read on dark UI.
 
     Soft drop shadow + thin accent ring so the disc sits proud of the
-    background instead of looking pasted on.
+    background instead of looking pasted on. The art is inset to ~3/4
+    of the disc so it never touches the ring.
     """
 
     def __init__(self, source: str, size: int = 88,
                  bg: str = COLORS["white_sq"],
                  ring: str = COLORS["accent_soft"], **kwargs) -> None:
-        super().__init__(size_hint=(None, None), size=(size, size), **kwargs)
+        super().__init__(anchor_x="center", anchor_y="center",
+                         size_hint=(None, None), size=(size, size), **kwargs)
         with self.canvas.before:
             Color(0, 0, 0, 0.35)
             self._shadow = RoundedRectangle(radius=[size // 2])
@@ -35,7 +37,9 @@ class Medallion(BoxLayout):
             Color(*_hex(ring))
             self._ring = Line(circle=(0, 0, 1, 0, 360), width=3)
         self.bind(pos=self._sync, size=self._sync)
-        self.add_widget(Image(source=source, size_hint=(1, 1)))
+        art = int(size * 0.75)
+        self.add_widget(Image(source=source, size_hint=(None, None),
+                              size=(art, art)))
         self._sync()
 
     def _sync(self, *_):
