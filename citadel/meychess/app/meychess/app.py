@@ -66,22 +66,22 @@ class MeyChessApp(App):
         Window.clearcolor = _hex1(COLORS["base"])
         Window.show_cursor = self._show_cursor
 
-        from .screens.flow import ConfirmScreen, MoveScreen
+        from .screens.flow import ConfirmScreen, DestScreen, PieceScreen
         from .screens.meta import (
-            GameOverScreen, HomeScreen, NewGameScreen, ReplyScreen,
-            ThinkingScreen,
+            GameOverScreen, NewGameScreen, ReplyScreen, ThinkingScreen,
         )
 
         mgr = ScreenManager(transition=SlideTransition(duration=0.2))
         mgr.ctx = Ctx()  # type: ignore[attr-defined]
         for cls, name in (
-            (HomeScreen, "home"), (MoveScreen, "move"),
+            (PieceScreen, "piece"),
+            (DestScreen, "dest"),
             (ConfirmScreen, "confirm"), (ThinkingScreen, "thinking"),
             (ReplyScreen, "reply"), (NewGameScreen, "newgame"),
             (GameOverScreen, "gameover"),
         ):
             mgr.add_widget(cls(name=name))
-        mgr.current = "home"
+        mgr.current = "piece"
         self.manager = mgr
         return mgr
 

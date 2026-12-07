@@ -88,6 +88,18 @@ class GameController:
                 types.append(piece.piece_type)
         return sorted(types, key=PIECE_TYPES.index)
 
+    def movable_squares(self) -> list[int]:
+        """Every square holding a side-to-move piece with a legal move on."""
+        squares: list[int] = []
+        for move in self.board.legal_moves:
+            if (
+                move.from_square not in squares
+                and (p := self.board.piece_at(move.from_square)) is not None
+                and p.color == self.board.turn
+            ):
+                squares.append(move.from_square)
+        return sorted(squares)
+
     def squares_for_type(self, piece_type: int) -> list[int]:
         """Squares holding this side-to-move type with a legal move on."""
         squares: list[int] = []

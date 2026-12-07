@@ -35,16 +35,20 @@ def go(mgr, name: str):
 
 
 def test_full_flow(mgr):
-    assert mgr.current == "home"
+    assert mgr.current == "piece"  # piece select is the landing screen
 
-    go(mgr, "move")
-    move = mgr.get_screen("move")
-    moves = move.moves_for(chess.PAWN)
-    assert len(moves) == 16  # 8 pawns x e3/e4-style pushes
-    e4 = next(m for m in moves
-              if m.from_square == chess.E2 and m.to_square == chess.E4)
-    move.pick_type(chess.PAWN)
-    move.pick_move(e4)
+    piece = mgr.get_screen("piece")
+    squares = piece.pieces()
+    assert len(squares) == 10  # 8 pawns + 2 knights in the opening
+    assert chess.E2 in squares and chess.G1 in squares
+    piece.pick(chess.E2)
+    settle()
+    assert mgr.current == "dest"
+
+    dest = mgr.get_screen("dest")
+    e4 = chess.E4
+    assert e4 in mgr.ctx.controller.destinations(chess.E2)
+    dest.pick(e4)
     settle()
     assert mgr.current == "confirm"
     assert mgr.ctx.controller.pending is not None
@@ -58,27 +62,62 @@ def test_full_flow(mgr):
             break
     assert mgr.current in ("reply", "gameover")
     assert len(mgr.ctx.controller.history_sans()) == 2
-    go(mgr, "home")
+    # reply returns to the piece screen, header shows move 2
+    go(mgr, "piece")
 
 
-def test_move_screen_lists_all_types(mgr):
+def test_piece_screen_two_knights(mgr):
     mgr.ctx.controller.new_game()
-    go(mgr, "move")
-    move = mgr.get_screen("move")
-    # knights have 4 moves in the opening, queen has none
-    knights = move.moves_for(chess.KNIGHT)
-    assert len(knights) == 4
-    assert move.moves_for(chess.QUEEN) == []
-    # picking a disabled type is a UI no-op (tiles carry no tap)
-    move.pick_type(chess.KNIGHT)
-    assert mgr.ctx.sel_type == chess.KNIGHT
+    go(mgr, "piece")
+    piece = mgr.get_screen("piece")
+    knights = [sq for sq in piece.pieces()
+               if mgr.ctx.controller.board.piece_at(sq).piece_type == chess.KNIGHT]
+    assert sorted(knights) == [chess.B1, chess.G1]
+    piece.pick(chess.B1)
+    settle()
+    assert mgr.current == "dest"
+    dest = mgr.get_screen("dest")
+    assert sorted(mgr.ctx.controller.destinations(chess.B1)) == [chess.A3, chess.C3]
+    dest.pick(chess.C3)
+    settle()
+    assert mgr.current == "confirm"
+    assert mgr.ctx.controller.board.san(mgr.ctx.controller.pending) == "Nc3"
+
+
+def test_piece_header_actions(mgr):
+    go(mgr, "piece")
+    piece = mgr.get_screen("piece")
+    # undo with no moves: stays put, no crash
+    piece.undo()
+    settle()
+    assert mgr.current == "piece"
+
+
+def test_newgame_back_only_before_first_move(mgr):
+    from meychess.widgets import Tile
+
+    def has_back(screen):
+        return any(isinstance(w, Tile) and w.label is not None
+                   and w.label.text == "‹ Back" for w in screen.walk())
+
+    mgr.ctx.controller.new_game()
+    go(mgr, "newgame")
+    assert has_back(mgr.get_screen("newgame")) is True
+    mgr.ctx.controller.board.push_uci("e2e4")
+    go(mgr, "piece")  # leave so re-entry rebuilds
+    go(mgr, "newgame")
+    assert has_back(mgr.get_screen("newgame")) is False
+    go(mgr, "piece")  # leave tidy for the fit test
 
 
 def test_screens_fit_canvas(mgr):
     from meychess.theme import H, W
 
     ctx = mgr.ctx
-    for name in ("home", "move", "confirm", "reply", "newgame", "gameover"):
+    for name in ("piece", "dest", "confirm", "reply",
+                 "newgame", "gameover"):
+        if name == "dest":
+            ctx.sel_from = next(iter(ctx.controller.movable_squares()))
         if name == "confirm":
             mv = next(iter(ctx.controller.board.legal_moves))
             ctx.controller.propose(mv.from_square, mv.to_square)
@@ -89,6 +128,19 @@ def test_screens_fit_canvas(mgr):
         go(mgr, name)
         screen = mgr.get_screen(name)
         for child in screen.walk():
+            if _inside_scroll(child, screen):
+                continue  # scrollable content is intentionally taller
             if hasattr(child, "height") and child.height > H + 1:
                 raise AssertionError(f"{name}: {child} height {child.height} > {H}")
     assert W == 480
+
+
+def _inside_scroll(widget, root) -> bool:
+    from kivy.uix.scrollview import ScrollView
+
+    node = widget
+    while node is not None and node is not root:
+        if isinstance(node, ScrollView):
+            return True
+        node = node.parent
+    return False

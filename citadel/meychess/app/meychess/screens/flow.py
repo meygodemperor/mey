@@ -1,18 +1,20 @@
-"""Move-entry screens: one MoveScreen (piece strip + move list) + confirm."""
+"""Move-entry screens: PieceScreen (every movable piece) -> DestScreen
+(all destinations, full screen) -> ConfirmScreen."""
 
 from __future__ import annotations
 
 import chess
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
+from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
 from kivy.uix.scrollview import ScrollView
 
-from ..controller import PIECE_NAME, IllegalTap
+from ..controller import IllegalTap
 from ..state import COLORS, GameStatus
-from ..theme import piece_png
-from ..widgets import Tile, _hex
+from ..theme import piece_png, square_colors
+from ..widgets import Tile, _hex, fill_grid
 
 _KIND = {chess.PAWN: "P", chess.KNIGHT: "N", chess.BISHOP: "B",
          chess.ROOK: "R", chess.QUEEN: "Q", chess.KING: "K"}
@@ -23,118 +25,173 @@ class FlowScreen(Screen):
     def ctx(self):
         return self.manager.ctx
 
-    def small_back(self, target: str) -> BoxLayout:
-        """Compact 48px back button for the header row."""
-        box = BoxLayout(size_hint=(None, None), size=(52, 34))
-        box.add_widget(Tile(text="‹", font_size=20,
-                            on_tap=lambda: self.tap_back(target)))
-        return box
+    def header(self, title: str, back_target: str) -> BoxLayout:
+        """Small back + title; content below owns the whole screen."""
+        bar = BoxLayout(orientation="horizontal", spacing=8,
+                        size_hint=(1, None), height=34)
+        back = BoxLayout(size_hint=(None, None), size=(52, 34))
+        back.add_widget(Tile(text="‹", font_size=20,
+                             on_tap=lambda: setattr(
+                                 self.manager, "current", back_target)))
+        bar.add_widget(back)
+        bar.add_widget(Label(text=title, font_size=19,
+                             font_name="ChakraPetch",
+                             color=_hex(COLORS["text"])[:3] + [1]))
+        return bar
 
-    def tap_back(self, target: str):
-        self.ctx.sel_type = getattr(self.ctx, "sel_type", None)
-        self.manager.current = target
+
+class PieceScreen(FlowScreen):
+    """Every movable piece, each with its square. All taps are legal."""
+
+    def on_pre_enter(self):
+        self.refresh()
+
+    def pieces(self) -> list[int]:
+        return self.ctx.controller.movable_squares()
+
+    def header_bar(self) -> BoxLayout:
+        """Undo + title + new-game; this screen is the landing, no back."""
+        ctx = self.ctx
+        n = ctx.controller.board.ply() // 2 + 1
+        side = "White" if ctx.controller.human_color == chess.WHITE else "Black"
+        bar = BoxLayout(orientation="horizontal", spacing=8,
+                        size_hint=(1, None), height=34)
+        undo = BoxLayout(size_hint=(None, None), size=(52, 34))
+        undo.add_widget(Tile(text="↩", font_size=22,
+                             on_tap=lambda: self.undo()))
+        bar.add_widget(undo)
+        bar.add_widget(Label(text=f"Move {n} · {side}", font_size=19,
+                             font_name="ChakraPetch",
+                             color=_hex(COLORS["text"])[:3] + [1]))
+        new = BoxLayout(size_hint=(None, None), size=(52, 34))
+        new.add_widget(Tile(text="+", font_size=24,
+                            on_tap=lambda: setattr(
+                                self.manager, "current", "newgame")))
+        bar.add_widget(new)
+        return bar
+
+    def undo(self):
+        if self.ctx.controller.takeback_fullmove():
+            self.refresh()
+
+    def refresh(self):
+        self.clear_widgets()
+        ctx = self.ctx
+        squares = self.pieces()
+        white = ctx.controller.human_color == chess.WHITE
+
+        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+        root.add_widget(self.header_bar())
+
+        cols = 5
+        scroll = ScrollView(do_scroll_x=False, bar_width=0)
+        grid = GridLayout(cols=cols, spacing=8, size_hint_y=None)
+        for sq in squares:
+            piece = ctx.controller.board.piece_at(sq)
+            kind = _KIND[piece.piece_type]
+            bg, fg = square_colors(sq)
+            tile = Tile(text=chess.square_name(sq).upper(), font_size=20,
+                        fg=fg, bg=bg, flex_icon=True,
+                        icon=piece_png(white, kind, 256),
+                        size_hint=(1, None), height=96,
+                        on_tap=lambda s=sq: self.pick(s))
+            grid.add_widget(tile)
+        rows = max(2, -(-len(squares) // cols))
+        grid.height = rows * 96 + (rows - 1) * 8
+        fill_grid(grid, cols)
+        scroll.add_widget(grid)
+        root.add_widget(scroll)
+        self.add_widget(root)
+
+    def pick(self, sq: int):
+        self.ctx.sel_from = sq
+        self.manager.current = "dest"
 
 
-class MoveScreen(FlowScreen):
-    """All move entry on one screen.
-
-    Top: every piece type, always visible; types with no legal moves
-    are blanked out (dark disc, no tap). Below: every legal move of the
-    selected type as its own SAN button (castling, captures and
-    promotions included — no extra screens).
-    """
+class DestScreen(FlowScreen):
+    """Every legal destination for the picked piece. Full screen."""
 
     def on_pre_enter(self):
         ctx = self.ctx
-        movable = ctx.controller.movable_types()
-        if getattr(ctx, "sel_type", None) not in movable:
-            ctx.sel_type = movable[0] if movable else None
+        if ctx.sel_from not in ctx.controller.movable_squares():
+            self.manager.current = "piece"
+            return
         self.refresh()
 
     def refresh(self):
         self.clear_widgets()
         ctx = self.ctx
-        white = ctx.controller.human_color == chess.WHITE
-        movable = set(ctx.controller.movable_types())
+        board = ctx.controller.board
+        piece = board.piece_at(ctx.sel_from)
+        dests = ctx.controller.destinations(ctx.sel_from)
 
-        root = BoxLayout(orientation="vertical", padding=10, spacing=7)
-        head = BoxLayout(orientation="horizontal", spacing=8,
-                         size_hint=(1, None), height=34)
-        head.add_widget(self.small_back("home"))
-        side = "White" if ctx.controller.human_color == chess.WHITE else "Black"
-        head.add_widget(Label(text=f"Pick your move — {side}", font_size=19,
-                              font_name="ChakraPetch",
-                              color=_hex(COLORS["text"])[:3] + [1]))
-        root.add_widget(head)
+        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+        sq = chess.square_name(ctx.sel_from).upper()
+        root.add_widget(self.header(f"{sq} — where to?", "piece"))
 
-        strip = GridLayout(cols=6, spacing=6, size_hint=(1, None), height=72)
-        for ptype in (chess.PAWN, chess.KNIGHT, chess.BISHOP,
-                      chess.ROOK, chess.QUEEN, chess.KING):
-            ok = ptype in movable
-            sel = ctx.sel_type == ptype
-            strip.add_widget(Tile(
-                text="", piece=(white, _KIND[ptype]),
-                icon_size=44,
-                disc=COLORS["white_sq"] if ok else COLORS["panel"],
-                bg=COLORS["accent"] if sel else COLORS["panel_hi"],
-                on_tap=(lambda p=ptype: self.pick_type(p)) if ok else None,
-            ))
-        root.add_widget(strip)
-
-        moves = self.moves_for(ctx.sel_type) if ctx.sel_type else []
-        if moves:
-            name = PIECE_NAME[ctx.sel_type]
-            root.add_widget(Label(
-                text=f"{name} — {len(moves)} move{'s' if len(moves) != 1 else ''}",
-                font_size=13, font_name="SpaceGrotesk",
-                color=_hex(COLORS["dim"])[:3] + [1],
-                size_hint=(1, None), height=18))
-            scroll = ScrollView(do_scroll_x=False)
-            grid = GridLayout(cols=4, spacing=8, size_hint_y=None)
-            grid.bind(minimum_height=grid.setter("height"))
-            for mv in moves:
-                try:
-                    san = ctx.controller.board.san(mv)
-                except Exception:
-                    san = mv.uci()
-                grid.add_widget(Tile(
-                    text=san, font_size=19,
-                    size_hint=(1, None), height=56,
-                    on_tap=lambda m=mv: self.pick_move(m)))
-            scroll.add_widget(grid)
-            root.add_widget(scroll)
-        else:
-            root.add_widget(Label(text="No legal moves.", font_size=18,
-                                  font_name="SpaceGrotesk",
-                                  color=_hex(COLORS["dim"])[:3] + [1]))
+        cols = 5
+        scroll = ScrollView(do_scroll_x=False, bar_width=0)
+        grid = GridLayout(cols=cols, spacing=8, size_hint_y=None)
+        for to_sq in sorted(dests):
+            bg, fg = square_colors(to_sq)
+            grid.add_widget(Tile(
+                text=chess.square_name(to_sq).upper(),
+                font_size=22,
+                fg=fg, bg=bg,
+                size_hint=(1, None), height=60,
+                on_tap=lambda d=to_sq: self.pick(d)))
+        rows = max(2, -(-len(dests) // cols))
+        grid.height = rows * 60 + (rows - 1) * 8
+        fill_grid(grid, cols)
+        scroll.add_widget(grid)
+        root.add_widget(scroll)
         self.add_widget(root)
 
-    def moves_for(self, ptype: int | None) -> list:
-        if ptype is None:
-            return []
-        board = self.ctx.controller.board
-        moves = [m for m in board.legal_moves
-                 if (p := board.piece_at(m.from_square)) is not None
-                 and p.piece_type == ptype and p.color == board.turn]
-        try:
-            return sorted(moves, key=board.san)
-        except Exception:
-            return moves
-
-    def pick_type(self, ptype: int):
-        self.ctx.sel_type = ptype
-        self.refresh()
-
-    def pick_move(self, move):
+    def pick(self, to_sq: int):
         ctx = self.ctx
-        piece = ctx.controller.board.piece_at(move.from_square)
-        promo = move.promotion
+        from_sq = ctx.sel_from
         try:
-            ctx.controller.propose(move.from_square, move.to_square,
-                                   promotion=promo)
+            if ctx.controller.needs_promotion(from_sq, to_sq):
+                # Promotion: choose the piece right here, full screen.
+                self.pick_promotion(from_sq, to_sq)
+                return
+            ctx.controller.propose(from_sq, to_sq)
         except IllegalTap:
+            self.manager.current = "piece"
             return
         self.manager.current = "confirm"
+
+    def pick_promotion(self, from_sq: int, to_sq: int):
+        self.clear_widgets()
+        ctx = self.ctx
+        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+        sq = chess.square_name(to_sq).upper()
+        root.add_widget(self.header(f"Promote on {sq}?", "dest"))
+        grid = GridLayout(cols=4, spacing=8)
+        white = ctx.controller.human_color == chess.WHITE
+        bg, fg = square_colors(to_sq)
+        for p, kind in ((chess.QUEEN, "Q"), (chess.ROOK, "R"),
+                        (chess.BISHOP, "B"), (chess.KNIGHT, "N")):
+            grid.add_widget(Tile(
+                text="", piece=(white, kind), icon_size=56,
+                bg=bg, disc=COLORS["white_sq"],
+                on_tap=lambda pp=p: self.commit_promotion(from_sq, to_sq, pp)))
+        root.add_widget(grid)
+        self.add_widget(root)
+
+    def commit_promotion(self, from_sq: int, to_sq: int, promo: int):
+        try:
+            self.ctx.controller.propose(from_sq, to_sq, promotion=promo)
+        except IllegalTap:
+            self.manager.current = "piece"
+            return
+        self.manager.current = "confirm"
+
+
+def _san_label(text: str, font_size: int) -> Label:
+    from ..widgets import san_label
+
+    return san_label(text, font_size, COLORS["accent_soft"])
 
 
 class ConfirmScreen(FlowScreen):
@@ -143,7 +200,7 @@ class ConfirmScreen(FlowScreen):
         ctx = self.ctx
         move = ctx.controller.pending
         if move is None:
-            self.manager.current = "move"
+            self.manager.current = "piece"
             return
         board = ctx.controller.board
         san = board.san(move)
@@ -157,12 +214,11 @@ class ConfirmScreen(FlowScreen):
                               font_name="SpaceGrotesk",
                               color=_hex(COLORS["dim"])[:3] + [1],
                               size_hint=(1, None), height=18))
-        from ..widgets import Medallion
+        from ..widgets import CenterRow, Medallion
 
-        mid = BoxLayout(orientation="horizontal", spacing=12)
+        mid = CenterRow(height=92, spacing=14)
         mid.add_widget(Medallion(piece_png(white, kind, 256), size=92))
-        mid.add_widget(Label(text=san, font_size=48, font_name="ChakraPetch",
-                             color=_hex(COLORS["accent_soft"])[:3] + [1]))
+        mid.add_widget(_san_label(san, 48))
         root.add_widget(mid)
         root.add_widget(Label(text=f"{frm} → {to}", font_size=20,
                               font_name="DejaVuSans",
@@ -171,16 +227,16 @@ class ConfirmScreen(FlowScreen):
         bar = BoxLayout(orientation="horizontal", spacing=12,
                         size_hint=(1, None), height=58)
         bar.add_widget(Tile(text="‹ Back", font_size=22,
-                            on_tap=lambda: self.tap_back("move")))
+                            on_tap=lambda: self.tap_back()))
         bar.add_widget(Tile(text="Confirm ✓", font_size=24,
                             bg=COLORS["accent"],
                             on_tap=lambda: self.tap_commit()))
         root.add_widget(bar)
         self.add_widget(root)
 
-    def tap_back(self, target: str):
+    def tap_back(self):
         self.ctx.controller.cancel()
-        self.manager.current = target
+        self.manager.current = "dest"
 
     def tap_commit(self):
         ctx = self.ctx

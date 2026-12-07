@@ -58,6 +58,9 @@ def main() -> None:
     def at(t: float, fn):
         steps.append((t, fn))
 
+    def setup_dest():
+        app.manager.ctx.sel_from = chess.B1
+
     def setup_confirm():
         app.manager.ctx.controller.propose(chess.E2, chess.E4)
 
@@ -81,20 +84,18 @@ def main() -> None:
         ctx.controller.apply_engine_move(mv)
         ctx.finish_game(human_move=False)
 
-    at(0.5, lambda: shoot("home"))
-    at(1.0, lambda: nav("newgame"))
-    at(1.6, lambda: shoot("newgame"))
-    at(2.1, lambda: nav("move"))
-    at(2.7, lambda: shoot("move"))
-    at(3.2, lambda: nav("confirm", setup_confirm))
-    at(3.8, lambda: shoot("confirm"))
-    at(4.3, lambda: nav("reply", setup_reply))
-    at(4.9, lambda: shoot("reply"))
-    at(5.4, lambda: nav("home"))
-    at(6.0, lambda: shoot("home"))
-    at(6.5, lambda: nav("gameover", setup_mate))
-    at(7.1, lambda: shoot("gameover"))
-    at(7.6, lambda: app.stop())
+    at(1.1, lambda: shoot("piece"))
+    at(1.6, lambda: nav("newgame"))
+    at(2.2, lambda: shoot("newgame"))
+    at(2.7, lambda: nav("dest", setup_dest))
+    at(3.3, lambda: shoot("dest"))
+    at(3.8, lambda: nav("confirm", setup_confirm))
+    at(4.4, lambda: shoot("confirm"))
+    at(4.7, lambda: nav("reply", setup_reply))
+    at(5.3, lambda: shoot("reply"))
+    at(5.6, lambda: nav("gameover", setup_mate))
+    at(6.2, lambda: shoot("gameover"))
+    at(6.7, lambda: app.stop())
 
     for t, fn in steps:
         Clock.schedule_once(lambda _dt, f=fn: f(), t)

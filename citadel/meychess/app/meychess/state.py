@@ -25,6 +25,11 @@ COLORS = {
     "panel_hi": "#221b16",
     "line": "#2b2420",
     "text": "#f2e9dc",
+    "ink": "#2b2420",
+    # board squares (lichess brown): tiles take the color of the
+    # square they name, like scattered pieces of a real board.
+    "sq_light": "#f0d9b5",
+    "sq_dark": "#b58863",
     "dim": "#a89880",
     "accent": "#ff6a00",
     "accent_soft": "#ff9a4d",

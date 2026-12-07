@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.clock import Clock
 from kivy.graphics import Color, RoundedRectangle
@@ -54,6 +55,7 @@ class Tile(ButtonBehavior, BoxLayout):
         bg_down: str = COLORS["accent"],
         fg: str = COLORS["text"],
         icon_size: int = 40,
+        flex_icon: bool = False,
         on_tap=None,
         **kwargs,
     ) -> None:
@@ -76,19 +78,39 @@ class Tile(ButtonBehavior, BoxLayout):
             wrap.add_widget(BoxLayout())
             self.add_widget(wrap)
         elif icon:
-            self.add_widget(Image(source=icon, size_hint=(1, None),
-                                  height=icon_size))
+            if flex_icon:
+                self.add_widget(Image(source=icon, size_hint=(1, 1)))
+            else:
+                self.add_widget(Image(source=icon, size_hint=(1, None),
+                                      height=icon_size))
         self.label = None
         if text:
-            self.label = Label(
-                text=text,
-                font_size=font_size,
-                font_name=font_name,
-                color=_hex(fg)[:3] + [1],
-                size_hint=(1, None),
-                height=font_size + 12,
-                halign="center",
-            )
+            if icon is None and piece is None:
+                # Text-only tile (destinations, levels): fill the cell
+                # and center both axes so short rows look intentional.
+                self.label = Label(
+                    text=text,
+                    font_size=font_size,
+                    font_name=font_name,
+                    color=_hex(fg)[:3] + [1],
+                    size_hint=(1, 1),
+                    halign="center",
+                    valign="middle",
+                )
+            else:
+                self.label = Label(
+                    text=text,
+                    font_size=font_size,
+                    font_name=font_name,
+                    color=_hex(fg)[:3] + [1],
+                    size_hint=(1, None),
+                    height=font_size + 12,
+                    halign="center",
+                    valign="middle",
+                )
+            # Pin the wrap box so valign actually centers the glyphs.
+            self.label.bind(size=lambda inst, v: setattr(
+                inst, "text_size", (v[0], v[1])))
             self.add_widget(self.label)
         self.bind(state=self._flash)
 
@@ -108,52 +130,52 @@ class Tile(ButtonBehavior, BoxLayout):
                 cb()
 
 
-class HeaderBar(BoxLayout):
-    """44 px status bar: title left, turn/check chip right."""
+def fill_grid(grid, cols: int) -> None:
+    """Pad the last row with invisible spacers.
 
-    def __init__(self, **kwargs) -> None:
-        super().__init__(orientation="horizontal", size_hint=(1, None), height=44, **kwargs)
-        with self.canvas.before:
-            Color(*_hex(COLORS["panel"]))
-            self._rect = RoundedRectangle(radius=[0])
-        self.bind(pos=self._sync, size=self._sync)
-        self.title = Label(
-            text="MeyChess", font_size=22, font_name="ChakraPetch",
-            color=_hex(COLORS["dim"])[:3] + [1], halign="left",
-            size_hint=(0.55, 1), text_size=(None, None),
-        )
-        self.chip = Label(
-            text="", font_size=20, font_name="DejaVuSans",
-            color=_hex(COLORS["text"])[:3] + [1], halign="right",
-            size_hint=(0.45, 1),
-        )
-        self.add_widget(self.title)
-        self.add_widget(self.chip)
+    Kivy collapses grid columns that hold no widget, so a partial
+    final row would stretch its tiles across the full width. Spacers
+    keep every row on the same column rhythm.
+    """
+    from kivy.uix.widget import Widget
 
-    def _sync(self, *_):
-        self._rect.pos = self.pos
-        self._rect.size = self.size
+    for _ in range((-len(grid.children)) % cols):
+        grid.add_widget(Widget())
 
 
-class HistoryStrip(BoxLayout):
-    """Bottom strip: last moves as '1. e4 e5' text. Scroll-free, shows tail."""
+class CenterRow(AnchorLayout):
+    """A row of fixed-height content, centered as one unit.
 
-    def __init__(self, **kwargs) -> None:
-        super().__init__(orientation="horizontal", size_hint=(1, None), height=34, **kwargs)
-        self.label = Label(
-            text="", font_size=14, font_name="DejaVuSans",
-            color=_hex(COLORS["dim"])[:3] + [1], halign="center",
-        )
-        self.add_widget(self.label)
+    Horizontal BoxLayouts bottom-anchor fixed-size children, which is
+    why hero art ends up "in the corner". This centers the whole row.
+    """
 
-    def show(self, sans: list[str]) -> None:
-        parts = []
-        for i in range(0, len(sans), 2):
-            n = i // 2 + 1
-            white, black = sans[i], sans[i + 1] if i + 1 < len(sans) else ""
-            parts.append(f"{n}. {white} {black}".strip())
-        tail = "   ".join(parts[-3:])
-        self.label.text = tail if tail else "— new game —"
+    def __init__(self, height: int = 92, spacing: int = 14, **kwargs) -> None:
+        super().__init__(anchor_x="center", anchor_y="center", **kwargs)
+        inner = BoxLayout(orientation="horizontal", spacing=spacing,
+                          size_hint=(None, None), height=height)
+        inner.bind(minimum_width=inner.setter("width"))
+        self.inner = inner
+        AnchorLayout.add_widget(self, inner)
+
+    def add_widget(self, widget, *args, **kwargs):  # noqa: D102
+        if "inner" in self.__dict__:
+            return self.inner.add_widget(widget, *args, **kwargs)
+        return super().add_widget(widget, *args, **kwargs)
+
+
+def san_label(text: str, font_size: int, fg: str) -> Label:
+    """SAN text sized exactly to its texture, vertically centered."""
+    label = Label(text=text, font_size=font_size, font_name="ChakraPetch",
+                  color=_hex(fg)[:3] + [1],
+                  size_hint=(None, None), halign="center", valign="middle")
+
+    def _fit(inst, tex):
+        inst.size = (tex[0], 92)
+        inst.text_size = (tex[0], 92)
+
+    label.bind(texture_size=_fit)
+    return label
 
 
 def _hex(h: str) -> list[float]:

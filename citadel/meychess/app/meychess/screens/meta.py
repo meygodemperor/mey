@@ -31,53 +31,6 @@ class MetaScreen(Screen):
         fn()
 
 
-class HomeScreen(MetaScreen):
-    def on_pre_enter(self):
-        self.clear_widgets()
-        from ..widgets import HeaderBar, HistoryStrip, Tile
-
-        ctx = self.ctx
-        root = BoxLayout(orientation="vertical", spacing=6)
-        bar = HeaderBar()
-        status, _ = ctx.controller.status()
-        side = "White" if ctx.controller.human_color == chess.WHITE else "Black"
-        if status == GameStatus.CHECK:
-            bar.chip.text = "Check!"
-            bar.chip.color = _hex(COLORS["warn"])[:3] + [1]
-        else:
-            bar.chip.text = f"Your move • {side}"
-            bar.chip.color = _hex(COLORS["text"])[:3] + [1]
-        root.add_widget(bar)
-
-        move_btn = Tile(text="MAKE YOUR MOVE", font_size=27,
-                        bg=COLORS["accent"], size_hint=(1, None), height=92,
-                        on_tap=lambda: self.tap(lambda: setattr(
-                            self.manager, "current", "move")))
-        wrap = BoxLayout(orientation="horizontal", padding=[40, 4, 40, 4])
-        wrap.add_widget(move_btn)
-        root.add_widget(wrap)
-
-        row = BoxLayout(orientation="horizontal", spacing=12, padding=[40, 0, 40, 0],
-                        size_hint=(1, None), height=48)
-        row.add_widget(Tile(text="Undo", icon=icon_png("undo-2", 32),
-                            font_size=18, icon_size=32,
-                            on_tap=lambda: self.tap(self.undo)))
-        row.add_widget(Tile(text="New", icon=icon_png("plus", 32),
-                            font_size=18, icon_size=32,
-                            on_tap=lambda: self.tap(lambda: setattr(
-                                self.manager, "current", "newgame"))))
-        root.add_widget(row)
-
-        hist = HistoryStrip()
-        hist.show(ctx.controller.history_sans())
-        root.add_widget(hist)
-        self.add_widget(root)
-
-    def undo(self):
-        if self.ctx.controller.takeback_fullmove():
-            self.on_pre_enter()
-
-
 class ThinkingScreen(MetaScreen):
     _pulse = 0
 
@@ -144,20 +97,18 @@ class ReplyScreen(MetaScreen):
         piece = ctx.controller.board.piece_at(to_sq)
         kind = _KIND[piece.piece_type] if piece else "P"
 
-        from ..widgets import Medallion
+        from ..widgets import CenterRow, Medallion, san_label
 
         root = BoxLayout(orientation="vertical", padding=10, spacing=6)
         root.add_widget(Label(text="MEYCHESS PLAYS", font_size=13,
                               font_name="SpaceGrotesk",
                               color=_hex(COLORS["dim"])[:3] + [1],
                               size_hint=(1, None), height=18))
-        mid = BoxLayout(orientation="horizontal", spacing=10,
-                        size_hint=(1, None), height=104)
+        mid = CenterRow(height=92, spacing=14)
         mid.add_widget(Medallion(piece_png(engine_white, kind, 256),
-                                 size=96))
-        mid.add_widget(Label(text=info.get("san", "?"), font_size=52,
-                             font_name="ChakraPetch",
-                             color=_hex(COLORS["accent_soft"])[:3] + [1]))
+                                 size=92))
+        mid.add_widget(san_label(info.get("san", "?"), 52,
+                                COLORS["accent_soft"]))
         root.add_widget(mid)
         root.add_widget(Label(text=info.get("plain", ""), font_size=19,
                               font_name="SpaceGrotesk",
@@ -173,7 +124,7 @@ class ReplyScreen(MetaScreen):
         played = Tile(text="PLAYED IT ✓", font_size=23, bg=COLORS["accent"],
                       size_hint=(1, None), height=54,
                       on_tap=lambda: self.tap(lambda: setattr(
-                          self.manager, "current", "home")))
+                          self.manager, "current", "piece")))
         wrap = BoxLayout(orientation="horizontal", padding=[40, 0, 40, 0])
         wrap.add_widget(played)
         root.add_widget(wrap)
@@ -200,25 +151,25 @@ class NewGameScreen(MetaScreen):
                 bg=COLORS["accent"] if sel else COLORS["panel_hi"],
                 on_tap=lambda w=white: self.tap(lambda: self.set_side(w))))
         root.add_widget(sides)
-        root.add_widget(Label(text="Difficulty", font_size=20,
+        root.add_widget(Label(text=f"Difficulty — {ctx.pending_level}",
+                              font_size=20,
                               font_name="ChakraPetch",
                               color=_hex(COLORS["text"])[:3] + [1],
                               size_hint=(1, None), height=26))
         grid = GridLayout(cols=5, spacing=8, size_hint=(1, None), height=48)
-        for name in LEVELS:
+        for i, name in enumerate(LEVELS, start=1):
             sel = ctx.pending_level == name
-            short = {"Beginner": "BEG", "Casual": "CSL", "Club": "CLB",
-                     "Strong": "STR", "Max": "MAX"}[name]
             grid.add_widget(Tile(
-                text=short, font_size=18,
+                text=str(i), font_size=20,
                 bg=COLORS["accent"] if sel else COLORS["panel_hi"],
                 on_tap=lambda n=name: self.tap(lambda: self.set_level(n))))
         root.add_widget(grid)
         bar = BoxLayout(orientation="horizontal", spacing=12,
                         size_hint=(1, None), height=52)
-        bar.add_widget(Tile(text="‹ Back", font_size=19,
-                            on_tap=lambda: self.tap(lambda: setattr(
-                                self.manager, "current", "home"))))
+        if not ctx.controller.board.move_stack:
+            bar.add_widget(Tile(text="‹ Back", font_size=19,
+                                on_tap=lambda: self.tap(lambda: setattr(
+                                    self.manager, "current", "piece"))))
         bar.add_widget(Tile(text="Start ▶", font_size=21, bg=COLORS["accent"],
                             on_tap=lambda: self.tap(self.start)))
         root.add_widget(bar)
@@ -240,7 +191,7 @@ class NewGameScreen(MetaScreen):
         if ctx.controller.human_color == chess.BLACK:
             self.manager.current = "thinking"  # engine opens
         else:
-            self.manager.current = "home"
+            self.manager.current = "piece"
 
 
 class GameOverScreen(MetaScreen):
@@ -298,4 +249,4 @@ class GameOverScreen(MetaScreen):
         if ctx.controller.human_color == chess.BLACK:
             self.manager.current = "thinking"
         else:
-            self.manager.current = "home"
+            self.manager.current = "piece"

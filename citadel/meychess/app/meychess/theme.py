@@ -50,3 +50,13 @@ def piece_png(white: bool, kind: str, size: int) -> str:
 
 def icon_png(name: str, size: int = 48) -> str:
     return _os.path.join(ASSETS, "icons", f"{name}-{size}.png")
+
+
+def square_colors(sq: int) -> tuple[str, str]:
+    """(tile bg, label fg) matching a real board: a1 is dark."""
+    import chess
+
+    light = (chess.square_file(sq) + chess.square_rank(sq)) % 2 == 1
+    if light:
+        return COLORS["sq_light"], COLORS["ink"]
+    return COLORS["sq_dark"], COLORS["text"]
