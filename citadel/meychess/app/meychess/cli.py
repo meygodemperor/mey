@@ -36,7 +36,15 @@ def laptop_ppi() -> float | None:
 
 
 def main() -> None:
-    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    raw = [a for a in sys.argv[1:] if not a.startswith("--quit-after")]
+    quit_after = 0.0
+    for i, a in enumerate(sys.argv[1:]):
+        if a == "--quit-after" and i + 2 <= len(sys.argv[1:]):
+            try:
+                quit_after = float(sys.argv[1:][i + 1])
+            except ValueError:
+                pass
+    mode = raw[0] if raw else ""
     if mode == "--exact" or mode == "":
         w, h, density = PI_W, PI_H, 1.0
     else:  # --simulate
@@ -50,9 +58,25 @@ def main() -> None:
     # Keep Kivy from eating our flags.
     os.environ["KIVY_NO_ARGS"] = "1"
     sys.argv = [sys.argv[0]]
+    # Canonical size path: config before the Window is created.
+    from kivy.config import Config
+
+    Config.set("graphics", "width", str(w))
+    Config.set("graphics", "height", str(h))
     from kivy.core.window import Window
 
     Window.size = (w, h)
+
+    if quit_after > 0:
+        from kivy.app import App
+        from kivy.clock import Clock
+
+        def _stop(_dt):
+            running = App.get_running_app()
+            if running is not None:
+                running.stop()
+
+        Clock.schedule_once(_stop, quit_after)
 
     from .app import main as run
 
