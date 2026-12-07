@@ -44,7 +44,12 @@ fonts/                     bundled TTFs (ChakraPetch/SpaceGrotesk/DejaVuSans)
 scripts/
   render_pieces.py         SVG -> exact-size PNGs (needs inkscape)
 tests/                     test_controller/engine/ui_flow.py, shoot.py (xvfb shots)
-pi/                        Phase 2: install.sh, chess-kiosk.sh, deploy.sh
+pi/                        deploy.sh (one command) + install.sh (Pi-side setup)
+  install.sh               apt (stockfish, venv, SDL2, bare X on fbdev) +
+                           venv pip (chess, kivy) + console autologin +
+                           .xinitrc kiosk (X on /dev/fb0, no WM, no blanking)
+  deploy.sh                rsync app/assets/fonts/pi -> chesspi, run
+                           install.sh over ssh, reboot into the kiosk
 ```
 
 ## Rules
@@ -81,9 +86,9 @@ pi/                        Phase 2: install.sh, chess-kiosk.sh, deploy.sh
 
 ```sh
 cd /mey/citadel/meychess
-uv sync
 uv run pytest -q
 uv run meychess --simulate   # true-size window, click through a game
+./pi/deploy.sh               # sync to chesspi, set up kiosk, reboot
 ```
 
 Typecheck is the agent's call; run `pytest` after every controller/engine
@@ -94,3 +99,29 @@ running the sim (screenshots via Kivy `Window.screenshot()` if needed).
 
 The `Mey` prefix is law: **MeyChess**, never bare "chess". Package dir
 `meychess`, binary `meychess`, config `~/.config/meychess/`.
+
+## Pi facts (do not re-derive these)
+
+- **chesspi: Raspberry Pi 5**, Pi OS Lite 64-bit (Trixie), user `pi`,
+  SSH key auth, `chesspi.local` / DHCP.
+- **Display: generic "3.5inch RPi LCD" (Waveshare A-clone, GPIO/SPI)** —
+  ILI9486 + XPT2046 touch. Stock image shows white backlight only.
+- Driver: `pi/install.sh` drops the compiled `waveshare35a` overlay into
+  `/boot/firmware/overlays/` (source: swkim01/waveshare-dtoverlays) and
+  sets `dtparam=spi=on` + `dtoverlay=waveshare35a,rotate=90`.
+- Result: `/dev/fb1` = fbtft `fb_ili9486`, 480×320 landscape
+  (`rotate=90`); `/dev/fb0` = vc4 headless HDMI (unused by the kiosk).
+- Xorg runs DIRECTLY on the TFT via fbdev (`99-meychess.conf` pins
+  `/dev/fb1`, else fbdev refuses with 2 framebuffers present). Screen is
+  exactly 480×320; the app fills it 1:1. No mirror daemon, no xrandr
+  modes, no vc4 involvement.
+- Touch: `ADS7846 Touchscreen` on `/dev/input/event1`, axes aligned
+  in-kernel via `dtoverlay=waveshare35a,rotate=90,swapxy=1,inverty=1`
+  (overlay-author recipe). Identity transformation matrix — no userspace
+  remap. `pi/touchtest.py` is the 5-square tap verifier.
+- Kiosk = console autologin + `.xinitrc` (bare X, no WM, no blanking) +
+  app `main.py --kiosk` (fullscreen, no cursor). No compositor, no audio.
+- Deploy (`pi/deploy.sh`) reboots: required for dtoverlay/apt changes;
+  X-only changes can go live via getty restart instead.
+- If the panel ever goes white again: check the overlay line in
+  `config.txt` and `dmesg | grep -i -E "ili9486|ads7846|fbtft"`.

@@ -65,9 +65,18 @@ def main() -> None:
 
     Config.set("graphics", "width", str(w))
     Config.set("graphics", "height", str(h))
+    if kiosk:
+        # Kiosk: fixed 480x320 window at the origin (X screen is exactly
+        # the 480x320 TFT), no cursor (touchscreen).
+        Config.set("graphics", "position", "custom")
+        Config.set("graphics", "fullscreen", "0")
+        Config.set("graphics", "show_cursor", "0")
     from kivy.core.window import Window
 
     Window.size = (w, h)
+    if kiosk:
+        Window.left = 0
+        Window.top = 0
 
     if quit_after > 0:
         from kivy.app import App

@@ -84,7 +84,8 @@ class PieceScreen(FlowScreen):
         root.add_widget(self.header_bar())
 
         cols = 5
-        scroll = ScrollView(do_scroll_x=False, bar_width=0)
+        scroll = ScrollView(do_scroll_x=False, bar_width=0,
+                            scroll_timeout=250, scroll_distance=30)
         grid = GridLayout(cols=cols, spacing=8, size_hint_y=None)
         for sq in squares:
             piece = ctx.controller.board.piece_at(sq)
@@ -130,7 +131,8 @@ class DestScreen(FlowScreen):
         root.add_widget(self.header(f"{sq} — where to?", "piece"))
 
         cols = 5
-        scroll = ScrollView(do_scroll_x=False, bar_width=0)
+        scroll = ScrollView(do_scroll_x=False, bar_width=0,
+                            scroll_timeout=250, scroll_distance=30)
         grid = GridLayout(cols=cols, spacing=8, size_hint_y=None)
         for to_sq in sorted(dests):
             bg, fg = square_colors(to_sq)
