@@ -13,7 +13,6 @@ from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.screenmanager import Screen
 
-from ..controller import PIECE_NAME
 from ..engine import LEVELS
 from ..state import COLORS, GameStatus
 from ..theme import icon_png, piece_png
@@ -29,7 +28,6 @@ class MetaScreen(Screen):
         return self.manager.ctx
 
     def tap(self, fn):
-        self.ctx.sounds.play("tap")
         fn()
 
 
@@ -51,16 +49,16 @@ class HomeScreen(MetaScreen):
             bar.chip.color = _hex(COLORS["text"])[:3] + [1]
         root.add_widget(bar)
 
-        move_btn = Tile(text="MAKE YOUR MOVE", font_size=30,
-                        bg=COLORS["accent"], size_hint=(1, None), height=110,
+        move_btn = Tile(text="MAKE YOUR MOVE", font_size=27,
+                        bg=COLORS["accent"], size_hint=(1, None), height=92,
                         on_tap=lambda: self.tap(lambda: setattr(
-                            self.manager, "current", "piece")))
+                            self.manager, "current", "move")))
         wrap = BoxLayout(orientation="horizontal", padding=[40, 4, 40, 4])
         wrap.add_widget(move_btn)
         root.add_widget(wrap)
 
         row = BoxLayout(orientation="horizontal", spacing=12, padding=[40, 0, 40, 0],
-                        size_hint=(1, None), height=52)
+                        size_hint=(1, None), height=48)
         row.add_widget(Tile(text="Undo", icon=icon_png("undo-2", 32),
                             font_size=18, icon_size=32,
                             on_tap=lambda: self.tap(self.undo)))
@@ -78,8 +76,6 @@ class HomeScreen(MetaScreen):
     def undo(self):
         if self.ctx.controller.takeback_fullmove():
             self.on_pre_enter()
-        else:
-            self.ctx.sounds.play("tap")
 
 
 class ThinkingScreen(MetaScreen):
@@ -119,22 +115,13 @@ class ThinkingScreen(MetaScreen):
     def _done(self, move):
         self._tick_ev.cancel()
         ctx = self.ctx
-        capture = ctx.controller.board.is_capture(move)
-        mate = ctx.controller.board.gives_checkmate(move)
-        check = ctx.controller.board.gives_check(move)
         info = ctx.controller.apply_engine_move(move)
         ctx.last_info = info
-        if capture:
-            ctx.sounds.play("capture")
-        if mate or check:
-            ctx.sounds.play("check")
         status, _ = ctx.controller.status()
         if status in (GameStatus.CHECKMATE, GameStatus.STALEMATE, GameStatus.DRAW):
             ctx.finish_game(human_move=False)
-            ctx.sounds.play("gameover")
             self.manager.current = "gameover"
         else:
-            ctx.sounds.play("yourmove")
             self.manager.current = "reply"
 
     def _failed(self, exc):
@@ -160,31 +147,31 @@ class ReplyScreen(MetaScreen):
         from ..widgets import Medallion
 
         root = BoxLayout(orientation="vertical", padding=10, spacing=6)
-        root.add_widget(Label(text="MEYCHESS PLAYS", font_size=14,
+        root.add_widget(Label(text="MEYCHESS PLAYS", font_size=13,
                               font_name="SpaceGrotesk",
                               color=_hex(COLORS["dim"])[:3] + [1],
-                              size_hint=(1, None), height=20))
+                              size_hint=(1, None), height=18))
         mid = BoxLayout(orientation="horizontal", spacing=10,
-                        size_hint=(1, None), height=112)
+                        size_hint=(1, None), height=104)
         mid.add_widget(Medallion(piece_png(engine_white, kind, 256),
-                                 size=104))
-        mid.add_widget(Label(text=info.get("san", "?"), font_size=58,
+                                 size=96))
+        mid.add_widget(Label(text=info.get("san", "?"), font_size=52,
                              font_name="ChakraPetch",
                              color=_hex(COLORS["accent_soft"])[:3] + [1]))
         root.add_widget(mid)
-        root.add_widget(Label(text=info.get("plain", ""), font_size=20,
+        root.add_widget(Label(text=info.get("plain", ""), font_size=19,
                               font_name="SpaceGrotesk",
                               color=_hex(COLORS["text"])[:3] + [1],
-                              size_hint=(1, None), height=28))
+                              size_hint=(1, None), height=26))
         for line in info.get("extra", []):
-            root.add_widget(Label(text="⚠ " + line, font_size=17,
+            root.add_widget(Label(text="⚠ " + line, font_size=16,
                                   font_name="DejaVuSans",
                                   color=_hex(COLORS["warn"])[:3] + [1],
                                   size_hint=(1, None), height=24))
         from ..widgets import Tile
 
-        played = Tile(text="PLAYED IT ✓", font_size=24, bg=COLORS["accent"],
-                      size_hint=(1, None), height=58,
+        played = Tile(text="PLAYED IT ✓", font_size=23, bg=COLORS["accent"],
+                      size_hint=(1, None), height=54,
                       on_tap=lambda: self.tap(lambda: setattr(
                           self.manager, "current", "home")))
         wrap = BoxLayout(orientation="horizontal", padding=[40, 0, 40, 0])
@@ -199,25 +186,25 @@ class NewGameScreen(MetaScreen):
         from ..widgets import Tile
 
         ctx = self.ctx
-        root = BoxLayout(orientation="vertical", padding=12, spacing=8)
-        root.add_widget(Label(text="New game — play as?", font_size=22,
+        root = BoxLayout(orientation="vertical", padding=10, spacing=7)
+        root.add_widget(Label(text="New game — play as?", font_size=20,
                               font_name="ChakraPetch",
                               color=_hex(COLORS["text"])[:3] + [1],
-                              size_hint=(1, None), height=30))
+                              size_hint=(1, None), height=26))
         sides = BoxLayout(orientation="horizontal", spacing=12,
-                          size_hint=(1, None), height=84)
+                          size_hint=(1, None), height=72)
         for white, name in ((True, "White"), (False, "Black")):
             sel = ctx.pending_side == white
             sides.add_widget(Tile(
-                text=name, piece=(white, "K"), icon_size=48, font_size=20,
+                text=name, piece=(white, "K"), icon_size=44, font_size=19,
                 bg=COLORS["accent"] if sel else COLORS["panel_hi"],
                 on_tap=lambda w=white: self.tap(lambda: self.set_side(w))))
         root.add_widget(sides)
-        root.add_widget(Label(text="Difficulty", font_size=22,
+        root.add_widget(Label(text="Difficulty", font_size=20,
                               font_name="ChakraPetch",
                               color=_hex(COLORS["text"])[:3] + [1],
-                              size_hint=(1, None), height=30))
-        grid = GridLayout(cols=5, spacing=8, size_hint=(1, None), height=56)
+                              size_hint=(1, None), height=26))
+        grid = GridLayout(cols=5, spacing=8, size_hint=(1, None), height=48)
         for name in LEVELS:
             sel = ctx.pending_level == name
             short = {"Beginner": "BEG", "Casual": "CSL", "Club": "CLB",
@@ -228,11 +215,11 @@ class NewGameScreen(MetaScreen):
                 on_tap=lambda n=name: self.tap(lambda: self.set_level(n))))
         root.add_widget(grid)
         bar = BoxLayout(orientation="horizontal", spacing=12,
-                        size_hint=(1, None), height=56)
-        bar.add_widget(Tile(text="‹ Back", font_size=20,
+                        size_hint=(1, None), height=52)
+        bar.add_widget(Tile(text="‹ Back", font_size=19,
                             on_tap=lambda: self.tap(lambda: setattr(
                                 self.manager, "current", "home"))))
-        bar.add_widget(Tile(text="Start ▶", font_size=22, bg=COLORS["accent"],
+        bar.add_widget(Tile(text="Start ▶", font_size=21, bg=COLORS["accent"],
                             on_tap=lambda: self.tap(self.start)))
         root.add_widget(bar)
         self.add_widget(root)
@@ -278,28 +265,28 @@ class GameOverScreen(MetaScreen):
             line = "No legal moves — draw."
         else:
             line = "Draw."
-        root = BoxLayout(orientation="vertical", padding=12, spacing=8)
+        root = BoxLayout(orientation="vertical", padding=10, spacing=7)
         top = BoxLayout(orientation="horizontal", spacing=12,
-                        size_hint=(1, None), height=64)
+                        size_hint=(1, None), height=60)
         top.add_widget(Image(source=icon_png("trophy", 48),
                              size_hint=(None, None), size=(48, 48)))
-        top.add_widget(Label(text=f"{title}  {result or ''}", font_size=32,
+        top.add_widget(Label(text=f"{title}  {result or ''}", font_size=30,
                              font_name="ChakraPetch",
                              color=_hex(COLORS["accent_soft"])[:3] + [1]))
         root.add_widget(top)
-        root.add_widget(Label(text=line, font_size=22,
+        root.add_widget(Label(text=line, font_size=20,
                               font_name="DejaVuSans",
                               color=_hex(COLORS["text"])[:3] + [1],
-                              size_hint=(1, None), height=30))
+                              size_hint=(1, None), height=28))
         root.add_widget(Label(text=f"PGN: {os.path.basename(ctx.last_pgn or '—')}",
                               font_size=13, font_name="SpaceGrotesk",
                               color=_hex(COLORS["dim"])[:3] + [1],
-                              size_hint=(1, None), height=22))
+                              size_hint=(1, None), height=20))
         bar = BoxLayout(orientation="horizontal", spacing=12,
-                        size_hint=(1, None), height=60)
-        bar.add_widget(Tile(text="Rematch", font_size=22, bg=COLORS["accent"],
+                        size_hint=(1, None), height=56)
+        bar.add_widget(Tile(text="Rematch", font_size=21, bg=COLORS["accent"],
                             on_tap=lambda: self.tap(self.rematch)))
-        bar.add_widget(Tile(text="New game", font_size=20,
+        bar.add_widget(Tile(text="New game", font_size=19,
                             on_tap=lambda: self.tap(lambda: setattr(
                                 self.manager, "current", "newgame"))))
         root.add_widget(bar)

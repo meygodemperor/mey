@@ -36,7 +36,9 @@ def laptop_ppi() -> float | None:
 
 
 def main() -> None:
-    raw = [a for a in sys.argv[1:] if not a.startswith("--quit-after")]
+    # positional mode = first non-flag arg; --kiosk/--quit-after are modifiers
+    raw = [a for a in sys.argv[1:] if not a.startswith("--")]
+    kiosk = "--kiosk" in sys.argv[1:]
     quit_after = 0.0
     for i, a in enumerate(sys.argv[1:]):
         if a == "--quit-after" and i + 2 <= len(sys.argv[1:]):
@@ -78,6 +80,7 @@ def main() -> None:
 
         Clock.schedule_once(_stop, quit_after)
 
-    from .app import main as run
+    from .app import MeyChessApp
 
-    run()
+    # Cursor visible in sim (mouse); hidden with --kiosk (Pi touchscreen).
+    MeyChessApp(show_cursor=not kiosk).run()

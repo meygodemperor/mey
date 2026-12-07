@@ -12,7 +12,6 @@ from kivy.core.window import Window
 from kivy.uix.screenmanager import ScreenManager, SlideTransition
 
 from .controller import GameController
-from .sound import Sounds
 from .state import COLORS
 from .theme import FONTS, W
 
@@ -22,7 +21,6 @@ class Ctx:
 
     def __init__(self) -> None:
         self.controller = GameController()
-        self.sounds = Sounds()
         self.level = "Casual"
         self.pending_level = "Casual"
         self.pending_side = True  # True = human plays White
@@ -49,6 +47,10 @@ class Ctx:
 
 
 class MeyChessApp(App):
+    def __init__(self, show_cursor: bool = True, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self._show_cursor = show_cursor
+
     def build(self):
         for name, fname in (
             ("ChakraPetch", "ChakraPetch-Medium.ttf"),
@@ -62,12 +64,9 @@ class MeyChessApp(App):
                 LabelBase.register(name=name, fn_regular=path)
 
         Window.clearcolor = _hex1(COLORS["base"])
-        Window.show_cursor = False
+        Window.show_cursor = self._show_cursor
 
-        from .screens.flow import (
-            ConfirmScreen, FileScreen, PieceScreen, PromoteScreen,
-            RankScreen, WhichScreen,
-        )
+        from .screens.flow import ConfirmScreen, MoveScreen
         from .screens.meta import (
             GameOverScreen, HomeScreen, NewGameScreen, ReplyScreen,
             ThinkingScreen,
@@ -76,9 +75,7 @@ class MeyChessApp(App):
         mgr = ScreenManager(transition=SlideTransition(duration=0.2))
         mgr.ctx = Ctx()  # type: ignore[attr-defined]
         for cls, name in (
-            (HomeScreen, "home"), (PieceScreen, "piece"),
-            (WhichScreen, "which"), (FileScreen, "file"),
-            (RankScreen, "rank"), (PromoteScreen, "promote"),
+            (HomeScreen, "home"), (MoveScreen, "move"),
             (ConfirmScreen, "confirm"), (ThinkingScreen, "thinking"),
             (ReplyScreen, "reply"), (NewGameScreen, "newgame"),
             (GameOverScreen, "gameover"),

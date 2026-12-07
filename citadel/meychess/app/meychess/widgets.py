@@ -47,6 +47,7 @@ class Tile(ButtonBehavior, BoxLayout):
         text: str = "",
         icon: str | None = None,
         piece: tuple | None = None,
+        disc: str = COLORS["white_sq"],
         font_size: int = 26,
         font_name: str = "DejaVuSans",
         bg: str = COLORS["panel_hi"],
@@ -71,22 +72,24 @@ class Tile(ButtonBehavior, BoxLayout):
             wrap = BoxLayout(size_hint=(1, None), height=icon_size + 16)
             wrap.add_widget(BoxLayout())  # centering spacer
             wrap.add_widget(Medallion(piece_png(white, kind, 128),
-                                      size=icon_size + 16))
+                                      size=icon_size + 16, bg=disc))
             wrap.add_widget(BoxLayout())
             self.add_widget(wrap)
         elif icon:
             self.add_widget(Image(source=icon, size_hint=(1, None),
                                   height=icon_size))
-        self.label = Label(
-            text=text,
-            font_size=font_size,
-            font_name=font_name,
-            color=_hex(fg)[:3] + [1],
-            size_hint=(1, None),
-            height=font_size + 14,
-            halign="center",
-        )
-        self.add_widget(self.label)
+        self.label = None
+        if text:
+            self.label = Label(
+                text=text,
+                font_size=font_size,
+                font_name=font_name,
+                color=_hex(fg)[:3] + [1],
+                size_hint=(1, None),
+                height=font_size + 12,
+                halign="center",
+            )
+            self.add_widget(self.label)
         self.bind(state=self._flash)
 
     def _sync(self, *_):
@@ -106,10 +109,10 @@ class Tile(ButtonBehavior, BoxLayout):
 
 
 class HeaderBar(BoxLayout):
-    """48 px status bar: title left, turn/check chip right."""
+    """44 px status bar: title left, turn/check chip right."""
 
     def __init__(self, **kwargs) -> None:
-        super().__init__(orientation="horizontal", size_hint=(1, None), height=48, **kwargs)
+        super().__init__(orientation="horizontal", size_hint=(1, None), height=44, **kwargs)
         with self.canvas.before:
             Color(*_hex(COLORS["panel"]))
             self._rect = RoundedRectangle(radius=[0])
@@ -136,9 +139,9 @@ class HistoryStrip(BoxLayout):
     """Bottom strip: last moves as '1. e4 e5' text. Scroll-free, shows tail."""
 
     def __init__(self, **kwargs) -> None:
-        super().__init__(orientation="horizontal", size_hint=(1, None), height=40, **kwargs)
+        super().__init__(orientation="horizontal", size_hint=(1, None), height=34, **kwargs)
         self.label = Label(
-            text="", font_size=15, font_name="DejaVuSans",
+            text="", font_size=14, font_name="DejaVuSans",
             color=_hex(COLORS["dim"])[:3] + [1], halign="center",
         )
         self.add_widget(self.label)

@@ -35,17 +35,14 @@ app/
     state.py               shared status (turn/check/result) + COLORS
     theme.py               palette, fonts, sizes, asset paths (style as data)
     widgets.py             touch tiles, header bar, history strip
-    sound.py               preloaded WAV bank (silent no-op if no audio)
     screens/               flow.py (piece/which/file/rank/promote/confirm)
                            meta.py (home/thinking/reply/newgame/gameover)
 assets_src/pieces/         vendored cburnett SVGs (GPLv2+, CREDIT.md)
 assets/pieces/             rendered PNGs: 48/64/96/128/256 + @2x (committed)
 assets/icons/              lucide action icons, same pipeline
 fonts/                     bundled TTFs (ChakraPetch/SpaceGrotesk/DejaVuSans)
-sounds/                    generated WAVs (tap/capture/check/gameover/yourmove)
 scripts/
   render_pieces.py         SVG -> exact-size PNGs (needs inkscape)
-  make_sounds.py           numpy -> WAV set (no downloads)
 tests/                     test_controller/engine/ui_flow.py, shoot.py (xvfb shots)
 pi/                        Phase 2: install.sh, chess-kiosk.sh, deploy.sh
 ```
@@ -58,9 +55,11 @@ pi/                        Phase 2: install.sh, chess-kiosk.sh, deploy.sh
 - **Controller is headless.** `controller.py` and `engine.py` must never
   import Kivy. All game flow unit-tested; the UI is a thin tap layer.
 - **Touch targets ≥ 68 px** (1 cm on the 3.5" panel), gaps 12–16 px,
-  40 px edge dead-zone. Press feedback ≤ 100 ms + click sound.
+  40 px edge dead-zone. Press feedback ≤ 100 ms, visual only.
 - **Reply phrasing** for the physical board: `d7 → d5`, castling adds
   `ALSO move the rook h8 → f8`, en passant adds `ALSO remove the pawn`.
+- **Press feedback ≤ 100 ms.** Visual press flash only — no audio
+  anywhere in the app (operator choice).
 - **Theme as data.** All colors/fonts/sizes live in `theme.py`; screens
   read it, never hardcode pixels or hex.
 - **Assets are committed.** The Pi never parses SVG; PNGs are rendered
@@ -75,8 +74,8 @@ pi/                        Phase 2: install.sh, chess-kiosk.sh, deploy.sh
   Pi Trixie → SF17.1). Binary path auto-detected (`/usr/games/stockfish`,
   `/usr/bin/stockfish`).
 - Kivy 2.3.2 — touch UI, `KIVY_WINDOW=sdl2`
-- Voice: none (on-screen + chimes only, per operator choice)
 - Difficulty: Beginner 1350 / Casual 1500 / Club 1800 / Strong 2200 / Max
+- Voice/sound: none — on-screen only, no chimes (operator choice)
 
 ## Verification
 

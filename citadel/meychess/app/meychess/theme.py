@@ -9,23 +9,23 @@ from __future__ import annotations
 
 from .state import COLORS
 
-# Canvas
+# Canvas (design target; sim window is physically scaled, see cli.py)
 W, H = 480, 320
 EDGE_PAD = 40          # dead-zone near bezel edges
 GAP = 12               # between adjacent targets
-HEADER_H = 48          # status bar height
-CONFIRM_H = 64         # confirm bar height
+HEADER_H = 44          # status bar height
+CONFIRM_H = 58         # confirm bar height
 
 # Touch targets
-TILE = 96              # piece picker cell (4 cols x 96 = 384 + gaps fits 480-2*40)
+TILE = 96              # piece picker cell (expands to fill grid)
 TILE_GAP = 14
 FILE_BTN_W = 60        # 8 files x 60 = 480 edge-to-edge; use 2 rows instead
-DEST_BTN = 72          # destination buttons
-HERO_PIECE = 128       # reply screen piece art
-HERO_FONT = 64         # reply SAN size
-BODY_FONT = 22         # labels
-BIG_FONT = 30          # buttons
-SMALL_FONT = 16        # history strip
+DEST_BTN = 68          # destination button strips
+HERO_PIECE = 96        # reply/confirm hero art
+HERO_FONT = 52         # reply SAN size
+BODY_FONT = 20         # labels
+BIG_FONT = 27          # buttons
+SMALL_FONT = 14        # history strip
 
 # Type
 FONT_CHROME = "DejaVuSans"   # UI text (system or bundled TTF)

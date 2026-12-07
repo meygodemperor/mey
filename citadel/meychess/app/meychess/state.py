@@ -1,6 +1,6 @@
 """Shared game status: turn, check, and result derivation.
 
-The single place screens and sounds read "what is happening" from.
+The single place screens read "what is happening" from.
 Mirrors the meycrucifix tray's state.py pattern: derive() owns the
 meaning, every consumer reads the same tuple.
 """
