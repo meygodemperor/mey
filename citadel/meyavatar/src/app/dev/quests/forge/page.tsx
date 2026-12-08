@@ -3,14 +3,14 @@ import { MeyPageChrome } from "@meymatrix/ui";
 import QuestForm from "@/components/quests/QuestForm";
 
 export const metadata: Metadata = {
-  title: "Forge a Quest",
-  description: "Forge a quest — the water seat of MeyAvatar.",
-  alternates: { canonical: "/quests/forge" },
-  robots: { index: false, follow: true },
+  title: "Dev — Forge a Quest",
+  description: "Forge a quest — isolated dev prototype.",
+  alternates: { canonical: "/dev/quests/forge" },
+  robots: { index: false, follow: false },
 };
 
-/** The forge — new quests are built here, then land in the backlog. */
-export default function ForgeQuestPage() {
+/** The dev forge — new quests are built here, then land in the backlog. */
+export default function DevForgeQuestPage() {
   return (
     <>
       <MeyPageChrome />

@@ -356,10 +356,10 @@ function ExerciseForm({
         <MeyTabs value={tab} onValueChange={setTab} className="grid w-full max-w-md justify-items-center gap-4">
           <MeyTabsList className="max-w-full">
             <MeyTabsTrigger value="today" aria-label="Today" title="Today">
-              <MeyTabLabel icon={<GameIcon name="bolt" size={15} />} label="Today" />
+              <MeyTabLabel value="today" icon={<GameIcon name="bolt" size={15} />} label="Today" />
             </MeyTabsTrigger>
             <MeyTabsTrigger value="config" aria-label="Config" title="Config">
-              <MeyTabLabel icon={<GameIcon name="target" size={15} />} label="Config" />
+              <MeyTabLabel value="config" icon={<GameIcon name="target" size={15} />} label="Config" />
             </MeyTabsTrigger>
           </MeyTabsList>
           <p className="av-kicker m-0 av-pulse" style={{ fontSize: "1.5rem" }}>

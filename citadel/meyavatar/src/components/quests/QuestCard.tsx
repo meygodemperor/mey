@@ -140,7 +140,7 @@ export default function QuestCard({
               icon="pencil"
               label={`Edit ${quest.name}`}
               text="Edit"
-              href={`/quests/${quest.id}/edit`}
+              href={`/dev/quests/${quest.id}/edit`}
             />
             <MeyActionButton
               element="sun"

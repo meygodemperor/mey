@@ -69,6 +69,7 @@ export default function QuestsStage() {
                 title={`${t.label} (${count(t.value)})`}
               >
                 <MeyTabLabel
+                  value={t.value}
                   icon={<GameIcon name={t.icon} size={15} />}
                   label={
                     <>

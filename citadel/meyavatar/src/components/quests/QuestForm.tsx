@@ -190,10 +190,10 @@ export default function QuestForm({ quest }: { quest?: MeyQuestRow }) {
       };
       if (quest) {
         await updateMeyQuest(quest.id, input);
-        router.push("/quests");
+        router.push("/dev/quests");
       } else {
         await createMeyQuest(input);
-        router.push("/quests?tab=backlog");
+        router.push("/dev/quests?tab=backlog");
       }
     } finally {
       setBusy(false);
@@ -303,7 +303,7 @@ export default function QuestForm({ quest }: { quest?: MeyQuestRow }) {
             label: "Cancel",
             icon: "x",
             color: "cross",
-            onClick: () => router.push("/quests"),
+            onClick: () => router.push("/dev/quests"),
           },
         ]}
       />

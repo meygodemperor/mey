@@ -23,10 +23,10 @@ export default function EnlightenTabs() {
     >
       <MeyTabsList className="max-w-full">
         <MeyTabsTrigger value="journal" aria-label="Journal" title="Journal">
-          <MeyTabLabel icon={<GameIcon name="file" size={15} />} label="Journal" />
+          <MeyTabLabel value="journal" icon={<GameIcon name="file" size={15} />} label="Journal" />
         </MeyTabsTrigger>
         <MeyTabsTrigger value="mandala" aria-label="Mandala" title="Mandala">
-          <MeyTabLabel icon={<GameIcon name="star" size={15} />} label="Mandala" />
+          <MeyTabLabel value="mandala" icon={<GameIcon name="star" size={15} />} label="Mandala" />
         </MeyTabsTrigger>
       </MeyTabsList>
     </MeyTabs>

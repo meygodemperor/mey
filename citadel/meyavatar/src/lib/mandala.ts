@@ -101,6 +101,41 @@ export async function setMeyMandalaWord(
   notifyMandalaChanged();
 }
 
+/**
+ * Promote a sun/lightning axial to the way gateway. Seated words carry
+ * over — every axial seat is a gateway eye, so each word lands on the
+ * same eye of the twelve. Already-way mandalas are untouched.
+ */
+export async function upgradeMeyMandalaToWay(id: string): Promise<void> {
+  const existing = await mandalaStore.read(id);
+  if (!existing || existing.type === "way") return;
+  await mandalaStore.write({ ...existing, type: "way", updated_at: nowIso() });
+  notifyMandalaChanged();
+}
+
+/**
+ * Exchange two eyes' words — the eyes stay seated, only the words move.
+ * Either side may be empty: the word moves over and the other side clears.
+ */
+export async function swapMeyMandalaWords(
+  id: string,
+  a: MeyGatewayElement,
+  b: MeyGatewayElement,
+): Promise<void> {
+  if (a === b) return;
+  const existing = await mandalaStore.read(id);
+  if (!existing) return;
+  const words = { ...existing.words };
+  const wordA = words[a];
+  const wordB = words[b];
+  if (wordB !== undefined) words[a] = wordB;
+  else delete words[a];
+  if (wordA !== undefined) words[b] = wordA;
+  else delete words[b];
+  await mandalaStore.write({ ...existing, words, updated_at: nowIso() });
+  notifyMandalaChanged();
+}
+
 export async function deleteMeyMandala(id: string): Promise<void> {
   if (!(await mandalaStore.read(id))) return;
   await mandalaStore.remove(id);

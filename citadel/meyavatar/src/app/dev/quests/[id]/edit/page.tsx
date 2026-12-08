@@ -3,14 +3,14 @@ import { MeyPageChrome } from "@meymatrix/ui";
 import QuestEditStage from "@/components/quests/QuestEditStage";
 
 export const metadata: Metadata = {
-  title: "Edit quest",
-  description: "Edit a quest — the water seat of MeyAvatar.",
-  alternates: { canonical: "/quests" },
-  robots: { index: false, follow: true },
+  title: "Dev — Edit quest",
+  description: "Edit a quest — isolated dev prototype.",
+  alternates: { canonical: "/dev/quests" },
+  robots: { index: false, follow: false },
 };
 
-/** The edit desk — the forge form loaded with the quest's work. */
-export default async function EditQuestPage({
+/** The dev edit desk — the forge form loaded with the quest's work. */
+export default async function DevEditQuestPage({
   params,
 }: {
   params: Promise<{ id: string }>;

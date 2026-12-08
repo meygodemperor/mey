@@ -28,8 +28,15 @@ import {
   type MeyGatewayElement,
 } from "@meymatrix/ui";
 import { useMeyStoreRow } from "@meymatrix/pwa/react";
-import { deleteMeyMandala, meyMandalaStore, setMeyMandalaWord } from "@/lib/mandala";
+import {
+  deleteMeyMandala,
+  meyMandalaStore,
+  setMeyMandalaWord,
+  swapMeyMandalaWords,
+  upgradeMeyMandalaToWay,
+} from "@/lib/mandala";
 import MandalaDeleteDialog from "./MandalaDeleteDialog";
+import MandalaUpgradeDialog from "./MandalaUpgradeDialog";
 
 // MeyEye anchors bottom tags at the eye-white rim — (vby + vbh - 59) / vbh of
 // the shared frame above its bottom edge. Bare eyes place their first word there.
@@ -51,7 +58,12 @@ export default function MandalaDetailStage({ id }: { id: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [upgrading, setUpgrading] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Swap mode — the FAB arms it, then two seat taps exchange only their
+  // words (either side may be empty). Same seat twice cancels the pick.
+  const [swapping, setSwapping] = useState(false);
+  const [swapPick, setSwapPick] = useState<MeyGatewayElement | null>(null);
   // The eye whose editor a blur-commit just closed — the seat click that
   // follows a commit is the close tap, never a reopen.
   const justClosedRef = useRef<{ element: MeyGatewayElement; at: number } | null>(null);
@@ -114,6 +126,55 @@ export default function MandalaDetailStage({ id }: { id: string }) {
     setDraft("");
   }
 
+  /**
+   * Every seat tap lands here. In swap mode the eyes never move and no
+   * editor opens — the first tap picks an eye (it flashes), the second
+   * exchanges the two words; tapping the picked eye again cancels.
+   */
+  async function handleSeat(element: MeyCoreElement) {
+    const key = element as MeyGatewayElement; // axial seats are gateway eyes; "style" never seats
+    if (!swapping) {
+      openEditor(element);
+      return;
+    }
+    if (!row || busy) return;
+    if (swapPick === null) {
+      setSwapPick(key);
+      return;
+    }
+    if (swapPick === key) {
+      setSwapPick(null);
+      return;
+    }
+    const first = swapPick;
+    setSwapPick(null);
+    setSwapping(false);
+    setBusy(true);
+    try {
+      await swapMeyMandalaWords(row.id, first, key);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toggleSwap() {
+    if (busy) return;
+    cancelEdit();
+    setSwapPick(null);
+    setSwapping((v) => !v);
+  }
+
+  async function upgrade() {
+    if (busy || !row || row.type === "way") return;
+    setBusy(true);
+    try {
+      await upgradeMeyMandalaToWay(row.id);
+    } finally {
+      setBusy(false);
+      setUpgrading(false);
+    }
+  }
+
   async function remove() {
     if (busy || !row) return;
     setBusy(true);
@@ -171,6 +232,9 @@ export default function MandalaDetailStage({ id }: { id: string }) {
     };
   };
 
+  // The flashing eye — the open editor, or the picked swap eye.
+  const flash = editing ?? swapPick;
+
   return (
     <>
       <section
@@ -181,13 +245,18 @@ export default function MandalaDetailStage({ id }: { id: string }) {
           <h1 className="font-heading m-0 max-w-[28ch] text-balance text-center text-2xl leading-tight font-bold sm:text-3xl">
             {row.title}
           </h1>
+          {swapping && (
+            <p className="av-kicker m-0" role="status">
+              {swapPick ? "Now tap the other eye." : "Tap two eyes to swap their words."}
+            </p>
+          )}
           <div ref={wrapRef} className="relative" style={{ width: mandalaWidth }}>
             {row.type === "way" ? (
               <MeyGateway
                 fluid
                 label={`${row.title} — the way mandala`}
                 tags={tags}
-                onSeat={openEditor}
+                onSeat={handleSeat}
               />
             ) : (
               <MeyAxial
@@ -195,7 +264,7 @@ export default function MandalaDetailStage({ id }: { id: string }) {
                 fluid
                 label={`${row.title} — the ${row.type} axial`}
                 tags={tags}
-                onSeat={openEditor}
+                onSeat={handleSeat}
               />
             )}
             {editing && spot && (
@@ -250,19 +319,19 @@ export default function MandalaDetailStage({ id }: { id: string }) {
                 />
               </MeyEyeTag>
             )}
-            {editing && (
+            {flash && (
               <style>{`
                 @keyframes mey-mandala-flash {
                   0%, 100% { opacity: 1; }
                   50% { opacity: 0.33; }
                 }
-                [data-gateway-seat="${editing}"] > .mey-eye,
-                [data-axial-seat="${editing}"] > .mey-eye {
+                [data-gateway-seat="${flash}"] > .mey-eye,
+                [data-axial-seat="${flash}"] > .mey-eye {
                   animation: mey-mandala-flash 1.11s ease-in-out infinite;
                 }
                 @media (prefers-reduced-motion: reduce) {
-                  [data-gateway-seat="${editing}"] > .mey-eye,
-                  [data-axial-seat="${editing}"] > .mey-eye {
+                  [data-gateway-seat="${flash}"] > .mey-eye,
+                  [data-axial-seat="${flash}"] > .mey-eye {
                     animation: none;
                   }
                 }
@@ -281,6 +350,26 @@ export default function MandalaDetailStage({ id }: { id: string }) {
             color: "sun",
             href: "/enlighten/mandala",
           },
+          ...(row.type === "way"
+            ? []
+            : [
+                {
+                  id: "upgrade",
+                  label: "Upgrade",
+                  icon: "arrowUp" as const,
+                  color: "water" as const,
+                  onClick: () => setUpgrading(true),
+                  disabled: busy,
+                },
+              ]),
+          {
+            id: "swap",
+            label: swapping ? "Cancel" : "Swap",
+            icon: "swap",
+            color: "sun" as const,
+            onClick: toggleSwap,
+            disabled: busy,
+          },
           {
             id: "delete",
             label: "Delete",
@@ -290,6 +379,13 @@ export default function MandalaDetailStage({ id }: { id: string }) {
             disabled: busy,
           },
         ]}
+      />
+      <MandalaUpgradeDialog
+        mandala={row}
+        open={upgrading}
+        busy={busy}
+        onClose={() => setUpgrading(false)}
+        onConfirm={() => void upgrade()}
       />
       <MandalaDeleteDialog
         mandala={row}

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { MeyFABSection, MeyPageChrome } from "@meymatrix/ui";
-import QuestsStage from "@/components/quests/QuestsStage";
+import { MeyActionButton, MeyPageChrome } from "@meymatrix/ui";
 
 export const metadata: Metadata = {
   title: "Quests",
@@ -10,18 +8,29 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The water seat — the day's work as expandable quest cards. */
+/** The water seat — blank until its stage lands. The bench lives in the dev lab for now. */
 export default function QuestsPage() {
   return (
     <>
-      <MeyPageChrome fabs />
-      <Suspense>
-        <QuestsStage />
-      </Suspense>
-      <MeyFABSection
-        element="sun"
-        items={[{ id: "forge", label: "Forge quest", icon: "plus", color: "water", href: "/quests/forge" }]}
-      />
+      <MeyPageChrome />
+      <section className="av-section-tight">
+        <div className="av-container">
+          <p className="av-kicker">Water seat</p>
+          <h1 className="av-h1">Quests</h1>
+          {process.env.NODE_ENV === "development" && (
+            <p className="m-0 mt-4">
+              <MeyActionButton
+                element="sun"
+                color="water"
+                icon="pencil"
+                label="Open dev bench"
+                text="Open dev bench"
+                href="/dev/quests"
+              />
+            </p>
+          )}
+        </div>
+      </section>
     </>
   );
 }

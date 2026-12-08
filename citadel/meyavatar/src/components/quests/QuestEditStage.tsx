@@ -22,7 +22,7 @@ export default function QuestEditStage({ id }: { id: string }) {
     return (
       <div className="grid gap-4">
         <p className="av-body">That quest isn&apos;t here — it may have been deleted.</p>
-        <Link className="av-link" href="/quests">
+        <Link className="av-link" href="/dev/quests">
           Back to quests
         </Link>
       </div>
