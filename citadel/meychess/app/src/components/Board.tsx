@@ -58,6 +58,7 @@ export default function Board({
   return (
     <div
       className="grid aspect-square w-full select-none grid-cols-8 overflow-hidden rounded border-2 border-ch-ink shadow-ch"
+      style={{ gridTemplateRows: "repeat(8, 1fr)" }}
       role="grid"
       aria-label="Chess board"
     >
@@ -98,25 +99,18 @@ export default function Board({
                 />
               )}
               {cell && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 grid place-items-center"
-                >
-                  {/* The medallion — the appliance's own device for keeping
-                      pieces legible on the orange squares. */}
-                  <span
-                    className="block h-[84%] w-[84%] rounded-full bg-white"
-                    style={{ boxShadow: "0 2px 5px rgba(26, 11, 11, 0.3)" }}
-                  />
-                </span>
-              )}
-              {cell && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={`/pieces/${cell.color === "w" ? "w" : "b"}${KIND[cell.type]}.svg`}
                   alt=""
                   draggable={false}
-                  className="relative h-[62%] w-[62%] object-contain"
+                  className="relative h-[70%] w-[70%] object-contain"
+                  // A faint white edge lifts the black art off the orange
+                  // squares — no circle, the piece itself is the piece.
+                  style={{
+                    filter:
+                      "drop-shadow(0 1px 1px rgba(255,255,255,0.85)) drop-shadow(0 0 2px rgba(255,255,255,0.5))",
+                  }}
                 />
               )}
               {c === 0 && (
