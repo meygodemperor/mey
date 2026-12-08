@@ -5,9 +5,7 @@
 --            refresh token; only SHA-256 hashes are stored, never the raw
 --            credential. The MCP server reads through the service role
 --            (RLS never sees MCP requests); users list and revoke their own
---            rows from the /mcp seat. Plus: journals and mandalas join the
---            realtime publication, so MCP writes land live in the app — the
---            transcend board already does.
+--            rows from the /mcp seat.
 -- ============================================================================
 
 create table if not exists public.meyavatar_mcp_tokens (
