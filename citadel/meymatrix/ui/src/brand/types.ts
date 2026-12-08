@@ -59,6 +59,9 @@ export interface MeyElementComponents {
   MeyLogo?: ComponentType<any>;
   MeyUnveilCountdown?: ComponentType<any>;
   MeyBlockNoteView?: ComponentType<any>;
+  MeyStepper?: ComponentType<any>;
+  MeyStepSection?: ComponentType<any>;
+  MeyReviewList?: ComponentType<any>;
 }
 
 /** The ONLY per-brand voice of the navbar: bar background + text font.

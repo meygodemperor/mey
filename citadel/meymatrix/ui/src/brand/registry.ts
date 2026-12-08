@@ -63,6 +63,9 @@ export type MeyComponentKey =
   | "MeyEditorShell"
   | "MeyWorkbench"
   | "MeyPane"
+  | "MeyStepper"
+  | "MeyStepSection"
+  | "MeyReviewList"
   | "MeyViewport"
   | "MeyOutline"
   | "MeySourceView"
@@ -74,7 +77,10 @@ export type MeyComponentKey =
   | "MeyShell"
   | "MeyLogo"
   | "MeyUnveilCountdown"
-  | "MeyBlockNoteView";
+  | "MeyBlockNoteView"
+  | "MeyStepper"
+  | "MeyStepSection"
+  | "MeyReviewList";
 
 /** Override for this element, else the generic fallback. */
 export function resolveMeyComponent<T>(element: string, key: MeyComponentKey, Fallback: ComponentType<T>): ComponentType<T> {
