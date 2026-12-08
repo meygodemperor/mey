@@ -15,7 +15,7 @@ from kivy.uix.scrollview import ScrollView
 from ..controller import IllegalTap
 from ..state import COLORS, GameStatus
 from ..theme import piece_png, square_colors
-from ..widgets import Tile, _hex, fill_grid
+from ..widgets import Tile, _hex, fill_grid, paper_root
 
 _KIND = {chess.PAWN: "P", chess.KNIGHT: "N", chess.BISHOP: "B",
          chess.ROOK: "R", chess.QUEEN: "Q", chess.KING: "K"}
@@ -36,7 +36,7 @@ class FlowScreen(Screen):
                                  self.manager, "current", back_target)))
         bar.add_widget(back)
         bar.add_widget(Label(text=title, font_size=22,
-                             font_name="ChakraPetch",
+                             font_name="Oswald-Bold",
                              color=_hex(COLORS["text"])[:3] + [1]))
         return bar
 
@@ -62,7 +62,7 @@ class PieceScreen(FlowScreen):
                              on_tap=lambda: self.undo()))
         bar.add_widget(undo)
         bar.add_widget(Label(text=f"Move {n} · {side}", font_size=22,
-                             font_name="ChakraPetch",
+                             font_name="Oswald-Bold",
                              color=_hex(COLORS["text"])[:3] + [1]))
         new = BoxLayout(size_hint=(None, None), size=(104, 66))
         new.add_widget(Tile(text="+", font_size=40,
@@ -81,7 +81,7 @@ class PieceScreen(FlowScreen):
         squares = self.pieces()
         white = ctx.controller.human_color == chess.WHITE
 
-        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+        root = paper_root()
         root.add_widget(self.header_bar())
 
         cols = 5
@@ -127,7 +127,7 @@ class DestScreen(FlowScreen):
         piece = board.piece_at(ctx.sel_from)
         dests = ctx.controller.destinations(ctx.sel_from)
 
-        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+        root = paper_root()
         sq = chess.square_name(ctx.sel_from).upper()
         root.add_widget(self.header(f"{sq} — where to?", "piece"))
 
@@ -167,7 +167,7 @@ class DestScreen(FlowScreen):
     def pick_promotion(self, from_sq: int, to_sq: int):
         self.clear_widgets()
         ctx = self.ctx
-        root = BoxLayout(orientation="vertical", padding=10, spacing=8)
+        root = paper_root()
         sq = chess.square_name(to_sq).upper()
         root.add_widget(self.header(f"Promote on {sq}?", "dest"))
         grid = GridLayout(cols=4, spacing=8)

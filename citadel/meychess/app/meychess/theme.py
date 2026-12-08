@@ -53,10 +53,10 @@ def icon_png(name: str, size: int = 48) -> str:
 
 
 def square_colors(sq: int) -> tuple[str, str]:
-    """(tile bg, label fg) matching a real board: a1 is dark."""
+    """(tile bg, label fg): white squares take ink, orange squares take white."""
     import chess
 
     light = (chess.square_file(sq) + chess.square_rank(sq)) % 2 == 1
     if light:
         return COLORS["sq_light"], COLORS["ink"]
-    return COLORS["sq_dark"], COLORS["text"]
+    return COLORS["sq_dark"], COLORS["on_accent"]

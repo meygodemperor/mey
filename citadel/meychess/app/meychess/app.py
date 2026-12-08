@@ -53,6 +53,8 @@ class MeyChessApp(App):
 
     def build(self):
         for name, fname in (
+            ("Oswald", "Oswald-Medium.ttf"),
+            ("Oswald-Bold", "Oswald-Bold.ttf"),
             ("ChakraPetch", "ChakraPetch-Medium.ttf"),
             ("ChakraPetch-Bold", "ChakraPetch-Bold.ttf"),
             ("SpaceGrotesk", "SpaceGrotesk-Medium.ttf"),
@@ -72,6 +74,16 @@ class MeyChessApp(App):
         )
 
         mgr = ScreenManager(transition=SlideTransition(duration=0.2))
+        # Paper backdrop behind every screen: guarantees the light theme on
+        # the device (not just the window clear color) and keeps ink text
+        # readable everywhere. Single rect on the manager, not per screen.
+        from kivy.graphics import Color, Rectangle
+
+        with mgr.canvas.before:
+            Color(*_hex1(COLORS["base"])[:3])
+            _bg = Rectangle(pos=mgr.pos, size=mgr.size)
+        mgr.bind(pos=lambda *_: setattr(_bg, "pos", mgr.pos),
+                 size=lambda *_: setattr(_bg, "size", mgr.size))
         mgr.ctx = Ctx()  # type: ignore[attr-defined]
         for cls, name in (
             (PieceScreen, "piece"),

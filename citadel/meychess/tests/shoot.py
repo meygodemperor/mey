@@ -14,6 +14,9 @@ os.environ["KIVY_NO_ARGS"] = "1"
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import chess  # noqa: E402
+from kivy.config import Config  # noqa: E402
+
+Config.set("graphics", "multisamples", "4")
 from kivy.clock import Clock  # noqa: E402
 from kivy.core.window import Window  # noqa: E402
 
@@ -43,8 +46,13 @@ def main() -> None:
 
     def shoot(name: str):
         m = mgr()
-        m.get_screen(name).export_to_png(
-            os.path.join(OUT, f"{counter[0]:02d}-{name}.png"))
+        m.get_screen(name)
+        # Real window capture (not widget export): this is the actual
+        # framebuffer including multisample anti-aliasing, so the shots
+        # show the smoothing the TFT shows.
+        from kivy.core.window import Window as _W
+
+        _W.screenshot(os.path.join(OUT, f"{counter[0]:02d}-{name}.png"))
         print("shot", name, flush=True)
         counter[0] += 1
 

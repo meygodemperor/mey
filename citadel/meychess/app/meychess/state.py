@@ -20,24 +20,32 @@ class GameStatus(str, enum.Enum):
 
 
 COLORS = {
+    # Comic-cover on a dark stage (MeyAvatar night style): near-black
+    # backdrop, white cards as cut-outs, orange + white accents.
     "base": "#12100f",
-    "panel": "#171311",
+    "panel": "#ffffff",
     "panel_hi": "#221b16",
-    "line": "#2b2420",
+    # Drop-shadow tone, derived from the accent by color theory rather than
+    # picked neutral: same hue family as the accent (~22deg orange), low
+    # saturation so it reads as grey, mid lightness so it separates from
+    # the near-black ground. A monochromatic shadow of the palette.
+    "line": "#816f65",
     "text": "#f2e9dc",
-    "ink": "#2b2420",
-    # board squares (lichess brown): tiles take the color of the
-    # square they name, like scattered pieces of a real board.
-    "sq_light": "#f0d9b5",
-    "sq_dark": "#b58863",
+    "ink": "#1a0b0b",
+    # board squares: white + orange. light squares take ink labels,
+    # dark (orange) squares take white labels.
+    "sq_light": "#ffffff",
+    "sq_dark": "#ff4400",
     "dim": "#a89880",
-    "accent": "#ff6a00",
-    "accent_soft": "#ff9a4d",
+    "accent": "#ff4400",
+    "accent_soft": "#ff7a1a",
+    "accent_ink": "#c23300",
+    "on_accent": "#ffffff",
     "good": "#7bc96f",
     "warn": "#f2b705",
     "bad": "#ff0606",
-    "white_sq": "#e8dcc8",
-    "black_sq": "#7a5c3e",
+    "white_sq": "#ffffff",
+    "black_sq": "#1a0b0b",
 }
 
 

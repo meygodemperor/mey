@@ -65,6 +65,9 @@ def main() -> None:
 
     Config.set("graphics", "width", str(w))
     Config.set("graphics", "height", str(h))
+    # Anti-aliasing: smooth the hard vector edges (tile outlines, rings,
+    # medallions) across the app. Ignored where the GL driver can't do it.
+    Config.set("graphics", "multisamples", "4")
     if kiosk:
         # Kiosk: fixed 480x320 window at the origin (X screen is exactly
         # the 480x320 TFT), no cursor (touchscreen).
