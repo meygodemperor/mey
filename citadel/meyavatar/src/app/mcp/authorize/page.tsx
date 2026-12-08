@@ -150,6 +150,11 @@ export default async function MeyMcpAuthorizePage({
             Answers go back to <span className="text-neutral-300">{callback.origin}{callback.pathname}</span>. Check
             that name — localhost callbacks can be faked by anything running on this machine.
           </p>
+          <p className="mt-2 text-xs text-neutral-500">
+            OpenCode running somewhere else — a phone or a remote box? After approving, the browser
+            lands on a local callback link that may not load. Copy it from the address bar and paste
+            it into OpenCode&apos;s sign-in prompt.
+          </p>
           <form action={meyMcpApproveAction} className="mt-5">
             <input type="hidden" name="clientId" value={clientId} />
             <input type="hidden" name="redirectUri" value={redirectUri} />

@@ -97,8 +97,18 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // Auth and mutations always hit the network — never serve or store them.
-  if (url.pathname.startsWith("/auth/") || url.pathname.startsWith("/api/push/")) return;
+  // Auth, mutations and the MCP consent surfaces always hit the network —
+  // never serve or store them. The consent page is one-time and must be
+  // fresh: a cached or offline-fallback answer would break the OAuth
+  // round trip in the browser mid-signin.
+  if (
+    url.pathname.startsWith("/auth/") ||
+    url.pathname.startsWith("/api/push/") ||
+    url.pathname.startsWith("/mcp") ||
+    url.pathname.startsWith("/api/mcp")
+  ) {
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(handleNavigation(request));

@@ -73,7 +73,7 @@ export default async function MeyMcpSeatPage() {
         <h1 className="mt-2 text-2xl font-semibold text-white">Connected agents</h1>
         <p className="mt-2 text-sm text-neutral-300">
           {active === 0
-            ? "Nothing connected yet. Add the server in OpenCode and sign in — the consent lives on its own page."
+            ? "Nothing connected yet. In OpenCode: run `opencode mcp add meyavatar --url https://meyavatar.meyempire.com/api/mcp`, then open /mcps, pick meyavatar and sign in — the consent opens in your browser."
             : `${active} active credential${active === 1 ? "" : "s"} across all agents. Revoking takes effect on the next tool call.`}
         </p>
         <ul className="mt-6 space-y-3">
