@@ -2,16 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { MeyNav, MeyShell, MeyWordmark } from "@meymatrix/ui";
 import { meyPendingOps } from "@meymatrix/pwa/sync";
-import { SITE } from "@/lib/site";
+import MeyPwaMount from "@/components/pwa/MeyPwaMount";
 
 /**
- * Sun-voiced chrome: wordmark, the three seats, and the sync dot —
- * green when the archive has fully converged, red when rows are queued.
- * The dot reads the outbox on a clock and on the sync event; it never
- * blocks the page.
+ * The app shell — one `sun` scope, mounted ONCE in the root layout, the
+ * MeyAvatar way. The ONE difference the operator asked for: the ground is
+ * the appliance's night palette (near-black, warm-white text, cut-out
+ * white cards) — expressed as token overrides at the shell boundary, so
+ * every kit component keeps its sun voice; nothing hand-rolled.
  */
+const CHESS_NIGHT: CSSProperties = {
+  "--background": "#12100f",
+  "--foreground": "#f2e9dc",
+  "--muted-foreground": "#a89880",
+  "--border": "#816f65",
+  "--secondary": "#221b16",
+} as CSSProperties;
+
+/** Archive sync dot — green when converged, red when rows are queued. */
 function SyncDot() {
   const [state, setState] = useState<"green" | "red" | "hidden">("hidden");
 
@@ -47,51 +58,38 @@ function SyncDot() {
 }
 
 const SEATS = [
-  { href: "/", label: "Live" },
-  { href: "/games", label: "Archive" },
-  { href: "/play", label: "Play" },
-  { href: "/stats", label: "Stats" },
+  { label: "Live", href: "/" },
+  { label: "Archive", href: "/games" },
+  { label: "Play", href: "/play" },
+  { label: "Stats", href: "/stats" },
 ];
 
 export default function ChessShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/login" || pathname === "/offline") {
-    return <main className="min-h-dvh">{children}</main>;
-  }
   return (
-    <div className="min-h-dvh pb-24">
-      <header className="sticky top-0 z-40 border-b border-ch-line/40 bg-ch-base/90 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-ch-accent text-[0.9rem] text-white">
-              ♞
-            </span>
-            <span className="ch-kicker text-base">{SITE.name}</span>
-          </Link>
-          <span className="ml-auto" />
-          <SyncDot />
-        </div>
-        <nav className="mx-auto flex max-w-2xl gap-1 px-2 pb-2">
-          {SEATS.map((seat) => {
-            const active =
-              seat.href === "/" ? pathname === "/" : pathname.startsWith(seat.href);
-            return (
-              <Link
-                key={seat.href}
-                href={seat.href}
-                className={`rounded px-3 py-1.5 text-sm font-medium ${
-                  active
-                    ? "bg-ch-accent text-white"
-                    : "text-ch-text/80 hover:bg-ch-panel-hi hover:text-ch-text"
-                }`}
-              >
-                {seat.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-2xl px-4 py-6">{children}</main>
-    </div>
+    <MeyShell
+      element="sun"
+      cssVars={CHESS_NIGHT}
+      pwa={<MeyPwaMount />}
+      nav={() => (
+        <MeyNav
+          element="sun"
+          label="MeyChess"
+          items={SEATS}
+          isActive={(href) =>
+            href === "/" ? pathname === "/" : pathname.startsWith(href)
+          }
+          logo={
+            <Link href="/" aria-label="MeyChess — the live seat">
+              <MeyWordmark element="sun" name="Chess" />
+            </Link>
+          }
+          rightSlot={<SyncDot />}
+          LinkComponent={Link}
+        />
+      )}
+    >
+      {children}
+    </MeyShell>
   );
 }
