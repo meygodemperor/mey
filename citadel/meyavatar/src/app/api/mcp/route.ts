@@ -23,7 +23,9 @@ const handler = createMcpHandler(
   {
     serverInfo: { name: "meyavatar", version: "0.1.0" },
     instructions:
-      "MeyAvatar MCP — the signed-in user's own MeyAvatar account: the Transcend board with its exercise and read logs, the Enlighten journals and mandalas, and seat state. All reads and writes stay on the token's user. Days are device-local and start at 3am; leave `day` off for today.",
+      "MeyAvatar MCP — the signed-in user's own MeyAvatar account: the Transcend daily board with its exercise and reading logs, the Enlighten journals and mandalas, and seat state. All reads and writes stay on the token's user.\n\n" +
+      "The board marks twelve gateway eyes per day, each with a house name: wheel (Boulder), fire (Exercise), air (Meditation), earth (Labor), water (Read), cross (Sacrifice), sky (Transcend), sun (Trial), lightning (Inspiration), abyss (Failure), shadow (Celebrate), tree (Help). Users speak the house names — 'failure' means abyss, 'boulder' means wheel, 'trial' means sun, and so on; pass the ELEMENT name (wheel, fire, …) to tools.\n\n" +
+      "A day is device-local and starts at 3am — small hours belong to yesterday; leave `day` off for today. Eye status is `done` or `off` (off means not completed; missing rows are off). The exercise and read logs are per-eye set lists for the day; configs set targets, exercise lists and book lists per eye. Journals are markdown entries with a title, day and eye. Mandalas are word maps seated per eye with a type of sun, lightning or way.",
   },
 );
 
