@@ -10,20 +10,28 @@ import { safeNextPath } from "@/lib/auth";
  * server-side log line, so the cause is diagnosable from the terminal.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
-  const next = safeNextPath(searchParams.get("next"));
+  // Next dev builds request.url from the listen address (0.0.0.0), not the
+  // Host the phone sent — so the origin comes from the headers instead,
+  // which keeps the landing address right on prod, localhost, and LAN.
+  const url = new URL(request.url);
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
+  const proto =
+    request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "") ?? "http";
+  const origin = `${proto}://${host}`;
+  const next = safeNextPath(url.searchParams.get("next"));
 
-  const providerError = searchParams.get("error");
+  const providerError = url.searchParams.get("error");
   if (providerError) {
     console.error(
-      `[auth/callback] provider refused: ${providerError} — ${searchParams.get("error_description") ?? "no description"}`,
+      `[auth/callback] provider refused: ${providerError} — ${url.searchParams.get("error_description") ?? "no description"}`,
     );
     return NextResponse.redirect(
       `${origin}/login?error=provider&next=${encodeURIComponent(next)}`,
     );
   }
 
-  const code = searchParams.get("code");
+  const code = url.searchParams.get("code");
   if (code) {
     const client = await createServerSupabaseClient();
     const { error } = await client.auth.exchangeCodeForSession(code);

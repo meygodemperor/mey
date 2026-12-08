@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signInWithPassword, signInWithGoogle, signUpWithPassword } from "@meymatrix/auth/client";
+import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
 import { safeNextPath } from "@/lib/auth";
 
@@ -51,20 +51,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
   }
 
-  async function continueWithGoogle() {
-    setBusy(true);
-    setError(null);
-    try {
-      const { data, error: oauthError } = await signInWithGoogle(next);
-      if (oauthError) throw oauthError;
-      if (!data.url) throw new Error("Google sign-in did not return a redirect.");
-      window.location.assign(data.url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-      setBusy(false);
-    }
-  }
-
   if (checkInbox) {
     return (
       <div className="max-w-xl rounded-md border border-av-line bg-white p-6">
@@ -81,13 +67,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
   return (
     <form onSubmit={onSubmit} className="grid max-w-xl gap-4">
+      {/* Plain server-started link: navigates even with no scripts running. */}
       <MeyButton
         element="sun"
         variant="outline"
-        type="button"
         className="w-full"
-        disabled={busy}
-        onClick={continueWithGoogle}
+        href={`/auth/google?next=${encodeURIComponent(next)}`}
       >
         Continue with Google
       </MeyButton>
