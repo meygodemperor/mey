@@ -98,12 +98,25 @@ export default function Board({
                 />
               )}
               {cell && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 grid place-items-center"
+                >
+                  {/* The medallion — the appliance's own device for keeping
+                      pieces legible on the orange squares. */}
+                  <span
+                    className="block h-[84%] w-[84%] rounded-full bg-white"
+                    style={{ boxShadow: "0 2px 5px rgba(26, 11, 11, 0.3)" }}
+                  />
+                </span>
+              )}
+              {cell && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={`/pieces/${cell.color === "w" ? "w" : "b"}${KIND[cell.type]}.svg`}
                   alt=""
                   draggable={false}
-                  className="h-[80%] w-[80%] object-contain"
+                  className="relative h-[62%] w-[62%] object-contain"
                 />
               )}
               {c === 0 && (

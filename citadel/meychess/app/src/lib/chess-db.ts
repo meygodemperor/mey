@@ -8,7 +8,6 @@
  * moves are `${game_id}#${ply}` — the kit needs a string id, the server
  * key stays (game_id, ply).
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { Chess } from "chess.js";
 import {
   createMeySyncedStore,
@@ -180,58 +179,42 @@ export async function abandonMeyChessPhoneGame(gameId: string): Promise<void> {
   });
 }
 
-// -- flush (push ops, pull mirrors; the seat-state pattern) ------------------
+// -- flush (push ops, pull mirrors — through this app's own server routes,
+//    which hold the service key server-side; no login exists) ---------------
 
-export async function flushMeyChessGames(client: SupabaseClient): Promise<MeyFlushResult> {
-  const { data } = await client.auth.getUser();
-  const user = data.user;
-  if (!user) return { pushed: 0, failed: 0, errors: [] };
+async function archiveFetch(path: string, method: string, body?: unknown): Promise<void> {
+  const res = await fetch(path, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status}`);
+}
 
+export async function flushMeyChessGames(): Promise<MeyFlushResult> {
   const result = await meyFlushOutbox({
     stores: ["games"],
     async pushOp(op) {
       if (op.store !== "games") return;
       if (op.op === "remove") {
-        const { error } = await client
-          .from("meychess_games")
-          .delete()
-          .eq("user_id", user.id)
-          .eq("id", op.rowId);
-        if (error) throw error;
+        await archiveFetch(`/api/archive/games?id=${encodeURIComponent(op.rowId)}`, "DELETE");
         return;
       }
-      const p = (op.payload ?? {}) as Partial<MeyChessGameRow>;
-      const { error } = await client
-        .from("meychess_games")
-        .upsert(
-          {
-            id: p.id ?? op.rowId,
-            user_id: user.id,
-            device: p.device ?? "phone",
-            level: p.level ?? "Casual",
-            human_color: p.human_color ?? "w",
-            status: p.status ?? "ongoing",
-            result: p.result ?? null,
-            ply_count: p.ply_count ?? 0,
-            takebacks: p.takebacks ?? 0,
-            pgn: p.pgn ?? null,
-            final_fen: p.final_fen ?? null,
-            started_at: p.started_at ?? new Date().toISOString(),
-            ended_at: p.ended_at ?? null,
-            updated_at: p.updated_at ?? op.updatedAt,
-          },
-          { onConflict: "id" },
-        );
-      if (error) throw error;
+      const payload = (op.payload ?? {}) as Partial<MeyChessGameRow>;
+      await archiveFetch("/api/archive/games", "POST", {
+        ...payload,
+        id: payload.id ?? op.rowId,
+      });
     },
   });
 
   const pending = new Set(
     (await meyPendingOps()).filter((op) => op.store === "games").map((op) => op.rowId),
   );
-  const { data: rows, error } = await client.from("meychess_games").select("*");
-  if (error) throw error;
-  for (const row of (rows ?? []) as Omit<MeyChessGameRow, never>[] as MeyChessGameRow[]) {
+  const res = await fetch("/api/archive/games");
+  if (!res.ok) throw new Error(`pull games -> ${res.status}`);
+  const { rows } = (await res.json()) as { rows: MeyChessGameRow[] };
+  for (const row of rows) {
     if (pending.has(row.id)) continue;
     const local = await meyDbGet<MeyChessGameRow>("games", row.id);
     if (!local || row.updated_at >= local.updated_at) {
@@ -241,63 +224,53 @@ export async function flushMeyChessGames(client: SupabaseClient): Promise<MeyFlu
   return result;
 }
 
-export async function flushMeyChessMoves(client: SupabaseClient): Promise<MeyFlushResult> {
-  const { data } = await client.auth.getUser();
-  const user = data.user;
-  if (!user) return { pushed: 0, failed: 0, errors: [] };
-
+export async function flushMeyChessMoves(): Promise<MeyFlushResult> {
   const result = await meyFlushOutbox({
     stores: ["moves"],
     async pushOp(op) {
       if (op.store !== "moves") return;
+      const [gameId, plyRaw] = op.rowId.split("#");
       if (op.op === "remove") {
-        const [gameId, plyRaw] = op.rowId.split("#");
-        const { error } = await client
-          .from("meychess_moves")
-          .delete()
-          .eq("game_id", gameId)
-          .eq("ply", Number(plyRaw));
-        if (error) throw error;
+        await archiveFetch(
+          `/api/archive/moves?game_id=${encodeURIComponent(gameId)}&ply=${encodeURIComponent(plyRaw)}`,
+          "DELETE",
+        );
         return;
       }
-      const p = (op.payload ?? {}) as Partial<MeyChessMoveRow>;
-      const [gameId, plyRaw] = op.rowId.split("#");
-      const { error } = await client
-        .from("meychess_moves")
-        .upsert(
-          {
-            game_id: gameId,
-            ply: Number(plyRaw),
-            side: p.side ?? "w",
-            actor: p.actor ?? "human",
-            san: p.san ?? "",
-            uci: p.uci ?? "",
-            fen_after: p.fen_after ?? "",
-            moved_at: p.moved_at ?? new Date().toISOString(),
-            updated_at: p.updated_at ?? op.updatedAt,
-          },
-          { onConflict: "game_id,ply" },
-        );
-      if (error) throw error;
+      const payload = (op.payload ?? {}) as Partial<MeyChessMoveRow>;
+      await archiveFetch("/api/archive/moves", "POST", {
+        game_id: gameId,
+        ply: Number(plyRaw),
+        side: payload.side ?? "w",
+        actor: payload.actor ?? "human",
+        san: payload.san ?? "",
+        uci: payload.uci ?? "",
+        fen_after: payload.fen_after ?? "",
+        moved_at: payload.moved_at ?? new Date().toISOString(),
+        updated_at: payload.updated_at ?? op.updatedAt,
+      });
     },
   });
 
   const pending = new Set(
     (await meyPendingOps()).filter((op) => op.store === "moves").map((op) => op.rowId),
   );
-  const { data: rows, error } = await client.from("meychess_moves").select("*");
-  if (error) throw error;
-  for (const row of (rows ?? []) as {
-    game_id: string;
-    ply: number;
-    side: MeyChessColor;
-    actor: "human" | "engine";
-    san: string;
-    uci: string;
-    fen_after: string;
-    moved_at: string;
-    updated_at: string;
-  }[]) {
+  const res = await fetch("/api/archive/moves");
+  if (!res.ok) throw new Error(`pull moves -> ${res.status}`);
+  const { rows } = (await res.json()) as {
+    rows: {
+      game_id: string;
+      ply: number;
+      side: MeyChessColor;
+      actor: "human" | "engine";
+      san: string;
+      uci: string;
+      fen_after: string;
+      moved_at: string;
+      updated_at: string;
+    }[];
+  };
+  for (const row of rows) {
     const id: MeyChessMoveRow["id"] = `${row.game_id}#${row.ply}`;
     if (pending.has(id)) continue;
     const local = await meyDbGet<MeyChessMoveRow>("moves", id);

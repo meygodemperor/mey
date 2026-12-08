@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import RequireOwner from "@/components/RequireOwner";
 import { readAllMeyChessGames, type MeyChessGameRow } from "@/lib/chess-db";
 
 function Stats() {
@@ -107,9 +106,5 @@ function Stats() {
 }
 
 export default function StatsPage() {
-  return (
-    <RequireOwner>
-      <Stats />
-    </RequireOwner>
-  );
+  return <Stats />;
 }

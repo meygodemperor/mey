@@ -2,15 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Board from "@/components/Board";
-import RequireOwner from "@/components/RequireOwner";
-import { getBrowserClient } from "@meymatrix/supabase/client";
-import {
-  boardAfter,
-  currentMeyChessGame,
-  movesForGame,
-  type MeyChessGameRow,
-  type MeyChessMoveRow,
-} from "@/lib/chess-db";
+import { boardAfter, currentMeyChessGame, movesForGame, type MeyChessGameRow, type MeyChessMoveRow } from "@/lib/chess-db";
+import { kickMeyFlush } from "@meymatrix/pwa/sync";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -28,26 +21,18 @@ function Live() {
 
   useEffect(() => {
     void refresh();
-    // Realtime: the appliance's next move arrives the moment it is pushed.
-    const client = getBrowserClient();
-    const channel = client
-      .channel("meychess-live")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "meychess_moves" },
-        () => void refresh(),
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "meychess_games" },
-        () => void refresh(),
-      )
-      .subscribe();
+    // Live = a fast poll through the server routes: each kick pushes the
+    // outbox AND pulls the archive, then this page re-reads the mirror.
+    // The appliance's next move shows up within a couple of seconds.
+    const clock = setInterval(() => {
+      if (navigator.onLine) kickMeyFlush();
+      void refresh();
+    }, 2500);
     const onSync = () => void refresh();
     window.addEventListener("mey-sync", onSync);
     return () => {
+      clearInterval(clock);
       window.removeEventListener("mey-sync", onSync);
-      void client.removeChannel(channel);
     };
   }, [refresh]);
 
@@ -109,9 +94,5 @@ function Live() {
 }
 
 export default function LivePage() {
-  return (
-    <RequireOwner>
-      <Live />
-    </RequireOwner>
-  );
+  return <Live />;
 }

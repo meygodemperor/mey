@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Board from "@/components/Board";
-import RequireOwner from "@/components/RequireOwner";
 import { gamesStore, movesForGame, type MeyChessGameRow, type MeyChessMoveRow } from "@/lib/chess-db";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -162,9 +161,5 @@ function Analysis() {
 }
 
 export default function AnalysisPage() {
-  return (
-    <RequireOwner>
-      <Analysis />
-    </RequireOwner>
-  );
+  return <Analysis />;
 }

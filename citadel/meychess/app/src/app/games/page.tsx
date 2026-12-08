@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import RequireOwner from "@/components/RequireOwner";
 import { readAllMeyChessGames, type MeyChessGameRow } from "@/lib/chess-db";
 
 type Filter = "all" | "finished" | "abandoned";
@@ -105,9 +104,5 @@ function Games() {
 }
 
 export default function GamesPage() {
-  return (
-    <RequireOwner>
-      <Games />
-    </RequireOwner>
-  );
+  return <Games />;
 }

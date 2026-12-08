@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Board from "@/components/Board";
-import RequireOwner from "@/components/RequireOwner";
 import { Chess, type Square } from "chess.js";
 import {
   abandonMeyChessPhoneGame,
@@ -230,9 +229,5 @@ function Play() {
 }
 
 export default function PlayPage() {
-  return (
-    <RequireOwner>
-      <Play />
-    </RequireOwner>
-  );
+  return <Play />;
 }
