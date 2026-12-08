@@ -15,7 +15,7 @@ from kivy.uix.scrollview import ScrollView
 from ..controller import IllegalTap
 from ..state import COLORS, GameStatus
 from ..theme import piece_png, square_colors
-from ..widgets import Tile, _hex, fill_grid, paper_root
+from ..widgets import Tile, _hex, fill_grid, paper_root, sync_dot_rail
 
 _KIND = {chess.PAWN: "P", chess.KNIGHT: "N", chess.BISHOP: "B",
          chess.ROOK: "R", chess.QUEEN: "Q", chess.KING: "K"}
@@ -27,7 +27,7 @@ class FlowScreen(Screen):
         return self.manager.ctx
 
     def header(self, title: str, back_target: str) -> BoxLayout:
-        """Big back + title; content below owns the whole screen."""
+        """Big back + title + sync dot; content below owns the screen."""
         bar = BoxLayout(orientation="horizontal", spacing=8,
                         size_hint=(1, None), height=66)
         back = BoxLayout(size_hint=(None, None), size=(104, 66))
@@ -38,6 +38,7 @@ class FlowScreen(Screen):
         bar.add_widget(Label(text=title, font_size=22,
                              font_name="Oswald-Bold",
                              color=_hex(COLORS["text"])[:3] + [1]))
+        bar.add_widget(sync_dot_rail())
         return bar
 
 
@@ -64,6 +65,7 @@ class PieceScreen(FlowScreen):
         bar.add_widget(Label(text=f"Move {n} · {side}", font_size=22,
                              font_name="Oswald-Bold",
                              color=_hex(COLORS["text"])[:3] + [1]))
+        bar.add_widget(sync_dot_rail())
         new = BoxLayout(size_hint=(None, None), size=(104, 66))
         new.add_widget(Tile(text="+", font_size=40,
                             on_tap=lambda: setattr(

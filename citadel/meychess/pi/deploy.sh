@@ -18,6 +18,16 @@ rsync -az "$ROOT/assets/" "$HOST:$APP_DIR/assets/"
 rsync -az "$ROOT/fonts/" "$HOST:$APP_DIR/fonts/"
 rsync -az "$ROOT/pi/" "$HOST:$APP_DIR/pi/"
 
+# Sync secrets: pi/sync.env (see sync.env.example) -> ~/.config/meychess/
+if [ -f "$ROOT/pi/sync.env" ]; then
+  ssh "$HOST" "mkdir -p ~/.config/meychess"
+  scp -q "$ROOT/pi/sync.env" "$HOST:.config/meychess/sync.env"
+  ssh "$HOST" "chmod 600 ~/.config/meychess/sync.env"
+else
+  echo "note: pi/sync.env missing — games stay local-only (sync dot hidden)"
+  echo "      copy sync.env.example to pi/sync.env and fill it in"
+fi
+
 ssh -t "$HOST" "sudo bash $APP_DIR/pi/install.sh"
 
 echo "rebooting chesspi into the kiosk..."

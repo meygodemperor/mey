@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import weakref
+
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.clock import Clock
-from kivy.graphics import Color, Line, RoundedRectangle
+from kivy.graphics import Color, Ellipse, Line, RoundedRectangle
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.image import Image
 from kivy.uix.label import Label
@@ -13,6 +15,61 @@ from kivy.uix.label import Label
 from .state import COLORS
 
 RADIUS = 14
+
+# Every live SyncDot registers here; the app-level clock refreshes them.
+_SYNC_DOTS: weakref.WeakSet = weakref.WeakSet()
+
+
+class SyncDot(AnchorLayout):
+    """Tiny green/red archive-sync dot for every screen's top bar.
+
+    Green: the local archive is fully pushed. Red: rows are queued —
+    the flush thread keeps trying, the game never waits. Hidden: sync
+    not configured (laptop dev). State arrives from the app-level
+    clock; the flush thread never touches widgets.
+    """
+
+    def __init__(self, size_px: int = 18, **kwargs) -> None:
+        super().__init__(anchor_x="center", anchor_y="center",
+                         size_hint=(None, None), size=(size_px, size_px),
+                         **kwargs)
+        with self.canvas.before:
+            self._col = Color(0, 0, 0, 0)
+            self._disc = Ellipse()
+        self.bind(pos=self._sync, size=self._sync)
+        self._sync()
+        _SYNC_DOTS.add(self)
+
+    def _sync(self, *_):
+        self._disc.pos = self.pos
+        self._disc.size = self.size
+
+    def refresh(self, state: str) -> None:
+        if state == "green":
+            self._col.rgb = _hex(COLORS["good"])[:3]
+            self._col.a = 1
+        elif state == "red":
+            self._col.rgb = _hex(COLORS["bad"])[:3]
+            self._col.a = 1
+        else:
+            self._col.a = 0
+
+
+def sync_dot_rail(height: int = 66, width: int = 24) -> BoxLayout:
+    """A right-hand top-bar rail holding the archive-sync dot."""
+    rail = AnchorLayout(anchor_x="center", anchor_y="center",
+                        size_hint=(None, None), size=(width, height))
+    rail.add_widget(SyncDot())
+    return rail
+
+
+def refresh_sync_dots(state: str) -> None:
+    """Update every live dot (dead refs vanish from the WeakSet)."""
+    for dot in list(_SYNC_DOTS):
+        try:
+            dot.refresh(state)
+        except ReferenceError:
+            pass
 
 
 class Medallion(AnchorLayout):

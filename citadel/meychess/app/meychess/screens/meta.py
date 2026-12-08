@@ -17,7 +17,7 @@ from kivy.uix.widget import Widget
 from ..engine import LEVELS
 from ..state import COLORS, GameStatus
 from ..theme import icon_png, piece_png
-from ..widgets import _hex, accent_bar, paper_root
+from ..widgets import _hex, accent_bar, paper_root, sync_dot_rail
 
 _KIND = {chess.PAWN: "P", chess.KNIGHT: "N", chess.BISHOP: "B",
          chess.ROOK: "R", chess.QUEEN: "Q", chess.KING: "K"}
@@ -52,6 +52,7 @@ class ThinkingScreen(MetaScreen):
                         size_hint=(1, None), height=58)
         bar.add_widget(Tile(text="‹ Back", font_size=22,
                             on_tap=lambda: self.tap_back()))
+        bar.add_widget(sync_dot_rail(58))
         root.add_widget(bar)
         root.add_widget(Widget())  # pin content to the top
         self.add_widget(root)
@@ -182,6 +183,7 @@ class ReplyScreen(MetaScreen):
                              on_done=lambda: self._auto_next())
         rail.add_widget(ring)
         top.add_widget(rail)
+        top.add_widget(sync_dot_rail())
         root.add_widget(top, index=len(root.children))
         # Flush top bar against the screen top: no blank strip above it.
         root.padding = (10, 0, 10, 10)
@@ -223,6 +225,7 @@ class NewGameScreen(MetaScreen):
                               font_name="Oswald-Bold",
                               color=_hex(COLORS["text"])[:3] + [1],
                               halign="left", valign="middle"))
+        mark.add_widget(sync_dot_rail(40))
         root.add_widget(mark)
         root.children[-1].children[0].bind(
             size=lambda inst, v: setattr(inst, "text_size", (v[0], v[1])))
@@ -276,7 +279,8 @@ class NewGameScreen(MetaScreen):
     def start(self):
         ctx = self.ctx
         ctx.controller.new_game(
-            human_color=chess.WHITE if ctx.pending_side else chess.BLACK)
+            human_color=chess.WHITE if ctx.pending_side else chess.BLACK,
+            level=ctx.pending_level)
         ctx.level = ctx.pending_level
         if ctx.controller.human_color == chess.BLACK:
             self.manager.current = "thinking"  # engine opens
@@ -318,8 +322,8 @@ class GameOverScreen(MetaScreen):
         title_label.bind(size=lambda inst, v: setattr(
             inst, "text_size", (v[0], v[1])))
         top.add_widget(title_label)
-        # Blank rail mirrors the eye so the title stays exactly centered.
-        top.add_widget(Widget(size_hint=(None, None), size=(48, 48)))
+        # Sync dot sits in the mirror rail so the title stays centered.
+        top.add_widget(sync_dot_rail(48, width=48))
         root.add_widget(top)
         root.add_widget(accent_bar())
         # Weighted stretch pair puts the message exactly on the screen's

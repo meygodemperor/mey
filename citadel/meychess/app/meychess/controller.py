@@ -50,19 +50,24 @@ class IllegalTap(Exception):
 
 
 class GameController:
-    def __init__(self, human_color: bool = chess.WHITE) -> None:
+    def __init__(self, human_color: bool = chess.WHITE,
+                 recorder=None) -> None:
         self.human_color = human_color
         self.board = chess.Board()
         self.pending: chess.Move | None = None  # confirmed-by-tap, awaiting commit
         self.last_reply: dict | None = None
+        self.recorder = recorder  # local archive sink; None = record nothing
 
     # -- setup ---------------------------------------------------------
 
-    def new_game(self, human_color: bool = chess.WHITE) -> None:
+    def new_game(self, human_color: bool = chess.WHITE,
+                 level: str | None = None) -> None:
         self.human_color = human_color
         self.board.reset()
         self.pending = None
         self.last_reply = None
+        if self.recorder is not None:
+            self.recorder.on_new_game(self.human_color, level)
 
     @property
     def human_turn(self) -> bool:
@@ -162,8 +167,12 @@ class GameController:
         if self.pending is None:
             raise IllegalTap("nothing proposed")
         move = self.pending
+        san = self.board.san(move)
         self.board.push(move)
         self.pending = None
+        if self.recorder is not None:
+            self.recorder.on_ply(self.board, move, san, "human")
+            self._record_end()
         return move
 
     def cancel(self) -> None:
@@ -178,6 +187,8 @@ class GameController:
             self.board.pop()
         self.pending = None
         self.last_reply = None
+        if self.recorder is not None:
+            self.recorder.on_takeback(self.board)
         return True
 
     # -- reply ----------------------------------------------------------
@@ -188,7 +199,16 @@ class GameController:
         info = describe_reply(self.board, move)
         self.board.push(move)
         self.last_reply = info
+        if self.recorder is not None:
+            self.recorder.on_ply(self.board, move, san, "engine")
+            self._record_end()
         return info
+
+    def _record_end(self) -> None:
+        """A finished position closes the game row (result + PGN + FEN)."""
+        if self.board.is_game_over(claim_draw=True):
+            _status, result = derive(self.board)
+            self.recorder.on_game_end(self.board, result)
 
     # -- records ---------------------------------------------------------
 

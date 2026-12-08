@@ -4,6 +4,7 @@ import os
 
 os.environ.setdefault("KIVY_WINDOW", "sdl2")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+os.environ["MEYCHESS_ARCHIVE"] = "off"  # UI tests never touch the archive
 
 import chess
 import pytest
@@ -126,6 +127,45 @@ def test_screens_fit_canvas(mgr):
             if hasattr(child, "height") and child.height > H + 1:
                 raise AssertionError(f"{name}: {child} height {child.height} > {H}")
     assert W == 480
+
+
+def test_sync_dot_on_every_screen(mgr):
+    from meychess.widgets import SyncDot
+
+    ctx = mgr.ctx
+    for name in ("piece", "dest", "reply", "newgame", "gameover"):
+        if name == "dest":
+            ctx.sel_from = next(iter(ctx.controller.movable_squares()))
+        if name == "reply":
+            ctx.last_info = {"san": "Nf3", "uci": "g1f3", "dest": "f3",
+                             "plain": "Knight to f3", "extra": [],
+                             "check": False, "mate": False}
+        go(mgr, name)
+        dots = [w for w in mgr.get_screen(name).walk()
+                if isinstance(w, SyncDot)]
+        assert len(dots) == 1, f"{name}: expected one SyncDot"
+        dots[0].refresh("green")
+        assert dots[0]._col.a == 1
+        dots[0].refresh("off")
+        assert dots[0]._col.a == 0
+        dots[0].refresh("red")
+        assert dots[0]._col.a == 1
+
+
+def test_sync_dot_on_thinking(mgr):
+    from meychess.widgets import SyncDot
+
+    mgr.ctx.controller.new_game()
+    go(mgr, "piece")
+    mgr.get_screen("piece").pick(chess.E2)
+    settle()
+    assert mgr.current == "dest"
+    mgr.get_screen("dest").pick(chess.E4)
+    settle()
+    assert mgr.current == "thinking"
+    dots = [w for w in mgr.get_screen("thinking").walk()
+            if isinstance(w, SyncDot)]
+    assert len(dots) == 1
 
 
 def _inside_scroll(widget, root) -> bool:
