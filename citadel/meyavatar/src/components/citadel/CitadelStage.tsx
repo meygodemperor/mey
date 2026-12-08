@@ -68,6 +68,15 @@ const TOTAL_SPAN_PX = 33;
 const CARD_CHROME_PX = 40;
 // The window never dips below a week, however narrow the viewport.
 const MIN_WINDOW_DAYS = 7;
+// Day cards page in — the heatmap keeps its own window, but the history
+// below grows a page at a time as you scroll, back to the user's start.
+const CARD_PAGE_DAYS = 14;
+
+/** Whole days from `oldest` back to `newest`, inclusive (YYYY-MM-DD keys). */
+function daySpanCount(newest: string, oldest: string): number {
+  const span = Math.round((Date.parse(newest) - Date.parse(oldest)) / 86400000) + 1;
+  return Math.max(1, span);
+}
 
 export default function CitadelStage() {
   // Live snapshots — `null` while the mirror loads (cold start only).
@@ -113,8 +122,43 @@ export default function CitadelStage() {
   }, [dataReady]);
 
   const days = useMemo(() => citadelWindowDays(dayCount), [dayCount]);
-  const cards = useMemo(() => citadelDaysNewestFirst(dayCount), [dayCount]);
   const today = meyToday();
+
+  // The history floor: the earliest day with any mark or award — the
+  // list bottoms out on the first graded day, never before it.
+  const oldestDay = useMemo(() => {
+    if (boardRows === null || awards === null) return null;
+    let first: string | null = null;
+    for (const row of boardRows) {
+      if (first === null || row.day < first) first = row.day;
+    }
+    for (const award of awards) {
+      if (first === null || award.day < first) first = award.day;
+    }
+    return first;
+  }, [boardRows, awards]);
+
+  // Paginated newest-first cards: a page at a time, capped at the floor.
+  // New users (no history yet) get one quiet page of upcoming days.
+  const [cardCount, setCardCount] = useState(CARD_PAGE_DAYS);
+  const totalCards = oldestDay ? daySpanCount(today, oldestDay) : CARD_PAGE_DAYS;
+  const visibleCards = Math.min(cardCount, totalCards);
+  const cards = useMemo(() => citadelDaysNewestFirst(visibleCards), [visibleCards]);
+
+  // The sentinel pulls the next page as it nears the viewport.
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || visibleCards >= totalCards) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) setCardCount((c) => Math.min(c + CARD_PAGE_DAYS, totalCards));
+      },
+      { rootMargin: "600px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visibleCards, totalCards]);
   // One tiny letter grade per heatmap column — the window's bottom row.
   const dayScores = useMemo(
     () => days.map((day) => meyDayScore(day, boardRows ?? [], awards ?? [])),
@@ -151,6 +195,7 @@ export default function CitadelStage() {
             <CitadelDayCard key={day} day={day} today={today} boardRows={boardRows} awards={awards} />
           ))}
         </div>
+        {visibleCards < totalCards && <div ref={sentinelRef} aria-hidden="true" className="h-1" />}
       </div>
     </section>
   );
