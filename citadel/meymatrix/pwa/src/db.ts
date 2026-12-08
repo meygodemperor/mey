@@ -67,7 +67,15 @@ async function withStore<T>(name: string, mode: IDBTransactionMode, fn: (s: IDBO
     } catch (err) {
       const blocked =
         err instanceof Error && err.message.startsWith("mey-pwa: upgrade to v");
-      if ((blocked || (err instanceof DOMException && err.name === "VersionError")) && attempt < 2) {
+      // InvalidStateError ("The database connection is closing") is the
+        // concurrent-writer race: another store's version bump closed our
+        // connection mid-transaction. A fresh open resolves it — same as
+        // VersionError.
+      const retryable =
+        blocked ||
+        (err instanceof DOMException &&
+          (err.name === "VersionError" || err.name === "InvalidStateError"));
+      if (retryable && attempt < 2) {
         continue;
       }
       throw err;

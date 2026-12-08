@@ -58,6 +58,10 @@ export const MEY_SYNC_EVENT = "mey-sync";
 
 /** Flush scheduler defaults — angel-tuned, not load-bearing. */
 export const MEY_FLUSH_INTERVAL_MS = 33333;
+/** Idle backoff ceiling — a quiet app polls this rarely; writes reset it. */
+export const MEY_FLUSH_MAX_INTERVAL_MS = 199998;
+/** Coalescing window after a local write before the push fires. */
+export const MEY_FLUSH_WRITE_DELAY_MS = 777;
 export const MEY_MAX_ATTEMPTS = 66;
 /** How often the online probe re-checks real connectivity. */
 export const MEY_ONLINE_PROBE_MS = 33333;

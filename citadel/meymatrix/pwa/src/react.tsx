@@ -32,8 +32,18 @@ let promptListeners = 0;
 
 export function registerMeyServiceWorker(swUrl = "/sw.js"): void {
   if (typeof window === "undefined") return;
-  if (process.env.NODE_ENV !== "production") return;
   if (!("serviceWorker" in navigator)) return;
+  if (process.env.NODE_ENV !== "production") {
+    // Dev hygiene: this origin must never hold a worker. Clear strays left
+    // by older sessions so nothing half-cached answers for the page.
+    void navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => {
+        for (const reg of regs) void reg.unregister();
+      })
+      .catch(() => {});
+    return;
+  }
   window.addEventListener("load", () => {
     void navigator.serviceWorker.register(swUrl).catch(() => {});
     void import("./sync").then(({ requestMeyBackgroundSync }) => requestMeyBackgroundSync());

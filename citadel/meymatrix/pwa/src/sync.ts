@@ -4,7 +4,14 @@
  * via `createMeySyncedStore`; the kit handles mirroring, the op outbox and
  * every flush trigger (online, foreground, interval, worker sync message).
  */
-import { MEY_FLUSH_INTERVAL_MS, MEY_FLUSH_MESSAGE, MEY_MAX_ATTEMPTS, MEY_SYNC_TAG } from "./config";
+import {
+  MEY_FLUSH_INTERVAL_MS,
+  MEY_FLUSH_MAX_INTERVAL_MS,
+  MEY_FLUSH_MESSAGE,
+  MEY_FLUSH_WRITE_DELAY_MS,
+  MEY_MAX_ATTEMPTS,
+  MEY_SYNC_TAG,
+} from "./config";
 import {
   meyDbAll as dbAll,
   meyDbDelete as dbDelete,
@@ -273,11 +280,14 @@ export function createMeySyncedStore<Row extends { id: string; updated_at: strin
         updatedAt: row.updated_at,
       });
       cacheUpsert(store, { ...row });
+      // Push soon, not next interval — a change followed by app-close lands.
+      scheduleMeyFlush();
     },
     async remove(id) {
       await dbDelete(store, id);
       await meyEnqueueOp({ store, op: "remove", rowId: id, updatedAt: new Date().toISOString() });
       cacheRemove(store, id);
+      scheduleMeyFlush();
     },
     async replaceAll(rows) {
       const seen = new Set<string>();
@@ -306,12 +316,23 @@ export function createMeySyncedStore<Row extends { id: string; updated_at: strin
 
 type MeyFlushFn = () => Promise<MeyFlushResult>;
 let flushFn: MeyFlushFn | null = null;
-let flushTimer: ReturnType<typeof setInterval> | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let flushScheduled = false;
+/** A flush currently on the wire — overlapping runs would double-push ops. */
+let flushInFlight: Promise<MeyFlushResult> | null = null;
+/** A kick that landed mid-flush — re-run once the wire clears. */
+let flushDirty = false;
+/** Coalescing timer for write-triggered flushes (bursts share one push). */
+let writeTimer: ReturnType<typeof setTimeout> | null = null;
+/** A local write happened since the last flush — reset the backoff. */
+let writeHappened = false;
+/** Current idle delay — grows while flushes find nothing to do. */
+let flushDelayMs = MEY_FLUSH_INTERVAL_MS;
 /**
  * Register the app's flush (push + pull over its stores) and arm every
- * trigger: back online, tab foregrounded, worker sync message, and a polling
- * interval for platforms without Background Sync. Idempotent.
+ * trigger: back online, tab foregrounded, app hidden/closed (last chance),
+ * a coalesced push shortly after every local write, and a polling interval
+ * for platforms without Background Sync. Idempotent.
  */
 export function registerMeyFlush(fn: MeyFlushFn): void {
   if (typeof window === "undefined") return;
@@ -320,22 +341,80 @@ export function registerMeyFlush(fn: MeyFlushFn): void {
   flushScheduled = true;
 
   const kick = () => {
-    void flushFn?.().catch(() => {});
+    kickMeyFlush();
+  };
+  const arm = () => {
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(async () => {
+      flushTimer = null;
+      const result = await runMeyFlush();
+      // Quiet flushes back the polling off (writes reset it below);
+      // busy or failing ones stay on the fast cadence.
+      if (result && result.failed === 0 && result.pushed === 0 && !writeHappened) {
+        flushDelayMs = Math.min(flushDelayMs * 2, MEY_FLUSH_MAX_INTERVAL_MS);
+      } else {
+        flushDelayMs = MEY_FLUSH_INTERVAL_MS;
+      }
+      writeHappened = false;
+      if (flushScheduled) arm();
+    }, flushDelayMs);
   };
   window.addEventListener("online", kick);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") kick();
   });
+  // Best-effort last push — a change made seconds before close still lands
+  // when the round trip fits; whatever misses stays queued for next open.
+  window.addEventListener("pagehide", kick);
   navigator.serviceWorker?.addEventListener("message", (event) => {
     if (event.data === MEY_FLUSH_MESSAGE) kick();
   });
-  flushTimer = setInterval(kick, MEY_FLUSH_INTERVAL_MS);
+  arm();
   void requestMeyBackgroundSync();
+}
+
+/** Run one flush serially; concurrent kicks collapse into a follow-up run. */
+async function runMeyFlush(): Promise<MeyFlushResult | null> {
+  if (!flushFn) return null;
+  if (flushInFlight) {
+    flushDirty = true;
+    return flushInFlight;
+  }
+  const run = flushFn().catch(
+    (): MeyFlushResult => ({ pushed: 0, failed: 1, errors: ["flush threw"] }),
+  );
+  flushInFlight = run;
+  try {
+    return await run;
+  } finally {
+    flushInFlight = null;
+    if (flushDirty) {
+      flushDirty = false;
+      // A kick landed mid-run — converge it now rather than next interval.
+      void runMeyFlush();
+    }
+  }
 }
 
 /** Fire the registered flush on demand — a mount kick, not a schedule. */
 export function kickMeyFlush(): void {
-  void flushFn?.().catch(() => {});
+  void runMeyFlush();
+}
+
+/**
+ * Called after every local write. Coalesces bursts into one push ~a second
+ * later (fast enough that closing the app moments after a change still
+ * lands it), and resets the idle backoff so fresh activity polls fast.
+ */
+export function scheduleMeyFlush(): void {
+  if (typeof window === "undefined") return;
+  writeHappened = true;
+  flushDelayMs = MEY_FLUSH_INTERVAL_MS;
+  if (writeTimer) clearTimeout(writeTimer);
+  writeTimer = setTimeout(() => {
+    writeTimer = null;
+    kickMeyFlush();
+  }, MEY_FLUSH_WRITE_DELAY_MS);
 }
 
 /** Ask the worker to wake us for a sync — Chrome-only; harmless elsewhere. */
@@ -350,8 +429,14 @@ export async function requestMeyBackgroundSync(): Promise<void> {
 }
 
 export function unregisterMeyFlush(): void {
-  if (flushTimer) clearInterval(flushTimer);
+  if (flushTimer) clearTimeout(flushTimer);
+  if (writeTimer) clearTimeout(writeTimer);
   flushTimer = null;
+  writeTimer = null;
   flushScheduled = false;
   flushFn = null;
+  flushInFlight = null;
+  flushDirty = false;
+  writeHappened = false;
+  flushDelayMs = MEY_FLUSH_INTERVAL_MS;
 }
