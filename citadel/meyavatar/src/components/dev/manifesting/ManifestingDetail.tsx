@@ -11,6 +11,11 @@ import {
   MeyCard,
   MeyFABSection,
   MeySkeletonText,
+  MeyTabLabel,
+  MeyTabs,
+  MeyTabsContent,
+  MeyTabsList,
+  MeyTabsTrigger,
 } from "@meymatrix/ui";
 import {
   eyeOf,
@@ -64,6 +69,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
   const node = useMeyBenchNode(id);
   const nodes = useMeyBench();
   const [runOpen, setRunOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState("build");
 
   if (node === undefined || nodes === null) {
     return (
@@ -109,31 +115,24 @@ export default function ManifestingDetail({ id }: { id: string }) {
           <RunPips runs={record.runs} hits={record.hits} tooFew={record.tooFew} since={record.lastRun} />
         </div>
 
-        <div className="grid gap-2 md:grid-cols-3">
-          <div className="grid content-start gap-2">
-            <Head icon="box">resources · {node.inputIds.length}</Head>
-            <SlotList ids={node.inputIds} nodes={nodes} empty="resource" />
-          </div>
-          <div className="grid content-start gap-2">
-            <Head icon="layers">manifestation ▸ {nameOf(nodes, node.targetId)}</Head>
-            <MeyCard
-              element={eyeOf(node)}
-              className="text-center"
-              style={
-                {
-                  "--card-pad": "0.8rem",
-                  border: "2px solid #ff4400",
-                } as React.CSSProperties
-              }
-            >
-              <p className="m-0 flex justify-center" style={{ color: "#ff4400" }}>
-                <GameIcon name="layers" size={30} />
-              </p>
-              <p className="font-heading m-0 mt-1 text-sm font-bold tracking-widest uppercase opacity-80">
-                {node.inputIds.length} in ▸ {node.outcomeIds.length} out
-              </p>
-              {node.note && <p className="av-fineprint m-0 mt-1 opacity-70">{node.note}</p>}
-            </MeyCard>
+        <MeyTabs value={detailTab} onValueChange={setDetailTab} className="grid min-w-0 gap-3">
+          <MeyTabsList className="max-w-full">
+            <MeyTabsTrigger value="build" aria-label="Build" title="Build">
+              <MeyTabLabel value="build" icon={<GameIcon name="layers" size={15} />} label="Build" />
+            </MeyTabsTrigger>
+            <MeyTabsTrigger value="crafts" aria-label={`Crafts, ${node.outcomeIds.length}`} title="Crafts">
+              <MeyTabLabel value="crafts" icon={<GameIcon name="drop" size={15} />} label={`Crafts · ${node.outcomeIds.length}`} badge={node.outcomeIds.length} />
+            </MeyTabsTrigger>
+            <MeyTabsTrigger value="runs" aria-label={`Runs, ${runs.length}`} title="Runs">
+              <MeyTabLabel value="runs" icon={<GameIcon name="flask" size={15} />} label={`Runs · ${runs.length}`} badge={runs.length} />
+            </MeyTabsTrigger>
+          </MeyTabsList>
+
+          <MeyTabsContent value="build" className="grid content-start gap-2">
+            <div className="grid content-start gap-2">
+              <Head icon="box">resources · {node.inputIds.length}</Head>
+              <SlotList ids={node.inputIds} nodes={nodes} empty="resource" />
+            </div>
             {node.stepIds.length > 0 && <SlotList ids={node.stepIds} nodes={nodes} empty="process" />}
             {node.conditionIds.length > 0 && (
               <div className="grid gap-2">
@@ -141,81 +140,107 @@ export default function ManifestingDetail({ id }: { id: string }) {
                 <SlotList ids={node.conditionIds} nodes={nodes} empty="condition" />
               </div>
             )}
-          </div>
-          <div className="grid content-start gap-2">
-            <Head icon="drop">crafts · {node.outcomeIds.length}</Head>
-            <SlotList
-              ids={[
-                ...node.outcomeIds.map((oid) => {
-                  const o = nodes.find((n) => n.id === oid);
-                  return o?.kind === "outcome" && o.outcomeKind === "intended" ? oid : null;
-                }).filter((x): x is string => x !== null),
-                ...node.outcomeIds.filter((oid) => {
-                  const o = nodes.find((n) => n.id === oid);
-                  return !(o?.kind === "outcome" && o.outcomeKind === "intended");
-                }),
-              ]}
-              nodes={nodes}
-              empty="craft"
-            />
             {node.unknownIds.length > 0 && (
               <div className="grid gap-2">
                 <Head icon="help">mystery</Head>
                 <SlotList ids={node.unknownIds} nodes={nodes} empty="mystery" />
               </div>
             )}
-          </div>
-        </div>
+          </MeyTabsContent>
 
-        <div className="grid gap-2">
-          <Head icon="flask">runs · {runs.length}</Head>
-          {runs.length === 0 ? (
-            <p className="av-body m-0 flex items-center gap-2 opacity-60">
-              <GameIcon name="flask" size={16} /> No runs. The manifestation is a plan until something is tried.
-            </p>
-          ) : (
-            <div className="relative grid gap-2 pl-4">
-              <span
-                aria-hidden="true"
-                className="absolute top-2 bottom-2 left-[5px] w-[2px] rounded-full"
-                style={{ background: "linear-gradient(to bottom, #ff4400, rgba(255,68,0,0.1))" }}
+          <MeyTabsContent value="crafts" className="grid content-start gap-2">
+            <div className="grid content-start gap-2">
+              <Head icon="layers">manifestation ▸ {nameOf(nodes, node.targetId)}</Head>
+              <MeyCard
+                element={eyeOf(node)}
+                className="text-center"
+                style={
+                  {
+                    "--card-pad": "0.8rem",
+                    border: "2px solid #ff4400",
+                  } as React.CSSProperties
+                }
+              >
+                <p className="m-0 flex justify-center" style={{ color: "#ff4400" }}>
+                  <GameIcon name="layers" size={30} />
+                </p>
+                <p className="font-heading m-0 mt-1 text-sm font-bold tracking-widest uppercase opacity-80">
+                  {node.inputIds.length} in ▸ {node.outcomeIds.length} out
+                </p>
+                {node.note && <p className="av-fineprint m-0 mt-1 opacity-70">{node.note}</p>}
+              </MeyCard>
+            </div>
+            <div className="grid content-start gap-2">
+              <Head icon="drop">crafts · {node.outcomeIds.length}</Head>
+              <SlotList
+                ids={[
+                  ...node.outcomeIds.map((oid) => {
+                    const o = nodes.find((n) => n.id === oid);
+                    return o?.kind === "outcome" && o.outcomeKind === "intended" ? oid : null;
+                  }).filter((x): x is string => x !== null),
+                  ...node.outcomeIds.filter((oid) => {
+                    const o = nodes.find((n) => n.id === oid);
+                    return !(o?.kind === "outcome" && o.outcomeKind === "intended");
+                  }),
+                ]}
+                nodes={nodes}
+                empty="craft"
               />
-              {runs.map((run) => (
-                <div key={run.id} className="relative">
+            </div>
+          </MeyTabsContent>
+
+          <MeyTabsContent value="runs" className="grid content-start gap-2">
+            <div className="grid gap-2">
+              <Head icon="flask">runs · {runs.length}</Head>
+              {runs.length === 0 ? (
+                <p className="av-body m-0 flex items-center gap-2 opacity-60">
+                  <GameIcon name="flask" size={16} /> No runs. The manifestation is a plan until something is tried.
+                </p>
+              ) : (
+                <div className="relative grid gap-2 pl-4">
                   <span
                     aria-hidden="true"
-                    className="absolute top-4 -left-4 h-[9px] w-[9px] rounded-full border-2"
-                    style={{ borderColor: "#ff4400", backgroundColor: "#1a0b0b", left: "-15px" }}
+                    className="absolute top-2 bottom-2 left-[5px] w-[2px] rounded-full"
+                    style={{ background: "linear-gradient(to bottom, #ff4400, rgba(255,68,0,0.1))" }}
                   />
-                  <BenchRunRow attempt={run} nodes={nodes} />
+                  {runs.map((run) => (
+                    <div key={run.id} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-4 -left-4 h-[9px] w-[9px] rounded-full border-2"
+                        style={{ borderColor: "#ff4400", backgroundColor: "#1a0b0b", left: "-15px" }}
+                      />
+                      <BenchRunRow attempt={run} nodes={nodes} />
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
-        </div>
 
-        {forks.length > 0 && (
-          <div className="grid gap-1">
-            <Head icon="fork">forks</Head>
-            {forks.map((fork) => (
-              <p key={fork.id} className="av-body m-0">
-                <button
-                  type="button"
-                  className="cursor-pointer bg-transparent p-0 underline"
-                  onClick={() => router.push(`/dev/manifest/${fork.id}`)}
-                >
-                  {fork.name}
-                </button>
+            {forks.length > 0 && (
+              <div className="grid gap-1">
+                <Head icon="fork">forks</Head>
+                {forks.map((fork) => (
+                  <p key={fork.id} className="av-body m-0">
+                    <button
+                      type="button"
+                      className="cursor-pointer bg-transparent p-0 underline"
+                      onClick={() => router.push(`/dev/manifest/${fork.id}`)}
+                    >
+                      {fork.name}
+                    </button>
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {node.metaIds.length > 0 && (
+              <p className="av-fineprint m-0 opacity-70">
+                About: {node.metaIds.map((mid) => nameOf(nodes, mid)).join(", ")}
               </p>
-            ))}
-          </div>
-        )}
-
-        {node.metaIds.length > 0 && (
-          <p className="av-fineprint m-0 opacity-70">
-            About: {node.metaIds.map((mid) => nameOf(nodes, mid)).join(", ")}
-          </p>
-        )}
+            )}
+          </MeyTabsContent>
+        </MeyTabs>
 
         <div className="flex flex-wrap gap-2">
           <MeyActionButton element="sun" color="water" icon="plus" label="Log a run" text="Run" onClick={() => setRunOpen(true)} />

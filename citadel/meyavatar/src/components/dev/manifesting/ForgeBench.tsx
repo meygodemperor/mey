@@ -115,6 +115,29 @@ export default function ForgeBench() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Multi-part forge — one section at a time, reviewed before shelving.
+  const STEPS = ["Target", "Resources", "Process", "Crafts", "Field", "Review"] as const;
+  const [step, setStep] = useState(0);
+
+  function next() {
+    if (step === 0) {
+      if (!name.trim()) {
+        setError("Name the manifestation.");
+        return;
+      }
+      if (targetMode === "existing" ? !targetId : !targetName.trim()) {
+        setError("Pick a target.");
+        return;
+      }
+    }
+    if (step === 3 && cleanOutcomes.length === 0) {
+      setError("Call at least one craft.");
+      return;
+    }
+    setError(null);
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
   const targets = nodesOfKind(nodes, "target");
   const manifestings = nodesOfKind(nodes, "manifesting");
 
@@ -161,6 +184,25 @@ export default function ForgeBench() {
       <BenchArena>
       <div className="grid gap-3 text-left select-text lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
       <div className="grid content-start gap-3">
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Forge progress">
+          {STEPS.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setStep(i)}
+              aria-current={i === step ? "step" : undefined}
+              className={
+                i === step
+                  ? "rounded-full bg-av-accent px-2.5 py-1 text-xs font-bold text-white"
+                  : "rounded-full border border-av-line bg-card px-2.5 py-1 text-xs opacity-70"
+              }
+            >
+              {i + 1} · {label}
+            </button>
+          ))}
+        </div>
+        {step === 0 && (
+        <>
         <div className="flex flex-wrap items-center gap-2">
           <MeyInput
             value={name}
@@ -187,6 +229,8 @@ export default function ForgeBench() {
             size={22}
           />
         )}
+        </>
+        )}
 
         <div className="rounded-lg border border-av-line bg-card p-2 lg:hidden">
           <p className="m-0 truncate text-sm opacity-80">
@@ -196,6 +240,7 @@ export default function ForgeBench() {
           </p>
         </div>
 
+        {step === 0 && (
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="inline-flex items-center gap-1.5 font-bold">
@@ -234,7 +279,9 @@ export default function ForgeBench() {
             />
           )}
         </fieldset>
+        )}
 
+        {step === 1 && (
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
             <GameIcon name="box" size={13} /> resources · {cleanInputs.length || "?"}
@@ -278,7 +325,9 @@ export default function ForgeBench() {
             />
           </div>
         </fieldset>
+        )}
 
+        {step === 2 && (
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
             <GameIcon name="arrow" size={13} /> process
@@ -324,6 +373,7 @@ export default function ForgeBench() {
             />
           </div>
         </fieldset>
+        )}
 
       </div>
       <div className="grid content-start gap-3 lg:sticky lg:top-4">
@@ -335,6 +385,7 @@ export default function ForgeBench() {
           </p>
         </div>
 
+        {step === 3 && (
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
             <GameIcon name="drop" size={13} /> crafts · possibilities, not promises
@@ -402,7 +453,9 @@ export default function ForgeBench() {
             />
           </div>
         </fieldset>
+        )}
 
+        {step === 4 && (
         <div className="grid gap-2">
           <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold">
@@ -461,8 +514,9 @@ export default function ForgeBench() {
             </div>
           </fieldset>
         </div>
+        )}
 
-        {manifestings.length > 0 && (
+        {step === 4 && manifestings.length > 0 && (
           <fieldset className="grid gap-1.5 rounded-lg border border-dashed border-av-line bg-card p-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold">
               <GameIcon name="layers" size={13} /> about other manifestations?
@@ -481,6 +535,45 @@ export default function ForgeBench() {
             ))}
           </fieldset>
         )}
+
+        {step === 5 && (
+          <div className="grid gap-2 rounded-lg border border-av-line bg-card p-3">
+            <p className="m-0 text-sm font-bold">Review the manifestation</p>
+            <dl className="m-0 grid gap-1.5 text-sm">
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Name</dt><dd className="m-0">{name.trim() || "?"}</dd></div>
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Target</dt><dd className="m-0">{targetMode === "existing" ? (nodesOfKind(nodes, "target").find((t) => t.id === targetId)?.name ?? "?") : (targetName.trim() || "?")}</dd></div>
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Resources</dt><dd className="m-0">{cleanInputs.map((r) => r.name.trim()).join(" + ") || "—"}</dd></div>
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Process</dt><dd className="m-0">{steps.map((r) => r.name.trim()).filter(Boolean).join(" ▸ ") || "—"}</dd></div>
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Crafts</dt><dd className="m-0">{cleanOutcomes.map((r) => r.name.trim()).join(" · ") || "—"}</dd></div>
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Conditions</dt><dd className="m-0">{conditions.map((r) => r.name.trim()).filter(Boolean).join(", ") || "—"}</dd></div>
+              <div className="flex gap-2"><dt className="font-bold opacity-70">Mysteries</dt><dd className="m-0">{unknowns.map((r) => r.name.trim()).filter(Boolean).join(", ") || "—"}</dd></div>
+            </dl>
+            <div>
+              <MeyActionButton element="sun" color="air" icon="check" label="Shelve manifestation" text="Shelve it" onClick={save} disabled={busy} />
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={() => { setError(null); setStep((s) => s - 1); }}
+              className="rounded-md border border-av-line bg-card px-4 py-2 text-sm font-bold"
+            >
+              ‹ Back
+            </button>
+          )}
+          {step < STEPS.length - 1 && (
+            <button
+              type="button"
+              onClick={next}
+              className="rounded-md border border-av-line bg-card px-4 py-2 text-sm font-bold"
+            >
+              Next ›
+            </button>
+          )}
+        </div>
 
         {error && (
           <p className="m-0 text-sm font-bold" role="alert">
