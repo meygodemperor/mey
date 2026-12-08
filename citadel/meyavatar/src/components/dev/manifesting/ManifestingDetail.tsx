@@ -1,6 +1,6 @@
 /**
- * One manifesting as a workbench: element slots left, the craft center,
- * drops right. Runs below; log + fork actions at the rail.
+ * One manifesting as a workbench: element slots left, the recipe center,
+ * crafts right. Runs below; log + fork actions at the rail.
  */
 "use client";
 
@@ -67,7 +67,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
 
   if (node === undefined || nodes === null) {
     return (
-      <div className="grid gap-4" aria-label="Opening the craft">
+      <div className="grid gap-4" aria-label="Opening the recipe">
         <MeySkeletonText element="sun" lines={5} />
       </div>
     );
@@ -115,7 +115,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
             <SlotList ids={node.inputIds} nodes={nodes} empty="slot" />
           </div>
           <div className="grid content-start gap-2">
-            <Head icon="layers">craft ▸ {nameOf(nodes, node.targetId)}</Head>
+            <Head icon="layers">recipe ▸ {nameOf(nodes, node.targetId)}</Head>
             <MeyCard
               element={eyeOf(node)}
               className="text-center"
@@ -143,7 +143,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
             )}
           </div>
           <div className="grid content-start gap-2">
-            <Head icon="drop">drops · {node.outcomeIds.length}</Head>
+            <Head icon="drop">crafts · {node.outcomeIds.length}</Head>
             <SlotList
               ids={[
                 ...node.outcomeIds.map((oid) => {
@@ -156,7 +156,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
                 }),
               ]}
               nodes={nodes}
-              empty="drop"
+              empty="craft"
             />
             {node.unknownIds.length > 0 && (
               <div className="grid gap-2">
@@ -171,7 +171,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
           <Head icon="flask">runs · {runs.length}</Head>
           {runs.length === 0 ? (
             <p className="av-body m-0 flex items-center gap-2 opacity-60">
-              <GameIcon name="flask" size={16} /> No runs. The craft is a plan until something is tried.
+              <GameIcon name="flask" size={16} /> No runs. The recipe is a plan until something is tried.
             </p>
           ) : (
             <div className="relative grid gap-2 pl-4">
@@ -222,7 +222,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
           <MeyActionButton
             element="sun"
             icon="pencil"
-            label="Fork this craft"
+            label="Fork this recipe"
             text="Fork"
             onClick={() => {
               const fork = forkManifesting(node.id);

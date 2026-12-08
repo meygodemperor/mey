@@ -63,9 +63,9 @@ export const MEY_KIND_LABEL: Record<MeyElementKind, string> = {
   target: "target",
   input: "element",
   step: "move",
-  outcome: "drop",
+  outcome: "craft",
   condition: "field",
-  manifesting: "craft",
+  manifesting: "recipe",
   attempt: "run",
   observation: "note",
   hypothesis: "hunch",
@@ -107,7 +107,7 @@ export const MEY_CONFIDENCE_PIPS: Record<MeyConfidence, number> = {
 export const MEY_OUTCOME_KINDS: MeyOutcomeKind[] = ["intended", "byproduct", "waste", "hazard", "surprise"];
 
 export const MEY_OUTCOME_KIND_LABEL: Record<MeyOutcomeKind, string> = {
-  intended: "drop",
+  intended: "craft",
   byproduct: "side",
   waste: "scrap",
   hazard: "risk",
@@ -837,7 +837,7 @@ export function loadSampleBench(): void {
 
 /**
  * The real one: the manifesting that builds this bench, compiled fully —
- * target, elements, moves, drops, field, unknowns, craft, call, run,
+ * target, elements, moves, crafts, field, unknowns, recipe, call, run,
  * note, hunch, and lesson. Appended to any bench that lacks it, so older
  * sample benches pick it up the next time samples load.
  */

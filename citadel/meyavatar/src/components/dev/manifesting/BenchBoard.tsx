@@ -34,7 +34,7 @@ import {
 import { DotMeter, ElementTile, OUTCOME_COLOR, OUTCOME_ICON, OutcomeKindTag, RunPips, KIND_ICON, PanelHead } from "./GameBits";
 import type { MeyOutcomeKind } from "@/lib/dev/manifesting";
 
-/** Distinct drop flavours on a craft, in first-appearance order. */
+/** Distinct craft flavours on a recipe, in first-appearance order. */
 function uniqueKinds(node: MeyManifestingNode, nodes: MeyElementNode[]): MeyOutcomeKind[] {
   const seen: MeyOutcomeKind[] = [];
   for (const id of node.outcomeIds) {
@@ -58,7 +58,7 @@ import BenchRunRow from "./BenchRunRow";
 type Tab = "manifesting" | "elements" | "attempts";
 
 const TABS: Array<{ value: Tab; label: string; icon: Parameters<typeof GameIcon>[0]["name"] }> = [
-  { value: "manifesting", label: "Manifesting", icon: "layers" },
+  { value: "manifesting", label: "Recipes", icon: "layers" },
   { value: "elements", label: "Elements", icon: "box" },
   { value: "attempts", label: "Attempts", icon: "flask" },
 ];
@@ -94,7 +94,7 @@ function ManifestingStrip({ node, nodes }: { node: MeyManifestingNode; nodes: Me
         <span
           className="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
           style={{ backgroundColor: `${artColor}1f`, border: `1px solid ${artColor}55`, color: artColor }}
-          title={dominant?.kind === "outcome" ? `leads with ${dominant.name}` : "no drops yet"}
+          title={dominant?.kind === "outcome" ? `leads with ${dominant.name}` : "no crafts yet"}
         >
           <GameIcon name="layers" size={22} />
         </span>
@@ -113,7 +113,7 @@ function ManifestingStrip({ node, nodes }: { node: MeyManifestingNode; nodes: Me
       <span className="block min-w-0 truncate text-sm opacity-70">
         <span className="font-bold text-av-accent">▸</span> {nameOf(nodes, node.targetId)}
       </span>
-      <span className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full" title="drop mix">
+      <span className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full" title="craft mix">
         {node.outcomeIds.map((id) => {
           const n = nodes.find((c) => c.id === id);
           const kind = n?.kind === "outcome" ? n.outcomeKind : null;
@@ -129,7 +129,7 @@ function ManifestingStrip({ node, nodes }: { node: MeyManifestingNode; nodes: Me
       </span>
       <span className="flex items-center gap-2">
         <RunPips runs={record.runs} hits={record.hits} tooFew={record.tooFew} since={record.lastRun} />
-        <span className="inline-flex items-center gap-1 text-xs opacity-80" title={`${node.inputIds.length} elements in, ${node.outcomeIds.length} drops out`}>
+        <span className="inline-flex items-center gap-1 text-xs opacity-80" title={`${node.inputIds.length} elements in, ${node.outcomeIds.length} crafts out`}>
           <GameIcon name="box" size={12} />
           {node.inputIds.length}
           <GameIcon name="drop" size={12} />
@@ -207,7 +207,7 @@ function ElementStat({ node }: { node: MeyElementNode }) {
   }
 }
 
-/** One run as a status row: frozen calls ▸ observed drops. */
+/** One run as a status row: frozen calls ▸ observed crafts. */
 function RunRow({ attempt, nodes }: { attempt: import("@/lib/dev/manifesting").MeyAttemptNode; nodes: MeyElementNode[] }) {
   return <BenchRunRow attempt={attempt} nodes={nodes} />;
 }
@@ -246,6 +246,7 @@ export default function BenchBoard() {
               title={`${row.label} (${views[row.value].length})`}
             >
               <MeyTabLabel
+                value={row.value}
                 icon={<GameIcon name={row.icon} size={15} />}
                 label={
                   <>

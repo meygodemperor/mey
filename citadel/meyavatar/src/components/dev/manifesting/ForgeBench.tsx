@@ -124,7 +124,7 @@ export default function ForgeBench() {
   function save() {
     if (busy) return;
     if (!name.trim()) {
-      setError("Name the craft.");
+      setError("Name the recipe.");
       return;
     }
     if (targetMode === "existing" ? !targetId : !targetName.trim()) {
@@ -132,7 +132,7 @@ export default function ForgeBench() {
       return;
     }
     if (cleanOutcomes.length === 0) {
-      setError("Call at least one drop.");
+      setError("Call at least one craft.");
       return;
     }
     setError(null);
@@ -151,7 +151,7 @@ export default function ForgeBench() {
       });
       router.push(`/dev/manifest/${manifesting.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not shelve the craft — try again.");
+      setError(err instanceof Error ? err.message : "Could not shelve the recipe — try again.");
       setBusy(false);
     }
   }
@@ -165,8 +165,8 @@ export default function ForgeBench() {
           <MeyInput
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Name the craft…"
-            aria-label="Craft name"
+            placeholder="Name the recipe…"
+            aria-label="Recipe name"
             className="min-w-0 flex-1"
             element="sun"
           />
@@ -337,7 +337,7 @@ export default function ForgeBench() {
 
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-            <GameIcon name="drop" size={13} /> drops · possibilities, not promises
+            <GameIcon name="drop" size={13} /> crafts · possibilities, not promises
           </span>
           {outcomes.map((row) => (
             <RowInput
@@ -346,7 +346,7 @@ export default function ForgeBench() {
               onChange={(value) =>
                 setOutcomes((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))
               }
-              placeholder="What might drop?"
+              placeholder="What might come out?"
               label="Outcome"
               canRemove={outcomes.length > 1}
               onRemove={() => setOutcomes((prev) => prev.filter((item) => item.key !== row.key))}
@@ -394,7 +394,7 @@ export default function ForgeBench() {
               element="sun"
               color="water"
               icon="plus"
-              label="Add drop"
+              label="Add craft"
               text="+"
               onClick={() =>
                 setOutcomes((prev) => [...prev, { key: key(), name: "", outcomeKind: "intended", likelihood: "unknown" }])
@@ -465,7 +465,7 @@ export default function ForgeBench() {
         {manifestings.length > 0 && (
           <fieldset className="grid gap-1.5 rounded-lg border border-dashed border-av-line bg-card p-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="layers" size={13} /> about other crafts?
+              <GameIcon name="layers" size={13} /> about other recipes?
             </span>
             {manifestings.map((m) => (
               <label key={m.id} className="flex items-center gap-2 text-sm">
@@ -494,7 +494,7 @@ export default function ForgeBench() {
       <MeyFABSection
         element="sun"
         items={[
-          { id: "shelve", label: busy ? "Shelving…" : "Shelve craft", icon: "check", color: "air", onClick: save, disabled: busy },
+          { id: "shelve", label: busy ? "Shelving…" : "Shelve recipe", icon: "check", color: "air", onClick: save, disabled: busy },
           { id: "cancel", label: "Cancel", icon: "x", color: "cross", onClick: () => router.push("/dev/manifest") },
         ]}
       />

@@ -3,8 +3,8 @@ import { MeyPageChrome } from "@meymatrix/ui";
 import ManifestingDetail from "@/components/dev/manifesting/ManifestingDetail";
 
 export const metadata: Metadata = {
-  title: "Dev — Craft",
-  description: "One craft and its runs — isolated dev prototype.",
+  title: "Dev — Recipe",
+  description: "One recipe and its runs — isolated dev prototype.",
   alternates: { canonical: "/dev/manifest" },
   robots: { index: false, follow: false },
 };

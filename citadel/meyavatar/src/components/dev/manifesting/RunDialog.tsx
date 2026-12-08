@@ -1,6 +1,6 @@
 /**
  * Log one run in two locked phases: declare the call, freeze it, then
- * record what dropped. Chips, not paragraphs.
+ * record what came out. Chips, not paragraphs.
  */
 "use client";
 
@@ -71,7 +71,7 @@ export default function RunDialog({
 
   function freeze() {
     if (draft.length === 0) {
-      setError("Call at least one drop — even 'something else' counts.");
+      setError("Call at least one craft — even 'something else' counts.");
       return;
     }
     setError(null);
@@ -170,7 +170,7 @@ export default function RunDialog({
 
             <div className="grid gap-1.5">
               <span className="inline-flex items-center gap-1 text-xs font-bold opacity-60">
-                <GameIcon name="check" size={11} /> dropped
+                <GameIcon name="check" size={11} /> crafted
               </span>
               <div className="flex min-w-0 flex-wrap gap-1.5">
                 {outcomes.map((outcome) =>

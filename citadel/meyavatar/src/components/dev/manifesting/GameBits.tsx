@@ -71,7 +71,7 @@ export const OUTCOME_ICON: Record<MeyOutcomeKind, GameIconName> = {
   surprise: "bolt",
 };
 
-/** Game-rarity colors per drop flavour. */
+/** Game-rarity colors per craft flavour. */
 export const OUTCOME_COLOR: Record<MeyOutcomeKind, string> = {
   intended: "#ff4400",
   byproduct: "#2f9e44",
@@ -80,7 +80,7 @@ export const OUTCOME_COLOR: Record<MeyOutcomeKind, string> = {
   surprise: "#9c36b5",
 };
 
-/** The specific drop flavour: drop / side / scrap / risk / ???. */
+/** The specific craft flavour: craft / side / scrap / risk / ???. */
 export function OutcomeKindTag({ kind }: { kind: MeyOutcomeKind }) {
   return (
     <span
