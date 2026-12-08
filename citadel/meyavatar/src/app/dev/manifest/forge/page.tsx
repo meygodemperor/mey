@@ -3,8 +3,8 @@ import { MeyPageChrome } from "@meymatrix/ui";
 import ForgeBench from "@/components/dev/manifesting/ForgeBench";
 
 export const metadata: Metadata = {
-  title: "Dev — Forge a recipe",
-  description: "Forge an uncertain recipe — isolated dev prototype.",
+  title: "Dev — Forge a manifestation",
+  description: "Forge an uncertain manifestation — isolated dev prototype.",
   alternates: { canonical: "/dev/manifest/forge" },
   robots: { index: false, follow: false },
 };

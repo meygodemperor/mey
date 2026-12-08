@@ -1,6 +1,6 @@
 /**
  * One run as a status row: frozen calls ▸ observed crafts. Shared by the
- * bench board and the recipe detail.
+ * bench board and the manifestation detail.
  */
 "use client";
 

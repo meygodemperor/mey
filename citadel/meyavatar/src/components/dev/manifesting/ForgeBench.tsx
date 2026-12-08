@@ -124,7 +124,7 @@ export default function ForgeBench() {
   function save() {
     if (busy) return;
     if (!name.trim()) {
-      setError("Name the recipe.");
+      setError("Name the manifestation.");
       return;
     }
     if (targetMode === "existing" ? !targetId : !targetName.trim()) {
@@ -151,7 +151,7 @@ export default function ForgeBench() {
       });
       router.push(`/dev/manifest/${manifesting.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not shelve the recipe — try again.");
+      setError(err instanceof Error ? err.message : "Could not shelve the manifestation — try again.");
       setBusy(false);
     }
   }
@@ -165,8 +165,8 @@ export default function ForgeBench() {
           <MeyInput
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Name the recipe…"
-            aria-label="Recipe name"
+            placeholder="Name the manifestation…"
+            aria-label="Manifestation name"
             className="min-w-0 flex-1"
             element="sun"
           />
@@ -465,7 +465,7 @@ export default function ForgeBench() {
         {manifestings.length > 0 && (
           <fieldset className="grid gap-1.5 rounded-lg border border-dashed border-av-line bg-card p-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="layers" size={13} /> about other recipes?
+              <GameIcon name="layers" size={13} /> about other manifestations?
             </span>
             {manifestings.map((m) => (
               <label key={m.id} className="flex items-center gap-2 text-sm">
@@ -494,7 +494,7 @@ export default function ForgeBench() {
       <MeyFABSection
         element="sun"
         items={[
-          { id: "shelve", label: busy ? "Shelving…" : "Shelve recipe", icon: "check", color: "air", onClick: save, disabled: busy },
+          { id: "shelve", label: busy ? "Shelving…" : "Shelve manifestation", icon: "check", color: "air", onClick: save, disabled: busy },
           { id: "cancel", label: "Cancel", icon: "x", color: "cross", onClick: () => router.push("/dev/manifest") },
         ]}
       />

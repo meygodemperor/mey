@@ -34,7 +34,7 @@ import {
 import { DotMeter, ElementTile, OUTCOME_COLOR, OUTCOME_ICON, OutcomeKindTag, RunPips, KIND_ICON, PanelHead } from "./GameBits";
 import type { MeyOutcomeKind } from "@/lib/dev/manifesting";
 
-/** Distinct craft flavours on a recipe, in first-appearance order. */
+/** Distinct craft flavours on a manifestation, in first-appearance order. */
 function uniqueKinds(node: MeyManifestingNode, nodes: MeyElementNode[]): MeyOutcomeKind[] {
   const seen: MeyOutcomeKind[] = [];
   for (const id of node.outcomeIds) {
@@ -58,7 +58,7 @@ import BenchRunRow from "./BenchRunRow";
 type Tab = "manifesting" | "elements" | "attempts";
 
 const TABS: Array<{ value: Tab; label: string; icon: Parameters<typeof GameIcon>[0]["name"] }> = [
-  { value: "manifesting", label: "Recipes", icon: "layers" },
+  { value: "manifesting", label: "Manifestations", icon: "layers" },
   { value: "elements", label: "Resources", icon: "box" },
   { value: "attempts", label: "Attempts", icon: "flask" },
 ];

@@ -65,7 +65,7 @@ export const MEY_KIND_LABEL: Record<MeyElementKind, string> = {
   step: "process",
   outcome: "craft",
   condition: "condition",
-  manifesting: "recipe",
+  manifesting: "manifestation",
   attempt: "run",
   observation: "note",
   hypothesis: "hunch",

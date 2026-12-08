@@ -28,7 +28,7 @@ export default function DevManifestationBenchPage() {
       <MeyFABSection
         element="sun"
         items={[
-          { id: "forge", label: "Forge a recipe", icon: "plus", color: "water", href: "/dev/manifest/forge" },
+          { id: "forge", label: "Forge a manifestation", icon: "plus", color: "water", href: "/dev/manifest/forge" },
         ]}
       />
     </>
