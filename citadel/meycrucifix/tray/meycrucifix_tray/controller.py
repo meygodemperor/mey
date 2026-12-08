@@ -26,6 +26,7 @@ from .wallpaper import WallpaperController
 from .camera import CLOSED, OPEN, UNKNOWN, ShutterWatcher
 from .feeds import FeedController
 from .games import (
+    BattleNetWatcher,
     DetectedGame,
     LutrisWatcher,
     SteamWatcher,
@@ -108,6 +109,9 @@ class Controller:
             enabled=bool(games_cfg.get("enabled", True)),
         )
         self.steam_watcher = SteamWatcher(
+            enabled=bool(games_cfg.get("enabled", True)),
+        )
+        self.bnet_watcher = BattleNetWatcher(
             enabled=bool(games_cfg.get("enabled", True)),
         )
         self.game_active: dict = dict(self.config.get("game_active") or {})
@@ -814,13 +818,14 @@ class Controller:
                 user_id = str(user.get("id") or "")
             return self.twitch.get_stream_key(user_id)
 
-    # ---- games (Lutris + Steam) ---------------------------------------
+    # ---- games (Lutris + Steam + Battle.net) ----------------------------------
     def set_game_detection(self, enabled: bool) -> None:
         games = self.config.setdefault("games", {})
         games["enabled"] = bool(enabled)
         config_mod.save(self.config)
         self.game_watcher.enabled = bool(enabled)
         self.steam_watcher.enabled = bool(enabled)
+        self.bnet_watcher.enabled = bool(enabled)
         self._wake.set()
 
     def set_poe_boost(self, enabled: bool) -> None:
@@ -832,7 +837,7 @@ class Controller:
         self._wake.set()
 
     def _pid_alive(self, pid: int) -> bool:
-        for watcher in (self.game_watcher, self.steam_watcher):
+        for watcher in (self.game_watcher, self.steam_watcher, self.bnet_watcher):
             try:
                 if watcher.pid_alive(pid):
                     return True
@@ -841,7 +846,8 @@ class Controller:
         return False
 
     def _detect_game(self) -> DetectedGame | None:
-        """Lutris first, Steam PoE second; a bad `ps` line never kills polling."""
+        """Lutris first, Steam PoE second, Battle.net third; a bad `ps` line never kills polling."""
+
         try:
             detected = self.game_watcher.detect()
         except Exception:  # noqa: BLE001
@@ -849,6 +855,11 @@ class Controller:
         if detected is None:
             try:
                 detected = self.steam_watcher.detect()
+            except Exception:  # noqa: BLE001
+                detected = None
+        if detected is None:
+            try:
+                detected = self.bnet_watcher.detect()
             except Exception:  # noqa: BLE001
                 detected = None
         if detected is not None:

@@ -7,11 +7,13 @@ from unittest.mock import patch
 from meycrucifix_tray.controller import Controller
 from meycrucifix_tray.games import (
     POE_GAME,
+    BattleNetWatcher,
     DetectedGame,
     LutrisGame,
     LutrisWatcher,
     ProcessInfo,
     SteamWatcher,
+    detect_battlenet,
     detect_lutris_game,
     detect_steam_poe,
     format_game_name,
@@ -331,6 +333,72 @@ class SteamPoeTests(unittest.TestCase):
         self.assertIsNotNone(detected)
         assert detected is not None
         self.assertTrue(detected.verified)
+
+
+class BattleNetTests(unittest.TestCase):
+    def test_sc2_game_exe_is_detected(self):
+        processes = [
+            ProcessInfo(10, 1, "/opt/battlenet/Battle.net.exe"),
+            ProcessInfo(20, 10, "pressure-vessel ... Z:/home/.../StarCraft II/Versions/Base123/SC2_x64.exe"),
+        ]
+        detected = detect_battlenet(processes)
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertEqual(detected.game.slug, "starcraft-ii")
+        self.assertEqual(detected.game.name, "StarCraft II")
+        self.assertEqual(detected.pids, (20,))
+        self.assertTrue(detected.verified)
+        self.assertFalse(is_poe_game(detected.game))
+
+    def test_backslash_windows_path_is_detected(self):
+        processes = [
+            ProcessInfo(30, 1, r"C:\Program Files (x86)\StarCraft II\Versions\Base123\SC2_x64.exe"),
+        ]
+        detected = detect_battlenet(processes)
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertEqual(detected.game.slug, "starcraft-ii")
+
+    def test_launcher_only_is_not_a_game(self):
+        processes = [
+            ProcessInfo(10, 1, "/opt/Battle.net/Battle.net.exe"),
+            ProcessInfo(11, 10, "Agent.exe --update"),
+            ProcessInfo(12, 1, "Battle.net Launcher.exe"),
+        ]
+        self.assertIsNone(detect_battlenet(processes))
+
+    def test_grep_does_not_match(self):
+        processes = [ProcessInfo(10, 1, "grep SC2_x64.exe")]
+        self.assertIsNone(detect_battlenet(processes))
+
+    def test_other_blizzard_games_are_detected(self):
+        cases = [
+            ("wine .../World of Warcraft/Wow.exe", "world-of-warcraft"),
+            ("proton .../Overwatch/Overwatch.exe", "overwatch-2"),
+            (r"S:\Diablo IV\Diablo IV.exe", "diablo-iv"),
+            ("wine .../drive_c/Hearthstone.exe", "hearthstone"),
+        ]
+        for args, slug in cases:
+            with self.subTest(args=args):
+                detected = detect_battlenet([ProcessInfo(20, 1, args)])
+                self.assertIsNotNone(detected)
+                assert detected is not None
+                self.assertEqual(detected.game.slug, slug)
+                self.assertTrue(detected.verified)
+
+    def test_watcher_disabled(self):
+        watcher = BattleNetWatcher(enabled=False)
+        with patch.object(BattleNetWatcher, "processes", return_value=[]):
+            self.assertIsNone(watcher.detect())
+
+    def test_watcher_detects_sc2(self):
+        watcher = BattleNetWatcher(enabled=True)
+        processes = [ProcessInfo(20, 10, "pressure-vessel .../SC2_x64.exe")]
+        with patch.object(BattleNetWatcher, "processes", return_value=processes):
+            detected = watcher.detect()
+        self.assertIsNotNone(detected)
+        assert detected is not None
+        self.assertEqual(detected.game.slug, "starcraft-ii")
 
 
 class StaleLauncherTests(unittest.TestCase):

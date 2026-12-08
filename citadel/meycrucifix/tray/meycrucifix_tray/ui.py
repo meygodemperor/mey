@@ -296,7 +296,7 @@ class MeyCrucifixWindow(Gtk.ApplicationWindow):
         game_box.pack_start(_label("Games", "section-title"), False, False, 0)
         game_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         game_row.pack_start(
-            _label("Follow the running game (Lutris + Steam)", "hint"), True, True, 0
+            _label("Follow the running game (Lutris + Steam + Battle.net)", "hint"), True, True, 0
         )
         self.game_switch = Gtk.Switch()
         self.game_switch.set_active(

@@ -11,6 +11,12 @@ executable `PathOfExile_x64Steam.exe` running under Proton is the evidence,
 and the `PathOfExileSteam.exe` launcher (or a `steam ... 238960` launch line)
 only counts while it still owns a live game descendant.
 
+Battle.net games (StarCraft II and the other Blizzard titles) are detected
+separately: only the game executable itself counts (for example
+`SC2_x64.exe` for StarCraft II). The `Battle.net.exe` launcher alone never
+counts, so an idle launcher sitting in the tray does not trigger the title
+switch, the wallpaper pause or the closedown routine.
+
 Stale launchers can survive for days (this machine had a Lutris one from
 14 Nov), so a bare slug/appid match is not enough: a launcher only counts
 when it has live descendants, and the watcher returns the PIDs it matched.
@@ -20,6 +26,7 @@ even if an old launcher is still sitting there.
 A launcher-only match (no game executable seen) reports verified=False: a
 launch phase is normal for minutes, but a launch that never produces a game
 process must not hold the game open forever, so the tray can expire it.
+Battle.net has no launcher-only phase: launcher-only is never reported.
 """
 from __future__ import annotations
 
@@ -76,6 +83,87 @@ class SteamGame:
     runner: str = "steam"
 
 
+@dataclass(frozen=True)
+class BattleNetGame:
+    """A Battle.net game matched by executable, not by launcher."""
+
+    id: int
+    name: str
+    slug: str
+    directory: str = ""
+    executable: str = ""
+    runner: str = "battlenet"
+
+
+# Known Battle.net game binaries (lowercase for matching). The launcher
+# (`Battle.net.exe`, `Battle.net Launcher.exe`, `Agent.exe`) is deliberately
+# absent: an idle launcher must never count as a running game.
+BATTLE_NET_GAMES: tuple[BattleNetGame, ...] = (
+    BattleNetGame(id=910001, name="StarCraft II", slug="starcraft-ii", executable="SC2_x64.exe"),
+    BattleNetGame(id=910002, name="World of Warcraft", slug="world-of-warcraft", executable="Wow.exe"),
+    BattleNetGame(id=910003, name="Diablo III", slug="diablo-iii", executable="Diablo III.exe"),
+    BattleNetGame(id=910004, name="Diablo II: Resurrected", slug="diablo-ii-resurrected", executable="D2R.exe"),
+    BattleNetGame(id=910005, name="Diablo IV", slug="diablo-iv", executable="Diablo IV.exe"),
+    BattleNetGame(id=910006, name="Overwatch 2", slug="overwatch-2", executable="Overwatch.exe"),
+    BattleNetGame(id=910007, name="Hearthstone", slug="hearthstone", executable="Hearthstone.exe"),
+    BattleNetGame(
+        id=910008,
+        name="Heroes of the Storm",
+        slug="heroes-of-the-storm",
+        executable="HeroesOfTheStorm_x64.exe",
+    ),
+    BattleNetGame(
+        id=910009,
+        name="Warcraft III: Reforged",
+        slug="warcraft-iii-reforged",
+        executable="Warcraft III.exe",
+    ),
+    BattleNetGame(
+        id=910010,
+        name="StarCraft: Remastered",
+        slug="starcraft-remastered",
+        executable="StarCraft.exe",
+    ),
+)
+
+# Every game binary that counts as evidence, lowercase. Aliases cover the
+# 32-bit builds, the space/no-space spellings and the SC2 switcher, which
+# only ever runs as part of a game launch (never as an idle launcher).
+_BATTLE_NET_ALIASES: dict[str, str] = {
+    "sc2_x64.exe": "starcraft-ii",
+    "sc2.exe": "starcraft-ii",
+    "starcraft ii.exe": "starcraft-ii",
+    "sc2switcher_x64.exe": "starcraft-ii",
+    "sc2switcher.exe": "starcraft-ii",
+    "wow.exe": "world-of-warcraft",
+    "wow-64.exe": "world-of-warcraft",
+    "wowclassic.exe": "world-of-warcraft",
+    "diablo iii.exe": "diablo-iii",
+    "diablo iii64.exe": "diablo-iii",
+    "d2r.exe": "diablo-ii-resurrected",
+    "diablo iv.exe": "diablo-iv",
+    "diabloiv.exe": "diablo-iv",
+    "overwatch.exe": "overwatch-2",
+    "hearthstone.exe": "hearthstone",
+    "heroesofthestorm_x64.exe": "heroes-of-the-storm",
+    "heroesofthestorm.exe": "heroes-of-the-storm",
+    "heroes of the storm.exe": "heroes-of-the-storm",
+    "warcraft iii.exe": "warcraft-iii-reforged",
+    "war3.exe": "warcraft-iii-reforged",
+    "starcraft.exe": "starcraft-remastered",
+}
+
+_BATTLE_NET_BY_SLUG: dict[str, BattleNetGame] = {
+    game.slug: game for game in BATTLE_NET_GAMES
+}
+
+BATTLE_NET_EXES: dict[str, BattleNetGame] = {}
+for _exe_lower, _slug in _BATTLE_NET_ALIASES.items():
+    _catalog = _BATTLE_NET_BY_SLUG.get(_slug)
+    if _catalog is not None:
+        BATTLE_NET_EXES[_exe_lower] = _catalog
+
+
 # Path of Exile on Steam (appid 238960). The game binary is the evidence;
 # the plain launcher exits or idles while the game runs.
 POE_APP_ID = 238960
@@ -120,7 +208,7 @@ class DetectedGame:
     that never produces a game process must not hold the game open forever.
     """
 
-    game: LutrisGame | SteamGame
+    game: LutrisGame | SteamGame | BattleNetGame
     pids: tuple[int, ...]
     verified: bool = True
 
@@ -367,6 +455,39 @@ def detect_steam_poe(processes: list[ProcessInfo]) -> DetectedGame | None:
     return DetectedGame(game=POE_GAME, pids=tuple(sorted(live)), verified=bool(game))
 
 
+def detect_battlenet(processes: list[ProcessInfo]) -> DetectedGame | None:
+    """Match a Battle.net game from a `ps` snapshot, game executable only.
+
+    Evidence is the game binary itself (`SC2_x64.exe` for StarCraft II,
+    `Wow.exe`, `Diablo IV.exe`, `Overwatch.exe`, ...). The Battle.net
+    launcher (`Battle.net.exe`, `Agent.exe`) never counts, so an idle
+    launcher sitting in the tray does not trigger the title switch, the
+    wallpaper pause or the closedown routine. Matches are always
+    verified=True: there is no launcher-only phase for Battle.net.
+    """
+    matches: dict[str, set[int]] = defaultdict(set)
+    for process in processes:
+        if _is_diagnostic(process.args):
+            continue
+        low_args = (process.args or "").lower()
+        # Fast path: skip anything without a Windows executable token.
+        if ".exe" not in low_args:
+            continue
+        for exe_lower, game in BATTLE_NET_EXES.items():
+            if _exe_match(process.args, exe_lower):
+                matches[game.slug].add(process.pid)
+                break
+    if not matches:
+        return None
+    # If two games somehow match, prefer the one with the most live evidence.
+    slug = max(matches, key=lambda value: len(matches[value]))
+    game = _BATTLE_NET_BY_SLUG.get(slug)
+    if game is None:
+        return None
+    pids = matches.get(slug) or set()
+    return DetectedGame(game=game, pids=tuple(sorted(pids)), verified=True)
+
+
 def process_snapshot() -> list[ProcessInfo]:
     """One `ps` snapshot shared by every watcher (testable + single fork)."""
     try:
@@ -422,6 +543,26 @@ class SteamWatcher:
         if not self.enabled:
             return None
         return detect_steam_poe(self.processes())
+
+
+class BattleNetWatcher:
+    """Detect a Battle.net game executable from `ps` (launcher never counts)."""
+
+    def __init__(self, enabled: bool = True) -> None:
+        self.enabled = enabled
+
+    @staticmethod
+    def processes() -> list[ProcessInfo]:
+        return process_snapshot()
+
+    @staticmethod
+    def pid_alive(pid: int) -> bool:
+        return pid_alive(pid)
+
+    def detect(self) -> DetectedGame | None:
+        if not self.enabled:
+            return None
+        return detect_battlenet(self.processes())
 
 
 class LutrisWatcher:
