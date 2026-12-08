@@ -26,6 +26,33 @@ OUT_W="${OUT_W:-854}"
 OUT_H="${OUT_H:-480}"
 FRAMERATE="${FRAMERATE:-15}"
 AUDIO_SOURCE="${AUDIO_SOURCE:-alsa_output.pci-0000_05_00.6.analog-stereo.monitor}"
+# Laptop privacy: never capture a real microphone here. Only a Pulse monitor
+# (desktop audio) or video-only is allowed. Anything else would light the
+# mic indicator, so refuse it and fall back to none.
+if [ "$AUDIO_SOURCE" != "none" ]; then
+  case "$AUDIO_SOURCE" in
+    *.monitor) ;;
+    *)
+      echo "meycrucifix-screen: refusing non-monitor AUDIO_SOURCE='$AUDIO_SOURCE' — using none (video-only)" >&2
+      AUDIO_SOURCE="none"
+      ;;
+  esac
+fi
+VIDEO_CODEC="${VIDEO_CODEC:-auto}"
+if [ "$VIDEO_CODEC" = "auto" ]; then
+  if ffmpeg -hide_banner -loglevel error -f lavfi -i "nullsrc=s=128x128:r=15:d=1" -c:v h264_nvenc -f null - 2>/dev/null; then
+    VIDEO_CODEC="h264_nvenc"
+  else
+    echo "meycrucifix-screen: h264_nvenc unavailable — falling back to libx264" >&2
+    VIDEO_CODEC="libx264"
+  fi
+fi
+if [ "$VIDEO_CODEC" = "libx264" ]; then
+  VCODEC_ARGS=(-c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -b:v 2500k -maxrate 3M -bufsize 5M -g 30)
+else
+  VCODEC_ARGS=(-c:v h264_nvenc -preset p4 -tune ll -pix_fmt yuv420p -b:v 2500k -maxrate 3M -bufsize 5M -g 10)
+fi
+FAILS=0
 STATE_DIR="${STATE_DIR:-$HOME/.cache/meycrucifix}"
 STATE_FILE="$STATE_DIR/screen-state"
 mkdir -p "$STATE_DIR" 2>/dev/null || true
@@ -74,12 +101,12 @@ while true; do
     AUDIO_ARGS=(-c:a aac -b:a 128k -ac 2 -ar 48000)
   fi
 
+  LOOP_START=$(date +%s)
   ffmpeg -hide_banner -loglevel warning -nostdin \
     "${INPUTS[@]}" \
     "${MAPS[@]}" \
     -vf "scale=${OUT_W}:${OUT_H},fps=${FRAMERATE}" \
-    -c:v h264_nvenc -preset p4 -tune ll -pix_fmt yuv420p \
-    -b:v 2500k -maxrate 3M -bufsize 5M -g 10 \
+    "${VCODEC_ARGS[@]}" \
     "${AUDIO_ARGS[@]}" \
     -f rtsp -rtsp_transport tcp "rtsp://${PI}:${RTSP_PORT}/${PATH_NAME}" &
   FF=$!
@@ -96,5 +123,21 @@ while true; do
     sleep 2
   done
   wait "$FF" 2>/dev/null || true
-  sleep 2
+  LOOP_END=$(date +%s)
+  if [ $((LOOP_END - LOOP_START)) -lt 10 ]; then
+    FAILS=$((FAILS + 1))
+    BACKOFF=$((FAILS * 5))
+    [ "$BACKOFF" -gt 30 ] && BACKOFF=30
+    [ "$BACKOFF" -lt 5 ] && BACKOFF=5
+    echo "meycrucifix-screen: ffmpeg exited after $((LOOP_END - LOOP_START))s — backing off ${BACKOFF}s (fail #$FAILS, codec=$VIDEO_CODEC)" >&2
+    if [ "$VIDEO_CODEC" = "h264_nvenc" ] && [ "$FAILS" -ge 2 ]; then
+      echo "meycrucifix-screen: h264_nvenc failing — switching to libx264" >&2
+      VIDEO_CODEC="libx264"
+      VCODEC_ARGS=(-c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -b:v 2500k -maxrate 3M -bufsize 5M -g 30)
+    fi
+    sleep "$BACKOFF"
+  else
+    FAILS=0
+    sleep 2
+  fi
 done

@@ -28,6 +28,21 @@ CAM_H="${CAM_H:-360}"
 OUT_W="${OUT_W:-480}"
 OUT_H="${OUT_H:-270}"
 FRAMERATE="${FRAMERATE:-15}"
+VIDEO_CODEC="${VIDEO_CODEC:-auto}"
+if [ "$VIDEO_CODEC" = "auto" ]; then
+  if ffmpeg -hide_banner -loglevel error -f lavfi -i "nullsrc=s=128x128:r=15:d=1" -c:v h264_nvenc -f null - 2>/dev/null; then
+    VIDEO_CODEC="h264_nvenc"
+  else
+    echo "meycrucifix-webcam: h264_nvenc unavailable — falling back to libx264" >&2
+    VIDEO_CODEC="libx264"
+  fi
+fi
+if [ "$VIDEO_CODEC" = "libx264" ]; then
+  VCODEC_ARGS=(-c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -b:v 1200k -maxrate 1500k -bufsize 3M -g $((FRAMERATE * 2)))
+else
+  VCODEC_ARGS=(-c:v h264_nvenc -preset p4 -tune ll -pix_fmt yuv420p -b:v 1200k -maxrate 1500k -bufsize 3M -g $((FRAMERATE * 2)))
+fi
+FAILS=0
 
 camera_present() {
   [ -r "$CAM_DEV" ] || return 1
@@ -45,19 +60,35 @@ if [ "${1:-}" = "--check" ]; then
 fi
 
 while true; do
+  LOOP_START=$(date +%s)
   ffmpeg -hide_banner -loglevel warning -nostdin \
     -fflags +discardcorrupt -f v4l2 -input_format mjpeg \
     -video_size "${CAM_W}x${CAM_H}" -framerate "$FRAMERATE" \
     -thread_queue_size 1024 -i "$CAM_DEV" \
     -an -r "$FRAMERATE" \
     -vf "scale=${OUT_W}:${OUT_H}:flags=fast_bilinear" \
-    -c:v h264_nvenc -preset p4 -tune ll -pix_fmt yuv420p \
-    -b:v 1200k -maxrate 1500k -bufsize 3M -g $((FRAMERATE * 2)) \
+    "${VCODEC_ARGS[@]}" \
     -f rtsp -rtsp_transport tcp "rtsp://${PI}:${RTSP_PORT}/${PATH_NAME}" &
   FF=$!
   while kill -0 "$FF" 2>/dev/null; do
     sleep 2
   done
   wait "$FF" 2>/dev/null || true
-  sleep 3
+  LOOP_END=$(date +%s)
+  if [ $((LOOP_END - LOOP_START)) -lt 10 ]; then
+    FAILS=$((FAILS + 1))
+    BACKOFF=$((FAILS * 5))
+    [ "$BACKOFF" -gt 30 ] && BACKOFF=30
+    [ "$BACKOFF" -lt 5 ] && BACKOFF=5
+    echo "meycrucifix-webcam: ffmpeg exited after $((LOOP_END - LOOP_START))s — backing off ${BACKOFF}s (fail #$FAILS, codec=$VIDEO_CODEC)" >&2
+    if [ "$VIDEO_CODEC" = "h264_nvenc" ] && [ "$FAILS" -ge 2 ]; then
+      echo "meycrucifix-webcam: h264_nvenc failing — switching to libx264" >&2
+      VIDEO_CODEC="libx264"
+      VCODEC_ARGS=(-c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -b:v 1200k -maxrate 1500k -bufsize 3M -g $((FRAMERATE * 2)))
+    fi
+    sleep "$BACKOFF"
+  else
+    FAILS=0
+    sleep 3
+  fi
 done
