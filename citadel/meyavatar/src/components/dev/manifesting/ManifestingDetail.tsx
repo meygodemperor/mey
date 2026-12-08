@@ -116,7 +116,10 @@ export default function ManifestingDetail({ id }: { id: string }) {
         </div>
 
         <MeyTabs value={detailTab} onValueChange={setDetailTab} className="grid min-w-0 gap-3">
-          <MeyTabsList className="max-w-full">
+          <MeyTabsList
+            className="max-w-full"
+            style={{ border: 0, background: "transparent", boxShadow: "none", padding: 0 }}
+          >
             <MeyTabsTrigger value="build" aria-label="Build" title="Build">
               <MeyTabLabel value="build" icon={<GameIcon name="layers" size={15} />} label="Build" />
             </MeyTabsTrigger>

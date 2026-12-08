@@ -12,8 +12,12 @@ import {
   MeyEyePicker,
   MeyFABSection,
   MeyInput,
+  MeyReviewList,
   MeySelect,
+  MeyStepSection,
+  MeyStepper,
   type MeyGatewayElement,
+  type MeyReviewRow,
 } from "@meymatrix/ui";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import GameIcon from "./GameIcon";
@@ -116,7 +120,14 @@ export default function ForgeBench() {
   const [busy, setBusy] = useState(false);
 
   // Multi-part forge — one section at a time, reviewed before shelving.
-  const STEPS = ["Target", "Resources", "Process", "Crafts", "Field", "Review"] as const;
+  const FORGE_STEPS: Array<{ value: string; label: string; icon: React.ReactNode }> = [
+    { value: "0", label: "Target", icon: <GameIcon name="target" size={14} /> },
+    { value: "1", label: "Resources", icon: <GameIcon name="box" size={14} /> },
+    { value: "2", label: "Process", icon: <GameIcon name="arrow" size={14} /> },
+    { value: "3", label: "Crafts", icon: <GameIcon name="drop" size={14} /> },
+    { value: "4", label: "Field", icon: <GameIcon name="pin" size={14} /> },
+    { value: "5", label: "Review", icon: <GameIcon name="check" size={14} /> },
+  ];
   const [step, setStep] = useState(0);
 
   function next() {
@@ -135,7 +146,7 @@ export default function ForgeBench() {
       return;
     }
     setError(null);
-    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    setStep((s) => Math.min(s + 1, FORGE_STEPS.length - 1));
   }
 
   const targets = nodesOfKind(nodes, "target");
@@ -184,23 +195,13 @@ export default function ForgeBench() {
       <BenchArena>
       <div className="grid gap-3 text-left select-text lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
       <div className="grid content-start gap-3">
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Forge progress">
-          {STEPS.map((label, i) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(i)}
-              aria-current={i === step ? "step" : undefined}
-              className={
-                i === step
-                  ? "rounded-full bg-av-accent px-2.5 py-1 text-xs font-bold text-white"
-                  : "rounded-full border border-av-line bg-card px-2.5 py-1 text-xs opacity-70"
-              }
-            >
-              {i + 1} · {label}
-            </button>
-          ))}
-        </div>
+        <MeyStepper
+          element="sun"
+          steps={FORGE_STEPS}
+          value={String(step)}
+          onValueChange={(value) => { setError(null); setStep(Number(value)); }}
+          aria-label="Forge progress"
+        />
         {step === 0 && (
         <>
         <div className="flex flex-wrap items-center gap-2">
@@ -241,11 +242,12 @@ export default function ForgeBench() {
         </div>
 
         {step === 0 && (
-        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
+        <MeyStepSection
+          element="sun"
+          icon={<GameIcon name="target" size={13} />}
+          title="target"
+        >
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="inline-flex items-center gap-1.5 font-bold">
-              <GameIcon name="target" size={13} /> target
-            </span>
             <label className="flex items-center gap-1.5">
               <input type="radio" name="target-mode" checked={targetMode === "new"} onChange={() => setTargetMode("new")} />
               new
@@ -278,14 +280,16 @@ export default function ForgeBench() {
               element="sun"
             />
           )}
-        </fieldset>
+        </MeyStepSection>
         )}
 
         {step === 1 && (
-        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-            <GameIcon name="box" size={13} /> resources · {cleanInputs.length || "?"}
-          </span>
+        <MeyStepSection
+          element="sun"
+          icon={<GameIcon name="box" size={13} />}
+          title="resources"
+          count={cleanInputs.length || "?"}
+        >
           {inputs.map((row) => (
             <RowInput
               key={row.key}
@@ -324,14 +328,15 @@ export default function ForgeBench() {
               onClick={() => setInputs((prev) => [...prev, { key: key(), name: "", role: "ingredient" }])}
             />
           </div>
-        </fieldset>
+        </MeyStepSection>
         )}
 
         {step === 2 && (
-        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-            <GameIcon name="arrow" size={13} /> process
-          </span>
+        <MeyStepSection
+          element="sun"
+          icon={<GameIcon name="arrow" size={13} />}
+          title="process"
+        >
           {steps.map((row) => (
             <RowInput
               key={row.key}
@@ -372,7 +377,7 @@ export default function ForgeBench() {
               onClick={() => setSteps((prev) => [...prev, { key: key(), name: "", certainty: "known" }])}
             />
           </div>
-        </fieldset>
+        </MeyStepSection>
         )}
 
       </div>
@@ -386,10 +391,12 @@ export default function ForgeBench() {
         </div>
 
         {step === 3 && (
-        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-            <GameIcon name="drop" size={13} /> crafts · possibilities, not promises
-          </span>
+        <MeyStepSection
+          element="sun"
+          icon={<GameIcon name="drop" size={13} />}
+          title="crafts"
+          count={cleanOutcomes.length}
+        >
           {outcomes.map((row) => (
             <RowInput
               key={row.key}
@@ -452,15 +459,16 @@ export default function ForgeBench() {
               }
             />
           </div>
-        </fieldset>
+        </MeyStepSection>
         )}
 
         {step === 4 && (
         <div className="grid gap-2">
-          <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="pin" size={13} /> conditions
-            </span>
+          <MeyStepSection
+            element="sun"
+            icon={<GameIcon name="pin" size={13} />}
+            title="conditions"
+          >
             {conditions.map((row) => (
               <RowInput
                 key={row.key}
@@ -484,11 +492,12 @@ export default function ForgeBench() {
                 onClick={() => setConditions((prev) => [...prev, { key: key(), name: "" }])}
               />
             </div>
-          </fieldset>
-          <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="help" size={13} /> mystery
-            </span>
+          </MeyStepSection>
+          <MeyStepSection
+            element="sun"
+            icon={<GameIcon name="help" size={13} />}
+            title="mystery"
+          >
             {unknowns.map((row) => (
               <RowInput
                 key={row.key}
@@ -512,15 +521,16 @@ export default function ForgeBench() {
                 onClick={() => setUnknowns((prev) => [...prev, { key: key(), name: "" }])}
               />
             </div>
-          </fieldset>
+          </MeyStepSection>
         </div>
         )}
 
         {step === 4 && manifestings.length > 0 && (
-          <fieldset className="grid gap-1.5 rounded-lg border border-dashed border-av-line bg-card p-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="layers" size={13} /> about other manifestations?
-            </span>
+          <MeyStepSection
+            element="sun"
+            icon={<GameIcon name="layers" size={13} />}
+            title="about other manifestations?"
+          >
             {manifestings.map((m) => (
               <label key={m.id} className="flex items-center gap-2 text-sm">
                 <input
@@ -533,25 +543,26 @@ export default function ForgeBench() {
                 {m.name}
               </label>
             ))}
-          </fieldset>
+        </MeyStepSection>
         )}
 
         {step === 5 && (
-          <div className="grid gap-2 rounded-lg border border-av-line bg-card p-3">
-            <p className="m-0 text-sm font-bold">Review the manifestation</p>
-            <dl className="m-0 grid gap-1.5 text-sm">
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Name</dt><dd className="m-0">{name.trim() || "?"}</dd></div>
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Target</dt><dd className="m-0">{targetMode === "existing" ? (nodesOfKind(nodes, "target").find((t) => t.id === targetId)?.name ?? "?") : (targetName.trim() || "?")}</dd></div>
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Resources</dt><dd className="m-0">{cleanInputs.map((r) => r.name.trim()).join(" + ") || "—"}</dd></div>
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Process</dt><dd className="m-0">{steps.map((r) => r.name.trim()).filter(Boolean).join(" ▸ ") || "—"}</dd></div>
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Crafts</dt><dd className="m-0">{cleanOutcomes.map((r) => r.name.trim()).join(" · ") || "—"}</dd></div>
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Conditions</dt><dd className="m-0">{conditions.map((r) => r.name.trim()).filter(Boolean).join(", ") || "—"}</dd></div>
-              <div className="flex gap-2"><dt className="font-bold opacity-70">Mysteries</dt><dd className="m-0">{unknowns.map((r) => r.name.trim()).filter(Boolean).join(", ") || "—"}</dd></div>
-            </dl>
-            <div>
+          <MeyReviewList
+            element="sun"
+            title="Review the manifestation"
+            rows={[
+              { label: "Name", value: name.trim() || "?" },
+              { label: "Target", value: targetMode === "existing" ? (nodesOfKind(nodes, "target").find((t) => t.id === targetId)?.name ?? "?") : (targetName.trim() || "?") },
+              { label: "Resources", value: cleanInputs.map((r) => r.name.trim()).join(" + ") || "—" },
+              { label: "Process", value: steps.map((r) => r.name.trim()).filter(Boolean).join(" ▸ ") || "—" },
+              { label: "Crafts", value: cleanOutcomes.map((r) => r.name.trim()).join(" · ") || "—" },
+              { label: "Conditions", value: conditions.map((r) => r.name.trim()).filter(Boolean).join(", ") || "—" },
+              { label: "Mysteries", value: unknowns.map((r) => r.name.trim()).filter(Boolean).join(", ") || "—" },
+            ] as MeyReviewRow[]}
+            footer={
               <MeyActionButton element="sun" color="air" icon="check" label="Shelve manifestation" text="Shelve it" onClick={save} disabled={busy} />
-            </div>
-          </div>
+            }
+          />
         )}
 
         <div className="flex flex-wrap gap-2">
@@ -564,7 +575,7 @@ export default function ForgeBench() {
               ‹ Back
             </button>
           )}
-          {step < STEPS.length - 1 && (
+          {step < FORGE_STEPS.length - 1 && (
             <button
               type="button"
               onClick={next}
