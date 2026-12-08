@@ -10,9 +10,11 @@ import { meyMcpCreatePersonalToken } from "@/lib/mcp/tokens";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Login required." }, { status: 401 });
-  const minted = await meyMcpCreatePersonalToken(user.id);
+  const body = (await request.json().catch(() => null)) as { timezone?: unknown } | null;
+  const timezone = typeof body?.timezone === "string" ? body.timezone : "";
+  const minted = await meyMcpCreatePersonalToken(user.id, timezone);
   return NextResponse.json(minted);
 }

@@ -170,9 +170,12 @@ export interface MeyMcpRotated {
 
 /** Mint a personal access token from the /mcp seat — no OAuth dance, no
  * browser, no redirect. One raw reveal on the seat; the table keeps the
- * hash. Long-lived by design: 333 days, revocable from the same seat. */
+ * hash. Long-lived by design: 333 days, revocable from the same seat.
+ * The timezone rides the mint request from the seat's own browser, so
+ * "today" on the board matches that device's 3am-shifted day. */
 export async function meyMcpCreatePersonalToken(
   userId: string,
+  timezone = "",
 ): Promise<{ token: string; expiresAt: string }> {
   const token = meyMcpNewSecret();
   const expiresAt = new Date(Date.now() + MEY_MCP_PERSONAL_TTL_S * 1000).toISOString();
@@ -184,7 +187,7 @@ export async function meyMcpCreatePersonalToken(
       token_hash: meyMcpDigest(token),
       client_id: "meyavatar-seat",
       scopes: MEY_MCP_SCOPE,
-      timezone: "",
+      timezone,
       expires_at: expiresAt,
     });
   if (error) throw error;

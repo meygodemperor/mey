@@ -20,7 +20,11 @@ export default function MeyMcpTokenForge() {
     setError(null);
     setCopied(false);
     try {
-      const res = await fetch("/api/mcp/personal", { method: "POST" });
+      const res = await fetch("/api/mcp/personal", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? "" }),
+      });
       if (!res.ok) throw new Error(res.status === 401 ? "Sign in first." : "Minting failed.");
       const data = (await res.json()) as { token: string; expiresAt: string };
       setToken(data.token);

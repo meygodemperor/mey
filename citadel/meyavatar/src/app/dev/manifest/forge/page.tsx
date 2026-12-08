@@ -9,13 +9,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The forge — slots in, bench strip preview, shelve as probe. */
+/** The forge — centered card on desktop, top-of-page on phones. */
 export default function DevForgeCraftPage() {
   return (
     <>
       <MeyPageChrome />
-      <section className="av-section-tight">
-        <div className="av-container">
+      <section className="sm:grid sm:min-h-dvh sm:place-items-center px-4 pt-10 sm:py-24 pb-28">
+        <div className="w-full max-w-md mx-auto">
           <ForgeBench />
         </div>
       </section>

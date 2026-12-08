@@ -130,21 +130,10 @@ export default function ForgeBench() {
   ];
   const [step, setStep] = useState(0);
 
+  // Steps are skippable — every section is optional on the way through.
+  // The final gate lives in save(): name, target and one craft are still
+  // required before a manifestation can actually be shelved.
   function next() {
-    if (step === 0) {
-      if (!name.trim()) {
-        setError("Name the manifestation.");
-        return;
-      }
-      if (targetMode === "existing" ? !targetId : !targetName.trim()) {
-        setError("Pick a target.");
-        return;
-      }
-    }
-    if (step === 3 && cleanOutcomes.length === 0) {
-      setError("Call at least one craft.");
-      return;
-    }
     setError(null);
     setStep((s) => Math.min(s + 1, FORGE_STEPS.length - 1));
   }
@@ -332,7 +321,7 @@ export default function ForgeBench() {
               color="water"
               icon="plus"
               label="Add resource"
-              text="+"
+              text="Add resource"
               onClick={() => setInputs((prev) => [...prev, { key: key(), name: "", role: "ingredient" }])}
             />
           </div>
@@ -381,7 +370,7 @@ export default function ForgeBench() {
               color="water"
               icon="plus"
               label="Add process"
-              text="+"
+              text="Add process"
               onClick={() => setSteps((prev) => [...prev, { key: key(), name: "", certainty: "known" }])}
             />
           </div>
@@ -453,7 +442,7 @@ export default function ForgeBench() {
               color="water"
               icon="plus"
               label="Add craft"
-              text="+"
+              text="Add craft"
               onClick={() =>
                 setOutcomes((prev) => [...prev, { key: key(), name: "", outcomeKind: "intended", likelihood: "unknown" }])
               }
@@ -488,7 +477,7 @@ export default function ForgeBench() {
                 color="water"
                 icon="plus"
                 label="Add condition"
-                text="+"
+                text="Add condition"
                 onClick={() => setConditions((prev) => [...prev, { key: key(), name: "" }])}
               />
             </div>
@@ -517,7 +506,7 @@ export default function ForgeBench() {
                 color="water"
                 icon="plus"
                 label="Add mystery"
-                text="+"
+                text="Add mystery"
                 onClick={() => setUnknowns((prev) => [...prev, { key: key(), name: "" }])}
               />
             </div>
@@ -565,32 +554,6 @@ export default function ForgeBench() {
           />
         )}
 
-        {step > 0 && step < FORGE_STEPS.length - 1 && (
-          <MeyActionButton
-            element="sun"
-            color="cross"
-            icon="x"
-            label="Leave the forge"
-            text="Cancel"
-            onClick={() => router.push("/dev/manifest")}
-            disabled={busy}
-          />
-        )}
-
-        <div className="flex flex-wrap gap-2">
-          {step > 0 && (
-            <MeyActionButton
-              element="sun"
-              color="sun"
-              icon="arrowLeft"
-              label="Previous step"
-              text="Back"
-              onClick={() => { setError(null); setStep((s) => s - 1); }}
-              disabled={busy}
-            />
-          )}
-        </div>
-
         {error && (
           <p className="m-0 text-sm font-bold" role="alert">
             {error}
@@ -601,6 +564,18 @@ export default function ForgeBench() {
       <MeyFABSection
         element="sun"
         items={[
+          ...(step > 0
+            ? [
+                {
+                  id: "back",
+                  label: "Back",
+                  icon: "arrowLeft" as const,
+                  color: "sun" as const,
+                  onClick: () => { setError(null); setStep((s) => s - 1); },
+                  disabled: busy,
+                },
+              ]
+            : []),
           ...(step < FORGE_STEPS.length - 1
             ? [
                 {
