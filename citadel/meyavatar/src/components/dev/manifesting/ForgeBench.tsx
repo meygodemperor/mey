@@ -1,5 +1,5 @@
 /**
- * Forge a manifesting: fill element slots, watch the bench strip preview
+ * Forge a manifesting: fill resource slots, watch the bench strip preview
  * update live, then shelve it as a probe. No eye required — seating is
  * yours, whenever you want.
  */
@@ -237,15 +237,15 @@ export default function ForgeBench() {
 
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-            <GameIcon name="box" size={13} /> elements · {cleanInputs.length || "?"}
+            <GameIcon name="box" size={13} /> resources · {cleanInputs.length || "?"}
           </span>
           {inputs.map((row) => (
             <RowInput
               key={row.key}
               value={row.name}
               onChange={(value) => setInputs((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))}
-              placeholder="An element…"
-              label="Input"
+              placeholder="A resource…"
+              label="Resource"
               canRemove={inputs.length > 1}
               onRemove={() => setInputs((prev) => prev.filter((item) => item.key !== row.key))}
             >
@@ -257,7 +257,7 @@ export default function ForgeBench() {
                     prev.map((item) => (item.key === row.key ? { ...item, role: event.target.value as MeyInputRole } : item)),
                   )
                 }
-                aria-label="Input role"
+                aria-label="Resource role"
               >
                 {MEY_INPUT_ROLES.map((role) => (
                   <option key={role} value={role}>
@@ -272,7 +272,7 @@ export default function ForgeBench() {
               element="sun"
               color="water"
               icon="plus"
-              label="Add element"
+              label="Add resource"
               text="+"
               onClick={() => setInputs((prev) => [...prev, { key: key(), name: "", role: "ingredient" }])}
             />
@@ -281,15 +281,15 @@ export default function ForgeBench() {
 
         <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-            <GameIcon name="arrow" size={13} /> moves
+            <GameIcon name="arrow" size={13} /> process
           </span>
           {steps.map((row) => (
             <RowInput
               key={row.key}
               value={row.name}
               onChange={(value) => setSteps((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))}
-              placeholder="A move…"
-              label="Step"
+              placeholder="A process…"
+              label="Process"
               canRemove={steps.length > 1}
               onRemove={() => setSteps((prev) => prev.filter((item) => item.key !== row.key))}
             >
@@ -303,7 +303,7 @@ export default function ForgeBench() {
                     ),
                   )
                 }
-                aria-label="Step certainty"
+                aria-label="Process certainty"
               >
                 {MEY_STEP_CERTAINTIES.map((certainty) => (
                   <option key={certainty} value={certainty}>
@@ -318,7 +318,7 @@ export default function ForgeBench() {
               element="sun"
               color="water"
               icon="plus"
-              label="Add move"
+              label="Add process"
               text="+"
               onClick={() => setSteps((prev) => [...prev, { key: key(), name: "", certainty: "known" }])}
             />
@@ -406,7 +406,7 @@ export default function ForgeBench() {
         <div className="grid gap-2">
           <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="pin" size={13} /> field
+              <GameIcon name="pin" size={13} /> conditions
             </span>
             {conditions.map((row) => (
               <RowInput
@@ -426,7 +426,7 @@ export default function ForgeBench() {
                 element="sun"
                 color="water"
                 icon="plus"
-                label="Add field"
+                label="Add condition"
                 text="+"
                 onClick={() => setConditions((prev) => [...prev, { key: key(), name: "" }])}
               />
@@ -434,7 +434,7 @@ export default function ForgeBench() {
           </fieldset>
           <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <GameIcon name="help" size={13} /> ???
+              <GameIcon name="help" size={13} /> mystery
             </span>
             {unknowns.map((row) => (
               <RowInput
@@ -444,7 +444,7 @@ export default function ForgeBench() {
                   setUnknowns((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))
                 }
                 placeholder="What don't you know?"
-                label="Unknown"
+                label="Mystery"
                 canRemove={unknowns.length > 1}
                 onRemove={() => setUnknowns((prev) => prev.filter((item) => item.key !== row.key))}
               />
@@ -454,7 +454,7 @@ export default function ForgeBench() {
                 element="sun"
                 color="water"
                 icon="plus"
-                label="Add unknown"
+                label="Add mystery"
                 text="+"
                 onClick={() => setUnknowns((prev) => [...prev, { key: key(), name: "" }])}
               />

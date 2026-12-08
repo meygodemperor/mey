@@ -61,15 +61,15 @@ export const MEY_MANIFESTING_KINDS: MeyElementKind[] = [
 /** Short game-UI labels — tiles, not sentences. */
 export const MEY_KIND_LABEL: Record<MeyElementKind, string> = {
   target: "target",
-  input: "element",
-  step: "move",
+  input: "resource",
+  step: "process",
   outcome: "craft",
-  condition: "field",
+  condition: "condition",
   manifesting: "recipe",
   attempt: "run",
   observation: "note",
   hypothesis: "hunch",
-  unknown: "???",
+  unknown: "mystery",
   prediction: "call",
   lesson: "loot",
 };

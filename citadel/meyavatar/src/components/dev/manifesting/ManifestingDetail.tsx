@@ -111,8 +111,8 @@ export default function ManifestingDetail({ id }: { id: string }) {
 
         <div className="grid gap-2 md:grid-cols-3">
           <div className="grid content-start gap-2">
-            <Head icon="box">elements · {node.inputIds.length}</Head>
-            <SlotList ids={node.inputIds} nodes={nodes} empty="slot" />
+            <Head icon="box">resources · {node.inputIds.length}</Head>
+            <SlotList ids={node.inputIds} nodes={nodes} empty="resource" />
           </div>
           <div className="grid content-start gap-2">
             <Head icon="layers">recipe ▸ {nameOf(nodes, node.targetId)}</Head>
@@ -134,11 +134,11 @@ export default function ManifestingDetail({ id }: { id: string }) {
               </p>
               {node.note && <p className="av-fineprint m-0 mt-1 opacity-70">{node.note}</p>}
             </MeyCard>
-            {node.stepIds.length > 0 && <SlotList ids={node.stepIds} nodes={nodes} empty="move" />}
+            {node.stepIds.length > 0 && <SlotList ids={node.stepIds} nodes={nodes} empty="process" />}
             {node.conditionIds.length > 0 && (
               <div className="grid gap-2">
-                <Head icon="pin">field</Head>
-                <SlotList ids={node.conditionIds} nodes={nodes} empty="field" />
+                <Head icon="pin">condition</Head>
+                <SlotList ids={node.conditionIds} nodes={nodes} empty="condition" />
               </div>
             )}
           </div>
@@ -160,8 +160,8 @@ export default function ManifestingDetail({ id }: { id: string }) {
             />
             {node.unknownIds.length > 0 && (
               <div className="grid gap-2">
-                <Head icon="help">???</Head>
-                <SlotList ids={node.unknownIds} nodes={nodes} empty="???" />
+                <Head icon="help">mystery</Head>
+                <SlotList ids={node.unknownIds} nodes={nodes} empty="mystery" />
               </div>
             )}
           </div>

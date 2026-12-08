@@ -59,7 +59,7 @@ type Tab = "manifesting" | "elements" | "attempts";
 
 const TABS: Array<{ value: Tab; label: string; icon: Parameters<typeof GameIcon>[0]["name"] }> = [
   { value: "manifesting", label: "Recipes", icon: "layers" },
-  { value: "elements", label: "Elements", icon: "box" },
+  { value: "elements", label: "Resources", icon: "box" },
   { value: "attempts", label: "Attempts", icon: "flask" },
 ];
 
@@ -129,7 +129,7 @@ function ManifestingStrip({ node, nodes }: { node: MeyManifestingNode; nodes: Me
       </span>
       <span className="flex items-center gap-2">
         <RunPips runs={record.runs} hits={record.hits} tooFew={record.tooFew} since={record.lastRun} />
-        <span className="inline-flex items-center gap-1 text-xs opacity-80" title={`${node.inputIds.length} elements in, ${node.outcomeIds.length} crafts out`}>
+        <span className="inline-flex items-center gap-1 text-xs opacity-80" title={`${node.inputIds.length} resources in, ${node.outcomeIds.length} crafts out`}>
           <GameIcon name="box" size={12} />
           {node.inputIds.length}
           <GameIcon name="drop" size={12} />
