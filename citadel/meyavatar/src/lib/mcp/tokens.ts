@@ -14,6 +14,7 @@ import { MEY_MCP_SCOPE, meyMcpService } from "./service";
 export const MEY_MCP_ACCESS_TTL_S = 111 * 60;
 export const MEY_MCP_REFRESH_TTL_S = 99 * 24 * 60 * 60;
 export const MEY_MCP_CODE_TTL_S = 111;
+export const MEY_MCP_PERSONAL_TTL_S = 333 * 24 * 60 * 60;
 
 function meyMcpDigest(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -165,6 +166,29 @@ export async function meyMcpVerifyAccess(bearer: string): Promise<MeyMcpSession 
 export interface MeyMcpRotated {
   issued: MeyMcpIssued;
   session: MeyMcpSession;
+}
+
+/** Mint a personal access token from the /mcp seat — no OAuth dance, no
+ * browser, no redirect. One raw reveal on the seat; the table keeps the
+ * hash. Long-lived by design: 333 days, revocable from the same seat. */
+export async function meyMcpCreatePersonalToken(
+  userId: string,
+): Promise<{ token: string; expiresAt: string }> {
+  const token = meyMcpNewSecret();
+  const expiresAt = new Date(Date.now() + MEY_MCP_PERSONAL_TTL_S * 1000).toISOString();
+  const { error } = await meyMcpService()
+    .from("meyavatar_mcp_tokens")
+    .insert({
+      user_id: userId,
+      kind: "access",
+      token_hash: meyMcpDigest(token),
+      client_id: "meyavatar-seat",
+      scopes: MEY_MCP_SCOPE,
+      timezone: "",
+      expires_at: expiresAt,
+    });
+  if (error) throw error;
+  return { token, expiresAt };
 }
 
 /** Rotate a refresh token — revoke the presented one, issue its successor.

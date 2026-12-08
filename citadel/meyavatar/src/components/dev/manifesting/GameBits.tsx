@@ -92,11 +92,11 @@ export function OutcomeKindTag({ kind }: { kind: MeyOutcomeKind }) {
     </span>
   );
 }
-/** The bench panel — a light workbench surface grouping the bench.
- * Quiet by design: the cards carry the information, not the frame. */
+/** The bench panel — a flat workbench surface grouping the bench. No frame,
+ * no fill: the page is the surface. Cards and sections carry the structure. */
 export function BenchPanel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-av-line p-3 sm:p-5" style={{ backgroundColor: "#f3efe9" }}>
+    <div className="grid gap-4">
       <div className="relative grid gap-4">{children}</div>
     </div>
   );

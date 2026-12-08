@@ -98,7 +98,18 @@ export default function RunDialog({
   }
 
   return (
-    <MeyDialog element="sun" open={open} onClose={onClose} label="Log a run" size="md">
+    <MeyDialog
+      element="sun"
+      open={open}
+      onClose={onClose}
+      label="Log a run"
+      size="md"
+      style={{
+        border: "2px solid var(--foreground, #1a0b0b)",
+        borderRadius: 8,
+        boxShadow: "5px 5px 0 var(--foreground, #1a0b0b)",
+      }}
+    >
       <div className="grid gap-3 text-left select-text">
         {phase === "call" ? (
           <>

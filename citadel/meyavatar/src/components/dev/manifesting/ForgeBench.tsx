@@ -192,15 +192,23 @@ export default function ForgeBench() {
 
   return (
     <>
-      <BenchArena>
-      <div className="grid gap-3 text-left select-text lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-      <div className="grid content-start gap-3">
+      <div
+        className="mx-auto grid w-full max-w-xl content-start gap-3 p-4 select-text"
+        style={{
+          border: "2px solid var(--foreground, #1a0b0b)",
+          borderRadius: 10,
+          background: "var(--card, #fff)",
+          boxShadow: "5px 5px 0 var(--foreground, #1a0b0b)",
+        }}
+      >
+      <div className="grid content-start gap-4 justify-items-start">
         <MeyStepper
           element="sun"
           steps={FORGE_STEPS}
           value={String(step)}
           onValueChange={(value) => { setError(null); setStep(Number(value)); }}
           aria-label="Forge progress"
+          className="w-full justify-items-start"
         />
         {step === 0 && (
         <>
@@ -381,16 +389,8 @@ export default function ForgeBench() {
         )}
 
       </div>
-      <div className="grid content-start gap-3 lg:sticky lg:top-4">
-        <div className="rounded-lg border border-av-line bg-card p-2">
-          <p className="m-0 truncate text-sm opacity-80">
-            <span className="font-bold">{cleanInputs.map((row) => row.name.trim()).join(" + ") || "?"}</span>{" "}
-            <span className="font-bold">▸ {name.trim() || "…"}</span>{" "}
-            <span className="opacity-70">▸ {cleanOutcomes.map((row) => row.name.trim()).join(" · ") || "?"}</span>
-          </p>
-        </div>
 
-        {step === 3 && (
+      {step === 3 && (
         <MeyStepSection
           element="sun"
           icon={<GameIcon name="drop" size={13} />}
@@ -565,24 +565,29 @@ export default function ForgeBench() {
           />
         )}
 
+        {step > 0 && step < FORGE_STEPS.length - 1 && (
+          <MeyActionButton
+            element="sun"
+            color="cross"
+            icon="x"
+            label="Leave the forge"
+            text="Cancel"
+            onClick={() => router.push("/dev/manifest")}
+            disabled={busy}
+          />
+        )}
+
         <div className="flex flex-wrap gap-2">
           {step > 0 && (
-            <button
-              type="button"
+            <MeyActionButton
+              element="sun"
+              color="sun"
+              icon="arrowLeft"
+              label="Previous step"
+              text="Back"
               onClick={() => { setError(null); setStep((s) => s - 1); }}
-              className="rounded-md border border-av-line bg-card px-4 py-2 text-sm font-bold"
-            >
-              ‹ Back
-            </button>
-          )}
-          {step < FORGE_STEPS.length - 1 && (
-            <button
-              type="button"
-              onClick={next}
-              className="rounded-md border border-av-line bg-card px-4 py-2 text-sm font-bold"
-            >
-              Next ›
-            </button>
+              disabled={busy}
+            />
           )}
         </div>
 
@@ -592,13 +597,31 @@ export default function ForgeBench() {
           </p>
         )}
       </div>
-      </div>
-      </BenchArena>
 
       <MeyFABSection
         element="sun"
         items={[
-          { id: "shelve", label: busy ? "Shelving…" : "Shelve manifestation", icon: "check", color: "air", onClick: save, disabled: busy },
+          ...(step < FORGE_STEPS.length - 1
+            ? [
+                {
+                  id: "next",
+                  label: "Next",
+                  icon: "arrowRight" as const,
+                  color: "water" as const,
+                  onClick: next,
+                  disabled: busy,
+                },
+              ]
+            : [
+                {
+                  id: "shelve",
+                  label: "Shelve manifestation",
+                  icon: "check" as const,
+                  color: "air" as const,
+                  onClick: save,
+                  disabled: busy,
+                },
+              ]),
           { id: "cancel", label: "Cancel", icon: "x", color: "cross", onClick: () => router.push("/dev/manifest") },
         ]}
       />

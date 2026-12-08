@@ -1,8 +1,9 @@
 /**
- * The MeyAvatar MCP seat — every credential issued for this account, with a
- * revoke button on each. Rows come through the session client, so RLS scopes
- * them; revoking sets `revoked_at` and the next tool call dies on the hash
- * lookup. Refresh families: revoke any row and its pair follows on rotation.
+ * The MeyAvatar MCP seat — connect agents without a browser dance: mint a
+ * personal token, paste it into OpenCode as a header. OAuth sign-in remains
+ * for clients that do it natively; every credential lands here, hashed, and
+ * revokes from this seat. Rows come through the session client, so RLS
+ * scopes them.
  */
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -10,6 +11,7 @@ import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@meymatrix/auth/server";
 import { createServerSupabaseClient } from "@meymatrix/supabase/server";
 import { MeyPageChrome } from "@meymatrix/ui";
+import MeyMcpTokenForge from "@/components/mcp/MeyMcpTokenForge";
 
 export const metadata: Metadata = {
   title: "MeyAvatar MCP",
@@ -69,42 +71,67 @@ export default async function MeyMcpSeatPage() {
     <>
       <MeyPageChrome />
       <main className="mx-auto min-h-dvh w-full max-w-2xl px-6 py-12">
-        <p className="text-xs uppercase tracking-widest text-neutral-400">MeyAvatar MCP</p>
-        <h1 className="mt-2 text-2xl font-semibold text-white">Connected agents</h1>
-        <p className="mt-2 text-sm text-neutral-300">
+        <p className="text-xs font-bold uppercase tracking-widest opacity-60">MeyAvatar MCP</p>
+        <h1 className="font-heading mt-2 text-2xl font-bold">Agents at your account</h1>
+        <p className="mt-2 text-sm opacity-80">
           {active === 0
-            ? "Nothing connected yet. In OpenCode: run `opencode mcp add meyavatar --url https://meyavatar.meyempire.com/api/mcp`, then open /mcps, pick meyavatar and sign in — the consent opens in your browser."
-            : `${active} active credential${active === 1 ? "" : "s"} across all agents. Revoking takes effect on the next tool call.`}
+            ? "Nothing connected yet. The forge below is the easy way — a token, a header, done."
+            : `${active} active credential${active === 1 ? "" : "s"}. Revoking takes effect on the next tool call.`}
         </p>
-        <ul className="mt-6 space-y-3">
-          {rows.map((row) => (
-            <li
-              key={row.id}
-              className="flex items-center justify-between gap-4 rounded-xl bg-neutral-900/70 px-4 py-3 text-sm text-neutral-200"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-medium text-white">{row.client_id || "unknown client"}</p>
-                <p className="mt-0.5 text-xs text-neutral-400">
-                  {row.kind} · {meyMcpTokenState(row)}
-                  {row.last_used_at ? ` · last used ${new Date(row.last_used_at).toLocaleString("en-ZA")}` : " · never used"}
-                </p>
-              </div>
-              {meyMcpTokenState(row) === "active" ? (
-                <form action={meyMcpRevokeAction}>
-                  <input type="hidden" name="id" value={row.id} />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 transition hover:border-neutral-500 hover:text-white"
-                  >
-                    Revoke
-                  </button>
-                </form>
-              ) : (
-                <span className="text-xs text-neutral-500">—</span>
-              )}
-            </li>
-          ))}
-        </ul>
+
+        <section className="mt-8 grid content-start gap-3">
+          <h2 className="font-heading text-lg font-bold">Mint a personal token</h2>
+          <MeyMcpTokenForge />
+          <div className="rounded-lg border border-av-line p-3">
+            <p className="m-0 text-xs font-bold uppercase tracking-wider opacity-60">OpenCode</p>
+            <p className="m-0 mt-1 text-xs opacity-70">
+              Your MEY_MCP_TOKEN env carries it. If you add the server by hand instead:
+            </p>
+            <code className="mt-1 block overflow-x-auto font-mono text-xs">
+              opencode mcp add meyavatar --url https://meyavatar.meyempire.com/api/mcp --header
+              &apos;Authorization: Bearer {"{env:MEY_MCP_TOKEN}"}&apos;
+            </code>
+          </div>
+        </section>
+
+        <section className="mt-10 grid content-start gap-3">
+          <h2 className="font-heading text-lg font-bold">Credentials</h2>
+          {rows.length === 0 ? (
+            <p className="text-sm opacity-70">No credentials yet — mint one above.</p>
+          ) : (
+            <ul className="grid content-start gap-2">
+              {rows.map((row) => (
+                <li
+                  key={row.id}
+                  className="flex items-center justify-between gap-4 rounded-lg border border-av-line px-4 py-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="m-0 truncate font-bold">{row.client_id || "unknown client"}</p>
+                    <p className="m-0 mt-0.5 text-xs opacity-60">
+                      {row.kind} · {meyMcpTokenState(row)}
+                      {row.last_used_at
+                        ? ` · last used ${new Date(row.last_used_at).toLocaleString("en-ZA")}`
+                        : " · never used"}
+                    </p>
+                  </div>
+                  {meyMcpTokenState(row) === "active" ? (
+                    <form action={meyMcpRevokeAction}>
+                      <input type="hidden" name="id" value={row.id} />
+                      <button
+                        type="submit"
+                        className="rounded-md border border-av-line px-3 py-1.5 text-xs font-bold opacity-80 transition hover:opacity-100"
+                      >
+                        Revoke
+                      </button>
+                    </form>
+                  ) : (
+                    <span className="text-xs opacity-50">—</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </main>
     </>
   );
