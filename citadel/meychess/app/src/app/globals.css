@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  /* The appliance palette (pi/app/meychess/state.py), web tokens: */
+  --color-ch-base: #12100f;
+  --color-ch-panel: #ffffff;
+  --color-ch-panel-hi: #221b16;
+  --color-ch-ink: #1a0b0b;
+  --color-ch-text: #f2e9dc;
+  --color-ch-dim: #a89880;
+  --color-ch-line: #816f65;
+  --color-ch-accent: #ff4400;
+  --color-ch-accent-soft: #ff7a1a;
+  --color-ch-good: #7bc96f;
+  --color-ch-bad: #ff0606;
+  --color-ch-warn: #f2b705;
+  --color-ch-sq-light: #ffffff;
+  --color-ch-sq-dark: #ff4400;
+}
+
+body {
+  background: var(--color-ch-base);
+  color: var(--color-ch-text);
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+.ch-kicker {
+  font-family: var(--font-oswald), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-ch-accent-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ch-h1 {
+  font-family: var(--font-oswald), sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-ch-text);
+}
+
+.ch-h1 em {
+  color: var(--color-ch-accent-soft);
+  font-style: italic;
+}
+
+.ch-lede {
+  color: var(--color-ch-dim);
+  font-size: 0.95rem;
+}
+
+.ch-card {
+  background: var(--color-ch-panel);
+  color: var(--color-ch-ink);
+  border-radius: 14px;
+}
+
+.shadow-ch {
+  box-shadow: 4px 4px 0 0 var(--color-ch-line);
+}
+
+.ch-move {
+  font-family: var(--font-oswald), sans-serif;
+  font-variant-numeric: tabular-nums;
+}

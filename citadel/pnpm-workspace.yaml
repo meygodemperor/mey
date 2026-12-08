@@ -2,3 +2,4 @@ packages:
   - "meyavatar"
   - "meygateway"
   - "meymatrix/*"
+  - "meychess/app"
