@@ -1,11 +1,18 @@
+// The raw element data lives in `./elements` — server-safe. Everything the
+// browser renders comes from the client component.
 export {
-  MeyGateway,
   GATEWAY_SEATS,
   GATEWAY_SEATLESS,
   GATEWAY_ELEMENTS,
+  GATEWAY_ORDER,
+  type MeyGatewaySeat,
+  type MeyGatewayElement,
+} from "./elements";
+
+export {
+  MeyGateway,
   GATEWAY_LAYOUT,
   GATEWAY_POSITIONS,
-  GATEWAY_ORDER,
   GATEWAY_NUDGE,
   GATEWAY_X_SPACING,
   GATEWAY_Y_SPACING,
@@ -14,7 +21,5 @@ export {
   GATEWAY_GLYPH_UNITS,
   GATEWAY_UNITS,
   gatewayEyeWidth,
-  type MeyGatewaySeat,
-  type MeyGatewayElement,
   type MeyGatewayProps,
 } from "./MeyGateway";
