@@ -294,7 +294,7 @@ export function meyMcpRegisterTools(server: { registerTool: MeyMcpRegisterTool }
   );
   server.registerTool(
     "get_transcend_board",
-    { description: "The Transcend board for a day (today by default) — per-eye status and note. Missing eyes are off.", inputSchema: getBoardSchema },
+    { description: "The Transcend board for a day (today by default) — per-eye status and note. Missing eyes are off. A day's score is done eyes plus banked bonus points; the grade scale lives in these server instructions.", inputSchema: getBoardSchema },
     (input) => meyMcpGetBoard(input),
   );
   server.registerTool(
