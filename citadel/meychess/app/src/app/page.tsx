@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Board from "@/components/Board";
+import { getBrowserClient } from "@meymatrix/supabase/client";
 import { boardAfter, currentMeyChessGame, movesForGame, type MeyChessGameRow, type MeyChessMoveRow } from "@/lib/chess-db";
 import { kickMeyFlush } from "@meymatrix/pwa/sync";
 
@@ -21,9 +22,23 @@ function Live() {
 
   useEffect(() => {
     void refresh();
-    // Live = a fast poll through the server routes: each kick pushes the
-    // outbox AND pulls the archive, then this page re-reads the mirror.
-    // The appliance's next move shows up within a couple of seconds.
+    // Realtime: the appliance's next move arrives the moment the Pi pushes
+    // it — the archive is anon-readable (writes stay locked), so the
+    // publishable key subscribes directly. The poll stays as the net.
+    const client = getBrowserClient();
+    const channel = client
+      .channel("meychess-live")
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "meychess_moves" },
+        () => void refresh(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "meychess_games" },
+        () => void refresh(),
+      )
+      .subscribe();
     const clock = setInterval(() => {
       if (navigator.onLine) kickMeyFlush();
       void refresh();
@@ -33,6 +48,7 @@ function Live() {
     return () => {
       clearInterval(clock);
       window.removeEventListener("mey-sync", onSync);
+      void client.removeChannel(channel);
     };
   }, [refresh]);
 
@@ -42,7 +58,8 @@ function Live() {
   const fen = last ? last.fen_after : START_FEN;
   const thinking =
     game?.status === "ongoing" && (!last ? game.human_color === "b" : last.actor === "human");
-  const moveNo = Math.ceil(moves.length / 2);
+  // The row's ply_count is the authority (the mirror fills in as it pulls).
+  const moveNo = Math.max(Math.ceil(moves.length / 2), Math.ceil((game?.ply_count ?? 0) / 2));
 
   return (
     <section className="grid gap-4">
@@ -59,7 +76,7 @@ function Live() {
         </h1>
         {game ? (
           <p className="ch-lede">
-            Level {game.level} · {moves.length} plies played
+            Level {game.level} · {game.ply_count} plies played
             {game.result ? ` · ${game.result}` : ""}
           </p>
         ) : (

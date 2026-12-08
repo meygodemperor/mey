@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Play as PlayIcon } from "lucide-react";
 import Board from "@/components/Board";
 import { Chess, type Square } from "chess.js";
 import {
@@ -165,9 +166,10 @@ function Play() {
           <button
             type="button"
             onClick={() => void start()}
-            className="rounded bg-ch-accent py-4 text-lg font-bold text-white shadow-ch"
+            className="flex items-center justify-center gap-2 rounded bg-ch-accent py-4 text-lg font-bold text-white shadow-ch"
           >
-            Start ▶
+            <PlayIcon size={20} />
+            Start
           </button>
         </div>
       </section>

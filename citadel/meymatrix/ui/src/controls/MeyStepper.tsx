@@ -52,8 +52,8 @@ function MeyStepperFallback({ steps, value, onValueChange, element, className, s
       data-mey-stepper
       data-element={element}
     >
-      {/* The current step's name as the form's title, below the rail. */}
-      <p className="font-heading m-0 text-center text-lg leading-tight font-bold">
+      {/* The current step's name rides above the rail, larger. */}
+      <p className="font-heading m-0 w-full text-center text-2xl leading-tight font-bold">
         {activeStep?.label ?? ""}
       </p>
       {/* The rail: circles joined by lines, like a comic map route. */}
@@ -105,10 +105,6 @@ function MeyStepperFallback({ steps, value, onValueChange, element, className, s
           );
         })}
       </div>
-      {/* The current step's name sits below the rail, as the form's title. */}
-      <p className="font-heading m-0 text-center text-lg leading-tight font-bold">
-        {activeStep?.label ?? ""}
-      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { Menu, X } from "lucide-react";
 import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme, resolveMeyComponent } from "../brand/registry";
@@ -158,7 +159,7 @@ export function MeyNavImpl({
           className="mey-nav__toggle"
         >
           <span aria-hidden className="mey-nav__toggle-icon">
-            {open ? "\u2715" : "\u2630"}
+            {open ? <X size={20} /> : <Menu size={20} />}
           </span>
         </button>
       </nav>

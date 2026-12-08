@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import Board from "@/components/Board";
 import { MeyButton } from "@meymatrix/ui";
 import { gamesStore, movesForGame, type MeyChessGameRow, type MeyChessMoveRow } from "@/lib/chess-db";
@@ -112,17 +113,18 @@ function Analysis() {
       <div className="flex items-center justify-between gap-2">
         <div className="flex gap-2">
           {[
-            { label: "⏮", to: () => setPly(moves.length ? 1 : null), disabled: !moves.length || ply === 1 },
-            { label: "◀", to: () => step(-1), disabled: ply === 1 },
-          ].map((b) => (
+            { label: "First move", Icon: ChevronsLeft, to: () => setPly(moves.length ? 1 : null), disabled: !moves.length || ply === 1 },
+            { label: "Previous move", Icon: ChevronLeft, to: () => step(-1), disabled: ply === 1 },
+          ].map(({ label, Icon, to, disabled }) => (
             <button
-              key={b.label}
+              key={label}
               type="button"
-              disabled={b.disabled}
-              onClick={b.to}
+              aria-label={label}
+              disabled={disabled}
+              onClick={to}
               className="rounded border-2 border-ch-ink bg-ch-panel px-4 py-2 text-ch-ink shadow-ch disabled:opacity-40"
             >
-              {b.label}
+              <Icon size={20} />
             </button>
           ))}
         </div>
@@ -135,17 +137,18 @@ function Analysis() {
         </p>
         <div className="flex gap-2">
           {[
-            { label: "▶", to: () => step(1), disabled: ply >= moves.length },
-            { label: "⏭", to: () => jump(null), disabled: ply >= moves.length },
-          ].map((b) => (
+            { label: "Next move", Icon: ChevronRight, to: () => step(1), disabled: ply >= moves.length },
+            { label: "Last move", Icon: ChevronsRight, to: () => jump(null), disabled: ply >= moves.length },
+          ].map(({ label, Icon, to, disabled }) => (
             <button
-              key={b.label}
+              key={label}
               type="button"
-              disabled={b.disabled}
-              onClick={b.to}
+              aria-label={label}
+              disabled={disabled}
+              onClick={to}
               className="rounded border-2 border-ch-ink bg-ch-panel px-4 py-2 text-ch-ink shadow-ch disabled:opacity-40"
             >
-              {b.label}
+              <Icon size={20} />
             </button>
           ))}
         </div>

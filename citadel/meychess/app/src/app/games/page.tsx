@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { readAllMeyChessGames, type MeyChessGameRow } from "@/lib/chess-db";
 
 type Filter = "all" | "finished" | "abandoned";
@@ -92,8 +93,8 @@ function Games() {
                   <br />
                   {day(game.started_at)} · {game.ply_count} plies
                 </span>
-                <span aria-hidden className="text-ch-dim">
-                  ›
+                <span aria-hidden className="ml-auto text-ch-dim">
+                  <ChevronRight size={16} />
                 </span>
               </Link>
             </li>
