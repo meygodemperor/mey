@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Scan the kit's sources too: MeyShell and the Mey* components carry
+   tailwind utilities (sr-only, focus rings) that must be generated. */
+@source "../../node_modules/@meymatrix";
+
 /*
  * MeyChess rides the kit's sun theme: MeyShell (element="sun") emits the
  * MeyAvatar token layer (--background, --card, --primary, ...), and every
@@ -35,6 +39,14 @@ body {
    ground, every kit component keeps its sun voice. */
 [data-mey-shell] .mey-avatar-stage {
   display: none;
+}
+
+/* Night nav: re-voice the kit nav's surface token (the sun registry
+   ships a white bar; the app's ground is the appliance night). The
+   !important is what beats the component's inline token. */
+[data-mey-shell] [data-mey-nav] {
+  --nav-surface: #171009 !important;
+  color: var(--foreground);
 }
 
 .ch-kicker {

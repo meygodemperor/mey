@@ -104,7 +104,7 @@ export default function Board({
                   src={`/pieces/${cell.color === "w" ? "w" : "b"}${KIND[cell.type]}.svg`}
                   alt=""
                   draggable={false}
-                  className="relative h-[70%] w-[70%] object-contain"
+                  className="relative h-[88%] w-[88%] object-contain"
                   // A faint white edge lifts the black art off the orange
                   // squares — no circle, the piece itself is the piece.
                   style={{
