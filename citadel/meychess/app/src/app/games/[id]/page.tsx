@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Board from "@/components/Board";
+import { MeyButton } from "@meymatrix/ui";
 import { gamesStore, movesForGame, type MeyChessGameRow, type MeyChessMoveRow } from "@/lib/chess-db";
+import { analyzePlies, classifyMove } from "@/lib/stockfish";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
@@ -18,6 +20,8 @@ function Analysis() {
   const [game, setGame] = useState<MeyChessGameRow | null>(null);
   const [moves, setMoves] = useState<MeyChessMoveRow[]>([]);
   const [ply, setPly] = useState<number | null>(null); // shown ply, 1-based
+  const [evals, setEvals] = useState<number[] | null>(null); // cp per ply
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
     void gamesStore.read(gameId).then((g) => setGame(g ?? null));
@@ -49,6 +53,31 @@ function Analysis() {
   }, [shown, ply, moves]);
 
   const jump = useCallback((n: number | null) => setPly(n ?? moves.length), [moves.length]);
+
+  // Move quality: Stockfish over every position — the start fen plus each
+  // fen_after — so every move has a before AND an after eval. The engine is
+  // the official stockfish WASM build; grades are the eval swing.
+  const runAnalysis = useCallback(async () => {
+    if (!moves.length || progress) return;
+    const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    const positions = [START_FEN, ...moves.map((m) => m.fen_after)];
+    setProgress({ done: 0, total: positions.length });
+    const results = await analyzePlies(positions, 12, (done, total) => setProgress({ done, total }));
+    setEvals(results);
+    setProgress(null);
+  }, [moves, progress]);
+
+  // The grade of the SHOWN move: the eval swing from the mover's side.
+  const grade = useMemo(() => {
+    if (!evals || !shown) return null;
+    const i = shown.ply - 1;
+    const before = evals[i];
+    const after = evals[i + 1];
+    if (before === undefined || after === undefined) return null;
+    const cpl = shown.side === "w" ? before - after : after - before;
+    const clamped = Math.max(0, cpl);
+    return { ...classifyMove(clamped), cp: after, cpl: clamped };
+  }, [evals, shown]);
 
   if (!game || ply === null) return <p className="ch-lede px-1 py-10">One moment…</p>;
 
@@ -121,6 +150,73 @@ function Analysis() {
           ))}
         </div>
       </div>
+
+      {/* The grading seat: Stockfish over every ply, moves colored by loss. */}
+      {moves.length > 0 && (
+        <div className="ch-card p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="ch-kicker">Move quality</p>
+            {progress ? (
+              <p className="ch-move text-xs text-ch-dim">
+                Analyzing… {progress.done}/{progress.total}
+              </p>
+            ) : evals ? (
+              grade ? (
+                <p className={`ch-move text-xs font-bold ${grade.className}`}>
+                  {shown?.san}: {grade.label} · eval{" "}
+                  {grade.cp === null
+                    ? ""
+                    : Math.abs(grade.cp) >= 90000
+                      ? "Mate"
+                      : `${grade.cp >= 0 ? "+" : ""}${(grade.cp / 100).toFixed(2)}`}
+                </p>
+              ) : null
+            ) : (
+              <MeyButton element="sun" size="sm" onClick={() => void runAnalysis()}>
+                Analyze game
+              </MeyButton>
+            )}
+          </div>
+          {progress && (
+            <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-ch-ink/10">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: progress.total ? `${(progress.done / progress.total) * 100}%` : "0%",
+                  background: "var(--primary)",
+                }}
+              />
+            </div>
+          )}
+          {evals && (
+            <ol className="ch-move flex flex-wrap gap-x-3 gap-y-1.5 text-sm">
+              {moves.map((m, i) => {
+                const before = evals[i];
+                const after = evals[i + 1];
+                const cpl = Math.max(
+                  0,
+                  m.side === "w" ? before - after : after - before,
+                );
+                const g = classifyMove(cpl);
+                return (
+                  <li key={m.id}>
+                    <button
+                      type="button"
+                      onClick={() => setPly(m.ply)}
+                      className={`rounded px-1 font-semibold ${g.className} ${
+                        ply === m.ply ? "outline outline-2 outline-ch-accent" : ""
+                      }`}
+                    >
+                      {m.ply % 2 === 1 ? `${Math.ceil(m.ply / 2)}. ` : ""}
+                      {m.san}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      )}
 
       {moves.length > 0 && (
         <div className="ch-card p-3">
