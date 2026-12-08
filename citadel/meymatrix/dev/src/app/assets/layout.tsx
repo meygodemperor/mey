@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Inter, Maname, New_Rocker } from "next/font/google";
-import { DevShell } from "@/components/dev-shell";
+import { AssetsChrome } from "./assets-chrome";
 import "./sheet.css";
 
 /** Flyer faces — loaded here so the asset sheets carry the project voices.
@@ -17,10 +17,15 @@ export const metadata: Metadata = {
   description: "Printable assets — flyers, posters and cards — generated from @meymatrix/ui.",
 };
 
+/**
+ * Asset pages print — no sidebar (that lives on the docs site only). The
+ * top axial nav stays, so every sheet previews in the selected element
+ * voice; the font roles load here either way.
+ */
 export default function AssetsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <DevShell variant="assets">
+    <AssetsChrome>
       <div className={`assets-root ${fontVars}`}>{children}</div>
-    </DevShell>
+    </AssetsChrome>
   );
 }

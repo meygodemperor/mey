@@ -66,6 +66,22 @@ const ASSETS: AssetLink[] = [
       "Cut-and-paste A5 panels: the billion, gate and lockup outside-front, the tagged gate outside-back, the twelve inside — native black & white.",
     accent: "#ffffff",
   },
+  {
+    href: "/assets/meygateway-cover-v2",
+    title: "MeyGateway book cover v2",
+    kind: "Book cover · A4 landscape",
+    blurb:
+      "Exterior cut-and-paste A5 panels: the billion, gate and lockup outside-front, MeyAvatar and the tagged gate outside-back — exports through a print PDF, never the print engine.",
+    accent: "#ffffff",
+  },
+  {
+    href: "/assets/five-rings",
+    title: "The Book of Five Rings",
+    kind: "Book · A4 landscape, 2×A5 per sheet",
+    blurb:
+      "Miyamoto Musashi's five books, full unabridged text in MeyAvatar voices: chapter eyes in black-and-white outline (Void under abyss + sky), sun-axial cover, fronts/backs duplex PDFs.",
+    accent: "#ff4400",
+  },
 ];
 
 export const metadata = {

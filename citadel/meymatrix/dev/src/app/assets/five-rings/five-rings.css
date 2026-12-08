@@ -1,0 +1,604 @@
+/* The Book of Five Rings — handmade edition.
+ *
+ * Interior: A4-landscape sheets, each carrying two A5-portrait pages
+ * (148.5 x 210mm), NO cut boxes — these pages ARE the book after cutting
+ * down the middle. Center cut ticks (top + bottom, straddling the middle)
+ * mark the scissor line and are cut away. Fronts hold odd folios [1,3],
+ * backs hold the matching evens [2,4]: print the FRONTS file one-sided,
+ * flip the stack along the long (top) edge, print the BACKS file.
+ *
+ * Cover: one A4-landscape sheet with two A5 cut-and-paste panels (front +
+ * back outer), 1cm inset solid cut boxes like MeyGateway cover v2.
+ * Print single-sided, cut, paste or bind as first/last leaves.
+ *
+ * Voice: MeyAvatar — Oswald headings, Space Grotesk body, paper #faf8f6,
+ * ink #1a0b0b, accent #ff4400. B&W proof flips `data-mey-bw` (the shared
+ * base flattens all ink, eyes included, to black outline on white).
+ * There is deliberately NO @media print layout here: the asset exports
+ * through the Download buttons (raster → exact-mm PDFs), so the browser's
+ * print engine never re-lays the page.
+ */
+
+.fr-root {
+  --font-fr-heading: var(--font-fr-heading, "Oswald", system-ui, sans-serif);
+  --font-fr-body: var(--font-fr-body, "Space Grotesk", system-ui, sans-serif);
+  --fr-paper: #faf8f6;
+  --fr-ink: #1a0b0b;
+  --fr-accent: #ff4400;
+  --font-mono: var(--font-fr-heading);
+
+  min-height: 100dvh;
+  background: #141014;
+  color: #f4f4f5;
+  font-family: var(--font-fr-body);
+}
+
+/* ---------- screen-only dock ---------- */
+.fr-dock {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  max-width: min(92vw, 360px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 14, 18, 0.92);
+  font-size: 0.8rem;
+}
+
+.fr-dock strong {
+  width: 100%;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.fr-dock__hint {
+  width: 100%;
+  opacity: 0.65;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.fr-dock__hint ol {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* ---------- screen-only section dividers (never exported) ---------- */
+.fr-section-gap {
+  padding: 2.5rem 1rem 0.5rem;
+  text-align: center;
+  font-family: var(--font-fr-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+/* Per-sheet caption: which physical sheet and folios — screen only. */
+.fr-sheet-cap {
+  padding: 1.4rem 1rem 0.4rem;
+  text-align: center;
+  font-family: var(--font-fr-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* ---------- stage ---------- */
+.fr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8mm;
+  padding: 2rem 1rem 4rem;
+}
+
+/* ---------- the face: one A4-landscape sheet ---------- */
+.asset-sheet.fr-face {
+  width: 297mm;
+  min-height: 210mm;
+  background: var(--fr-paper);
+  color: var(--fr-ink);
+}
+
+.asset-sheet.fr-face[data-mey-bw="true"] {
+  background: #ffffff;
+  color: #111111;
+}
+
+.fr-face .fr-face-content {
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 210mm;
+  padding: 0;
+}
+
+/* ---------- interior A5 panel: no cut box, full-bleed page ---------- */
+.fr-panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: 148.5mm;
+  min-height: 210mm;
+  padding: 13mm 12mm 6mm;
+  font-family: var(--font-fr-body);
+}
+
+/* ---------- page content box: 124.5 x 191mm ---------- */
+.fr-content {
+  display: flex;
+  flex-direction: column;
+  width: 124.5mm;
+  height: 191mm;
+  overflow: hidden;
+}
+
+.fr-text {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---------- running footer: glyph · folio · running head ---------- */
+.fr-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5mm;
+  height: 8mm;
+  margin-top: 2mm;
+  font-family: var(--font-fr-heading);
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.fr-footer .mey-glyph {
+  width: 9px;
+  max-width: 9px;
+}
+
+/* ---------- body text (MeyAvatar voice, book measure) ---------- */
+.fr-para {
+  margin: 0 0 2.4mm;
+  font-family: var(--font-fr-body);
+  font-size: 9.2pt;
+  font-weight: 400;
+  line-height: 13.4pt;
+  text-align: justify;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+.fr-para:last-child {
+  margin-bottom: 0;
+}
+
+/* Drop cap on the opening paragraph of each book. */
+.fr-drop::first-letter {
+  font-family: var(--font-fr-heading);
+  font-weight: 700;
+  font-size: 3.1em;
+  line-height: 0.86;
+  float: left;
+  padding: 0.4mm 1.4mm 0 0;
+  color: var(--fr-accent);
+}
+
+/* B&W proof: the first letter sets its own color, which beats the shared
+ * flatten's inherited ink — pin it black explicitly, in preview and export. */
+.asset-sheet.fr-face[data-mey-bw="true"] .fr-drop::first-letter {
+  color: #111111;
+}
+
+/* Inline section heads inside a book. */
+.fr-head {
+  margin: 4.5mm 0 2mm;
+  padding-left: 2.5mm;
+  border-left: 0.9mm solid var(--fr-accent);
+  font-family: var(--font-fr-heading);
+  font-size: 10.5pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* The packer budgets no top margin for a page-leading block — the CSS
+ * agrees, so measured and rendered heights match exactly. */
+.fr-text > :first-child {
+  margin-top: 0;
+}
+
+/* ---------- chapter opener hero: eye(s) above the title ---------- */
+.fr-opener-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 1mm;
+}
+
+.fr-opener-eyes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6mm;
+}
+
+.fr-opener-eye {
+  width: 56mm;
+  /* Pull the layout up over the shared frame's padding. The frame is
+   * identical for every eye, so all seven stay exactly uniform. Water's
+   * emblem sits closest to its frame — it keeps ~1.4mm of air. */
+  margin: -11mm 0 -18mm;
+}
+
+.fr-opener-eye--duo {
+  width: 56mm;
+  margin: -11mm 0 -18mm;
+}
+
+.fr-kicker {
+  margin: 2.5mm 0 0;
+  font-family: var(--font-fr-heading);
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--fr-accent);
+}
+
+.fr-chapter-title {
+  margin: 1mm 0 0;
+  font-family: var(--font-fr-heading);
+  font-size: 24pt;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fr-title-rule {
+  width: 22mm;
+  margin: 2.5mm auto 2.5mm;
+  border: none;
+  border-top: 0.7mm solid var(--fr-accent);
+}
+
+/* ---------- half-title page ---------- */
+.fr-halftitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+}
+
+.fr-halftitle-axial {
+  width: 72mm;
+  max-width: 100%;
+  margin-bottom: 6mm;
+}
+
+.fr-halftitle h1 {
+  margin: 0;
+  font-family: var(--font-fr-heading);
+  font-size: 27pt;
+  font-weight: 700;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fr-halftitle .fr-halftitle-author {
+  margin: 5mm 0 3mm;
+  font-family: var(--font-fr-heading);
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.fr-halftitle .fr-halftitle-sub {
+  margin: 8mm 0 0;
+  font-family: var(--font-fr-heading);
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* ---------- frontmatter: edition note + contents ---------- */
+.fr-edition-note {
+  margin: 0 0 5mm;
+  font-size: 8pt;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+.fr-toc-title {
+  margin: 0 0 3mm;
+  font-family: var(--font-fr-heading);
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.fr-toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+  padding: 1.6mm 0;
+  border-bottom: 0.25mm dotted currentColor;
+  font-family: var(--font-fr-heading);
+  font-size: 9.5pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fr-toc-row .fr-toc-dots {
+  flex: 1 1 auto;
+}
+
+.fr-toc-row .fr-toc-folio {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- closing colophon ---------- */
+.fr-closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  gap: 4mm;
+}
+
+.fr-closing .mey-glyph {
+  width: 14mm;
+  max-width: 14mm;
+}
+
+.fr-closing p {
+  margin: 0;
+  font-family: var(--font-fr-heading);
+  font-size: 10pt;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.7;
+}
+
+/* ---------- cover sheet: two A5 cut-and-paste panels ---------- */
+.fr-cover-panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 148.5mm;
+  min-height: 210mm;
+  font-family: var(--font-fr-body);
+}
+
+.fr-cut {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 128.5mm;
+  height: 190mm;
+  padding: 5mm 4mm;
+  border: 0.4mm solid currentColor;
+  overflow: hidden;
+}
+
+.fr-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: inherit;
+}
+
+.fr-ticks i {
+  position: absolute;
+  width: 4mm;
+  height: 4mm;
+  border: 0 solid currentColor;
+}
+
+.fr-ticks__tl { left: 6mm; top: 6mm; border-left-width: 0.3mm; border-top-width: 0.3mm; }
+.fr-ticks__tr { right: 6mm; top: 6mm; border-right-width: 0.3mm; border-top-width: 0.3mm; }
+.fr-ticks__bl { left: 6mm; bottom: 6mm; border-left-width: 0.3mm; border-bottom-width: 0.3mm; }
+.fr-ticks__br { right: 6mm; bottom: 6mm; border-right-width: 0.3mm; border-bottom-width: 0.3mm; }
+
+/* Cover front: kicker, sun axial, title, author, glyph frieze. */
+.fr-cover-front .fr-cut {
+  justify-content: space-between;
+}
+
+.fr-cover-kicker {
+  margin-top: 0.5mm;
+  font-family: var(--font-fr-heading);
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--fr-accent);
+}
+
+.fr-cover-axial {
+  width: 111mm;
+  max-width: 100%;
+  color: var(--fr-ink);
+}
+
+/* Front: overlap the axial's dead frame bands so the title sits truly
+ * centred between the eye-ink above and the glyph flare below. */
+.fr-cover-front .fr-cover-axial {
+  margin: -12mm 0 -16mm;
+}
+
+/* Back axial: centred in the stretched column, with room below for the
+ * bottom tags (they ride the rim and hang ~3mm past the eyes). */
+/* Sun-flare flourish: hairline rules flanking a small sun glyph. */
+.fr-flare {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  width: 100%;
+  margin-bottom: 2.5mm;
+}
+
+.fr-flare__rule {
+  flex: 1 1 auto;
+  max-width: 34mm;
+  border-top: 0.3mm solid currentColor;
+  opacity: 0.7;
+}
+
+/* Page-top flare on continuation pages: absolutely positioned in the top
+ * margin like a running head — outside the content flow entirely, so it
+ * can never clip text or collide with the footer. */
+.fr-page-flare {
+  position: absolute;
+  top: 6mm;
+  left: 12mm;
+  right: 12mm;
+  width: auto;
+  height: 5mm;
+  margin: 0;
+}
+
+.fr-page-flare .mey-glyph {
+  width: 12px;
+  max-width: 12px;
+}
+
+.fr-cover-axial--tagged {
+  width: 99mm;
+  align-self: center;
+  padding-bottom: 4mm;
+}
+
+/* Named plates — the MeyGateway cover-v2 logic: solid white ground (never
+ * transparent, so they read over the eyes), no shadow — pinned to one
+ * fixed size and weight so every plate matches. Shared B&W flatten would
+ * punch them transparent, so the white is pinned in both modes. */
+.fr-cover-axial--tagged .mey-eye .mey-eye-tag--sm {
+  font-family: var(--font-fr-heading, "Oswald", system-ui, sans-serif);
+  font-size: 10pt;
+  font-weight: 700;
+  text-align: center;
+}
+
+.fr-cover-axial--tagged .mey-eye-tag {
+  background: #ffffff;
+}
+
+.asset-sheet.fr-face[data-mey-bw="true"] .fr-cover-axial--tagged .mey-eye-tag {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.fr-cover-title {
+  margin: 0;
+  font-family: var(--font-fr-heading);
+  font-size: 25pt;
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fr-cover-author {
+  margin: 1.5mm 0 2mm;
+  font-family: var(--font-fr-heading);
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.fr-glyphrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5mm;
+  margin-bottom: 1mm;
+}
+
+.fr-glyphrow .mey-glyph {
+  width: 7mm;
+  max-width: 7mm;
+}
+
+/* Cover back: about, contents, paste note. */
+.fr-cover-back .fr-cut {
+  justify-content: space-between;
+  text-align: left;
+  align-items: stretch;
+}
+
+.fr-cover-back h2 {
+  margin: 1mm 0 2.5mm;
+  font-family: var(--font-fr-heading);
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.fr-cover-back .fr-about {
+  margin: 0;
+  font-size: 8pt;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* ---------- hidden measurement probe (never exported, never seen) ---------- */
+.fr-probe {
+  position: fixed;
+  left: -100000px;
+  top: 0;
+  width: 124.5mm;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ---------- export-only print rules ---------- */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  .fr-dock,
+  .fr-section-gap,
+  .fr-sheet-cap {
+    display: none !important;
+  }
+}

@@ -5,11 +5,7 @@ import {
   MeyEye,
   MeyEyeTag,
   MeyGateway,
-  MeyGlyphFrieze,
-  MeyTag,
   MeyWordmark,
-  elementAccent,
-  useMeyElement,
   useMeyMode,
   type MeyGatewayElement,
 } from "@meymatrix/ui";
@@ -63,27 +59,6 @@ function coverTags(element: MeyGatewayElement) {
   };
 }
 
-/** Slim kicker head — inner panels only. The outer panels carry no chrome:
- * the billion, the mandala and the lockup stand alone in the cut box. */
-function PanelHead({ kicker, meta }: { kicker: string; meta?: string }) {
-  const ambient = useMeyElement();
-  return (
-    <div className="gwc-head">
-      <div className="gwc-head__row">
-        <MeyTag>{kicker}</MeyTag>
-        {meta ? <span className="gwc-meta">{meta}</span> : null}
-      </div>
-      <MeyGlyphFrieze
-        count={5}
-        size={14}
-        random
-        color={ambient ? elementAccent(ambient) : undefined}
-        className="gwc-head__mark"
-      />
-    </div>
-  );
-}
-
 /** Corner crop ticks for one panel's cut box — foreground ink (borders),
  * never backgrounds, so they survive physical print. */
 function CutTicks() {
@@ -129,10 +104,23 @@ export function CoverFrontPanel() {
       <div className="gwc-cut">
         <div className="gwc-billion" role="img" aria-label="One billion dollars">
           <svg viewBox="0 12 1200 150" aria-hidden="true" focusable="false">
-            <text x="600" y="145" textAnchor="middle">
-              <tspan className="gwc-billion__solid">$</tspan>1<tspan className="gwc-billion__comma">,</tspan>000
-              <tspan className="gwc-billion__comma">,</tspan>000
-              <tspan className="gwc-billion__comma">,</tspan>000
+            <text
+              x="600"
+              y="145"
+              textAnchor="middle"
+              fontFamily="Oswald, system-ui, sans-serif"
+              fontSize="165"
+              fontWeight="700"
+              letterSpacing="2"
+              fill="#ffffff"
+              stroke="#111111"
+              strokeWidth="3"
+              paintOrder="stroke fill"
+            >
+              <tspan className="gwc-billion__solid" fill="#111111" stroke="none">$</tspan>1
+              <tspan className="gwc-billion__comma" fill="#111111" stroke="none">,</tspan>000
+              <tspan className="gwc-billion__comma" fill="#111111" stroke="none">,</tspan>000
+              <tspan className="gwc-billion__comma" fill="#111111" stroke="none">,</tspan>000
             </text>
           </svg>
         </div>
@@ -155,6 +143,10 @@ export function CoverBackPanel() {
   return (
     <section className="gwc-panel gwc-back" aria-label="MeyGateway book cover — back outer">
       <div className="gwc-cut">
+        <div className="gwc-avatar">
+          <MeyWordmark element="sun" name="Avatar" />
+        </div>
+
         <div className="gwc-mandala gwc-mandala--tagged">
           <MeyGateway
             emblem
@@ -169,58 +161,49 @@ export function CoverBackPanel() {
   );
 }
 
-/** One inner panel: six enterprises — eye, name, Mission, Vision each. */
+/** One inner panel: six enterprises in a 2×3 grid of boxes — eye, name,
+ * Mission, Vision each. No header, no footer: just the grid. */
 export function CoverEnterprisesPanel({
   enterprises,
   range,
-  startSide = "left",
 }: {
   enterprises: [CoverEnterprise, CoverEnterprise, CoverEnterprise, CoverEnterprise, CoverEnterprise, CoverEnterprise];
   range: string;
-  startSide?: "left" | "right";
 }) {
   return (
     <section className="gwc-panel gwc-inside" aria-label={`MeyGateway enterprises ${range}`}>
       <div className="gwc-cut">
-        <PanelHead kicker="The Twelve" meta={range} />
-
-        <div className="gwc-blocks">
-          {enterprises.map((enterprise, index) => {
-            // Side eye, alternating down the panel from the starting side —
-            // the two inner panels start on opposite flanks.
-            const side = (index + (startSide === "right" ? 1 : 0)) % 2 === 0 ? "left" : "right";
-            return (
-              <div
-                key={enterprise.element}
-                className="gwc-block"
-                data-side={side}
-              >
-                <div
-                  className="gwc-block__side"
-                  data-element={enterprise.element}
-                  aria-hidden="true"
-                >
+        <div className="gwc-grid">
+          {enterprises.map((enterprise, index) => (
+            <article
+              key={enterprise.element}
+              className="gwc-cell"
+              data-side={index % 2 === 0 ? "left" : "right"}
+              aria-label={enterprise.name}
+            >
+              <div className="gwc-cell__side">
+                <div className="gwc-cell__eye" data-element={enterprise.element} aria-hidden="true">
                   <MeyEye element={enterprise.element} emblem crop fluid />
                 </div>
 
-                <div className="gwc-block__main">
-                  <div className="gwc-block__name">
-                    <MeyWordmark element={enterprise.element} name={enterprise.suffix} />
-                  </div>
-
-                  <div className="gwc-block__line">
-                    <span className="gwc-label">Mission</span>
-                    <p>{enterprise.mission}</p>
-                  </div>
-
-                  <div className="gwc-block__line">
-                    <span className="gwc-label">Vision</span>
-                    <p>{enterprise.vision}</p>
-                  </div>
+                <div className="gwc-cell__name">
+                  <MeyWordmark element={enterprise.element} name={enterprise.suffix} />
                 </div>
               </div>
-            );
-          })}
+
+              <div className="gwc-cell__main">
+                <div className="gwc-cell__line">
+                  <span className="gwc-label">Mission</span>
+                  <p>{enterprise.mission}</p>
+                </div>
+
+                <div className="gwc-cell__line">
+                  <span className="gwc-label">Vision</span>
+                  <p>{enterprise.vision}</p>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
       <CutTicks />

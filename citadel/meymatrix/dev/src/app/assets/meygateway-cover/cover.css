@@ -167,36 +167,93 @@
   border-bottom-width: 0.3mm;
 }
 
-/* ---------- panel head (inner panels only) ---------- */
-.gwc-head {
-  position: relative;
+/* ---------- inner panels: 2×3 grid of boxes ---------- */
+.gwc-grid {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2.5mm;
+  min-height: 0;
 }
 
-.gwc-head__row {
+.gwc-cell {
+  box-sizing: border-box;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 3mm;
+  gap: 2.5mm;
+  min-height: 0;
+  overflow: hidden;
+  padding: 2.5mm;
+  border: 0.4mm solid currentColor;
+  border-radius: 3mm;
 }
 
-/* The frieze floats dead-centre on the panel — not centred in the leftover
- * gap (the kicker would push it right). */
-.gwc-head__mark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
+.gwc-cell[data-side="right"] {
+  flex-direction: row-reverse;
 }
 
-.gwc-meta {
-  font-family: var(--font-mono);
-  font-size: 5.5pt;
-  line-height: 1.4;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--muted-foreground);
+.gwc-cell__side {
+  flex: 0 0 24mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+  min-width: 0;
+}
+
+.gwc-cell__eye {
+  width: 100%;
+}
+
+.gwc-cell__eye .mey-eye {
+  width: 100%;
+}
+
+/* Tall emblems tower over square ones at fixed width — equal-area scale. */
+.gwc-cell__eye[data-element="lightning"] .mey-eye {
+  /* !important: MeyEye sets fluid width inline, which beats plain rules. */
+  width: 80% !important;
+}
+
+.gwc-cell__eye[data-element="shadow"] .mey-eye {
+  width: 79% !important;
+}
+
+.gwc-cell__name {
+  width: 100%;
+  text-align: center;
+}
+
+.gwc-cell__name .mey-wordmark {
+  font-size: 8pt;
+}
+
+.gwc-cell__main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1mm;
+  min-width: 0;
+}
+
+.gwc-cell__line {
+  display: grid;
+  grid-template-columns: 12mm 1fr;
+  gap: 1.5mm;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+}
+
+.gwc-cell__line p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 6.5pt;
+  line-height: 1.35;
 }
 
 .gwc-label {
@@ -280,19 +337,27 @@
 /* ---------- back outer: the tagged mandala, alone ---------- */
 .gwc-back .gwc-cut {
   align-items: center;
-  justify-content: center;
-  /* Ink may cross the cut line: the mandala below is wider than the box,
-   * and this lets it show instead of clipping. */
-  overflow: visible;
+  text-align: center;
+  justify-content: space-between;
+}
+
+.gwc-avatar {
+  white-space: nowrap;
+  line-height: 1;
+  margin-top: 4mm;
+  margin-bottom: 4mm;
+}
+
+.gwc-avatar .mey-wordmark {
+  font-size: 44pt;
+  line-height: 1;
 }
 
 /* Ticks match the shared 10mm-inset box (see base rules above). */
 
 .gwc-mandala--tagged {
-  /* Alone on the back: 138mm, past the cut edge into the margins — the
-   * widest ink that stays printable (5mm sheet clearance) and inside the
-   * panel. Cut along the printed box, through the ink. */
-  width: 138mm;
+  /* Back mandala size requested; it may bleed through the cut line. */
+  width: 133mm;
 }
 
 /* Smaller plates than the app board (~60% of the tuned ratio), on solid
@@ -314,82 +379,12 @@
   box-shadow: none !important;
 }
 
-/* ---------- inner panels: six enterprises ---------- */
-.gwc-blocks {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 1mm;
-  margin-top: 2mm;
-  min-height: 0;
+/* Captured sheets are hidden in the normal asset preview. */
+.gwc-print-snapshots {
+  display: none;
 }
 
-.gwc-block {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 2.5mm;
-  min-height: 0;
-}
-
-.gwc-block[data-side="right"] {
-  flex-direction: row-reverse;
-}
-
-.gwc-block__side {
-  flex: 0 0 21mm;
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  /* Breathing room: the eye floats centred in its space instead of
-   * edge-touching the column. */
-  padding: 0 1.5mm;
-}
-
-.gwc-block__side .mey-eye {
-  width: 100%;
-}
-
-/* Tall emblems tower over square ones at fixed width — equal-area scale
- * (1/√aspect). Mirrors the pamphlet. */
-.gwc-block__side[data-element="lightning"] .mey-eye {
-  /* !important: MeyEye sets fluid width inline, which beats plain rules. */
-  width: 80% !important;
-}
-
-.gwc-block__side[data-element="shadow"] .mey-eye {
-  width: 79% !important;
-}
-
-.gwc-block__main {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.8mm;
-  min-width: 0;
-}
-
-.gwc-block__name .mey-wordmark {
-  font-size: 10pt;
-}
-
-.gwc-block__line {
-  display: grid;
-  grid-template-columns: 14mm 1fr;
-  gap: 2mm;
-  align-items: baseline;
-}
-
-.gwc-block__line p {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 6.5pt;
-  line-height: 1.35;
-}
-
-/* ---------- print: one exact A4-landscape page per face ---------- */
+/* ---------- print: snapshot each visible face, one A4-landscape page each ---------- */
 @page {
   size: A4 landscape;
   margin: 0;
@@ -412,32 +407,30 @@
   }
 
   .gwc-stage {
-    display: block;
-    padding: 0;
-    gap: 0;
+    display: none !important;
   }
 
-  .asset-sheet.gwc-face {
+  .gwc-print-snapshots {
+    display: block !important;
+  }
+
+  .gwc-print-page {
     width: 297mm;
     height: 210mm;
-    min-height: 0;
-    box-shadow: none;
+    overflow: hidden;
     break-after: page;
     page-break-after: always;
   }
 
-  .asset-sheet.gwc-face:last-child {
+  .gwc-print-page img {
+    display: block;
+    width: 297mm;
+    height: 210mm;
+    object-fit: fill;
+  }
+
+  .gwc-print-page:last-child {
     break-after: auto;
     page-break-after: auto;
-  }
-
-  .gwc-face .gwc-face-content {
-    min-height: 0;
-    height: 100%;
-  }
-
-  .gwc-panel {
-    min-height: 0;
-    height: 100%;
   }
 }

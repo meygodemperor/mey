@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ELEMENTS } from "@meymatrix/ui/elements";
-import { MEYMATRIX_EXPLORER, MEYMATRIX_CATEGORIES, type MeyExplorerCategory } from "@meymatrix/ui/explorer";
+import { MEYMATRIX_EXPLORER, meyExplorerCategories } from "@meymatrix/ui/explorer";
 import { MeyCard } from "@meymatrix/ui/card";
 import { MeyTag } from "@meymatrix/ui/tag";
 import { MeyDivider } from "@meymatrix/ui/divider";
 
-/** The two component topologies, in catalog order. */
-const CATEGORY_BLURB: Record<MeyExplorerCategory, string> = {
+/** Blurbs for the known topologies; unknown categories render without one. */
+const CATEGORY_BLURB: Record<string, string> = {
   Elemental:
     "Resolve one element's geometry and theme — pass element explicitly, or let MeyProvider set the ambient default.",
   Universal:
@@ -69,13 +69,14 @@ export default function IntroPage() {
           Every entry below is a Mey primitive. Elemental components are the normal UI set;
           Universal components are only the geometry compositions that earn the name.
         </p>
-        {MEYMATRIX_CATEGORIES.map((category) => {
+        {meyExplorerCategories().map((category) => {
           const entries = MEYMATRIX_EXPLORER.filter((e) => e.category === category);
+          const blurb = CATEGORY_BLURB[category];
           return (
             <section key={category} className="space-y-3">
               <div>
                 <h3 className="text-base font-semibold">{category}</h3>
-                <p className="text-sm text-muted-foreground">{CATEGORY_BLURB[category]}</p>
+                {blurb ? <p className="text-sm text-muted-foreground">{blurb}</p> : null}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {entries.map((e) => (

@@ -152,26 +152,31 @@ export function MeyTabsTrigger({ value, className, onClick, onKeyDown, ...rest }
 }
 
 export interface MeyTabLabelProps {
+  /** The tab's value — matches the surrounding trigger to detect active. */
+  value: string;
   /** Glyph shown at every size. */
   icon: ReactNode;
-  /** Words — desktop only (sm and up). */
+  /** Words — desktop always, mobile only while active. */
   label: ReactNode;
-  /** Count chip riding the icon — mobile only. Omit for plain tabs. */
+  /** Count chip riding the icon — mobile, while inactive. Omit for plain tabs. */
   badge?: ReactNode;
   className?: string;
 }
 
 /**
- * Responsive tab face — icon + words on desktop, badged icon on phones.
- * Visual only: put the full name in the trigger's `aria-label`/`title`,
- * since the words leave the a11y tree on mobile.
+ * Responsive tab face — icon + words on desktop; on phones the active tab
+ * keeps its words while the rest collapse to badged icons. Visual only:
+ * put the full name in the trigger's `aria-label`/`title`, since the words
+ * leave the a11y tree on mobile when inactive.
  */
-export function MeyTabLabel({ icon, label, badge, className }: MeyTabLabelProps) {
+export function MeyTabLabel({ value, icon, label, badge, className }: MeyTabLabelProps) {
+  const { value: current } = useMeyTabs("MeyTabLabel");
+  const active = current === value;
   return (
     <span className={cn("relative inline-flex items-center gap-1.5 p-1", className)}>
       {icon}
-      <span className="hidden sm:inline">{label}</span>
-      {badge !== undefined && (
+      <span className={active ? undefined : "hidden sm:inline"}>{label}</span>
+      {badge !== undefined && !active && (
         <span
           className="absolute -top-0.5 -right-1 grid min-w-4 place-items-center rounded-full px-0.5 text-[0.6rem] leading-tight font-bold tabular-nums sm:hidden"
           style={{ backgroundColor: "#1a0b0b", color: "#fff" }}

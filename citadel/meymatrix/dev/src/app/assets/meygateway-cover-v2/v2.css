@@ -1,0 +1,338 @@
+/* MeyGateway book-cover v2 — exterior sheet only.
+ *
+ * One one-sided A4-landscape sheet with two A5-portrait panels (148.5 x
+ * 210mm); each panel carries one solid cut box inset 1cm on every side
+ * (128.5 x 190mm), with corner crop ticks outside the corners. The panels
+ * are cut out and pasted onto the covered A5 book — no duplex.
+ *
+ * Geometry is print-exact (mm throughout); voice comes from Mey* components
+ * + the ambient site element theme. A B&W toggle flips `data-mey-bw` (the
+ * shared base flattens all ink). There is deliberately NO @media print
+ * layout here: v2 exports through the Download button (raster → exact-mm
+ * PDF), so the browser's print engine never re-lays the page.
+ */
+
+.gwv-root {
+  /* Role vars inherit the ambient element theme from the MeyShell scope;
+   * only mono needs a local fallback (not every element defines it). */
+  --font-mono: var(--font-label, "Chakra Petch", ui-monospace, monospace);
+
+  min-height: 100dvh;
+  background: #0e0e12;
+  color: #f4f4f5;
+}
+
+/* ---------- screen-only dock ---------- */
+.gwv-dock {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  max-width: min(92vw, 340px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 14, 18, 0.92);
+  font-size: 0.8rem;
+}
+
+.gwv-dock strong {
+  width: 100%;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.gwv-dock__hint {
+  width: 100%;
+  opacity: 0.65;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+/* ---------- stage ---------- */
+.gwv-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8mm;
+  padding: 2rem 1rem 4rem;
+}
+
+/* ---------- the face: one A4-landscape sheet, two A5 panels ---------- */
+.asset-sheet.gwv-face {
+  width: 297mm;
+  min-height: 210mm;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* B&W proof: re-pin paper white (the themed background above would win the
+ * shared base's paper rule on specificity). */
+.asset-sheet.gwv-face[data-mey-bw="true"] {
+  background: #ffffff;
+  color: #111111;
+}
+
+/* B&W proof: the way lockup keeps white faces with a black keyline (the
+ * shared reset re-inks the faces but never touches the purple extrusion).
+ * The stroke re-inks at the mark root so the chisel layers inherit it. */
+.asset-sheet.gwv-face[data-mey-bw="true"] .mey-wordmark--way .mey-wordmark__mark {
+  -webkit-text-stroke-color: #111111 !important;
+}
+.asset-sheet.gwv-face[data-mey-bw="true"] .mey-wordmark--way .mey-wordmark__face {
+  color: #ffffff !important;
+  -webkit-text-stroke-color: #111111 !important;
+}
+
+.gwv-face .gwv-face-content {
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 210mm;
+  padding: 0;
+}
+
+/* ---------- the panel: one A5 region, one cut box ---------- */
+.gwv-panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 148.5mm;
+  min-height: 210mm;
+  font-family: var(--font-body);
+}
+
+/* The cut box: 1cm inside the A5 on every side — this solid hairline is the
+ * scissor line. Foreground ink via `currentColor`: prints black in B&W. */
+.gwv-cut {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 128.5mm;
+  height: 190mm;
+  padding: 4mm;
+  border: 0.4mm solid currentColor;
+  overflow: hidden;
+}
+
+/* Corner crop ticks: L-marks 2mm outside each cut-box corner. Foreground ink
+ * (borders) — backgrounds vanish on paper unless the printer's "background
+ * graphics" is on, so the marks must never be backgrounds. `currentColor`
+ * carries the ink; the shared B&W flatten re-inks it automatically. */
+.gwv-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: inherit;
+}
+
+.gwv-ticks i {
+  position: absolute;
+  width: 4mm;
+  height: 4mm;
+  border: 0 solid currentColor;
+}
+
+.gwv-ticks__tl {
+  left: 6mm;
+  top: 6mm;
+  border-left-width: 0.3mm;
+  border-top-width: 0.3mm;
+}
+
+.gwv-ticks__tr {
+  right: 6mm;
+  top: 6mm;
+  border-right-width: 0.3mm;
+  border-top-width: 0.3mm;
+}
+
+.gwv-ticks__bl {
+  left: 6mm;
+  bottom: 6mm;
+  border-left-width: 0.3mm;
+  border-bottom-width: 0.3mm;
+}
+
+.gwv-ticks__br {
+  right: 6mm;
+  bottom: 6mm;
+  border-right-width: 0.3mm;
+  border-bottom-width: 0.3mm;
+}
+
+.gwv-label {
+  font-family: var(--font-mono);
+  font-size: 5pt;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* ---------- front outer: billion, mandala, lockup ---------- */
+.gwv-front .gwv-cut {
+  align-items: center;
+  text-align: center;
+  /* Billion pinned to the top, lockup pinned to the bottom — no air above
+   * or below, whatever the middle holds. */
+  justify-content: space-between;
+  gap: 0;
+}
+
+/* The billion — hand-ported from the meycrucifix idle screen (which vendors
+ * its own copy). No stretching: the type is set at a size that naturally
+ * fills the row, centred. The figures are OUTLINED (white fill, black
+ * keyline) and the `$`/commas solid black — colour-in plates for marker, in
+ * both modes. Sizing lives on presentation attributes (not just CSS) so any
+ * rasteriser clone keeps it. */
+.gwv-billion {
+  width: 100%;
+  /* A breath between the cut padding and the ink — not much. */
+  margin-top: 4mm;
+}
+
+.gwv-billion svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gwv-billion text {
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 165px;
+  letter-spacing: 2px;
+  fill: #ffffff;
+  stroke: #111111;
+  stroke-width: 3px;
+  paint-order: stroke fill;
+}
+
+.gwv-billion__solid,
+.gwv-billion__comma {
+  fill: #111111;
+  stroke: none;
+}
+
+.gwv-mandala {
+  /* 118mm: at the kit's real 0.825 w/h mandala ratio the board stands
+   * ~143mm tall, leaving genuine air inside the 182mm inner height —
+   * full-width (120.5mm) lands at 146.1mm and buries the lockup's bottom
+   * past the padding, which is why no margin ever showed. */
+  width: 118mm;
+  color: var(--foreground);
+}
+
+.gwv-lockup {
+  white-space: nowrap;
+  /* No line-box air under the lockup: the chisel already extends the mark. */
+  line-height: 1;
+  /* Same breath as above the billion — now that the mandala leaves real
+   * slack, this margin actually renders. */
+  margin-bottom: 4mm;
+}
+
+.gwv-lockup .mey-wordmark {
+  font-size: 36pt;
+  line-height: 1;
+}
+
+/* ---------- nav toggle (screen only) ----------
+ * The dock's "Nav hidden" button flips this root class; the axial nav is a
+ * fixed element outside the page tree, so it hides from the root. Never
+ * applies in print — the dock and nav are hidden there anyway. */
+:root.gwv-no-nav [data-mey-axial-nav],
+:root.gwv-no-nav .mey-axial-nav-fade {
+  display: none !important;
+}
+
+/* ---------- back outer: avatar over the tagged mandala ---------- */
+.gwv-back .gwv-cut {
+  align-items: center;
+  text-align: center;
+  justify-content: space-between;
+  /* Air restored above the lockup: the avatar's top margin owns it. */
+  padding-top: 0;
+  padding-bottom: 2mm;
+}
+
+.gwv-avatar {
+  white-space: nowrap;
+  line-height: 1;
+  margin-top: 6mm;
+  margin-bottom: 2mm;
+}
+
+.gwv-avatar .god-emperor {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: 44pt;
+}
+
+.gwv-avatar .god-emperor__god {
+  display: inline-block;
+  font-family: "Ruthless Wreckin", "Chakra Petch", sans-serif;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ff0606;
+}
+
+.gwv-avatar .god-emperor__emperor {
+  margin-left: 0.035em;
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--foreground);
+}
+
+/* Back mandala size requested: 133mm. Cut along the printed box. */
+.gwv-mandala--tagged {
+  width: 133mm;
+  margin-bottom: 12mm;
+}
+
+/* Smaller plates than the app board, on solid white so the text reads over
+ * the mandala instead of through it. Beats the kit's
+ * `.mey-eye .mey-eye-tag--sm` on specificity, so no load-order risk. */
+.gwv-mandala--tagged .mey-eye .mey-eye-tag--sm {
+  font-size: max(0.45rem, calc(var(--eye-unit, 100cqi) * 0.07));
+}
+
+.gwv-mandala--tagged .mey-eye-tag {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+/* B&W: the shared flatten would punch the plates transparent — keep them
+ * white (keyline and ink re-ink to black underneath it). */
+.asset-sheet.gwv-face[data-mey-bw="true"] .gwv-mandala--tagged .mey-eye-tag {
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* ---------- print: never the live layout ----------
+ * v2 exports through the Download button (raster → exact-mm PDF). The only
+ * print rule is the page size plus hiding the dock; the live sheets are
+ * never laid out by the print engine, so print-preview reflow bugs are
+ * structurally impossible. */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  .gwv-dock {
+    display: none !important;
+  }
+}

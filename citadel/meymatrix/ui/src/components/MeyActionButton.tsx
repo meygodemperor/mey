@@ -8,9 +8,9 @@ import { resolveMeyComponent } from "../brand/registry";
 import { useMeyElementTheme } from "../brand/MeyMode";
 import "./mey-action-button.css";
 
-/** Centered stroke mark. x and plus are symmetric; check, pencil and the
- * arrow carry their own offsets. */
-export type MeyActionIcon = "x" | "check" | "plus" | "pencil" | "arrowLeft";
+/** Centered stroke mark. x and plus are symmetric; check, pencil, swap
+ * and the arrows carry their own offsets. */
+export type MeyActionIcon = "x" | "check" | "plus" | "pencil" | "arrowLeft" | "arrowUp" | "swap";
 
 export type MeyActionSize = "sm" | "md" | "lg";
 
@@ -53,6 +53,8 @@ const ICON_OFFSET: Record<MeyActionIcon, readonly [number, number]> = {
   plus: [0, 0],
   pencil: [1, -1],
   arrowLeft: [-1, 0],
+  arrowUp: [0, -1],
+  swap: [-1, 0],
 };
 
 const ICON_PATH: Record<MeyActionIcon, ReactNode> = {
@@ -61,6 +63,13 @@ const ICON_PATH: Record<MeyActionIcon, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   pencil: <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
   arrowLeft: <path d="M19 12H5M11 18l-6-6 6-6" />,
+  arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
+  swap: (
+    <>
+      <polyline points="23 4 23 10 17 10" />
+      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+    </>
+  ),
 };
 
 /** Dark ink on light accents, paper on dark ones. */
