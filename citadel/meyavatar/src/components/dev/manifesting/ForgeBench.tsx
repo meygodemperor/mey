@@ -1,0 +1,503 @@
+/**
+ * Forge a manifesting: fill element slots, watch the bench strip preview
+ * update live, then shelve it as a probe. No eye required — seating is
+ * yours, whenever you want.
+ */
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  MeyActionButton,
+  MeyEyePicker,
+  MeyFABSection,
+  MeyInput,
+  MeySelect,
+  type MeyGatewayElement,
+} from "@meymatrix/ui";
+import { GATEWAY_TAGS } from "@/lib/gateway-tags";
+import GameIcon from "./GameIcon";
+import { BenchArena } from "./GameBits";
+import {
+  craftManifesting,
+  MEY_DEV_MANIFESTING_EYES,
+  MEY_INPUT_ROLES,
+  MEY_LIKELIHOODS,
+  MEY_LIKELIHOOD_LABEL,
+  MEY_OUTCOME_KINDS,
+  MEY_OUTCOME_KIND_LABEL,
+  MEY_STEP_CERTAINTIES,
+  nodesOfKind,
+  useMeyBench,
+  type MeyInputRole,
+  type MeyLikelihood,
+  type MeyOutcomeKind,
+  type MeyStepCertainty,
+} from "@/lib/dev/manifesting";
+
+interface RowDraft {
+  key: number;
+  name: string;
+}
+
+interface InputDraft extends RowDraft {
+  role: MeyInputRole;
+}
+
+interface StepDraft extends RowDraft {
+  certainty: MeyStepCertainty;
+}
+
+interface OutcomeDraft extends RowDraft {
+  outcomeKind: MeyOutcomeKind;
+  likelihood: MeyLikelihood;
+}
+
+let nextKey = 1;
+
+function key(): number {
+  return nextKey++;
+}
+
+function RowInput({
+  value,
+  onChange,
+  placeholder,
+  label,
+  onRemove,
+  canRemove,
+  children,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  label: string;
+  onRemove: () => void;
+  canRemove: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <MeyInput
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        className="min-w-0 flex-1"
+      />
+      {children}
+      {canRemove && (
+        <MeyActionButton element="sun" color="cross" icon="x" size="lg" label={`Remove ${label}`} onClick={onRemove} />
+      )}
+    </div>
+  );
+}
+
+export default function ForgeBench() {
+  const router = useRouter();
+  const nodes = useMeyBench() ?? [];
+
+  const [name, setName] = useState("");
+  const [seated, setSeated] = useState(false);
+  const [eye, setEye] = useState<MeyGatewayElement>("sun");
+  const [targetMode, setTargetMode] = useState<"existing" | "new">("new");
+  const [targetId, setTargetId] = useState("");
+  const [targetName, setTargetName] = useState("");
+  const [inputs, setInputs] = useState<InputDraft[]>([{ key: key(), name: "", role: "ingredient" }]);
+  const [steps, setSteps] = useState<StepDraft[]>([{ key: key(), name: "", certainty: "known" }]);
+  const [outcomes, setOutcomes] = useState<OutcomeDraft[]>([
+    { key: key(), name: "", outcomeKind: "intended", likelihood: "likely" },
+    { key: key(), name: "something else", outcomeKind: "surprise", likelihood: "unknown" },
+  ]);
+  const [conditions, setConditions] = useState<RowDraft[]>([{ key: key(), name: "" }]);
+  const [unknowns, setUnknowns] = useState<RowDraft[]>([{ key: key(), name: "" }]);
+  const [metaIds, setMetaIds] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const targets = nodesOfKind(nodes, "target");
+  const manifestings = nodesOfKind(nodes, "manifesting");
+
+  const cleanInputs = inputs.filter((row) => row.name.trim());
+  const cleanOutcomes = outcomes.filter((row) => row.name.trim());
+
+  function save() {
+    if (busy) return;
+    if (!name.trim()) {
+      setError("Name the craft.");
+      return;
+    }
+    if (targetMode === "existing" ? !targetId : !targetName.trim()) {
+      setError("Pick a target.");
+      return;
+    }
+    if (cleanOutcomes.length === 0) {
+      setError("Call at least one drop.");
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    try {
+      const manifesting = craftManifesting({
+        name,
+        eye: seated ? eye : null,
+        target: targetMode === "existing" ? { id: targetId } : { name: targetName },
+        inputs,
+        steps,
+        outcomes: cleanOutcomes,
+        conditions,
+        unknowns: unknowns.map((row) => ({ question: row.name })),
+        metaIds,
+      });
+      router.push(`/dev/manifest/${manifesting.id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not shelve the craft — try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <BenchArena>
+      <div className="grid gap-3 text-left select-text lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div className="grid content-start gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <MeyInput
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Name the craft…"
+            aria-label="Craft name"
+            className="min-w-0 flex-1"
+            element="sun"
+          />
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={seated} onChange={(event) => setSeated(event.target.checked)} />
+            seat it
+          </label>
+        </div>
+        {seated && (
+          <MeyEyePicker
+            element="sun"
+            single
+            eyes={MEY_DEV_MANIFESTING_EYES}
+            value={[eye]}
+            onValueChange={(next) => setEye(next[0] ?? "sun")}
+            labels={GATEWAY_TAGS}
+            label="Seat"
+            size={22}
+          />
+        )}
+
+        <div className="rounded-lg border border-av-line bg-card p-2 lg:hidden">
+          <p className="m-0 truncate text-sm opacity-80">
+            <span className="font-bold">{cleanInputs.map((row) => row.name.trim()).join(" + ") || "?"}</span>{" "}
+            <span className="font-bold">▸ {name.trim() || "…"}</span>{" "}
+            <span className="opacity-70">▸ {cleanOutcomes.map((row) => row.name.trim()).join(" · ") || "?"}</span>
+          </p>
+        </div>
+
+        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="inline-flex items-center gap-1.5 font-bold">
+              <GameIcon name="target" size={13} /> target
+            </span>
+            <label className="flex items-center gap-1.5">
+              <input type="radio" name="target-mode" checked={targetMode === "new"} onChange={() => setTargetMode("new")} />
+              new
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="radio"
+                name="target-mode"
+                checked={targetMode === "existing"}
+                onChange={() => setTargetMode("existing")}
+              />
+              existing
+            </label>
+          </div>
+          {targetMode === "existing" ? (
+            <MeySelect element="sun" value={targetId} onChange={(event) => setTargetId(event.target.value)} aria-label="Target">
+              <option value="">Choose…</option>
+              {targets.map((target) => (
+                <option key={target.id} value={target.id}>
+                  {target.name}
+                </option>
+              ))}
+            </MeySelect>
+          ) : (
+            <MeyInput
+              value={targetName}
+              onChange={(event) => setTargetName(event.target.value)}
+              placeholder="What should come out?"
+              aria-label="New target name"
+              element="sun"
+            />
+          )}
+        </fieldset>
+
+        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+            <GameIcon name="box" size={13} /> elements · {cleanInputs.length || "?"}
+          </span>
+          {inputs.map((row) => (
+            <RowInput
+              key={row.key}
+              value={row.name}
+              onChange={(value) => setInputs((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))}
+              placeholder="An element…"
+              label="Input"
+              canRemove={inputs.length > 1}
+              onRemove={() => setInputs((prev) => prev.filter((item) => item.key !== row.key))}
+            >
+              <MeySelect
+                element="sun"
+                value={row.role}
+                onChange={(event) =>
+                  setInputs((prev) =>
+                    prev.map((item) => (item.key === row.key ? { ...item, role: event.target.value as MeyInputRole } : item)),
+                  )
+                }
+                aria-label="Input role"
+              >
+                {MEY_INPUT_ROLES.map((role) => (
+                  <option key={role} value={role}>
+                    {role === "ingredient" ? "used" : "kept"}
+                  </option>
+                ))}
+              </MeySelect>
+            </RowInput>
+          ))}
+          <div>
+            <MeyActionButton
+              element="sun"
+              color="water"
+              icon="plus"
+              label="Add element"
+              text="+"
+              onClick={() => setInputs((prev) => [...prev, { key: key(), name: "", role: "ingredient" }])}
+            />
+          </div>
+        </fieldset>
+
+        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+            <GameIcon name="arrow" size={13} /> moves
+          </span>
+          {steps.map((row) => (
+            <RowInput
+              key={row.key}
+              value={row.name}
+              onChange={(value) => setSteps((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))}
+              placeholder="A move…"
+              label="Step"
+              canRemove={steps.length > 1}
+              onRemove={() => setSteps((prev) => prev.filter((item) => item.key !== row.key))}
+            >
+              <MeySelect
+                element="sun"
+                value={row.certainty}
+                onChange={(event) =>
+                  setSteps((prev) =>
+                    prev.map((item) =>
+                      item.key === row.key ? { ...item, certainty: event.target.value as MeyStepCertainty } : item,
+                    ),
+                  )
+                }
+                aria-label="Step certainty"
+              >
+                {MEY_STEP_CERTAINTIES.map((certainty) => (
+                  <option key={certainty} value={certainty}>
+                    {certainty}
+                  </option>
+                ))}
+              </MeySelect>
+            </RowInput>
+          ))}
+          <div>
+            <MeyActionButton
+              element="sun"
+              color="water"
+              icon="plus"
+              label="Add move"
+              text="+"
+              onClick={() => setSteps((prev) => [...prev, { key: key(), name: "", certainty: "known" }])}
+            />
+          </div>
+        </fieldset>
+
+      </div>
+      <div className="grid content-start gap-3 lg:sticky lg:top-4">
+        <div className="rounded-lg border border-av-line bg-card p-2">
+          <p className="m-0 truncate text-sm opacity-80">
+            <span className="font-bold">{cleanInputs.map((row) => row.name.trim()).join(" + ") || "?"}</span>{" "}
+            <span className="font-bold">▸ {name.trim() || "…"}</span>{" "}
+            <span className="opacity-70">▸ {cleanOutcomes.map((row) => row.name.trim()).join(" · ") || "?"}</span>
+          </p>
+        </div>
+
+        <fieldset className="grid gap-2 rounded-lg border border-av-line bg-card p-2">
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+            <GameIcon name="drop" size={13} /> drops · possibilities, not promises
+          </span>
+          {outcomes.map((row) => (
+            <RowInput
+              key={row.key}
+              value={row.name}
+              onChange={(value) =>
+                setOutcomes((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))
+              }
+              placeholder="What might drop?"
+              label="Outcome"
+              canRemove={outcomes.length > 1}
+              onRemove={() => setOutcomes((prev) => prev.filter((item) => item.key !== row.key))}
+            >
+              <MeySelect
+                element="sun"
+                value={row.outcomeKind}
+                onChange={(event) =>
+                  setOutcomes((prev) =>
+                    prev.map((item) =>
+                      item.key === row.key ? { ...item, outcomeKind: event.target.value as MeyOutcomeKind } : item,
+                    ),
+                  )
+                }
+                aria-label="Outcome kind"
+              >
+                {MEY_OUTCOME_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {MEY_OUTCOME_KIND_LABEL[kind]}
+                  </option>
+                ))}
+              </MeySelect>
+              <MeySelect
+                element="sun"
+                value={row.likelihood}
+                onChange={(event) =>
+                  setOutcomes((prev) =>
+                    prev.map((item) =>
+                      item.key === row.key ? { ...item, likelihood: event.target.value as MeyLikelihood } : item,
+                    ),
+                  )
+                }
+                aria-label="Outcome likelihood"
+              >
+                {MEY_LIKELIHOODS.map((likelihood) => (
+                  <option key={likelihood} value={likelihood}>
+                    {MEY_LIKELIHOOD_LABEL[likelihood]}
+                  </option>
+                ))}
+              </MeySelect>
+            </RowInput>
+          ))}
+          <div>
+            <MeyActionButton
+              element="sun"
+              color="water"
+              icon="plus"
+              label="Add drop"
+              text="+"
+              onClick={() =>
+                setOutcomes((prev) => [...prev, { key: key(), name: "", outcomeKind: "intended", likelihood: "unknown" }])
+              }
+            />
+          </div>
+        </fieldset>
+
+        <div className="grid gap-2">
+          <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+              <GameIcon name="pin" size={13} /> field
+            </span>
+            {conditions.map((row) => (
+              <RowInput
+                key={row.key}
+                value={row.name}
+                onChange={(value) =>
+                  setConditions((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))
+                }
+                placeholder="Time, place…"
+                label="Condition"
+                canRemove={conditions.length > 1}
+                onRemove={() => setConditions((prev) => prev.filter((item) => item.key !== row.key))}
+              />
+            ))}
+            <div>
+              <MeyActionButton
+                element="sun"
+                color="water"
+                icon="plus"
+                label="Add field"
+                text="+"
+                onClick={() => setConditions((prev) => [...prev, { key: key(), name: "" }])}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="grid content-start gap-2 rounded-lg border border-av-line bg-card p-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+              <GameIcon name="help" size={13} /> ???
+            </span>
+            {unknowns.map((row) => (
+              <RowInput
+                key={row.key}
+                value={row.name}
+                onChange={(value) =>
+                  setUnknowns((prev) => prev.map((item) => (item.key === row.key ? { ...item, name: value } : item)))
+                }
+                placeholder="What don't you know?"
+                label="Unknown"
+                canRemove={unknowns.length > 1}
+                onRemove={() => setUnknowns((prev) => prev.filter((item) => item.key !== row.key))}
+              />
+            ))}
+            <div>
+              <MeyActionButton
+                element="sun"
+                color="water"
+                icon="plus"
+                label="Add unknown"
+                text="+"
+                onClick={() => setUnknowns((prev) => [...prev, { key: key(), name: "" }])}
+              />
+            </div>
+          </fieldset>
+        </div>
+
+        {manifestings.length > 0 && (
+          <fieldset className="grid gap-1.5 rounded-lg border border-dashed border-av-line bg-card p-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+              <GameIcon name="layers" size={13} /> about other crafts?
+            </span>
+            {manifestings.map((m) => (
+              <label key={m.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={metaIds.includes(m.id)}
+                  onChange={(event) =>
+                    setMetaIds((prev) => (event.target.checked ? [...prev, m.id] : prev.filter((id) => id !== m.id)))
+                  }
+                />
+                {m.name}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {error && (
+          <p className="m-0 text-sm font-bold" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      </div>
+      </BenchArena>
+
+      <MeyFABSection
+        element="sun"
+        items={[
+          { id: "shelve", label: busy ? "Shelving…" : "Shelve craft", icon: "check", color: "air", onClick: save, disabled: busy },
+          { id: "cancel", label: "Cancel", icon: "x", color: "cross", onClick: () => router.push("/dev/manifest") },
+        ]}
+      />
+    </>
+  );
+}

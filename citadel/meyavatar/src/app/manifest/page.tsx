@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MeyPageChrome } from "@meymatrix/ui";
+import { MeyActionButton, MeyPageChrome } from "@meymatrix/ui";
 
 export const metadata: Metadata = {
   title: "Manifest",
@@ -17,6 +17,18 @@ export default function ManifestPage() {
         <div className="av-container">
           <p className="av-kicker">Abyss seat</p>
           <h1 className="av-h1">Manifest</h1>
+          {process.env.NODE_ENV === "development" && (
+            <p className="m-0 mt-4">
+              <MeyActionButton
+                element="sun"
+                color="water"
+                icon="pencil"
+                label="Open dev bench"
+                text="Open dev bench"
+                href="/dev/manifest"
+              />
+            </p>
+          )}
         </div>
       </section>
     </>
