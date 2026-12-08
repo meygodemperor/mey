@@ -18,6 +18,7 @@ import {
   MeyLabel,
   MeySelect,
   MeySkeletonText,
+  MeyTabLabel,
   MeyTabs,
   MeyTabsContent,
   MeyTabsList,
@@ -27,6 +28,7 @@ import {
   type MeyVerdictValue,
   MeyVerdict,
 } from "@meymatrix/ui";
+import GameIcon from "@/components/dev/manifesting/GameIcon";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { useMeyStoreRow, useMeyStoreRows } from "@meymatrix/pwa/react";
 import {
@@ -335,9 +337,13 @@ function ReadForm({
           }
         />
         <MeyTabs value={tab} onValueChange={setTab} className="grid w-full max-w-md justify-items-center gap-4">
-          <MeyTabsList>
-            <MeyTabsTrigger value="today">Today</MeyTabsTrigger>
-            <MeyTabsTrigger value="config">Config</MeyTabsTrigger>
+          <MeyTabsList className="max-w-full">
+            <MeyTabsTrigger value="today" aria-label="Today" title="Today">
+              <MeyTabLabel icon={<GameIcon name="check" size={15} />} label="Today" />
+            </MeyTabsTrigger>
+            <MeyTabsTrigger value="config" aria-label="Config" title="Config">
+              <MeyTabLabel icon={<GameIcon name="target" size={15} />} label="Config" />
+            </MeyTabsTrigger>
           </MeyTabsList>
           <p className="av-kicker m-0 av-pulse" style={{ fontSize: "1.5rem" }}>
             Target: {formatReadAmount(targetAmount, targetUnit)}

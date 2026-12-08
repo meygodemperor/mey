@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { cn } from "../cn";
 import type { MeyElement } from "../elements";
@@ -147,6 +148,38 @@ export function MeyTabsTrigger({ value, className, onClick, onKeyDown, ...rest }
       }}
       onKeyDown={handleKeyDown}
     />
+  );
+}
+
+export interface MeyTabLabelProps {
+  /** Glyph shown at every size. */
+  icon: ReactNode;
+  /** Words — desktop only (sm and up). */
+  label: ReactNode;
+  /** Count chip riding the icon — mobile only. Omit for plain tabs. */
+  badge?: ReactNode;
+  className?: string;
+}
+
+/**
+ * Responsive tab face — icon + words on desktop, badged icon on phones.
+ * Visual only: put the full name in the trigger's `aria-label`/`title`,
+ * since the words leave the a11y tree on mobile.
+ */
+export function MeyTabLabel({ icon, label, badge, className }: MeyTabLabelProps) {
+  return (
+    <span className={cn("relative inline-flex items-center gap-1.5 p-1", className)}>
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+      {badge !== undefined && (
+        <span
+          className="absolute -top-0.5 -right-1 grid min-w-4 place-items-center rounded-full px-0.5 text-[0.6rem] leading-tight font-bold tabular-nums sm:hidden"
+          style={{ backgroundColor: "#1a0b0b", color: "#fff" }}
+        >
+          {badge}
+        </span>
+      )}
+    </span>
   );
 }
 

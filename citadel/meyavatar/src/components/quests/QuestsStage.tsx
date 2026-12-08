@@ -9,12 +9,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   MeySkeletonText,
+  MeyTabLabel,
   MeyTabs,
   MeyTabsContent,
   MeyTabsList,
   MeyTabsTrigger,
 } from "@meymatrix/ui";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
+import GameIcon from "@/components/dev/manifesting/GameIcon";
 import {
   ensureMeyQuestSeeds,
   meyQuestsStore,
@@ -22,10 +24,10 @@ import {
 } from "@/lib/quests";
 import QuestCard from "./QuestCard";
 
-const TABS: Array<{ value: MeyQuestStatus; label: string; empty: string }> = [
-  { value: "active", label: "Active", empty: "No active quests — forge one, or wake one from the backlog." },
-  { value: "completed", label: "Completed", empty: "Nothing completed yet — the work is waiting." },
-  { value: "backlog", label: "Backlog", empty: "The backlog is clear — forge a quest to fill it." },
+const TABS: Array<{ value: MeyQuestStatus; label: string; empty: string; icon: Parameters<typeof GameIcon>[0]["name"] }> = [
+  { value: "active", label: "Active", empty: "No active quests — forge one, or wake one from the backlog.", icon: "bolt" },
+  { value: "completed", label: "Completed", empty: "Nothing completed yet — the work is waiting.", icon: "check" },
+  { value: "backlog", label: "Backlog", empty: "The backlog is clear — forge a quest to fill it.", icon: "clock" },
 ];
 
 function initialTab(searchParams: URLSearchParams): MeyQuestStatus {
@@ -58,10 +60,23 @@ export default function QuestsStage() {
           </div>
         ) : (
         <MeyTabs value={tab} onValueChange={(v) => setTab(v as MeyQuestStatus)}>
-          <MeyTabsList>
+          <MeyTabsList className="max-w-full">
             {TABS.map((t) => (
-              <MeyTabsTrigger key={t.value} value={t.value}>
-                {t.label} ({count(t.value)})
+              <MeyTabsTrigger
+                key={t.value}
+                value={t.value}
+                aria-label={`${t.label} (${count(t.value)})`}
+                title={`${t.label} (${count(t.value)})`}
+              >
+                <MeyTabLabel
+                  icon={<GameIcon name={t.icon} size={15} />}
+                  label={
+                    <>
+                      {t.label} ({count(t.value)})
+                    </>
+                  }
+                  badge={count(t.value)}
+                />
               </MeyTabsTrigger>
             ))}
           </MeyTabsList>

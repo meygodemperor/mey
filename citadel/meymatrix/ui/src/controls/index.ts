@@ -8,9 +8,11 @@ export {
   MeyTabsList,
   MeyTabsTrigger,
   MeyTabsContent,
+  MeyTabLabel,
   type MeyTabsProps,
   type MeyTabsImplProps,
   type MeyTabsTriggerProps,
   type MeyTabsContentProps,
+  type MeyTabLabelProps,
 } from "./MeyTabs";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./MeyTag";

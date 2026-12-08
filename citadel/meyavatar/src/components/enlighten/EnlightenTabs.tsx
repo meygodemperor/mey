@@ -6,7 +6,8 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { MeyTabs, MeyTabsList, MeyTabsTrigger } from "@meymatrix/ui";
+import { MeyTabLabel, MeyTabs, MeyTabsList, MeyTabsTrigger } from "@meymatrix/ui";
+import GameIcon from "@/components/dev/manifesting/GameIcon";
 
 export default function EnlightenTabs() {
   const router = useRouter();
@@ -20,9 +21,13 @@ export default function EnlightenTabs() {
       aria-label="Enlighten shelves"
       className="justify-self-center"
     >
-      <MeyTabsList>
-        <MeyTabsTrigger value="journal">Journal</MeyTabsTrigger>
-        <MeyTabsTrigger value="mandala">Mandala</MeyTabsTrigger>
+      <MeyTabsList className="max-w-full">
+        <MeyTabsTrigger value="journal" aria-label="Journal" title="Journal">
+          <MeyTabLabel icon={<GameIcon name="file" size={15} />} label="Journal" />
+        </MeyTabsTrigger>
+        <MeyTabsTrigger value="mandala" aria-label="Mandala" title="Mandala">
+          <MeyTabLabel icon={<GameIcon name="star" size={15} />} label="Mandala" />
+        </MeyTabsTrigger>
       </MeyTabsList>
     </MeyTabs>
   );

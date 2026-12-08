@@ -305,10 +305,12 @@ export {
   MeyTabsList,
   MeyTabsTrigger,
   MeyTabsContent,
+  MeyTabLabel,
   type MeyTabsProps,
   type MeyTabsImplProps,
   type MeyTabsTriggerProps,
   type MeyTabsContentProps,
+  type MeyTabLabelProps,
 } from "./controls";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./controls";
 export { MeyLogo, type MeyLogoProps } from "./lockups";
