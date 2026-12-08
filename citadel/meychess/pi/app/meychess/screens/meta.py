@@ -201,6 +201,58 @@ class ReplyScreen(MetaScreen):
             self._ring = None
 
     def _auto_next(self):
+        # The countdown ran out: the operator may want to see this reply
+        # again — the next back on the piece screen re-opens it here.
+        self.manager.ctx.reply_auto_advanced = True
+        self.manager.current = "piece"
+
+
+class ReplyReviewScreen(MetaScreen):
+    """The AI's last move, re-shown after the countdown auto-advanced —
+    no timer running. Back here means the real undo: the takeback, with
+    its physical-board rewind instructions on the piece screen."""
+
+    def on_pre_enter(self):
+        self.clear_widgets()
+        ctx = self.ctx
+        info = ctx.last_info or {}
+        engine_white = not (ctx.controller.human_color == chess.WHITE)
+        import chess as _ch
+
+        to_sq = _ch.parse_square(info.get("dest", "e4"))
+        piece = ctx.controller.board.piece_at(to_sq)
+        kind = _KIND[piece.piece_type] if piece else "P"
+
+        from ..widgets import Tile, hero_card, sync_dot_rail
+
+        root = hero_card(piece_png(engine_white, kind, 256),
+                         info.get("san", "?"), info.get("plain", ""))
+        for line in info.get("extra", []):
+            root.add_widget(Label(text="⚠ " + line, font_size=16,
+                                  font_name="DejaVuSans",
+                                  color=_hex(COLORS["warn"])[:3] + [1],
+                                  size_hint=(1, None), height=24))
+        top = BoxLayout(orientation="horizontal", spacing=8,
+                        size_hint=(1, None), height=66)
+        back = BoxLayout(size_hint=(None, None), size=(104, 66))
+        back.add_widget(Tile(text="‹ Back", font_size=22,
+                             on_tap=lambda: self.tap_back()))
+        top.add_widget(back)
+        mid = AnchorLayout(anchor_x="center", anchor_y="center")
+        mid.add_widget(Label(text="THE AI PLAYED", font_size=18,
+                             font_name="Oswald-Bold",
+                             color=_hex(COLORS["text"])[:3] + [1]))
+        top.add_widget(mid)
+        top.add_widget(sync_dot_rail())
+        root.add_widget(top, index=len(root.children))
+        root.padding = (10, 0, 10, 10)
+        root.add_widget(Widget())
+        self.add_widget(root)
+
+    def tap_back(self):
+        ctx = self.ctx
+        ctx.reply_auto_advanced = False
+        ctx.controller.takeback_fullmove()
         self.manager.current = "piece"
 
     def tap_back(self):
@@ -278,6 +330,8 @@ class NewGameScreen(MetaScreen):
 
     def start(self):
         ctx = self.ctx
+        ctx.resumed_notice = None  # a new game retires the banner
+        ctx.reply_auto_advanced = False
         ctx.controller.new_game(
             human_color=chess.WHITE if ctx.pending_side else chess.BLACK,
             level=ctx.pending_level)
@@ -352,6 +406,7 @@ class GameOverScreen(MetaScreen):
 
     def rematch(self):
         ctx = self.ctx
+        ctx.reply_auto_advanced = False
         ctx.controller.new_game(human_color=ctx.controller.human_color)
         if ctx.controller.human_color == chess.BLACK:
             self.manager.current = "thinking"

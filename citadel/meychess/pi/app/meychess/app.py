@@ -51,10 +51,46 @@ class Ctx:
         self.sel_to: int = chess.E4
         self.last_info: dict | None = None
         self.last_pgn: str | None = None
-        # The landing screen IS a playable game: open its archive row now,
-        # so a game played without ever visiting New Game is still recorded.
+        # True right after the reply screen's countdown auto-advanced: the
+        # next back shows the AI's move again before any undo happens.
+        self.reply_auto_advanced = False
+        # The landing screen IS a playable game. If a restart interrupted
+        # one, restore it (same archive row, same level); only a cold boot
+        # opens a fresh row. MEYCHESS_SESSION=off (tests) skips persistence.
+        self.resumed_notice: str | None = None
+        self.engine_pending = False
+        restored = False
         if self.recorder is not None:
+            try:
+                from .session import load_current, restore_current
+
+                state = load_current()
+                if state is not None and restore_current(self.controller, state):
+                    if self.recorder.resume(
+                            state.get("game_id") or "",
+                            self.controller.human_color,
+                            state.get("level"), len(state["uci"])):
+                        self.level = state.get("level") or self.level
+                        self.pending_level = self.level
+                        self.pending_side = self.controller.human_color == chess.WHITE
+                        side = ("White" if self.controller.human_color == chess.WHITE
+                                else "Black")
+                        self.resumed_notice = (
+                            f"Game restored — move "
+                            f"{self.controller.board.ply() // 2 + 1} · {side}")
+                        self.engine_pending = (
+                            self.controller.board.turn != self.controller.human_color
+                            and not self.controller.board.is_game_over(claim_draw=True))
+                        restored = True
+            except Exception:
+                restored = False
+        if not restored and self.recorder is not None:
             self.controller.new_game(human_color=True, level=self.level)
+        if self.recorder is not None:
+            from .session import save_current
+
+            self.controller.on_session = lambda: save_current(
+                self.controller, self.level)
 
     def finish_game(self, human_move: bool) -> None:
         """Save the finished game PGN to ~/.config/meychess/games/."""
@@ -95,7 +131,8 @@ class MeyChessApp(App):
 
         from .screens.flow import DestScreen, PieceScreen
         from .screens.meta import (
-            GameOverScreen, NewGameScreen, ReplyScreen, ThinkingScreen,
+            GameOverScreen, NewGameScreen, ReplyReviewScreen, ReplyScreen,
+            ThinkingScreen,
         )
 
         mgr = ScreenManager(transition=SlideTransition(duration=0.2))
@@ -114,11 +151,14 @@ class MeyChessApp(App):
             (PieceScreen, "piece"),
             (DestScreen, "dest"),
             (ThinkingScreen, "thinking"),
-            (ReplyScreen, "reply"), (NewGameScreen, "newgame"),
+            (ReplyScreen, "reply"), (ReplyReviewScreen, "reply-review"),
+            (NewGameScreen, "newgame"),
             (GameOverScreen, "gameover"),
         ):
             mgr.add_widget(cls(name=name))
-        mgr.current = "piece"
+        # A restored game may owe the engine a reply (interrupted while
+        # thinking): the thinking screen drives itself, no tap needed.
+        mgr.current = "thinking" if mgr.ctx.engine_pending else "piece"
         self.manager = mgr
         from kivy.clock import Clock
 

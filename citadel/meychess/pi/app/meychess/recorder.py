@@ -100,6 +100,33 @@ class Recorder:
         self._plies: int = 0
         self._open: bool = False
 
+    def has_game(self, game_id: str) -> bool:
+        with self._lock:
+            row = self._db.execute(
+                "select 1 from games where id = ?", (game_id,)).fetchone()
+        return row is not None
+
+    def resume(self, game_id: str, human_color: bool,
+               level: str | None, plies: int) -> bool:
+        """Continue an interrupted game's archive row after a restart.
+        The row must exist (a stale session file with a wiped archive is
+        discarded). Returns False when the row is gone."""
+        try:
+            with self._lock:
+                row = self._db.execute(
+                    "select 1 from games where id = ?", (game_id,)).fetchone()
+                if row is None:
+                    return False
+                self.game_id = game_id
+                self._human_color = human_color
+                if level:
+                    self._level = level
+                self._plies = plies
+                self._open = True
+                return True
+        except Exception:
+            return False
+
     def close(self) -> None:
         with self._lock:
             self._db.close()

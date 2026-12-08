@@ -168,6 +168,67 @@ def test_sync_dot_on_thinking(mgr):
     assert len(dots) == 1
 
 
+def test_review_after_timer_then_takeback(mgr):
+    ctx = mgr.ctx
+    ctx.controller.new_game()
+    # the engine replied and the countdown auto-advanced
+    ctx.controller.propose(chess.E2, chess.E4)
+    ctx.controller.commit()
+    ctx.controller.apply_engine_move(chess.Move.from_uci("e7e5"))
+    ctx.last_info = {"san": "e5", "uci": "e7e5", "dest": "e5",
+                     "plain": "Pawn to e5", "extra": [],
+                     "check": False, "mate": False}
+    ctx.reply_auto_advanced = True
+    go(mgr, "piece")
+    plies_before = len(ctx.controller.board.move_stack)
+    mgr.get_screen("piece").undo()
+    settle()
+    assert mgr.current == "reply-review"  # first back: show the AI's move
+    mgr.get_screen("reply-review").tap_back()
+    settle()
+    assert mgr.current == "piece"
+    assert len(ctx.controller.board.move_stack) == plies_before - 2  # the pair
+    assert ctx.reply_auto_advanced is False
+
+
+def test_tile_slop_drag_is_never_a_click(mgr):
+    from meychess.widgets import Tile
+
+    fired = []
+    tile = Tile(text="X", on_tap=lambda: fired.append(1))
+    tile.size = (100, 60)
+    tile.pos = (0, 0)
+
+    class FakeTouch:
+        def __init__(self, x, y):
+            self.x, self.y = x, y
+            self.pos = (x, y)
+            self.grab_current = None
+            self.is_mouse_scrolling = False
+            self.ud = {}
+
+        def grab(self, widget):
+            self.grab_current = widget
+            self.ud[widget] = True
+
+        def ungrab(self, widget):
+            self.grab_current = None
+
+    # A drag is a scroll, never a click: same touch moves 40px+ then lifts.
+    t = FakeTouch(50, 30)
+    tile.on_touch_down(t)
+    t.x, t.y, t.pos = 90, 70, (90, 70)
+    tile.on_touch_up(t)
+    assert fired == []
+
+    # A tap — finger stayed put — fires exactly once.
+    t2 = FakeTouch(50, 30)
+    tile.on_touch_down(t2)
+    t2.x, t2.y, t2.pos = 52, 31, (52, 31)
+    tile.on_touch_up(t2)
+    assert fired == [1]
+
+
 def _inside_scroll(widget, root) -> bool:
     from kivy.uix.scrollview import ScrollView
 

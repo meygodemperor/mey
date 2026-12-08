@@ -57,6 +57,17 @@ class GameController:
         self.pending: chess.Move | None = None  # confirmed-by-tap, awaiting commit
         self.last_reply: dict | None = None
         self.recorder = recorder  # local archive sink; None = record nothing
+        self.on_session = None   # Ctx wires this: persist the live game
+        self.last_takeback: list[str] | None = None  # physical-board rewinds
+
+    def _session(self) -> None:
+        cb = self.on_session
+        if cb is None:
+            return
+        try:
+            cb()
+        except Exception:
+            pass
 
     # -- setup ---------------------------------------------------------
 
@@ -68,6 +79,8 @@ class GameController:
         self.last_reply = None
         if self.recorder is not None:
             self.recorder.on_new_game(self.human_color, level)
+        self.last_takeback = None
+        self._session()
 
     @property
     def human_turn(self) -> bool:
@@ -173,22 +186,46 @@ class GameController:
         if self.recorder is not None:
             self.recorder.on_ply(self.board, move, san, "human")
             self._record_end()
+        self._session()
         return move
 
     def cancel(self) -> None:
         self.pending = None
 
     def takeback_fullmove(self) -> bool:
-        """Undo the last human+engine pair (or single move). Returns moved."""
+        """Undo the last human+engine pair (or single move). Returns moved.
+        Popped castlings/en-passants leave rewind phrases for the physical
+        board in `last_takeback` — the app board rewinds itself, the real
+        board needs telling."""
         if not self.board.move_stack:
             return False
-        self.board.pop()
-        if self.board.move_stack and self.board.turn != self.human_color:
+        notes: list[str] = []
+
+        def _pop_note() -> None:
+            # Pop FIRST, then inspect: pre-move board state is what makes
+            # is_castling/is_en_passant answer truthfully (the reply screen
+            # does the mirror image — inspect before push).
+            mv = self.board.move_stack[-1]
             self.board.pop()
+            if self.board.is_kingside_castling(mv):
+                rank = "1" if self.board.turn == chess.WHITE else "8"
+                notes.append(f"ALSO move the rook f{rank} → h{rank}")
+            elif self.board.is_queenside_castling(mv):
+                rank = "1" if self.board.turn == chess.WHITE else "8"
+                notes.append(f"ALSO move the rook d{rank} → a{rank}")
+            elif self.board.is_en_passant(mv):
+                taken = mv.to_square + (-8 if self.board.turn == chess.WHITE else 8)
+                notes.append(f"ALSO put the pawn back on {chess.square_name(taken)}")
+
+        _pop_note()
+        if self.board.move_stack and self.board.turn != self.human_color:
+            _pop_note()
         self.pending = None
         self.last_reply = None
+        self.last_takeback = notes or None
         if self.recorder is not None:
             self.recorder.on_takeback(self.board)
+        self._session()
         return True
 
     # -- reply ----------------------------------------------------------
@@ -202,6 +239,7 @@ class GameController:
         if self.recorder is not None:
             self.recorder.on_ply(self.board, move, san, "engine")
             self._record_end()
+        self._session()
         return info
 
     def _record_end(self) -> None:
@@ -209,6 +247,7 @@ class GameController:
         if self.board.is_game_over(claim_draw=True):
             _status, result = derive(self.board)
             self.recorder.on_game_end(self.board, result)
+            self._session()  # saved with over=true; boot starts fresh
 
     # -- records ---------------------------------------------------------
 

@@ -104,7 +104,14 @@ class Tile(ButtonBehavior, BoxLayout):
 
     icon=  small action glyph (fixed height, centered, never stretched).
     piece= (white, kind) chess piece shown on a light Medallion.
+
+    Clicking and scrolling are separate things: a touch that moved more
+    than TAP_SLOP is a drag — it scrolls, and its release never fires the
+    tap (the scroll-vs-click complaint on the scrolling grids).
     """
+
+    _down_pos: tuple[float, float] | None = None
+    TAP_SLOP_SQ = 30 * 30  # px² — matches the ScrollView's scroll_distance
 
     def __init__(
         self,
@@ -127,6 +134,8 @@ class Tile(ButtonBehavior, BoxLayout):
         self._bg = bg
         self._bg_down = bg_down
         self._on_tap = on_tap
+        self._down_pos = None  # touch-down position: tap vs scroll judge
+        self._slopped = False  # this press was a drag — swallow its tap
         # Comic cut-out: solid ink drop shadow behind the card, both drawn
         # INSIDE the widget bounds so edge tiles never clip in the ScrollView.
         # The card sits 3px up-left; the ink peeks at right/bottom.
@@ -200,7 +209,30 @@ class Tile(ButtonBehavior, BoxLayout):
     def _flash(self, *_):
         self._col.rgb = _hex(self._bg_down if self.state == "down" else self._bg)
 
+    def on_touch_down(self, touch):
+        if self.collide_point(*touch.pos):
+            self._down_pos = (touch.x, touch.y)
+        return super().on_touch_down(touch)
+
+    def on_touch_up(self, touch):
+        if self._down_pos is not None:
+            dx = touch.x - self._down_pos[0]
+            dy = touch.y - self._down_pos[1]
+            self._down_pos = None
+            if dx * dx + dy * dy > self.TAP_SLOP_SQ:
+                # Dragged past the slop: that was a scroll, never a click.
+                # Kivy's own machinery still resets the press; on_release
+                # swallows the tap.
+                self._slopped = True
+        return super().on_touch_up(touch)
+
+    def on_press(self):
+        self._slopped = False  # every fresh press starts clean
+
     def on_release(self):
+        if self._slopped:
+            self._slopped = False
+            return
         if self._on_tap is not None:
             cb, delay = (self._on_tap, 0) if not isinstance(self._on_tap, tuple) else self._on_tap
             if delay:

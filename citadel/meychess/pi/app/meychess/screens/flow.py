@@ -74,7 +74,15 @@ class PieceScreen(FlowScreen):
         return bar
 
     def undo(self):
-        if self.ctx.controller.takeback_fullmove():
+        ctx = self.ctx
+        if ctx.reply_auto_advanced and ctx.last_info:
+            # First tap after the countdown: show what the AI played; the
+            # review page's back performs the takeback.
+            ctx.reply_auto_advanced = False
+            self.manager.current = "reply-review"
+            return
+        if ctx.controller.takeback_fullmove():
+            ctx.reply_auto_advanced = False
             self.refresh()
 
     def refresh(self):
@@ -85,6 +93,22 @@ class PieceScreen(FlowScreen):
 
         root = paper_root()
         root.add_widget(self.header_bar())
+        # One-shot notices under the header: the restored-game banner and
+        # physical-board rewind lines from a takeback.
+        notices: list[tuple[str, str]] = []
+        if ctx.resumed_notice:
+            notices.append((ctx.resumed_notice, COLORS["dim"]))
+        if ctx.controller.last_takeback:
+            notes = ctx.controller.last_takeback
+            ctx.controller.last_takeback = None
+            notices.extend((line, COLORS["warn"]) for line in notes)
+        for text, color in notices:
+            lbl = Label(text=text, font_size=16, font_name="DejaVuSans",
+                        color=_hex(color)[:3] + [1],
+                        size_hint=(1, None), height=24,
+                        halign="center", valign="middle")
+            lbl.bind(size=lambda inst, v: setattr(inst, "text_size", (v[0], v[1])))
+            root.add_widget(lbl)
 
         cols = 5
         scroll = ScrollView(do_scroll_x=False, bar_width=0,
@@ -108,6 +132,7 @@ class PieceScreen(FlowScreen):
         self.add_widget(root)
 
     def pick(self, sq: int):
+        self.ctx.resumed_notice = None  # first interaction clears the banner
         self.ctx.sel_from = sq
         self.manager.current = "dest"
 
@@ -200,6 +225,7 @@ class DestScreen(FlowScreen):
         except IllegalTap:
             self.manager.current = "piece"
             return
+        ctx.reply_auto_advanced = False  # a newer move outranks the old reply
         status, _ = ctx.controller.status()
         if status in (GameStatus.CHECKMATE, GameStatus.STALEMATE, GameStatus.DRAW):
             ctx.finish_game(human_move=True)
