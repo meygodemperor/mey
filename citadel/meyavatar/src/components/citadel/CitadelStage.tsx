@@ -49,6 +49,7 @@ import {
   meyDayLabel,
   meyDayMonthTick,
   meyDayScore,
+  type MeyDayScore,
 } from "@/lib/citadel";
 
 // Heatmap rhythm — 22px cells on a 3px gap, 25px row pitch, so the eye
@@ -61,6 +62,10 @@ const HEAD_PX = 40;
 const HEAD_EYE_PX = 22;
 // The row total's span — the 12px lead plus up to two bold digits.
 const TOTAL_SPAN_PX = 33;
+// The heatmap card's own chrome — 1rem pad each side plus its border —
+// which the measured wrapper width must give up before the grid is sized.
+// Missing this is what used to push 1–2 extra days past the viewport.
+const CARD_CHROME_PX = 40;
 // The window never dips below a week, however narrow the viewport.
 const MIN_WINDOW_DAYS = 7;
 
@@ -77,9 +82,12 @@ export default function CitadelStage() {
 
   // Desktop gets the full 33-day window; phones scale the count to the
   // measured width so the grid always fits. The effect runs before paint
-  // on mount, so there's no count flash.
+  // on mount, so there's no count flash. It re-runs when the mirrors land
+  // because the heatmap only mounts after loading — measuring during the
+  // skeleton would find no box and stick at 33 days forever.
   const gridBoxRef = useRef<HTMLDivElement | null>(null);
   const [dayCount, setDayCount] = useState(CITADEL_WINDOW_DAYS);
+  const dataReady = boardRows !== null && awards !== null;
 
   useLayoutEffect(() => {
     const box = gridBoxRef.current;
@@ -90,7 +98,7 @@ export default function CitadelStage() {
         setDayCount((prev) => (prev === CITADEL_WINDOW_DAYS ? prev : CITADEL_WINDOW_DAYS));
         return;
       }
-      const count = Math.floor((box.clientWidth - HEAD_PX - TOTAL_SPAN_PX) / PITCH_PX);
+      const count = Math.floor((box.clientWidth - HEAD_PX - TOTAL_SPAN_PX - CARD_CHROME_PX) / PITCH_PX);
       const next = Math.max(MIN_WINDOW_DAYS, Math.min(CITADEL_WINDOW_DAYS, count));
       setDayCount((prev) => (prev === next ? prev : next));
     };
@@ -102,11 +110,16 @@ export default function CitadelStage() {
       ro.disconnect();
       mq.removeEventListener("change", measure);
     };
-  }, []);
+  }, [dataReady]);
 
   const days = useMemo(() => citadelWindowDays(dayCount), [dayCount]);
   const cards = useMemo(() => citadelDaysNewestFirst(dayCount), [dayCount]);
   const today = meyToday();
+  // One tiny letter grade per heatmap column — the window's bottom row.
+  const dayScores = useMemo(
+    () => days.map((day) => meyDayScore(day, boardRows ?? [], awards ?? [])),
+    [days, boardRows, awards],
+  );
 
   // `element:day` → the day's mark state for the heatmap cells.
   const marks = useMemo(() => {
@@ -131,7 +144,7 @@ export default function CitadelStage() {
   return (
     <section className="av-section-tight">
       <div className="av-container grid gap-8">
-        <CitadelHeatmap days={days} marks={marks} dayCount={dayCount} gridBoxRef={gridBoxRef} />
+        <CitadelHeatmap days={days} marks={marks} dayCount={dayCount} dayScores={dayScores} gridBoxRef={gridBoxRef} />
 
         <div className="grid gap-4 sm:grid-cols-2" aria-label="Days on the board">
           {cards.map((day) => (
@@ -147,18 +160,21 @@ function CitadelHeatmap({
   days,
   marks,
   dayCount,
+  dayScores,
   gridBoxRef,
 }: {
   days: string[];
   marks: Map<string, "done" | "off">;
   dayCount: number;
+  dayScores: MeyDayScore[];
   gridBoxRef: RefObject<HTMLDivElement | null>;
 }) {
   // The wrapper is the space the heatmap may fill — the stage measures it
   // and picks the day count. The card hugs the grid and centers in the
-  // space, so it is never bigger than the space nor dwarfed by it.
+  // space, so it is never bigger than the space nor dwarfed by it. Clip-x
+  // keeps stray pixels (month ticks, rounding) off the page's scroll width.
   return (
-    <div ref={gridBoxRef} className="w-full min-w-0">
+    <div ref={gridBoxRef} className="w-full min-w-0 overflow-x-clip">
       <MeyCard element="sun" className="w-max mx-auto" style={{ "--card-pad": "1rem" } as CSSProperties}>
         <p className="av-kicker-tight">The last {dayCount} days</p>
         <div
@@ -222,6 +238,28 @@ function CitadelHeatmap({
                 </div>
               );
             })}
+          </div>
+          {/* The window's bottom row — one genuine grade tag per day column. */}
+          <div className="flex items-center pt-1" aria-hidden="true">
+            <span className="shrink-0" style={{ width: HEAD_PX }} />
+            {days.map((day, i) => {
+              const score = dayScores[i];
+              const grade = score ? meyScoreGrade(score.score) : "";
+              return (
+                <MeyEyeTag
+                  key={day}
+                  element={score ? meyScoreElement(score.score) : "sun"}
+                  variant="solid"
+                  size="sm"
+                  title={`${grade} — ${meyDayLabel(day)}`}
+                  className="flex-none"
+                  style={{ width: CELL_PX, marginRight: GAP_PX, fontSize: "0.6rem", paddingInline: 0 }}
+                >
+                  {grade}
+                </MeyEyeTag>
+              );
+            })}
+            <span className="flex-none" style={{ width: TOTAL_SPAN_PX }} />
           </div>
         </div>
       </MeyCard>
