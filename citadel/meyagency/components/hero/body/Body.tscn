@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://c5tp6ibbcnxa6"]
+
+[ext_resource type="Script" uid="uid://q4gruf2p1vi7" path="res://components/hero/body/body.gd" id="1_vhp13"]
+[ext_resource type="Texture2D" uid="uid://d10nama4ppo3r" path="res://assets/eyes/sun.svg" id="2_r0b33"]
+[ext_resource type="Texture2D" uid="uid://cmtdqd5qs1f50" path="res://assets/eyes/eye.svg" id="3_8858c"]
+[ext_resource type="Texture2D" uid="uid://bhjqk4le3ye06" path="res://assets/eyes/pupil.svg" id="4_lrpge"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ldhbu"]
+radius = 148.56985
+
+[sub_resource type="Animation" id="Animation_apueu"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shape:scale:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="Animation_mukm5"]
+resource_name = "moving"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Shape:scale:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 0.8, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_foggr"]
+_data = {
+&"RESET": SubResource("Animation_apueu"),
+&"moving": SubResource("Animation_mukm5")
+}
+
+[node name="Body" type="CharacterBody2D" unique_id=1683840740]
+script = ExtResource("1_vhp13")
+size = 1.0
+
+[node name="Shape" type="Sprite2D" parent="." unique_id=1248657840]
+texture = ExtResource("2_r0b33")
+
+[node name="Eye" type="Sprite2D" parent="." unique_id=1397253348]
+texture = ExtResource("3_8858c")
+
+[node name="Pupil" type="Sprite2D" parent="." unique_id=1786764025]
+texture = ExtResource("4_lrpge")
+
+[node name="Collidor" type="CollisionShape2D" parent="." unique_id=554163131]
+shape = SubResource("CircleShape2D_ldhbu")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1781110610]
+libraries/ = SubResource("AnimationLibrary_foggr")

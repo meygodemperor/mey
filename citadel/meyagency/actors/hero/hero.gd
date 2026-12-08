@@ -1,13 +1,14 @@
 class_name Hero
-extends Node2D
+extends Node
 
-@export var data: HeroData
+@onready var body: HeroBodyComponent = $Body
 
-@onready var hero_eye_component: HeroEyeComponent = $HeroEyeComponent
+@export var stats: HeroStats = HeroStats.new()
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	hero_eye_component.setup(data.element)
+	pass # Replace with function body.
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

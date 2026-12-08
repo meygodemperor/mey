@@ -1,15 +1,19 @@
-[gd_scene format=3 uid="uid://b1h0dnish51ns"]
+[gd_scene format=3 uid="uid://cci78umde6njs"]
 
-[ext_resource type="Script" uid="uid://bk5cfbiywod6p" path="res://actors/hero/hero.gd" id="1_bvipa"]
-[ext_resource type="PackedScene" uid="uid://lxuuf2syefc4" path="res://components/hero/eye/HeroEyeComponent.tscn" id="2_3kg7f"]
-[ext_resource type="Script" uid="uid://dpx8hwlpbjn48" path="res://scripts/hero/data.gd" id="2_6q1xh"]
+[ext_resource type="Script" uid="uid://bdkm3p35qibcg" path="res://actors/hero/hero.gd" id="1_bvipa"]
+[ext_resource type="Script" uid="uid://ccwwgrr3gjhw3" path="res://scripts/hero/stats.gd" id="2_2gobw"]
+[ext_resource type="PackedScene" uid="uid://deauaertns8a8" path="res://components/hero/movement/Movement.tscn" id="2_3kg7f"]
+[ext_resource type="PackedScene" uid="uid://c5tp6ibbcnxa6" path="res://components/hero/body/Body.tscn" id="3_6q1xh"]
 
-[sub_resource type="Resource" id="Resource_nha0i"]
-script = ExtResource("2_6q1xh")
-metadata/_custom_type_script = "uid://dpx8hwlpbjn48"
+[sub_resource type="Resource" id="Resource_6q1xh"]
+script = ExtResource("2_2gobw")
+movement_speed = 200.0
+metadata/_custom_type_script = "uid://ccwwgrr3gjhw3"
 
-[node name="Hero" type="Node2D" unique_id=1666062029]
+[node name="Hero" type="Node" unique_id=1263880790]
 script = ExtResource("1_bvipa")
-data = SubResource("Resource_nha0i")
+stats = SubResource("Resource_6q1xh")
 
-[node name="HeroEyeComponent" parent="." unique_id=663591136 instance=ExtResource("2_3kg7f")]
+[node name="Movement" parent="." unique_id=1598777397 instance=ExtResource("2_3kg7f")]
+
+[node name="Body" parent="." unique_id=364096748 instance=ExtResource("3_6q1xh")]
