@@ -17,10 +17,16 @@
     "@meymatrix/pwa": "workspace:*",
     "@meymatrix/supabase": "workspace:*",
     "@meymatrix/ui": "workspace:*",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@opentelemetry/api": "~1.9.0",
+    "@opentelemetry/api-logs": "^0.218.0",
     "@supabase/supabase-js": "^2.119.0",
+    "@vercel/otel": "^2",
+    "mcp-handler": "^2.5.0",
     "next": "16.2.10",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -31,6 +37,6 @@
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
