@@ -87,7 +87,7 @@ export function useCornerCounts() {
       hero: since(new Date(2026, 0, 12)),
       power: until(new Date(2027, 9, 13)),
       awaken: until(new Date(2026, 11, 12)),
-      wisdom: until(new Date(2026, 11, 7)),
+      wisdom: until(new Date(2027, 0, 12)),
     };
   };
   const [counts, setCounts] = useState(compute);
