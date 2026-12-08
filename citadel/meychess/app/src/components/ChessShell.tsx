@@ -72,21 +72,28 @@ export default function ChessShell({ children }: { children: React.ReactNode }) 
       cssVars={CHESS_NIGHT}
       pwa={<MeyPwaMount />}
       nav={() => (
-        <MeyNav
-          element="sun"
-          label="MeyChess"
-          items={SEATS}
-          isActive={(href) =>
-            href === "/" ? pathname === "/" : pathname.startsWith(href)
-          }
-          logo={
-            <Link href="/" aria-label="MeyChess — the live seat">
-              <MeyWordmark element="sun" name="Chess" />
-            </Link>
-          }
-          rightSlot={<SyncDot />}
-          LinkComponent={Link}
-        />
+        <div className="relative">
+          <MeyNav
+            element="sun"
+            label="MeyChess"
+            items={SEATS}
+            isActive={(href) =>
+              href === "/" ? pathname === "/" : pathname.startsWith(href)
+            }
+            logo={
+              <Link href="/" aria-label="MeyChess — the live seat">
+                <MeyWordmark element="sun" name="Chess" />
+              </Link>
+            }
+            rightSlot={<SyncDot />}
+            LinkComponent={Link}
+          />
+          {/* The dot survives the nav's mobile collapse: pinned beside the
+              burger, above the collapsing links row. */}
+          <span className="absolute right-14 top-4 z-50 sm:hidden">
+            <SyncDot />
+          </span>
+        </div>
       )}
     >
       {children}

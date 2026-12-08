@@ -81,17 +81,18 @@ function Games() {
             <li key={game.id}>
               <Link
                 href={`/games/${game.id}`}
-                className="ch-card shadow-ch flex items-center gap-3 p-4 transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                className="ch-card flex items-center gap-3 p-3 transition-transform active:translate-x-[2px] active:translate-y-[2px]"
               >
-                <span className={`rounded px-2 py-0.5 text-xs font-bold ${badge.className}`}>{badge.label}</span>
-                <span className="ch-move font-semibold">
+                <span className={`rounded px-2 py-0.5 text-[0.68rem] font-bold ${badge.className}`}>{badge.label}</span>
+                <span className="ch-move text-sm font-semibold">
                   {game.level} · {game.human_color === "w" ? "White" : "Black"}
                 </span>
-                <span className="text-xs text-ch-ink/60">
-                  {game.device === "chesspi" ? "appliance" : "phone"} · {day(game.started_at)} ·{" "}
-                  {game.ply_count} plies
+                <span className="ml-auto text-right text-[0.68rem] leading-tight text-ch-dim">
+                  {game.device === "chesspi" ? "appliance" : "phone"}
+                  <br />
+                  {day(game.started_at)} · {game.ply_count} plies
                 </span>
-                <span aria-hidden className="ml-auto text-ch-ink/40">
+                <span aria-hidden className="text-ch-dim">
                   ›
                 </span>
               </Link>

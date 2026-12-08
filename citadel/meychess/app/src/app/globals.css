@@ -5,12 +5,14 @@
 @source "../../node_modules/@meymatrix";
 
 /*
- * MeyChess rides the kit's sun theme: MeyShell (element="sun") emits the
- * MeyAvatar token layer (--background, --card, --primary, ...), and every
- * ch-* token below maps onto it — the chrome inherits the Mey voice
- * wholesale. Only the board squares stay the appliance's own two colors.
+ * MeyChess rides the kit's sun theme: MeyShell (element="sun") scopes the
+ * MeyAvatar token layer (--background, --card, --primary, ...) on its own
+ * div — so the ch-* aliases must be INLINED: a plain @theme would resolve
+ * var(--primary) at :root, where it doesn't exist, and every mapped color
+ * goes transparent (the invisible badge bug). Only the board squares stay
+ * the appliance's own two literal colors.
  */
-@theme {
+@theme inline {
   --color-ch-base: var(--background);
   --color-ch-panel: var(--card);
   --color-ch-panel-hi: var(--secondary);
@@ -21,10 +23,13 @@
   --color-ch-accent: var(--primary);
   --color-ch-accent-soft: var(--color-accent2);
   --color-ch-accent-ink: var(--color-accent);
+}
+
+/* Status + board colors: literal, game-owned. */
+@theme {
   --color-ch-good: #7bc96f;
   --color-ch-bad: #ff0606;
   --color-ch-warn: #f2b705;
-  /* The board itself: the appliance's white + orange squares. */
   --color-ch-sq-light: #ffffff;
   --color-ch-sq-dark: #ff4400;
 }
@@ -47,6 +52,8 @@ body {
 [data-mey-shell] [data-mey-nav] {
   --nav-surface: #171009 !important;
   color: var(--foreground);
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
 
 .ch-kicker {
@@ -83,7 +90,30 @@ body {
 }
 
 .shadow-ch {
-  box-shadow: 4px 4px 0 0 var(--border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Night nav details: the nav re-scopes sun tokens on itself, so its ink
+   is dark — inside the dark bar that's invisible. The seats, the glyph
+   and the wordmark prefix get the night ink literally. */
+[data-mey-nav] .mey-nav__link {
+  color: #f2e9dc !important;
+}
+[data-mey-nav] .mey-nav__link--active {
+  color: #ffffff !important;
+}
+[data-mey-nav] .mey-nav__toggle {
+  background: transparent !important;
+  border: none !important;
+}
+[data-mey-nav] .mey-nav__toggle-icon {
+  /* Oswald has no ☰ glyph — it renders blank. The system stack has it. */
+  font-family: system-ui, sans-serif !important;
+  color: #f2e9dc !important;
+  opacity: 1 !important;
+}
+#mey-main {
+  padding-top: 20px;
 }
 
 .ch-move {
