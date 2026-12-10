@@ -578,10 +578,11 @@ function MeyAiMarkdown({
       if (node) blocks.push(<div key={key++} style={blockGap()}>{node}</div>);
       continue;
     }
-    const heading = line.match(/^(#{1,3})\s+(.*)$/);
+    const heading = line.match(/^(#{1,6})\s+(.*)$/);
     if (heading) {
       flushPara(); flushList(); flushQuote();
-      blocks.push(<p key={key++} className="font-heading font-bold" style={{ marginTop: blocks.length ? "1.4rem" : 0, fontSize: "1.12em" }}>{heading[2]}</p>);
+      const headingSize = ["1.5em", "1.35em", "1.2em", "1.08em", "1em", "0.95em"][Math.min(heading[1].length, 6) - 1];
+      blocks.push(<p key={key++} className="font-heading font-bold" style={{ marginTop: blocks.length ? "1.4rem" : 0, fontSize: headingSize }}>{heading[2]}</p>);
       continue;
     }
     const quoted = line.match(/^\s*>\s?(.*)$/);
