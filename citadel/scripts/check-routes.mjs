@@ -15,14 +15,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 
 const APPS = [
-  "inspiration/meyvanguard",
-  "inspiration/millgrey",
-  "klipperkiller",
-  "meygod/ascension",
-  "meycult/app",
-  "meycult/meyspellbook",
-  "meycult/meyspellchain-landing",
-  "meyvanguard/asset-generation",
+  "meyavatar",
+  "meygateway",
+  "meychess/app",
+  "meymatrix/dev",
 ];
 
 function walk(dir, out = []) {
@@ -36,16 +32,22 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** Route paths under an app's `src/app`. */
+/** Route paths under an app's `src/app`. Route groups `(name)` don't add
+ * path segments; dynamic segments match any single segment. */
 function routes(appApp) {
   const set = new Set();
   if (!existsSync(appApp)) return set;
   for (const f of walk(appApp)) {
     if (!f.endsWith(`${sep}page.tsx`) && !f.endsWith(`${sep}route.ts`)) continue;
     const rel = relative(appApp, dirname(f));
-    set.add(rel === "" ? "/" : `/${rel.split(sep).join("/")}`);
+    const path =
+      "/" +
+      rel
+        .split(sep)
+        .filter((seg) => seg !== "" && !seg.startsWith("("))
+        .join("/");
+    set.add(path === "/" ? "/" : path.replace(/\/$/, ""));
   }
-  // Dynamic segments match any single segment.
   return set;
 }
 
@@ -58,10 +60,12 @@ function matches(route, hrefPath) {
 }
 
 let failures = 0;
+let checkedApps = 0;
 
 for (const app of APPS) {
   const appDir = join(root, app);
   if (!existsSync(join(appDir, "src"))) continue;
+  checkedApps++;
   const routeSet = routes(join(appDir, "src/app"));
   const publicDir = join(appDir, "public");
 
@@ -78,8 +82,13 @@ for (const app of APPS) {
   }
 }
 
+if (checkedApps === 0) {
+  console.error(`✗ check-routes checked 0 apps — APPS list points at no live app. Fix scripts/check-routes.mjs.`);
+  process.exit(1);
+}
+
 if (failures > 0) {
   console.error(`\n${failures} dead internal link(s).`);
   process.exit(1);
 }
-console.log("✓ no dead internal links.");
+console.log(`✓ no dead internal links across ${checkedApps} app(s).`);

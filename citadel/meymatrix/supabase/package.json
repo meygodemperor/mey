@@ -5,7 +5,9 @@
   "license": "ISC",
   "sideEffects": false,
   "exports": {
+    ".": "./src/index.ts",
     "./client": "./src/client.ts",
+    "./package.json": "./package.json",
     "./server": "./src/server.ts",
     "./realtime": "./src/realtime.ts"
   },

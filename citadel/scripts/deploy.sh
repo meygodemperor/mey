@@ -74,7 +74,7 @@ cat > "$BUNDLE/package.json" <<'JSON'
   "name": "mey-deploy",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "pnpm@10.15.0",
+  "packageManager": "pnpm@8.15.9",
   "engines": { "node": ">=20" }
 }
 JSON

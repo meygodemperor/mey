@@ -1,14 +1,7 @@
 # Mey deploy registry — one row per deployable project.
 # key <TAB> app-relative-path <TAB> vercel-project-id
+# meygateway has no Vercel project yet; it is a live workspace app that will
+# need an id before its first deploy.
 meyavatar	meyavatar	prj_0AHCbnPfvNtQyb1z60oYyKfWg3it
-meyvanguard	inspiration/meyvanguard	prj_lcDKjT7m3GPAbk3ZCaNLE2fWCUaC
-millgrey	inspiration/millgrey	prj_YEjMvMhan65nP9XmmnhbXZrIws6g
-klipperkiller	klipperkiller	prj_F9UWxPoZliZWEni02YscqDVjOJoe
-ascension	meygod/ascension	TODO_vercel_project_id
-meycult	meycult/app	prj_WtH8Om9PhuRwaRLCR7SjmzgsXDHl
-# DISCONTINUED: inspiration/meycult (superseded by meycult/app)
-spellchain	meycult/meyspellchain-landing	TODO_vercel_project_id
-spellbook	meycult/meyspellbook	TODO_vercel_project_id
-asset-generation	meyvanguard/asset-generation	TODO_vercel_project_id
-meystream	meystream/stage	prj_jJTzYDP6xIqe7l20OiCskO0neSx0
+meygateway	meygateway	TODO_vercel_project_id
 meychess	meychess/app	prj_ZJFYE6zYosXdpgN3H2yGQ28xIrLc
