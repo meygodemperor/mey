@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { MeyButton } from "@meymatrix/ui/button";
+import { MeyButton } from "@meymatrix/ui";
 import { MEY_SYNC_EVENT } from "@meymatrix/pwa/config";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
 import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
