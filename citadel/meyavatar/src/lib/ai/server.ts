@@ -303,6 +303,47 @@ function meyAiCollectImages(messagesRaw: unknown): Array<{ src: string; caption?
   return [...found.entries()].slice(0, 4).map(([src, caption]) => ({ src, caption }));
 }
 
+/**
+ * Store inline screenshot data URIs into the laptop blob store and return
+ * short same-origin references instead — a 150kChar data URI must never
+ * travel through the agent's context or the ticket fence.
+ */
+async function meyAiStoreImagesAsBlobs(
+  laptop: MeyAiBackend,
+  images: Array<{ src: string; caption?: string }>,
+): Promise<Array<{ src: string; caption?: string }>> {
+  return Promise.all(
+    images.map(async (image) => {
+      if (!image.src.startsWith("data:image/")) return image;
+      const comma = image.src.indexOf(",");
+      if (comma < 0) return image;
+      const mime = image.src.slice(5, image.src.indexOf(";"));
+      const bytes = Buffer.from(image.src.slice(comma + 1), "base64");
+      if (bytes.length === 0 || bytes.length > 10_000_000) return image;
+      try {
+        const response = await fetch(`${laptop.url}/api/experimental/blob`, {
+          method: "POST",
+          headers: {
+            ...(laptop.password
+              ? { authorization: `Basic ${Buffer.from(`opencode:${laptop.password}`).toString("base64")}` }
+              : {}),
+            "content-type": mime || "image/png",
+          },
+          body: bytes,
+          cache: "no-store",
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!response.ok) return image;
+        const body = (await response.json().catch(() => ({}))) as { data?: { id?: string } };
+        const id = body.data?.id;
+        return id ? { src: `/api/ai/laptop-blob/${id}`, caption: image.caption } : image;
+      } catch {
+        return image;
+      }
+    }),
+  );
+}
+
 export async function meyAiDelegateToLaptop(
   task: string,
   timeoutMs = 300_000,
@@ -350,14 +391,19 @@ export async function meyAiDelegateToLaptop(
     else stable = 0;
     last = snapshot.joined;
     if (stable >= 2 && snapshot.count > 0) {
-      return { laptopSessionID: sessionID, summary: joined, timedOut: false, images: meyAiCollectImages(messages) };
+      return {
+        laptopSessionID: sessionID,
+        summary: joined,
+        timedOut: false,
+        images: await meyAiStoreImagesAsBlobs(laptop, meyAiCollectImages(messages)),
+      };
     }
   }
   return {
     laptopSessionID: sessionID,
     summary: joined || "The laptop subagent is still working; no answer yet.",
     timedOut: true,
-    images: meyAiCollectImages(lastMessages),
+    images: await meyAiStoreImagesAsBlobs(laptop, meyAiCollectImages(lastMessages)),
   };
 }
 

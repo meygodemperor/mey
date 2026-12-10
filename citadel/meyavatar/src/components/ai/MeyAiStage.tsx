@@ -46,11 +46,13 @@ interface MeyAiPart {
   input: string;
   output: string;
   textOut: string;
+  /** Full delegate-result JSON text (untruncated) when this part carries one. */
+  delegateJson: string;
   images: string[];
 }
 
 /** Plain text entries inside a tool part's content (the readable result). */
-function meyAiCollectPartText(content: unknown): string {
+function meyAiCollectPartText(content: unknown, limit = 600): string {
   const texts: string[] = [];
   const visit = (value: unknown, depth: number): void => {
     if (depth > 5 || !value || typeof value !== "object") return;
@@ -63,7 +65,7 @@ function meyAiCollectPartText(content: unknown): string {
     Object.values(row).forEach((entry) => visit(entry, depth + 1));
   };
   visit(content, 0);
-  return meyAiTruncate(texts.join("\n"), 600);
+  return meyAiTruncate(texts.join("\n"), limit);
 }
 
 /** Image references inside a tool part's content, as laptop-blob URLs. */
@@ -182,6 +184,9 @@ function meyAiParseMessages(raw: unknown): MeyAiMessage[] {
         input: state.input === undefined ? "" : meyAiTruncate(JSON.stringify(state.input), 240),
         output: state.content === undefined ? "" : meyAiTruncate(JSON.stringify(state.content), 3000),
         textOut: meyAiCollectPartText(state.content),
+        delegateJson: meyAiCollectPartText(state.content, 400_000).includes("laptopSessionID")
+          ? meyAiCollectPartText(state.content, 400_000)
+          : "",
         images: meyAiCollectPartImages(state.content),
       });
     }
@@ -249,11 +254,8 @@ const MEY_GATEWAY_EYES = new Set([
 
 function meyAiMandalaFromValue(value: unknown): MeyAiMandalaData[] {
   if (typeof value === "string") {
-    try {
-      return meyAiMandalaFromValue(JSON.parse(value) as unknown);
-    } catch {
-      return [];
-    }
+    const parsed = meyAiParseLoose(value);
+    return parsed !== null ? meyAiMandalaFromValue(parsed) : [];
   }
   if (Array.isArray(value)) return value.flatMap((entry) => meyAiMandalaFromValue(entry));
   const row = meyAiRecord(value);
@@ -373,11 +375,8 @@ function meyAiBugTicketFromOutput(output: string): MeyAiBugTicketData[] {
   const visit = (value: unknown, depth: number): void => {
     if (depth > 4) return;
     if (typeof value === "string") {
-      try {
-        visit(JSON.parse(value) as unknown, depth + 1);
-      } catch {
-        /* plain text */
-      }
+      const parsed = meyAiParseLoose(value);
+      if (parsed !== null) visit(parsed, depth + 1);
       return;
     }
     if (Array.isArray(value)) {
@@ -400,6 +399,26 @@ function meyAiBugTicketFromOutput(output: string): MeyAiBugTicketData[] {
   return [...found.values()].slice(0, 6);
 }
 
+/** Loose JSON extraction: tool outputs wrap payloads in prose/fences, so a
+ *  strict parse of the whole text fails — try the balanced object span. */
+function meyAiParseLoose(text: string): unknown {
+  const candidates = [text];
+  const firstBrace = text.indexOf("{");
+  const lastBrace = text.lastIndexOf("}");
+  if (firstBrace >= 0 && lastBrace > firstBrace) candidates.push(text.slice(firstBrace, lastBrace + 1));
+  const firstBracket = text.indexOf("[");
+  const lastBracket = text.lastIndexOf("]");
+  if (firstBracket >= 0 && lastBracket > firstBracket) candidates.push(text.slice(firstBracket, lastBracket + 1));
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate) as unknown;
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return null;
+}
+
 /** Screenshot blobs from a delegate result — rendered only inside the
  *  expanded subagent/tool area, never in the main chat body. */
 function meyAiDelegateImagesFromOutput(output: string): Array<{ src: string; caption?: string }> {
@@ -408,11 +427,8 @@ function meyAiDelegateImagesFromOutput(output: string): Array<{ src: string; cap
   const visit = (value: unknown, depth: number): void => {
     if (depth > 5) return;
     if (typeof value === "string") {
-      try {
-        visit(JSON.parse(value) as unknown, depth + 1);
-      } catch {
-        /* plain text */
-      }
+      const parsed = meyAiParseLoose(value);
+      if (parsed !== null) visit(parsed, depth + 1);
       return;
     }
     if (Array.isArray(value)) {
@@ -448,11 +464,8 @@ function meyAiDelegateResultFromOutput(
   const visit = (value: unknown, depth: number): void => {
     if (found || depth > 5) return;
     if (typeof value === "string") {
-      try {
-        visit(JSON.parse(value) as unknown, depth + 1);
-      } catch {
-        /* plain text */
-      }
+      const parsed = meyAiParseLoose(value);
+      if (parsed !== null) visit(parsed, depth + 1);
       return;
     }
     if (Array.isArray(value)) {
@@ -1118,7 +1131,7 @@ export default function MeyAiStage() {
           foundHere.push(ticket);
           lastTicketID = ticket.id;
         }
-        const delegate = meyAiDelegateResultFromOutput(part.output);
+        const delegate = meyAiDelegateResultFromOutput(part.delegateJson || part.output);
         if (delegate && lastTicketID) {
           attachSubagent(lastTicketID, {
             label: "Laptop subagent",
@@ -1431,7 +1444,7 @@ export default function MeyAiStage() {
                           items={mandala.items}
                         />
                       ))}
-                      {refs.flatMap((ref) => meyAiDelegateImagesFromOutput(ref.part.output)).map((image, i) => (
+                      {refs.flatMap((ref) => meyAiDelegateImagesFromOutput(ref.part.delegateJson || ref.part.output)).map((image, i) => (
                         <img
                           key={`delegate-img-${i}`}
                           src={image.src}

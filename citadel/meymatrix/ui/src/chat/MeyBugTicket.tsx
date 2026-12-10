@@ -106,6 +106,7 @@ function MeyBugTicketImpl({
       : "Completed"
     : "Not yet completed";
   const chipStyle: CSSProperties = {
+    flexShrink: 0,
     fontSize: 11,
     fontWeight: 700,
     whiteSpace: "nowrap",
@@ -134,7 +135,7 @@ function MeyBugTicketImpl({
     >
       <summary
         className="[&::-webkit-details-marker]:hidden"
-        style={{ display: "flex", alignItems: "center", gap: "0.55rem", cursor: "pointer", listStyle: "none" }}
+        style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.55rem", cursor: "pointer", listStyle: "none" }}
       >
         <span
           aria-hidden="true"
@@ -154,9 +155,9 @@ function MeyBugTicketImpl({
         >
           {"!"}
         </span>
-        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14 }}>{title}</span>
+        <span style={{ flex: "1 1 55%", minWidth: "9rem", fontWeight: 700, fontSize: 14 }}>{title}</span>
         {phase && (
-          <span style={{ fontSize: 11, fontWeight: 600, opacity: 0.7, whiteSpace: "nowrap", textTransform: "capitalize" }}>{phase}</span>
+          <span style={{ fontSize: 11, fontWeight: 600, opacity: 0.7, whiteSpace: "nowrap", textTransform: "capitalize", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", flex: "0 1 auto" }}>{phase}</span>
         )}
         <span style={chipStyle}>{statusLabel}</span>
       </summary>
@@ -235,7 +236,8 @@ function MeyBugTicketImpl({
             )}
             {subagent.images && subagent.images.length > 0 && (
               <div style={{ marginTop: "0.5rem", display: "grid", gap: "0.5rem" }}>
-                {subagent.images.map((image, i) => (
+                {/* Only the latest capture exhibits in the ticket section. */}
+                {subagent.images.slice(-1).map((image, i) => (
                   <figure key={i} style={{ margin: 0 }}>
                     <img
                       src={image.src}
