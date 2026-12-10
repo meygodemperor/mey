@@ -1,0 +1,41 @@
+/* The neutral reference theme — the axis every other pack extends.
+ *
+ * Declares nothing the base doesn't already provide: dark mode IS the base
+ * palette. Its only job is the light block, and the identity-seed opt-in:
+ * a neutral theme takes its accent from the element identity, which is how
+ * today's generic() elements keep their hue when they move onto this pack.
+ *
+ * Selector contract (plan §3.2): theme and mode on the SAME element, no
+ * descendant combinators, `color-scheme` in every block.
+ *
+ * NOT imported by apps yet — wiring lands with the theme system in
+ * Phase 2+3.
+ */
+@layer mey.theme {
+  [data-mey-theme="neutral"] {
+    color-scheme: dark;
+    --mey-accent: var(--mey-element-accent, #737373);
+    --mey-ring: var(--mey-element-accent, #737373);
+  }
+
+  [data-mey-theme="neutral"][data-mey-mode="light"] {
+    color-scheme: light;
+    --mey-bg: #ffffff;
+    --mey-surface: #ffffff;
+    --mey-surface-muted: #f4f4f5;
+    --mey-overlay: #ffffff;
+    --mey-line: rgba(0, 0, 0, 0.1);
+    --mey-line-strong: rgba(0, 0, 0, 0.15);
+    --mey-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+
+    --mey-text: #0a0a0a;
+    --mey-text-muted: #71717a;
+    --mey-text-contrast: #ffffff;
+
+    --mey-accent-ink: #ffffff;
+    --mey-highlight: #f4f4f5;
+    --mey-highlight-ink: #0a0a0a;
+    --mey-ring: var(--mey-element-accent, #a1a1aa);
+    --mey-danger: #dc2626;
+  }
+}

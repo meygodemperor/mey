@@ -1,0 +1,79 @@
+/* Base defaults for every Mey theme.
+ *
+ * Lives in `@layer mey.base` on `:where(:root)` — specificity 0, so any
+ * theme block (later layer) wins where it sets a value. That is how
+ * `extends` works with zero runtime layering: base always applies, theme
+ * deltas override. No theme may claim bare `:root`; only this file may.
+ *
+ * NOT imported by apps yet — wiring lands with the theme system in
+ * Phase 2+3. Values mirror today's generic dark palette so wiring changes
+ * nothing visually.
+ */
+@layer mey.base {
+  :where(:root) {
+    color-scheme: dark;
+
+    --mey-bg: #0a0a0a;
+    --mey-surface: #141414;
+    --mey-surface-muted: #262626;
+    --mey-overlay: #141414;
+    --mey-line: rgba(255, 255, 255, 0.1);
+    --mey-line-strong: rgba(255, 255, 255, 0.15);
+    --mey-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+    --mey-text: #fafafa;
+    --mey-text-muted: #a3a3a3;
+    --mey-text-contrast: #0a0a0a;
+
+    --mey-accent: #737373;
+    --mey-accent-ink: #fafafa;
+    --mey-accent2: #737373;
+    --mey-highlight: #262626;
+    --mey-highlight-ink: #fafafa;
+    --mey-ring: #737373;
+    --mey-danger: #e04a4a;
+    --mey-element-accent: #737373;
+
+    --mey-radius-sm: calc(var(--mey-radius-md) - 4px);
+    --mey-radius-md: 0.625rem;
+    --mey-radius-lg: var(--mey-radius-md);
+    --mey-radius-xl: calc(var(--mey-radius-md) + 4px);
+    --mey-radius-full: 9999px;
+
+    --mey-space-1: 0.25rem;
+    --mey-space-2: 0.5rem;
+    --mey-space-3: 0.75rem;
+    --mey-space-4: 1rem;
+    --mey-space-5: 1.5rem;
+    --mey-space-6: 2rem;
+
+    --mey-font-heading: "Inter", system-ui, sans-serif;
+    --mey-font-body: "Inter", system-ui, sans-serif;
+    --mey-font-label: "Inter", system-ui, sans-serif;
+    --mey-font-logo: "Inter", system-ui, sans-serif;
+    --mey-font-hero: "Inter", system-ui, sans-serif;
+    --mey-font-mono: ui-monospace, monospace;
+
+    --mey-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --mey-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --mey-shadow-lg: var(--mey-shadow);
+
+    --mey-motion-fast: 120ms;
+    --mey-motion-base: 240ms;
+    --mey-motion-slow: 480ms;
+
+    --mey-z-nav: 50;
+    --mey-z-overlay: 70;
+    --mey-z-toast: 80;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @layer mey.base {
+    :where(:root) {
+      --mey-motion-fast: 0ms;
+      --mey-motion-base: 0ms;
+      --mey-motion-slow: 0ms;
+    }
+  }
+}

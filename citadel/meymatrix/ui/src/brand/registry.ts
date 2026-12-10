@@ -1,11 +1,15 @@
 import type { ComponentType } from "react";
 import { ELEMENT_THEMES, genericTheme } from "./builtin";
+import { MEY_COMPONENT_KEYS, type MeyComponentKey } from "./keys.gen";
 import type { MeyElementTheme } from "./types";
 
 /**
  * Element-brand registry. The element IS the brand: twelve themes, one
  * axis. Overrides resolve per element; anything unfilled renders the
  * generic fallback. Unknown elements fall back to neutral — never throw.
+ *
+ * MeyComponentKey is generated (keys.gen.ts from mey.manifest.mjs), so the
+ * slot list can never drift from the manifest.
  */
 
 const extras = new Map<string, MeyElementTheme>();
@@ -24,63 +28,8 @@ export function listElementThemes(): MeyElementTheme[] {
   return (Object.keys(ELEMENT_THEMES) as (keyof typeof ELEMENT_THEMES)[]).map((e) => getElementTheme(e));
 }
 
-export type MeyComponentKey =
-  | "MeyButton"
-  | "MeyCard"
-  | "MeyAxialNav"
-  | "MeyTitle"
-  | "MeyBackground"
-  | "MeyCountdown"
-  | "MeyDatePicker"
-  | "MeyDialog"
-  | "MeyDivider"
-  | "MeyEmpty"
-  | "MeyError"
-  | "MeyEyeTag"
-  | "MeyGlyphCard"
-  | "MeyInput"
-  | "MeyLabel"
-  | "MeyMap"
-  | "MeyNav"
-  | "MeyQR"
-  | "MeySelect"
-  | "MeySkeleton"
-  | "MeySwitch"
-  | "MeyTablet"
-  | "MeyTabs"
-  | "MeyTag"
-  | "MeyTextarea"
-  | "MeyVerdict"
-  | "MeyWordmark"
-  | "MeyActionButton"
-  | "MeyCalendarPicker"
-  | "MeyEditableList"
-  | "MeyLandingHero"
-  | "MeyEyePicker"
-  | "MeyShrineEyePicker"
-  | "MeyHeroWordmark"
-  | "MeyFABSection"
-  | "MeyEditorShell"
-  | "MeyWorkbench"
-  | "MeyPane"
-  | "MeyStepper"
-  | "MeyStepSection"
-  | "MeyReviewList"
-  | "MeyViewport"
-  | "MeyOutline"
-  | "MeySourceView"
-  | "MeyInspector"
-  | "MeyConsole"
-  | "MeyTreeView"
-  | "MeyGraphCanvas"
-  | "MeyShrineNav"
-  | "MeyShell"
-  | "MeyLogo"
-  | "MeyUnveilCountdown"
-  | "MeyBlockNoteView"
-  | "MeyStepper"
-  | "MeyStepSection"
-  | "MeyReviewList";
+export type { MeyComponentKey } from "./keys.gen";
+export { MEY_COMPONENT_KEYS } from "./keys.gen";
 
 /** Override for this element, else the generic fallback. */
 export function resolveMeyComponent<T>(element: string, key: MeyComponentKey, Fallback: ComponentType<T>): ComponentType<T> {

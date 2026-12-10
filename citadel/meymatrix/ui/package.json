@@ -64,6 +64,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "gen": "node scripts/gen.mjs",
+    "gen:check": "node scripts/gen.mjs --check",
     "gen:emblems": "node scripts/gen-emblems.mjs",
     "gen:glyphs": "node scripts/gen-glyphs.mjs",
     "gen:map": "node scripts/gen-map.mjs"

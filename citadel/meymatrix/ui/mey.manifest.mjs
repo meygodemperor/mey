@@ -1,0 +1,90 @@
+/**
+ * MeyMatrix UI manifest — the single hand-edited source for component
+ * registration. `pnpm gen` (scripts/gen.mjs) generates:
+ *   - src/brand/keys.gen.ts  (the component-key union)
+ *   - docs/KIT.md            (the component table)
+ * `gen:check` fails when either is stale. Adding a component = add an entry
+ * here + `pnpm gen`. Never hand-edit the generated files.
+ *
+ * Categories: control | surface | nav | identity | ambient | pattern | workbench | editor
+ * `unresolved: true` marks a slot no component resolves via
+ * resolveMeyComponent yet (kept for theme override compatibility).
+ *
+ * @typedef {Object} ManifestEntry
+ * @property {"control"|"surface"|"nav"|"identity"|"ambient"|"pattern"|"workbench"|"editor"} category
+ * @property {"stable"|"experimental"} [status]
+ * @property {string} [subpath]  package.json export subpath, when one exists
+ * @property {string} [css]      co-located stylesheet, when one exists
+ * @property {boolean} [unresolved]
+ */
+
+/** @type {Record<string, ManifestEntry>} */
+export const entries = {
+  MeyButton: { category: "control", subpath: "button" },
+  MeyActionButton: { category: "control", subpath: "action-button", css: "components/mey-action-button.css" },
+  MeyInput: { category: "control", subpath: "input", css: "controls/controls.css" },
+  MeyTextarea: { category: "control", subpath: "textarea", css: "controls/controls.css" },
+  MeyLabel: { category: "control", subpath: "label", css: "controls/controls.css" },
+  MeySelect: { category: "control", subpath: "select", css: "controls/controls.css" },
+  MeySwitch: { category: "control", subpath: "switch", css: "controls/controls.css" },
+  MeyTabs: { category: "control", subpath: "tabs", css: "controls/controls.css" },
+  MeyTag: { category: "control", subpath: "tag", css: "controls/controls.css" },
+  MeyStepper: { category: "control" },
+  MeyStepSection: { category: "control" },
+  MeyReviewList: { category: "control" },
+  MeyDatePicker: { category: "control" },
+  MeyCalendarPicker: { category: "control" },
+
+  MeyCard: { category: "surface", subpath: "card", css: "components/card.css" },
+  MeyTablet: { category: "surface", subpath: "tablet", css: "components/surfaces.css" },
+  MeyGlyphCard: { category: "surface", subpath: "glyph-card", css: "components/surfaces.css" },
+  MeyDialog: { category: "surface", subpath: "dialog", css: "components/mey-dialog.css" },
+  MeyDivider: { category: "surface", subpath: "divider", css: "components/surfaces.css" },
+  MeyVerdict: { category: "surface", subpath: "verdict" },
+  MeyEditableList: { category: "surface", subpath: "editable-list" },
+  MeyCountdown: { category: "surface", subpath: "countdown", css: "components/countdown.css" },
+
+  MeyNav: { category: "nav", subpath: "nav", css: "nav/nav.css" },
+  MeyAxialNav: { category: "nav", css: "nav/voices.css" },
+  MeyShell: { category: "nav", subpath: "shell", unresolved: true },
+
+  MeyWordmark: { category: "identity", subpath: "wordmark", css: "wordmark/wordmark.css" },
+  MeyHeroWordmark: { category: "identity", css: "wordmark/hero-wordmark.css" },
+  MeyTitle: { category: "identity" },
+  MeyEyeTag: { category: "identity", css: "eye/eye-tag.css" },
+  MeyEyePicker: { category: "identity", css: "eye/mey-eye-picker.css" },
+  MeyShrineEyePicker: { category: "identity", css: "eye/mey-shrine-eye-picker.css" },
+  MeyLogo: { category: "identity", unresolved: true },
+
+  MeyBackground: { category: "ambient", subpath: "background", css: "background/background.css" },
+
+  MeyLandingHero: { category: "pattern", css: "components/MeyLandingHero.css" },
+  MeyFABSection: { category: "pattern", css: "fabs/mey-fab-section.css" },
+  MeyMap: { category: "pattern", css: "map/map.css" },
+  MeyQR: { category: "pattern", subpath: "qr" },
+  MeySkeleton: { category: "pattern", css: "feedback/feedback.css" },
+  MeyEmpty: { category: "pattern", css: "feedback/feedback.css" },
+  MeyError: { category: "pattern", css: "feedback/feedback.css" },
+
+  MeyEditorShell: { category: "workbench" },
+  MeyWorkbench: { category: "workbench" },
+  MeyPane: { category: "workbench" },
+  MeyViewport: { category: "workbench" },
+  MeyOutline: { category: "workbench" },
+  MeySourceView: { category: "workbench" },
+  MeyInspector: { category: "workbench" },
+  MeyConsole: { category: "workbench" },
+  MeyTreeView: { category: "workbench", unresolved: true },
+  MeyGraphCanvas: { category: "workbench", unresolved: true },
+  MeyShrineNav: { category: "workbench", unresolved: true },
+
+  MeyUnveilCountdown: { category: "editor", unresolved: true },
+  MeyBlockNoteView: { category: "editor", unresolved: true },
+};
+
+/** Theme packs (Phase 2+3 wires these; listed here as the source of truth). */
+/** @type {Record<string, { label: string, identity: string, modes: string[], extends: string, css: string, status: string }>} */
+export const themes = {
+  base: { label: "Base", identity: "none", modes: ["dark"], extends: "-", css: "src/themes/base/theme.css", status: "stable" },
+  neutral: { label: "Neutral", identity: "any", modes: ["dark", "light"], extends: "base", css: "src/themes/neutral/theme.css", status: "stable" },
+};
