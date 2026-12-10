@@ -1,0 +1,143 @@
+/* MeyButton — the slotted look contract (phase 2 pilot).
+ *
+ * The look lives HERE, in CSS slots; Tailwind utilities keep owning layout
+ * at call sites and always win over this layer. The canonical button
+ * renders no color utilities of its own any more — themes speak through
+ * the L2 tokens these slots read.
+ *
+ * Slot contract (re-derived here, never inherited — plan §3.4):
+ *   --mey-button-bg        solid fill (variant default)
+ *   --mey-button-ink       text/icon color on the fill
+ *   --mey-button-hover-bg  hover fill (derives from bg unless set)
+ *   --mey-button-line      border color (outline variant)
+ *   --mey-button-radius    corner radius
+ *   --mey-button-tracking  letter-spacing voice
+ */
+@layer components {
+  :where([data-mey-button]) {
+    /* slot re-derivation from L2, with the legacy var chain as fallback
+     * until apps import the base theme */
+    --mey-button-bg: var(--mey-accent, var(--primary, #737373));
+    --mey-button-ink: var(--mey-accent-ink, var(--primary-foreground, #fafafa));
+    --mey-button-hover-bg: color-mix(in srgb, var(--mey-button-bg) 90%, transparent);
+    --mey-button-line: transparent;
+    --mey-button-radius: var(--mey-radius-md, var(--btn-radius, 0.375rem));
+    --mey-button-tracking: 0em;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    border-radius: var(--mey-button-radius);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: var(--mey-button-tracking);
+    transition: color 150ms, background-color 150ms, border-color 150ms;
+    outline: none;
+  }
+
+  :where([data-mey-button]:focus-visible) {
+    box-shadow: 0 0 0 2px var(--mey-ring, var(--ring, #737373));
+  }
+
+  :where([data-mey-button]:disabled) {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  :where([data-mey-button]) svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Sizes — replicate the legacy Tailwind heights exactly. */
+  :where([data-mey-button][data-size="default"]) {
+    height: 2.25rem;
+    padding: 0.5rem 1rem;
+  }
+  :where([data-mey-button][data-size="sm"]) {
+    height: 2rem;
+    border-radius: var(--radius-md, calc(var(--radius, 0.625rem) - 2px));
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+  }
+  :where([data-mey-button][data-size="lg"]) {
+    height: 2.5rem;
+    border-radius: var(--radius-md, calc(var(--radius, 0.625rem) - 2px));
+    padding: 0 2rem;
+  }
+  :where([data-mey-button][data-size="icon"]) {
+    height: 2.25rem;
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  /* Variants — same values the Tailwind consts used to emit. */
+  :where([data-mey-button][data-variant="default"]) {
+    background: var(--mey-button-bg);
+    color: var(--mey-button-ink);
+    border: 1px solid transparent;
+  }
+  :where([data-mey-button][data-variant="default"]:hover) {
+    background: var(--mey-button-hover-bg);
+  }
+
+  :where([data-mey-button][data-variant="destructive"]) {
+    --mey-button-bg: var(--mey-danger, var(--destructive, #e04a4a));
+    --mey-button-ink: var(--mey-text-contrast, var(--destructive-foreground, #fafafa));
+    --mey-button-hover-bg: color-mix(in srgb, var(--mey-button-bg) 90%, transparent);
+    background: var(--mey-button-bg);
+    color: var(--mey-button-ink);
+    border: 1px solid transparent;
+  }
+  :where([data-mey-button][data-variant="destructive"]:hover) {
+    background: var(--mey-button-hover-bg);
+  }
+
+  :where([data-mey-button][data-variant="secondary"]) {
+    --mey-button-bg: var(--mey-surface-muted, var(--secondary, #262626));
+    --mey-button-ink: var(--mey-text, var(--secondary-foreground, #fafafa));
+    --mey-button-hover-bg: color-mix(in srgb, var(--mey-button-bg) 80%, transparent);
+    background: var(--mey-button-bg);
+    color: var(--mey-button-ink);
+    border: 1px solid transparent;
+  }
+  :where([data-mey-button][data-variant="secondary"]:hover) {
+    background: var(--mey-button-hover-bg);
+  }
+
+  :where([data-mey-button][data-variant="outline"]) {
+    --mey-button-hover-bg: var(--mey-highlight, var(--accent, #262626));
+    background: var(--mey-bg, var(--background, #0a0a0a));
+    color: var(--mey-text, var(--foreground, #fafafa));
+    border: 1px solid var(--mey-line-strong, var(--input, rgba(255, 255, 255, 0.15)));
+  }
+  :where([data-mey-button][data-variant="outline"]:hover) {
+    background: var(--mey-button-hover-bg);
+    color: var(--mey-highlight-ink, var(--accent-foreground, #fafafa));
+  }
+
+  :where([data-mey-button][data-variant="ghost"]) {
+    --mey-button-hover-bg: var(--mey-highlight, var(--accent, #262626));
+    background: transparent;
+    color: var(--mey-text, var(--foreground, #fafafa));
+    border: 1px solid transparent;
+  }
+  :where([data-mey-button][data-variant="ghost"]:hover) {
+    background: var(--mey-button-hover-bg);
+    color: var(--mey-highlight-ink, var(--accent-foreground, #fafafa));
+  }
+
+  :where([data-mey-button][data-variant="link"]) {
+    background: transparent;
+    color: var(--mey-button-bg);
+    border: 1px solid transparent;
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+  }
+  :where([data-mey-button][data-variant="link"]:hover) {
+    text-decoration: underline;
+  }
+}

@@ -12,7 +12,7 @@ still override it.
 | MeyAxialNav | nav | stable | — | nav/voices.css |  |
 | MeyBackground | ambient | stable | background | background/background.css |  |
 | MeyBlockNoteView | editor | stable | — | — | yes |
-| MeyButton | control | stable | button | — |  |
+| MeyButton | control | stable | button | components/mey-button.css |  |
 | MeyCalendarPicker | control | stable | — | — |  |
 | MeyCard | surface | stable | card | components/card.css |  |
 | MeyConsole | workbench | stable | — | — |  |

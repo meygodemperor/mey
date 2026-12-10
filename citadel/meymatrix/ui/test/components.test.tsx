@@ -25,7 +25,9 @@ describe("MeyButton + MeyCard render", () => {
     expect(html).toContain("mey-button--outline");
     expect(html).toContain("mey-button--sm");
     expect(html).toContain('data-element="shadow"');
-    expect(html).toContain("bg-background");
+    // The look moved to CSS slots (mey-button.css) — no color utilities.
+    expect(html).not.toContain("bg-background");
+    expect(html).toContain('data-variant="outline"');
     expect(html).toContain("--primary:#990000");
     expect(html).toContain("--color-accent:#990000");
   });
@@ -117,7 +119,9 @@ describe("MeyButton + MeyCard render", () => {
         Ember
       </MeyButton>,
     );
-    expect(fallback).toContain("bg-destructive");
+    // The look moved to CSS slots — no color utilities in the markup.
+    expect(fallback).not.toContain("bg-destructive");
+    expect(fallback).toContain('data-variant="destructive"');
     expect(fallback).toContain("mey-button--destructive");
     const fire = renderToStaticMarkup(
       <MeyButton element="fire" variant="destructive">

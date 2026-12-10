@@ -20,7 +20,7 @@
 
 /** @type {Record<string, ManifestEntry>} */
 export const entries = {
-  MeyButton: { category: "control", subpath: "button" },
+  MeyButton: { category: "control", subpath: "button", css: "components/mey-button.css" },
   MeyActionButton: { category: "control", subpath: "action-button", css: "components/mey-action-button.css" },
   MeyInput: { category: "control", subpath: "input", css: "controls/controls.css" },
   MeyTextarea: { category: "control", subpath: "textarea", css: "controls/controls.css" },

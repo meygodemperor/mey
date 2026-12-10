@@ -131,6 +131,7 @@ function Frame({
   motion,
   themeCssVars,
   useOverride,
+  theme,
   background,
   nav,
   footer,
@@ -154,6 +155,7 @@ function Frame({
     <div
       data-mey-shell
       data-element={element}
+      data-mey-theme={theme}
       data-mey-motion={motion}
       className={["relative min-h-screen", className].filter(Boolean).join(" ")}
       style={{

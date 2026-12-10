@@ -1,0 +1,63 @@
+/* Porcelain — the sun-identity comic-press voice (MeyAvatar lineage).
+ *
+ * Phase 2 pilot: the FIRST theme-pack CSS. The token block feeds L2; the
+ * button voice differentiates the canonical slotted button with zero
+ * component forks. Voice rules are unlayered by design (they may only set
+ * custom properties and theme-scoped presentation under
+ * [data-mey-theme="porcelain"] — never unscoped rules), so app utilities
+ * keep winning everywhere else.
+ *
+ * Not imported by apps yet — wiring lands with app migration.
+ */
+[data-mey-theme="porcelain"] {
+  color-scheme: light;
+  --mey-bg: #faf8f6;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #f3edea;
+  --mey-overlay: #ffffff;
+  --mey-line: #e8d5d0;
+  --mey-line-strong: #e8d5d0;
+  --mey-shadow: 0 16px 48px rgba(26, 11, 11, 0.12);
+
+  --mey-text: #1a0b0b;
+  --mey-text-muted: #6f5a58;
+  --mey-text-contrast: #ffffff;
+
+  --mey-accent: #ff4400;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #ff7a1a;
+  --mey-highlight: #f3edea;
+  --mey-highlight-ink: #1a0b0b;
+  --mey-ring: #ff4400;
+  --mey-danger: #dc2626;
+  --mey-element-accent: #ff4400;
+
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Oswald", system-ui, sans-serif;
+  --mey-font-label: "Oswald", system-ui, sans-serif;
+}
+
+/* Button voice — the comic press. Keyline + offset shadow + press physics,
+ * all in CSS: no fork, no component code. */
+[data-mey-theme="porcelain"] [data-mey-button] {
+  --mey-button-radius: 0.25rem;
+  border: 2px solid var(--mey-text-contrast, #1a0b0b);
+  box-shadow: 4px 4px 0 var(--mey-text-contrast, #1a0b0b);
+}
+
+[data-mey-theme="porcelain"] [data-mey-button]:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--mey-text-contrast, #1a0b0b);
+}
+
+[data-mey-theme="porcelain"] [data-mey-button]:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--mey-text-contrast, #1a0b0b);
+}
+
+[data-mey-theme="porcelain"] [data-mey-button][data-variant="outline"],
+[data-mey-theme="porcelain"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text, #1a0b0b);
+  border-color: var(--mey-text-contrast, #1a0b0b);
+  background: var(--mey-surface, #ffffff);
+}

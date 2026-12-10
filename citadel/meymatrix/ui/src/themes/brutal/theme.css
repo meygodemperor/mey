@@ -1,0 +1,47 @@
+/* Brutal — the fire-identity signal voice (MeyAgency lineage).
+ *
+ * Phase 2 pilot: flat geometry, uppercase tracking. Token block feeds L2;
+ * button voice differentiates the canonical slotted button — no fork.
+ *
+ * Not imported by apps yet — wiring lands with app migration.
+ */
+[data-mey-theme="brutal"] {
+  color-scheme: dark;
+  --mey-bg: #0d0505;
+  --mey-surface: #1a0b0b;
+  --mey-surface-muted: #2a1414;
+  --mey-overlay: #1a0b0b;
+  --mey-line: rgba(255, 230, 0, 0.18);
+  --mey-line-strong: rgba(255, 230, 0, 0.25);
+  --mey-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+
+  --mey-text: #ffecec;
+  --mey-text-muted: rgba(255, 236, 236, 0.55);
+  --mey-text-contrast: #0e0a03;
+
+  --mey-accent: #ffe600;
+  --mey-accent-ink: #0e0a03;
+  --mey-accent2: #fff7a1;
+  --mey-highlight: #2a1414;
+  --mey-highlight-ink: #ffecec;
+  --mey-ring: #ffe600;
+  --mey-danger: #e04a4a;
+  --mey-element-accent: #ffe600;
+
+  --mey-font-heading: "Rajdhani", system-ui, sans-serif;
+  --mey-font-body: "Rajdhani", system-ui, sans-serif;
+  --mey-font-label: "Rajdhani", system-ui, sans-serif;
+}
+
+/* Button voice — flat, tracked, uppercase. */
+[data-mey-theme="brutal"] [data-mey-button] {
+  --mey-button-radius: 0;
+  --mey-button-tracking: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+[data-mey-theme="brutal"] [data-mey-button][data-variant="outline"],
+[data-mey-theme="brutal"] [data-mey-button][data-variant="ghost"] {
+  border-color: var(--mey-line, rgba(255, 230, 0, 0.18));
+}
