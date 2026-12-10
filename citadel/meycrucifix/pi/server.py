@@ -161,6 +161,19 @@ _TRANSCEND_CACHE: dict = {"ts": 0.0, "day": "", "done": []}
 _TRANSCEND_TTL_S = 60
 
 
+def transcend_day(now: float | None = None) -> str:
+    """Device-local board day — `YYYY-MM-DD`, the board's day shape everywhere.
+
+    Days start at 3am, so the small hours still belong to yesterday. Mirrors
+    the app's `meyToday()`; the Pi proxy must not flip at midnight.
+    """
+    ts = time.time() if now is None else now
+    lt = time.localtime(ts)
+    if lt.tm_hour < 3:
+        lt = time.localtime(ts - 86400)
+    return time.strftime("%Y-%m-%d", lt)
+
+
 def fetch_transcend_today(force: bool = False) -> dict:
     """Today's done elements from Supabase, cached for 60 s.
 
@@ -169,7 +182,7 @@ def fetch_transcend_today(force: bool = False) -> dict:
     treats that as all ink and keeps running.
     """
     now = time.time()
-    day = time.strftime("%Y-%m-%d", time.localtime())
+    day = transcend_day(now)
     if (
         not force
         and _TRANSCEND_CACHE.get("day") == day
@@ -391,7 +404,7 @@ def _realtime_once() -> None:
                 record = ((msg.get("payload") or {}).get("data") or {}).get("record") or {}
             except AttributeError:
                 record = {}
-            if record.get("day") and record.get("day") != time.strftime("%Y-%m-%d", time.localtime()):
+            if record.get("day") and record.get("day") != transcend_day():
                 continue
             before = list(_TRANSCEND_CACHE.get("done", []))
             current = fetch_transcend_today(force=True)

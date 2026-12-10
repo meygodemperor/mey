@@ -71,6 +71,13 @@ function atMidnight(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+/** Device-local board day for day math (3am boundary, like the app). */
+function boardToday(): Date {
+  const now = new Date();
+  if (now.getHours() < 3) now.setDate(now.getDate() - 1);
+  return atMidnight(now);
+}
+
 const DAY_MS = 86400000;
 
 /**
@@ -79,7 +86,7 @@ const DAY_MS = 86400000;
  */
 export function useCornerCounts() {
   const compute = () => {
-    const today = atMidnight(new Date());
+    const today = boardToday();
     const since = (from: Date) => Math.floor((today.getTime() - atMidnight(from).getTime()) / DAY_MS);
     const until = (to: Date) =>
       Math.max(0, Math.ceil((atMidnight(to).getTime() - today.getTime()) / DAY_MS));
