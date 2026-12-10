@@ -49,15 +49,17 @@ export interface MeyCustomizeConfig {
   /** Ambient effects offered by the app. */
   effects: MeyEffectOption[];
   /** Named broad presets (applied on top of the element theme). */
-  presets: Record<string, Partial<MeyThemeState>>;
+  presets: Record<string, Partial<MeyCustomizeState>>;
   /** Default preset name. */
   defaultPreset: string;
   /** Exact default theme for this app — merged last. */
-  defaults?: Partial<MeyThemeState>;
+  defaults?: Partial<MeyCustomizeState>;
 }
 
 /** The live theme state. The element theme is broad; these are exact overrides. */
-export interface MeyThemeState {
+/** Runtime customize state. Renamed from the colliding `MeyCustomizeState` when
+ * the theme registry landed; the old name remains as a deprecated alias. */
+export interface MeyCustomizeState {
   element: MeyElement;
   preset: string;
   accent: string;
@@ -95,16 +97,19 @@ export const MEY_LOGO_GLOWS = [
 
 interface MeyCustomizeContextValue {
   config: MeyCustomizeConfig;
-  theme: MeyThemeState;
+  theme: MeyCustomizeState;
   /** Customization overrides — merged over the element theme by `MeyShell`. */
   cssVars: CSSProperties;
-  set: (patch: Partial<MeyThemeState>) => void;
+  set: (patch: Partial<MeyCustomizeState>) => void;
   toggleEffect: (id: string) => void;
   applyPreset: (name: string) => void;
   applyElement: (name: MeyElement) => void;
   reset: () => void;
   hydrated: boolean;
 }
+
+/** @deprecated Renamed to MeyCustomizeState. */
+export type MeyThemeState = MeyCustomizeState;
 
 const MeyCustomizeContext = createContext<MeyCustomizeContextValue | null>(null);
 
@@ -113,7 +118,7 @@ function baseExtras(element: MeyElement): Record<string, string> {
   return extras ?? {};
 }
 
-function buildDefaults(config: MeyCustomizeConfig): MeyThemeState {
+function buildDefaults(config: MeyCustomizeConfig): MeyCustomizeState {
   const extras = baseExtras(config.defaultElement);
   const fallbackAccent = elementAccent(config.defaultElement);
   return {
@@ -159,7 +164,7 @@ export function MeyCustomizeProvider({
   children: ReactNode;
 }) {
   const defaults = useMemo(() => buildDefaults(config), [config]);
-  const [theme, setTheme] = useState<MeyThemeState>(defaults);
+  const [theme, setTheme] = useState<MeyCustomizeState>(defaults);
   const [hydrated, setHydrated] = useState(false);
   const configRef = useRef(config);
   configRef.current = config;
@@ -168,7 +173,7 @@ export function MeyCustomizeProvider({
     try {
       const raw = localStorage.getItem(config.storageKey);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<MeyThemeState> & { brand?: MeyElement };
+        const parsed = JSON.parse(raw) as Partial<MeyCustomizeState> & { brand?: MeyElement };
         const { brand, effects: storedRaw, ...rest } = parsed;
         const known = new Set(config.effects.map((e) => e.id));
         const stored = Array.isArray(storedRaw)
@@ -227,7 +232,7 @@ export function MeyCustomizeProvider({
     root.dataset.grain = theme.grain ? "on" : "off";
   }, [theme.element, theme.motion, theme.grain]);
 
-  const set = useCallback((patch: Partial<MeyThemeState>) => {
+  const set = useCallback((patch: Partial<MeyCustomizeState>) => {
     setTheme((prev) => ({ ...prev, ...patch }));
   }, []);
 
