@@ -38,7 +38,7 @@ describe("L2 token schema", () => {
 
   it("neutral/theme.css only declares allowed L2 tokens", () => {
     const css = readFileSync(new URL("../src/themes/neutral/theme.css", import.meta.url), "utf8");
-    const declared = [...css.matchAll(/--mey-[a-z0-9-]+/g)].map((m) => m[0]);
+    const declared = [...css.matchAll(/(--mey-[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
     for (const name of new Set(declared)) {
       expect(isMeyL2Token(name), `${name} is not in the L2 schema`).toBe(true);
     }

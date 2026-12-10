@@ -33,12 +33,33 @@
   --mey-font-label: "Rajdhani", system-ui, sans-serif;
 }
 
-/* Button voice — flat, tracked, uppercase. */
+/* Button voice — flat tracked uppercase, ported 1:1 from the
+ * MeyAgencyButton fork (agency.css .mey-button--agency). */
 [data-mey-theme="brutal"] [data-mey-button] {
-  --mey-button-radius: 0;
+  --mey-button-radius: var(--btn-radius, 10px);
   --mey-button-tracking: 0.08em;
-  text-transform: uppercase;
+  font-family: "Rajdhani";
   font-weight: 700;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="brutal"] [data-mey-button][data-size="sm"] {
+  padding: 0.4rem 0.9rem;
+  font-size: 11px;
+}
+[data-mey-theme="brutal"] [data-mey-button][data-size="default"] {
+  padding: 0.6rem 1.4rem;
+  font-size: 12px;
+}
+[data-mey-theme="brutal"] [data-mey-button][data-size="lg"] {
+  padding: 0.8rem 2rem;
+  font-size: 14px;
+}
+[data-mey-theme="brutal"] [data-mey-button][data-size="icon"] {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 12px;
 }
 
 [data-mey-theme="brutal"] [data-mey-button][data-variant="outline"],

@@ -72,13 +72,14 @@ describe("theme voices differentiate the slotted button", () => {
   it("brutal voice: flat tracked uppercase in CSS", () => {
     const css = read("../src/themes/brutal/theme.css");
     expect(css).toContain("text-transform: uppercase");
-    expect(css).toContain("--mey-button-radius: 0");
+    expect(css).toContain("--mey-button-tracking: 0.08em");
   });
 
   it("theme packs only declare allowed L2 tokens (plus component slots)", () => {
     for (const file of ["../src/themes/porcelain/theme.css", "../src/themes/brutal/theme.css"]) {
       const css = read(file);
-      const declared = [...css.matchAll(/--[a-z0-9-]+/g)].map((m) => m[0]);
+      // Declarations only — `--name:` — not comment references like "--avatar".
+      const declared = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
       for (const name of new Set(declared)) {
         const allowed = isMeyL2Token(name) || name.startsWith("--mey-button");
         expect(allowed, `${name} in ${file} is not in the schema`).toBe(true);
