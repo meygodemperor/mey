@@ -403,6 +403,63 @@ export function meyMcpRegisterTools(server: { registerTool: MeyMcpRegisterTool }
     (input) => meyMcpGetSeatState(input),
   );
   server.registerTool(
+    "create_bug_report",
+    {
+      description:
+        "File a bug report into the user's bug report table. Use whenever the user reports a bug, error, or broken behaviour in chat — especially development/laptop issues while the laptop subagent is offline: route the report here instead of only describing it in text, then confirm it was filed.",
+      inputSchema: z.object({
+        title: z.string().min(1).describe("Short bug summary."),
+        details: z.string().optional().describe("What happened, steps, expected vs actual."),
+        context: z.record(z.string(), z.unknown()).optional().describe("Free-form context: session, route, error text, laptop reachability."),
+      }),
+    },
+    async (args) => {
+      const { title, details, context } = z
+        .object({
+          title: z.string().min(1),
+          details: z.string().optional(),
+          context: z.record(z.string(), z.unknown()).optional(),
+        })
+        .parse(args);
+      return meyMcpText(await data.meyMcpCreateBugReport(meyMcpCtx().userId, { title, details, context }));
+    },
+  );
+  server.registerTool(
+    "list_bug_reports",
+    { description: "Bug reports filed for this account, newest first.", inputSchema: z.object({ limit: z.number().int().min(1).max(99).optional() }) },
+    async (args) => {
+      const { limit } = z.object({ limit: z.number().int().min(1).max(99).optional() }).parse(args);
+      return meyMcpText(await data.meyMcpListBugReports(meyMcpCtx().userId, limit ?? 20));
+    },
+  );
+  server.registerTool(
+    "update_bug_report_status",
+    {
+      description:
+        "Mark a bug report not_yet_completed or completed, recording WHERE completion was verified: environment 'dev' when fixed and checked locally, 'production' only once deployed and verified live (required when marking completed). Update environment dev -> production after a deploy is verified so future sessions know what is live and what still needs to ship.",
+      inputSchema: z.object({
+        id: z.string().min(1),
+        status: z.enum(["not_yet_completed", "completed"]),
+        environment: z.enum(["dev", "production"]).optional(),
+      }),
+    },
+    async (args) => {
+      const { id, status, environment } = z
+        .object({
+          id: z.string().min(1),
+          status: z.enum(["not_yet_completed", "completed"]),
+          environment: z.enum(["dev", "production"]).optional(),
+        })
+        .parse(args);
+      try {
+        const updated = await data.meyMcpUpdateBugReportStatus(meyMcpCtx().userId, id, status, environment ?? null);
+        return meyMcpText(updated ?? { error: "Bug report not found." });
+      } catch (error) {
+        return meyMcpText({ error: error instanceof Error ? error.message : "Update failed." });
+      }
+    },
+  );
+  server.registerTool(
     "set_seat_state",
     { description: "Merge a patch into one seat's stored state.", inputSchema: setSeatSchema },
     (input) => meyMcpSetSeatState(input),

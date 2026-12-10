@@ -105,7 +105,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/auth/") ||
     url.pathname.startsWith("/api/push/") ||
     url.pathname.startsWith("/mcp") ||
-    url.pathname.startsWith("/api/mcp")
+    url.pathname.startsWith("/api/mcp") ||
+    url.pathname.startsWith("/api/ai/")
   ) {
     return;
   }

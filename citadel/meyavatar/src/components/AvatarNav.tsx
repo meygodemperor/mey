@@ -1,9 +1,35 @@
 "use client";
 
-import { MeyAxialNav, type MeyElement } from "@meymatrix/ui";
+import { MeyAxialNav, type MeyElement, type MeyNavLinkProps } from "@meymatrix/ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SEATS } from "@/lib/site";
+
+/** The AI page — opened by tapping the enthroned sun again on `/transcend`. */
+const AI_HREF = "/ai";
+
+/**
+ * Nav link wrapper: every item is a plain `next/link`, except the sun
+ * while the Transcend board itself is open — a second tap there is the
+ * gesture that opens the AI page instead of re-navigating to the same seat.
+ */
+function AvatarNavLink(props: MeyNavLinkProps) {
+  const pathname = usePathname() ?? "/";
+  const router = useRouter();
+  const isSunSecondTap = props.href === SEATS.sun.href && pathname === SEATS.sun.href;
+  return (
+    <Link
+      {...props}
+      onClick={(event) => {
+        props.onClick?.();
+        if (isSunSecondTap && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+          event.preventDefault();
+          router.push(AI_HREF);
+        }
+      }}
+    />
+  );
+}
 
 /** Seat href → enthroned element. Off-seat paths leave it undefined (sun). */
 const SEAT_ELEMENT: Record<string, MeyElement> = {
@@ -37,7 +63,7 @@ export default function AvatarNav() {
       labels={{ sun: SEATS.sun.label, sky: SEATS.sky.label, abyss: SEATS.abyss.label, earth: SEATS.earth.label, water: SEATS.water.label, air: SEATS.air.label }}
       hrefs={{ sun: SEATS.sun.href, sky: SEATS.sky.href, abyss: SEATS.abyss.href, earth: SEATS.earth.href, water: SEATS.water.href, air: SEATS.air.href }}
       isActive={isActive}
-      LinkComponent={Link}
+      LinkComponent={AvatarNavLink}
     />
   );
 }

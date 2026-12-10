@@ -5,7 +5,7 @@ import { updateSession } from "@meymatrix/supabase/server";
  * Seat pages need a Mey account; the landing and the festival stay public.
  * Session cookies refresh on every route — the guard below only redirects.
  */
-const PROTECTED_PREFIXES = ["/transcend", "/enlighten", "/manifest", "/evolve", "/quests", "/citadel", "/mcp"];
+const PROTECTED_PREFIXES = ["/transcend", "/enlighten", "/manifest", "/evolve", "/quests", "/citadel", "/mcp", "/ai"];
 
 export default async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);

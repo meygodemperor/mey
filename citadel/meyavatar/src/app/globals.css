@@ -151,6 +151,13 @@ body:has([data-mandala-page]) {
 [data-mey-shell]:has([data-show-footer]) [data-avatar-footer] {
   display: block;
 }
+/* The mobile dock fade would wash over the floating composer on the AI
+   page (mic / input / send sit right in its band) — hide it only there. */
+[data-mey-shell]:has([data-mey-ai-stage]) .mey-axial-nav-fade {
+  display: none;
+}
+
+
 
 /* Print grain — above the page, below the nav, never intercepts a pointer. */
 body::after {

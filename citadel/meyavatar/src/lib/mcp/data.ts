@@ -471,6 +471,81 @@ export async function meyMcpGetSeatState(userId: string, seat: string): Promise<
   return (data as MeyMcpSeatRow) ?? null;
 }
 
+export interface MeyMcpBugReportInput {
+  title: string;
+  details?: string;
+  context?: Record<string, unknown>;
+}
+
+export interface MeyMcpBugReportRow {
+  id: string;
+  title: string;
+  details: string;
+  context: Record<string, unknown>;
+  status: "not_yet_completed" | "completed";
+  /** Where completion was verified — dev only until deployed and checked live. */
+  environment: "dev" | "production" | null;
+  updated_at: string;
+}
+
+/** File a bug report — routed here by the primary agent when the user
+ *  reports a bug in chat (notably while the laptop subagent is offline). */
+export async function meyMcpCreateBugReport(
+  userId: string,
+  input: MeyMcpBugReportInput,
+): Promise<MeyMcpBugReportRow> {
+  const { data, error } = await meyMcpService()
+    .from("meyavatar_bug_reports")
+    .insert({
+      id: `bug-${randomUUID()}`,
+      user_id: userId,
+      title: input.title.trim() || "Bug report",
+      details: input.details ?? "",
+      context: input.context ?? {},
+      status: "not_yet_completed",
+      environment: null,
+      updated_at: nowIso(),
+    })
+    .select("id, title, details, context, status, environment, updated_at")
+    .single();
+  if (error) throw error;
+  return data as MeyMcpBugReportRow;
+}
+
+export async function meyMcpListBugReports(userId: string, limit = 20): Promise<MeyMcpBugReportRow[]> {
+  const { data, error } = await meyMcpService()
+    .from("meyavatar_bug_reports")
+    .select("id, title, details, context, status, environment, updated_at")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as MeyMcpBugReportRow[];
+}
+
+/** Mark a bug report not yet completed or completed, recording WHERE the
+ *  completion was verified (dev until deployed, production once live) so
+ *  future sessions know what is still open and what still needs to ship. */
+export async function meyMcpUpdateBugReportStatus(
+  userId: string,
+  id: string,
+  status: "not_yet_completed" | "completed",
+  environment?: "dev" | "production" | null,
+): Promise<MeyMcpBugReportRow | null> {
+  if (status === "completed" && !environment) {
+    throw new Error("Completing a bug report requires environment: dev or production.");
+  }
+  const { data, error } = await meyMcpService()
+    .from("meyavatar_bug_reports")
+    .update({ status, environment: status === "completed" ? environment : null, updated_at: nowIso() })
+    .eq("user_id", userId)
+    .eq("id", id)
+    .select("id, title, details, context, status, environment, updated_at")
+    .maybeSingle();
+  if (error) throw error;
+  return (data as MeyMcpBugReportRow) ?? null;
+}
+
 export async function meyMcpSetSeatState(
   userId: string,
   seat: string,

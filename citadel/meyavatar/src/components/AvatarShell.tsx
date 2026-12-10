@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { MeyShell } from "@meymatrix/ui";
+import { MeyScrollbar, MeyShell } from "@meymatrix/ui";
 import AvatarFooter from "./AvatarFooter";
 import AvatarNav from "./AvatarNav";
 
@@ -59,6 +59,7 @@ export function AvatarShell({ children }: AvatarShellProps) {
         </div>
       )}
     >
+      <MeyScrollbar />
       <div data-avatar-content>{children}</div>
     </MeyShell>
   );
