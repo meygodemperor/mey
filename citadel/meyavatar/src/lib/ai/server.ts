@@ -281,6 +281,12 @@ function meyAiCollectImages(messagesRaw: unknown): Array<{ src: string; caption?
       found.set(uri, fname || undefined);
       return;
     }
+    const rawData = typeof row.data === "string" ? row.data : "";
+    if (mime.startsWith("image/") && rawData && !rawData.startsWith("data:") && rawData.length > 100) {
+      const src = `data:${mime};base64,${rawData}`;
+      if (!found.has(src)) found.set(src, fname || undefined);
+      return;
+    }
     const isImage = mime.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(fname);
     if (isImage) {
       const id = [row.blobId, row.blobID, row.blob_id, row.hash, row.id].find(
@@ -315,7 +321,7 @@ export async function meyAiDelegateToLaptop(
   await meyAiPrompt(
     laptop,
     sessionID,
-    `[Delegated from MeyAvatar AI] ${task}\n\nReport back a concise summary of what you did and anything the user should check. Always provide PNG proof of your change: create or capture a PNG image showing the result (screenshot or rendered output), save it in the repo, and read it back so the image is included in your reply. Name the image file in your summary.`,
+    `[Delegated from MeyAvatar AI] ${task}\n\nReport back a concise summary of what you did and anything the user should check. Always provide PNG proof of your change using the browse tool against the dev server at http://localhost:1111: check whether it is already responding first, and only start it if it is not running already (never start a second instance when one is up). Take a browser screenshot of the result (do not generate image files into the repo, and never dump screenshots at the repo root) so the image itself is included in your reply for the ticket's subagent section.`,
   );
   const deadline = Date.now() + timeoutMs;
   let stable = 0;

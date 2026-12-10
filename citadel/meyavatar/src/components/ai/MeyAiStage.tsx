@@ -87,6 +87,11 @@ function meyAiCollectPartImages(content: unknown): string[] {
       if (!found.includes(data)) found.push(data);
       return;
     }
+    if (mime.startsWith("image/") && data && !data.startsWith("data:") && data.length > 100) {
+      const src = `data:${mime};base64,${data}`;
+      if (!found.includes(src)) found.push(src);
+      return;
+    }
     const fname = meyAiString(row.filename) || meyAiString(row.name);
     if (mime.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(fname)) {
       const id = [row.blobId, row.blobID, row.blob_id, row.hash, row.id].find(
