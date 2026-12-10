@@ -9,7 +9,7 @@ description: Use when creating scratch files, generator scripts, verification du
 
 ## Rules
 
-- Write reusable scripts under `/mey/abyss/opencode/` — never under `/tmp`, treat `/tmp` as volatile scratch only
+- Ephemeral scratch may use the session-approved `/tmp/opencode`. Reusable scripts/artifacts go under `/mey/abyss/opencode/` — never commit drawer contents to a project repo
 - Generator scripts, intermediate renders, verification dumps, anything reusable across sessions goes in drawer
 - Finished artifacts belonging to a project — e.g. finished PDFs, SVGs — live with that project under `/mey/abyss/`, only working files stay in drawer
 - Never commit drawer contents to any project repo without being asked — it is a working drawer, not a deliverable

@@ -5,14 +5,14 @@ description: Use when touching service workers, manifests, offline pages, Indexe
 
 # Mey PWA Sync
 
-Every Mey app is installable and works offline. IndexedDB is the source of truth the UI reads. Supabase is the backend it converges with, never the other way round.
+Every app that installs the PWA kit is installable and works offline (static-variant apps like MeyGateway deliberately ship no PWA — see templates/app README for variants). IndexedDB is the source of truth the UI reads. Supabase is the backend it converges with, never the other way round.
 
 `@meymatrix/pwa` owns the kit: installability, sync engine with mirrors and op outbox, flush triggers, and push. App owns store declarations and push/pull mapping.
 
-## Wire a new app — MeyAvatar is the reference
+## Wire a new app — MeyAvatar is the reference; new apps start from `templates/app`
 
 1. `workspace:*` dep plus `transpilePackages`
-2. Icons via `pwa/scripts/gen-icons.mjs`
+2. Icons via `pwa/scripts/gen-icons.mjs` (or an app-local generator, e.g. meychess `gen_icons.py`)
 3. App-owned `public/sw.js` — copy MeyAvatar. Workers cannot resolve workspace packages, worker stays self-contained.
 4. `app/manifest.ts` from `MeyPwaConfig`, public `/offline` fallback page
 5. `registerMeyServiceWorker()` plus `useMeyPwa()` in root layout, production-only registration

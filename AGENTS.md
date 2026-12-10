@@ -73,7 +73,7 @@ Scoped typecheck/tests only, cheap `check-routes` first, >60s to background. Nev
 
 ## Agent workspace — `/mey/abyss/opencode`
 
-Working drawer, not deliverable. Never `/tmp`, never commit drawer. See `@mey-agent-drawer`.
+Working drawer, not deliverable. Ephemeral scratch → `/tmp/opencode` (session-approved); reusable artifacts → drawer, never committed. See `@mey-agent-drawer`.
 
 ## Code conventions
 

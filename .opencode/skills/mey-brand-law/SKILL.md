@@ -16,30 +16,40 @@ Spelling is always one word PascalCase, never two words:
 - Never: Mey Avatar, Mey Crucifix, Mey Vanguard, my avatar, my crucifix, my-avatar
 - General rule: any spoken "my X" or "mey X" means MeyX — one-word PascalCase with Mey prefix. Transcribe any my-prefix as Mey-prefix, not just listed brands. If you hear "my [word]", write Mey[Word].
 
-Exception: lowercase identifiers may use the bare suffix only when load-bearing in a system that defines it — `variant: "vanguard"`, `meyvanguard` npm scope, `god.paths.ts`, `--color-*` tokens. Those are identifiers, not brand names.
+Exception: lowercase identifiers may use the bare suffix only when load-bearing in a system that defines it — CSS custom properties (`--color-*`, `--mey-*`), storage keys, package scopes. Those are identifiers, not brand names. Existing files/identifiers are never renamed retroactively for spelling.
 
 ## Styled lockups, never plain text
 
 Brand names in UI, print, or copy render through lockups:
 
-- `MeyWordmark` for MeyVanguard, `MeyBrandName` for MeyGOD, `MeyMasterTitle`, or the `MeyEye` sigil
+- `MeyWordmark` / `MeyHeroWordmark` / `MeyTitle` for the enterprise name, or the `MeyEye` sigil
 - Plain text is reserved for metadata, comments, and code identifiers
 
 ## Mey prefix is law for code
 
 Every public component and exported symbol starts with `Mey`:
 
-- `MeyWordmark`, `MeyBrandName`, `MeySigil`, `MeyTagBox`, `MeyRankBox`, `MeyMatrixBackground`, `MeyBorderBeam`, `MeySkeleton`, `MeyShell`, `MeyEye`
+- `MeyWordmark`, `MeyHeroWordmark`, `MeyTitle`, `MeySkeleton`, `MeyShell`, `MeyEye`, `MeyButton` (component names; helpers may be camelCase, e.g. `cn`, `meyOk`)
 - Exceptions: `cn`, `Mey*` type aliases, lowercase registry keys, CSS tokens, storage keys, package names
 
-## Two identity axes — never confuse
+## Identity vs theme — never confuse
 
-Both props are named `brand`, type disambiguates:
+Three independent axes (plan §3.1):
 
-- `brand: MeyEmblem` — enterprise / theme axis: `meygod | vanguard | meycult | meyfoundry | ...`
-- `brand: MeyEyeBrand` on `MeyEye` — sigil geometry axis: `god | cult | buddy | hero | foundry | empire | vanguard`
+- **Identity** (`MeyElement`: sun, fire, water, …): eye/emblem/glyph
+  geometry + accent seed. Internal theme metadata — NOT a public prop.
+- **Theme** (`theme="porcelain"` on `MeyShell`/`MeyTheme`): the look —
+  tokens, fonts, component voices. Packs: porcelain, brutal, paper,
+  signal, way, neutral (see `mey_themes`).
+- **Mode** (`mode="dark" | "light"`): clamped to the pack's supported modes.
 
-Registry: `registerBrand`, `BUILTIN_BRANDS`, `getBrand`, `listBrands`, `resolveMeyComponent`.
+`element=` is deprecated on styleable primitives. Identity components
+(eye, emblem, wordmark, title) read identity from theme metadata.
+
+Registry: `getElementTheme`, `registerElementTheme` (merge semantics),
+`resolveMeyComponent`, `getMeyTheme`, `listMeyThemes`. The component list
+is generated from `mey.manifest.mjs` — consult `mey_components` (MCP) or
+`docs/KIT.md`, never a hand-kept list in docs.
 
 ## Angel numbers for magic defaults
 
@@ -55,4 +65,4 @@ Never angel-round load-bearing or external values: ports, IDs, WCAG thresholds, 
 
 ## Sun-voiced chrome
 
-MeyAvatar is sun-voiced: pass `element="sun"` explicitly on every chrome `Mey*` component. Per-eye voicing only for data naming the eye. `color` only for semantic accents.
+MeyAvatar is sun-voiced: bind `theme="porcelain"` once on `MeyShell` (identity sun comes from the pack) — do not pass `element=` per component. Per-eye voicing only for data naming the eye. `color` only for semantic accents.
