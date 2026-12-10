@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { MeyButton } from "@meymatrix/ui/button";
+import { MeyButton } from "@meymatrix/ui";
 
 /** Way out of the offline fallback — retry the page or step back. */
 export default function MeyOfflineActions() {

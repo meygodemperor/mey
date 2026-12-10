@@ -106,7 +106,7 @@ export default function ManifestingDetail({ id }: { id: string }) {
             className="inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-heading text-[0.65rem] font-bold tracking-widest uppercase"
             style={
               node.maturity === "routine"
-                ? { backgroundColor: "#ff4400", color: "#fff" }
+                ? { backgroundColor: "var(--mey-accent)", color: "#fff" }
                 : { border: "1px solid rgba(250,248,246,0.4)", color: "#faf8f6", opacity: 0.8 }
             }
           >
@@ -160,11 +160,11 @@ export default function ManifestingDetail({ id }: { id: string }) {
                 style={
                   {
                     "--card-pad": "0.8rem",
-                    border: "2px solid #ff4400",
+                    border: "2px solid var(--mey-accent)",
                   } as React.CSSProperties
                 }
               >
-                <p className="m-0 flex justify-center" style={{ color: "#ff4400" }}>
+                <p className="m-0 flex justify-center" style={{ color: "var(--mey-accent)" }}>
                   <GameIcon name="layers" size={30} />
                 </p>
                 <p className="font-heading m-0 mt-1 text-sm font-bold tracking-widest uppercase opacity-80">
@@ -204,14 +204,14 @@ export default function ManifestingDetail({ id }: { id: string }) {
                   <span
                     aria-hidden="true"
                     className="absolute top-2 bottom-2 left-[5px] w-[2px] rounded-full"
-                    style={{ background: "linear-gradient(to bottom, #ff4400, rgba(255,68,0,0.1))" }}
+                    style={{ background: "linear-gradient(to bottom, var(--mey-accent), rgba(255,68,0,0.1))" }}
                   />
                   {runs.map((run) => (
                     <div key={run.id} className="relative">
                       <span
                         aria-hidden="true"
                         className="absolute top-4 -left-4 h-[9px] w-[9px] rounded-full border-2"
-                        style={{ borderColor: "#ff4400", backgroundColor: "#1a0b0b", left: "-15px" }}
+                        style={{ borderColor: "var(--mey-accent)", backgroundColor: "var(--mey-text)", left: "-15px" }}
                       />
                       <BenchRunRow attempt={run} nodes={nodes} />
                     </div>

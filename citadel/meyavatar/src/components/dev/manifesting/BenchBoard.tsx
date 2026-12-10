@@ -86,7 +86,7 @@ function ManifestingStrip({ node, nodes }: { node: MeyManifestingNode; nodes: Me
       onClick={() => router.push(`/dev/manifest/${node.id}`)}
       title={`${ins.length ? ins.join(" + ") : "?"} ▸ ${nameOf(nodes, node.targetId)}${outNames.length ? ` ▸ ${outNames.join(" · ")}` : ""}`}
       className="group grid w-full cursor-pointer gap-1.5 rounded-xl border border-av-line bg-card p-3 text-left shadow-sm transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-accent active:translate-y-0 active:shadow-sm"
-      style={{ borderTop: `4px solid ${node.maturity === "routine" ? "#ff4400" : "rgba(26,11,11,0.25)"}` }}
+      style={{ borderTop: `4px solid ${node.maturity === "routine" ? "var(--mey-accent)" : "rgba(26,11,11,0.25)"}` }}
       data-dev-strip
       data-dev-strip-id={node.id}
     >
@@ -103,7 +103,7 @@ function ManifestingStrip({ node, nodes }: { node: MeyManifestingNode; nodes: Me
           className="font-heading inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[0.65rem] font-bold tracking-widest uppercase"
           style={
             node.maturity === "routine"
-              ? { backgroundColor: "#ff4400", color: "#fff" }
+              ? { backgroundColor: "var(--mey-accent)", color: "#fff" }
               : { border: "1px solid rgba(26,11,11,0.3)", opacity: 0.7 }
           }
         >

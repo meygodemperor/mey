@@ -14,7 +14,7 @@ export default function FestivalSticker({ className = "" }: { className?: string
       className={[
         "relative z-10 inline-block -rotate-6 rounded-[8px] border-2 border-av-ink bg-white whitespace-nowrap",
         "px-[0.7em] py-[0.38em] font-mono leading-none font-bold tracking-[0.2em] text-av-ink uppercase",
-        "shadow-[4px_4px_0_#1a0b0b]",
+        "shadow-[4px_4px_0_var(--mey-text)]",
         className,
       ]
         .filter(Boolean)

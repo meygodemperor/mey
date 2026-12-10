@@ -294,7 +294,7 @@ export function Tickets() {
           </ul>
         </div>
 
-        <div className="border-[3px] border-av-ink bg-white p-[clamp(1.2rem,2.6vw,1.8rem)] text-av-ink shadow-[8px_8px_0_#1a0b0b]">
+        <div className="border-[3px] border-av-ink bg-white p-[clamp(1.2rem,2.6vw,1.8rem)] text-av-ink shadow-[8px_8px_0_var(--mey-text)]">
           <p className="mt-0 mb-[0.6rem] font-heading text-[0.66rem] font-bold tracking-[0.2em] text-av-ink-faint uppercase">
             {FESTIVAL.short}
           </p>

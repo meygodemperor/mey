@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@meymatrix/font/css";
 @import "@meymatrix/ui/theme";
+/* The porcelain voice: canonical Mey* chrome (buttons/cards/controls) goes
+ * comic-press under the shell's data-mey-theme="porcelain" scope. */
+@import "@meymatrix/ui/themes/porcelain";
 
 /* Scan the shared kit for the utility classes its components render. */
 @source "../../../meymatrix/ui/src";
