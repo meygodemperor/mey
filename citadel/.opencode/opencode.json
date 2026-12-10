@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "meymatrix": {
+        "type": "local",
+        "command": ["node", "meymatrix/ui/scripts/mcp-server.mjs"],
+        "cwd": "."
+      }
+    }
+  },
+  "permissions": [
+    { "action": "meymatrix_*", "resource": "*", "effect": "allow" },
+    { "action": "meymatrix_mey_new_*", "resource": "*", "effect": "ask" }
+  ]
+}

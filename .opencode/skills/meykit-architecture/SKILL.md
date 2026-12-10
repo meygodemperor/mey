@@ -18,13 +18,18 @@ citadel/
   scripts/projects.tsv
   supabase/migrations/
   meymatrix/ui, supabase, auth, font, dev, pwa, editor
-  meyavatar, meygateway
+  meyavatar, meygateway, meychess/app
+templates/app (starter, not a workspace member)
 ```
 
 ## Two layers, one direction
 
 1. `@meymatrix/*` — shared kit. UI owns elements, supabase is the only pipe, auth owns account, pwa owns offline kit. Kit never imports apps.
-2. Apps — `meyavatar`, `meygateway` depend on kit via `workspace:*` and render it. App logic lives in app, never in kit.
+2. Apps — `meyavatar`, `meygateway`, `meychess/app` depend on kit via `workspace:*` and render it. App logic lives in app, never in kit.
+
+## Agent tooling (MCP)
+
+`citadel/.opencode/` wires a local `meymatrix` MCP server (`tools.meymatrix.*`): component/theme/token lookups, paste-ready usage, contract validation, theme drafting, and generator tools (approval-gated). Consult it before writing UI — it derives every answer from the manifest, so it cannot drift. Skills: `meymatrix-ui` (everyday use), `mey-new-app`, `mey-new-component`, `mey-theme-design` (all explicit-only). Commands: `/mey-component`, `/mey-theme`, `/mey-app`, `/mey-audit`, `/mey-usage`.
 
 Direction is one-way: kit ← apps. Apps never import each other.
 
@@ -34,7 +39,8 @@ Direction is one-way: kit ← apps. Apps never import each other.
 - Every package extends `tsconfig.base.json` strict TypeScript.
 - React Server Components by default, add `"use client"` only for interactivity.
 - Never override a theme — only add themes. Brand `cssVars` apply scoped, never globally on `:root`.
+- Public styling vocabulary is `theme=` (MeyShell/MeyTheme). `element=` is deprecated on styleable primitives; identity comes from theme metadata. One implementation per component — differentiation is tokens + variants in theme packs, never forks.
 - Prefer reusing a `Mey*` component over writing a new one. Extend via emblem re-skin, re-style, re-build — never fork.
-- Components resolve via `resolveMeyComponent(brand, key, FallbackImpl)`.
+- Legacy overrides resolve via `resolveMeyComponent(element, key, FallbackImpl)`; new voices go in theme-pack CSS slots, not overrides.
 - `@meymatrix/supabase` is the only Supabase pipe. `@meymatrix/auth` owns signUp/signIn/signOut.
-- Current kit: `@meymatrix/ui`, `font`, `pwa`, `supabase`, `auth`, `dev`. Removed generation `@meygod/*`, `@meyvanguard/*` must not be imported.
+- Current kit: `@meymatrix/ui`, `font`, `pwa`, `supabase`, `auth`, `dev` (showcase app), `editor`. Removed generation `@meygod/*`, `@meyvanguard/*` must not be imported.

@@ -1,0 +1,1 @@
+Audit changed files for MeyMatrix contract violations. Run: !`git diff --name-only HEAD` then call mey_validate with no file for the whole-kit checks and mey_validate per changed tsx/css file. Report every issue with file and line, and fix mechanical ones (unknown tokens, legacy vars) when safe.
