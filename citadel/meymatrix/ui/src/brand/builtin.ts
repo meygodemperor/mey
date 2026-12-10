@@ -6,12 +6,6 @@ import { MeyAgencyCard } from "../components/agency/MeyAgencyCard";
 import { MeyAgencyNav } from "../components/agency/MeyAgencyNav";
 import { MeyAgencyWordmark } from "../components/agency/MeyAgencyWordmark";
 import MeyAgencyBackground from "../components/agency/MeyAgencyBackground";
-import { MeyAvatarTabs } from "../components/avatar/MeyAvatarTabs";
-import { MeyAvatarInput } from "../components/avatar/MeyAvatarInput";
-import { MeyAvatarSelect } from "../components/avatar/MeyAvatarSelect";
-import { MeyAvatarLabel } from "../components/avatar/MeyAvatarLabel";
-import { MeyAvatarTextarea } from "../components/avatar/MeyAvatarTextarea";
-import { MeyAvatarActionButton } from "../components/avatar/MeyAvatarActionButton";
 import { MeyAvatarEyePicker } from "../components/avatar/MeyAvatarEyePicker";
 import { MeyAvatarDatePicker } from "../components/avatar/MeyAvatarDatePicker";
 import { MeyAvatarCalendarPicker } from "../components/avatar/MeyAvatarCalendarPicker";
@@ -260,15 +254,9 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Oswald"',
     },
     components: {
-      MeyActionButton: MeyAvatarActionButton,
       MeyEyePicker: MeyAvatarEyePicker,
       MeyDatePicker: MeyAvatarDatePicker,
       MeyCalendarPicker: MeyAvatarCalendarPicker,
-      MeyTabs: MeyAvatarTabs,
-      MeyInput: MeyAvatarInput,
-      MeySelect: MeyAvatarSelect,
-      MeyLabel: MeyAvatarLabel,
-      MeyTextarea: MeyAvatarTextarea,
       MeyWordmark: MeyAvatarWordmark,
       MeyBackground: MeyAvatarBackground,
     },
