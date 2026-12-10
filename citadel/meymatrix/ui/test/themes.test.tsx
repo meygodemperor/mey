@@ -4,6 +4,9 @@ import { ELEMENT_THEMES } from "../src/brand/builtin";
 import { getMeyTheme, listMeyThemes, resolveThemeElementTheme, themeIdentity } from "../src/brand/themes";
 import { MeyButton } from "../src/components/MeyButton";
 import { MeyShell } from "../src/shell/MeyShell";
+import { MeyWordmark } from "../src/wordmark/MeyWordmark";
+import { MeyTitle } from "../src/title/MeyTitle";
+import { getElementTheme, registerElementTheme } from "../src/brand/registry";
 import { themes as manifestThemes } from "../mey.manifest.mjs";
 
 type TokenBag = Record<string, string | undefined>;
@@ -103,5 +106,37 @@ describe("MeyShell theme prop", () => {  it("renders the theme's identity withou
       </MeyShell>,
     );
     expect(html).toContain('data-element="nope"');
+  });
+});
+
+describe("way single registration (F2.11)", () => {
+  it("way keeps its tokens and both lockup overrides regardless of import order", () => {
+    const way = getElementTheme("way");
+    expect((way.tokens as Record<string, string>)["--primary"]).toBe("#9146ef");
+    expect(way.components?.MeyWordmark).toBeDefined();
+    expect(way.components?.MeyTitle).toBeDefined();
+    expect(typeof MeyWordmark).toBe("function");
+    expect(typeof MeyTitle).toBe("function");
+  });
+
+  it("registerElementTheme merges instead of clobbering", () => {
+    const base = {
+      element: "water" as never,
+      label: "MergeTest",
+      modes: ["dark"] as const,
+      tokens: { "--primary": "#111111" } as never,
+      nav: { background: "#000", font: "x" },
+      components: { MeyButton: (() => null) as never },
+    };
+    registerElementTheme(base as never);
+    registerElementTheme({
+      ...base,
+      tokens: {} as never,
+      components: { MeyCard: (() => null) as never },
+    } as never);
+    const merged = getElementTheme("water");
+    expect((merged.tokens as Record<string, string>)["--primary"]).toBe("#111111");
+    expect(merged.components?.MeyButton).toBeDefined();
+    expect(merged.components?.MeyCard).toBeDefined();
   });
 });

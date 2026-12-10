@@ -7,15 +7,18 @@ import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme, registerElementTheme, resolveMeyComponent } from "../brand/registry";
 import { useMeyMode } from "../brand/MeyMode";
 import { MeyWayWordmark } from "../components/way/MeyWayWordmark";
+import { MeyWayTitle } from "../components/way/MeyWayTitle";
 import { meyWordmarkAccent, meyWordmarkVars, type MeyWordmarkFont } from "./vars";
 import "./wordmark.css";
 
 /**
  * `way` (MeyGateway) is wordmark-only: no eye, no glyph, no gateway seat. It
  * still needs a theme so the standard component registry can resolve its
- * MeyWordmark override, and the gateway site uses that theme for its shell,
- * buttons and countdown. Referenced (not a bare side-effect import) —
- * MeyWayWordmark is passed in, so it never tree-shakes.
+ * MeyWordmark/MeyTitle overrides, and the gateway site uses that theme for
+ * its shell, buttons and countdown. This is the SINGLE `way` registration —
+ * MeyTitle.tsx no longer registers a stub that clobbered these tokens
+ * (F2.11). Referenced (not a bare side-effect import) — the lockups are
+ * passed in, so it never tree-shakes.
  */
 registerElementTheme({
   element: "way",
@@ -62,7 +65,7 @@ registerElementTheme({
     background: "rgba(7, 6, 10, 0.86)",
     font: 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
   },
-  components: { MeyWordmark: MeyWayWordmark },
+  components: { MeyWordmark: MeyWayWordmark, MeyTitle: MeyWayTitle },
 });
 
 export interface MeyWordmarkProps {

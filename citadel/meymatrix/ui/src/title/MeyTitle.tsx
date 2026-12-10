@@ -4,25 +4,17 @@ import type { CSSProperties } from "react";
 import type { MeyElement } from "../elements";
 import type { MeyMode } from "../brand/types";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
-import { registerElementTheme, resolveMeyComponent } from "../brand/registry";
-import { MeyWayTitle } from "../components/way/MeyWayTitle";
+import { resolveMeyComponent } from "../brand/registry";
 import { meyTitleAccent, type MeyTitleFont } from "./vars";
 import "./title.css";
 
 /**
- * `way` (MeyGateway) is title-only: no eye, no glyph, no gateway seat. It
- * still needs a theme so the standard component registry can resolve its
- * MeyTitle override, so register a neutral one here. Referenced (not a bare
- * side-effect import) — MeyWayTitle is passed in, so it never tree-shakes.
+ * The `way` theme (tokens + MeyTitle/MeyWordmark overrides) registers once in
+ * wordmark/MeyWordmark.tsx. This module used to register a stub here with
+ * empty tokens, which clobbered the real theme depending on import order
+ * (F2.11) — now `registerElementTheme` merges and there is one home.
  */
-registerElementTheme({
-  element: "way",
-  label: "Way",
-  modes: ["dark", "light"],
-  tokens: {},
-  nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },
-  components: { MeyTitle: MeyWayTitle },
-});
+
 
 export interface MeyTitleProps {
   /** The element whose enterprise title to render. Falls back to MeyProvider. */

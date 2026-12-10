@@ -3,7 +3,7 @@
 import type { MeyTitleImplProps } from "../../title/MeyTitle";
 import { useMeyMode } from "../../brand/MeyMode";
 import { meyTitleVars } from "../../title/vars";
-import { MeyChiselLayers } from "../../title/MeyChisel";
+import { MeyChiselLayers } from "../../wordmark/MeyChisel";
 import "../../title/title.css";
 
 /** The chisel reads solid and blocky at this depth; override via the prop. */

@@ -14,10 +14,29 @@ import type { MeyElementTheme } from "./types";
 
 const extras = new Map<string, MeyElementTheme>();
 
-/** Runtime theme registration (future use) — built-ins live in builtin.ts. */
+/**
+ * Runtime theme registration. Merges with any existing registration for the
+ * same element instead of replacing it — tokens/extras/components/nav are
+ * shallow-merged, so a later stub registration can never clobber a full
+ * theme (the `way` double-registration bug, F2.11). Built-ins live in
+ * builtin.ts; `way` registers once in wordmark/MeyWordmark.tsx.
+ */
 export function registerElementTheme(theme: MeyElementTheme): MeyElementTheme {
-  extras.set(theme.element, theme);
-  return theme;
+  const existing = extras.get(theme.element);
+  if (!existing) {
+    extras.set(theme.element, theme);
+    return theme;
+  }
+  const merged: MeyElementTheme = {
+    ...existing,
+    ...theme,
+    tokens: { ...existing.tokens, ...theme.tokens },
+    extras: { ...existing.extras, ...theme.extras },
+    nav: { ...existing.nav, ...theme.nav },
+    components: { ...existing.components, ...theme.components },
+  };
+  extras.set(theme.element, merged);
+  return merged;
 }
 
 export function getElementTheme(element: string): MeyElementTheme {

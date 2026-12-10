@@ -1,30 +1,19 @@
 import type { CSSProperties } from "react";
-import type { MeyElement } from "../elements";
-import { getElementTheme } from "../brand/registry";
+import { MEY_WORDMARK_FONTS, meyWordmarkAccent } from "../wordmark/vars";
 
 /**
- * Fonts selectable for a title's SECOND part (the mark). The `Mey` prefix is
- * always Chakra Petch — never tunable. Stacks mirror `@meymatrix/font`.
+ * Title vars — an alias over the shared wordmark/vars implementation (the
+ * lockup dedupe). The font table is the wordmark superset; only the CSS
+ * custom-property names differ (`--mey-title-*` vs `--mey-wordmark-*`).
  */
-export const MEY_TITLE_FONTS = {
-  space: '"Space Grotesk", system-ui, sans-serif',
-  oswald: '"Oswald", system-ui, sans-serif',
-  ruthless: '"Ruthless Wreckin", "Chakra Petch", sans-serif',
-  chakra: '"Chakra Petch", system-ui, sans-serif',
-  rajdhani: '"Rajdhani", system-ui, sans-serif',
-} as const;
+export const MEY_TITLE_FONTS = MEY_WORDMARK_FONTS;
 
 export type MeyTitleFont = keyof typeof MEY_TITLE_FONTS;
 
 export const MEY_TITLE_FONT_KEYS = Object.keys(MEY_TITLE_FONTS) as MeyTitleFont[];
 
-/** The element theme's accent, if it has one — the mark color when present.
- * Title-only elements (e.g. `way`) carry no accent, so their mark color is
- * open to tuning instead. */
-export function meyTitleAccent(element: MeyElement): string | undefined {
-  const extras = getElementTheme(element).extras as Record<string, string> | undefined;
-  return extras?.["--color-accent"];
-}
+/** The element theme's accent, if it has one — the mark color when present. */
+export const meyTitleAccent = meyWordmarkAccent;
 
 /**
  * Inline title vars: the mark color and mark font. The accent always wins
