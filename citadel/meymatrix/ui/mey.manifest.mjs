@@ -82,9 +82,16 @@ export const entries = {
   MeyBlockNoteView: { category: "editor", unresolved: true },
 };
 
-/** Theme packs (Phase 2+3 wires these; listed here as the source of truth). */
+/** Theme packs (source of truth). `base` is the defaults layer; `neutral`
+ * extends it; the five voiced packs alias onto today's element-theme data
+ * (zero visual change) until their own CSS packs land in Phase 2+3. */
 /** @type {Record<string, { label: string, identity: string, modes: string[], extends: string, css: string, status: string }>} */
 export const themes = {
   base: { label: "Base", identity: "none", modes: ["dark"], extends: "-", css: "src/themes/base/theme.css", status: "stable" },
   neutral: { label: "Neutral", identity: "any", modes: ["dark", "light"], extends: "base", css: "src/themes/neutral/theme.css", status: "stable" },
+  porcelain: { label: "Porcelain", identity: "sun", modes: ["light"], extends: "base", css: "(element-theme)", status: "stable" },
+  brutal: { label: "Brutal", identity: "fire", modes: ["dark"], extends: "base", css: "(element-theme)", status: "stable" },
+  paper: { label: "Paper", identity: "lightning", modes: ["light", "dark"], extends: "base", css: "(element-theme)", status: "stable" },
+  signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "(element-theme)", status: "stable" },
+  way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "(element-theme)", status: "stable" },
 };

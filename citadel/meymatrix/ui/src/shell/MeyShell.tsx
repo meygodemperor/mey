@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { MeyProvider, resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme } from "../brand/registry";
+import { getMeyTheme, resolveThemeElementTheme, themeIdentity } from "../brand/themes";
 import { MeyModeProvider, themeVarsFor, useMeyMode } from "../brand/MeyMode";
 import {
   MeyCustomizeProvider,
@@ -21,8 +22,10 @@ export interface MeyShellApi {
 }
 
 export interface MeyShellProps {
-  /** Element whose theme this shell scopes. Falls back to MeyProvider. */
+  /** Deprecated styling vocabulary — prefer `theme`. Falls back to MeyProvider. */
   element?: MeyElement;
+  /** Theme pack id (e.g. "porcelain"). Identity comes from the theme pack. */
+  theme?: string;
   /** App customization contract. When provided, the shell installs the engine. */
   config?: MeyCustomizeConfig;
   /** Ambient background layer — used when the element declares no override. */
@@ -50,9 +53,23 @@ export interface MeyShellProps {
  * the skip link + nav/main/footer landmarks, and — given a `config` — installs
  * the theme engine. A `pwa` node is rendered as-is.
  */
+/** Warn once per process when the deprecated `element` prop is used. */
+let warnedElementProp = false;
+
 export function MeyShell(props: MeyShellProps) {
+  if (process.env.NODE_ENV !== "production" && props.element && !warnedElementProp) {
+    warnedElementProp = true;
+    console.warn(
+      "MeyShell: the `element` prop is deprecated styling vocabulary — pass `theme` instead (identity comes from the theme pack).",
+    );
+  }
+  const themeMeta = props.theme ? getMeyTheme(props.theme) : undefined;
+  if (props.theme && process.env.NODE_ENV !== "production" && !themeMeta && !warnedElementProp) {
+    warnedElementProp = true;
+    console.warn(`MeyShell: unknown theme "${props.theme}" — falling back to neutral.`);
+  }
   const element = resolveMeyElement(
-    props.element ?? props.config?.defaultElement,
+    props.element ?? themeIdentity(props.theme) ?? props.config?.defaultElement,
     useMeyElement(),
     "MeyShell",
   );

@@ -1,4 +1,5 @@
 export { registerElementTheme, getElementTheme, listElementThemes, resolveMeyComponent, type MeyComponentKey } from "./registry";
+export { getMeyTheme, listMeyThemes, resolveThemeElementTheme, themeIdentity, MEY_THEMES, type MeyThemeMeta } from "./themes";
 export { ELEMENT_THEMES, genericTheme } from "./builtin";
 export { themedTokens, type ModeTokens } from "./tokens";
 export {
