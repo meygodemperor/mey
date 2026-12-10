@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ELEMENT_THEMES } from "../src/brand/builtin";
 import { getMeyTheme, listMeyThemes, resolveThemeElementTheme, themeIdentity } from "../src/brand/themes";
+import { MeyButton } from "../src/components/MeyButton";
 import { MeyShell } from "../src/shell/MeyShell";
 import { themes as manifestThemes } from "../mey.manifest.mjs";
 
@@ -47,8 +48,24 @@ describe("theme registry (compatibility bridge)", () => {
   });
 });
 
-describe("MeyShell theme prop", () => {
-  it("renders the theme's identity without an element prop", () => {
+describe("L2 runtime bridge", () => {
+  it("themeVarsFor derives the semantic tokens from the legacy tokens", async () => {
+    const { themeVarsFor } = await import("../src/brand/MeyMode");
+    const vars = themeVarsFor("shadow", "dark") as Record<string, string | undefined>;
+    expect(vars["--mey-accent"]).toBe("var(--primary, #737373)");
+    expect(vars["--mey-highlight"]).toBe("var(--accent, #262626)");
+    expect(vars["--mey-text"]).toBe("var(--foreground, #fafafa)");
+    expect(vars["--mey-ring"]).toBe("var(--ring, #737373)");
+    expect(vars["--mey-font-heading"]).toContain("--font-heading");
+  });
+
+  it("a slotted button resolves its accent through the bridge", () => {
+    const html = renderToStaticMarkup(<MeyButton element="water">Flow</MeyButton>);
+    expect(html).toContain("--mey-accent:var(--primary");
+  });
+});
+
+describe("MeyShell theme prop", () => {  it("renders the theme's identity without an element prop", () => {
     const html = renderToStaticMarkup(
       <MeyShell theme="porcelain">
         <p>Porcelain</p>

@@ -85,21 +85,58 @@ export function MeyModeProvider({ element: elementProp, defaultMode = "dark", ch
   );
 }
 
+/**
+ * The L2 runtime bridge — semantic tokens derived from the legacy tokens
+ * `themeVarsFor` already emits. Values are var references, so they track
+ * whatever the element/customize layers resolved. When the base theme CSS
+ * is wired into an app (Phase 3), these same names exist as real
+ * declarations and the bridge simply stops being the only source.
+ */
+export const MEY_L2_BRIDGE: CSSProperties = {
+  "--mey-bg": "var(--background, #0a0a0a)",
+  "--mey-surface": "var(--card, #141414)",
+  "--mey-surface-muted": "var(--secondary, #262626)",
+  "--mey-overlay": "var(--popover, #141414)",
+  "--mey-line": "var(--border, rgba(255, 255, 255, 0.1))",
+  "--mey-line-strong": "var(--input, rgba(255, 255, 255, 0.15))",
+  "--mey-text": "var(--foreground, #fafafa)",
+  "--mey-text-muted": "var(--muted-foreground, #a3a3a3)",
+  "--mey-text-contrast": "var(--primary-foreground, #fafafa)",
+  "--mey-accent": "var(--primary, #737373)",
+  "--mey-accent-ink": "var(--primary-foreground, #fafafa)",
+  "--mey-highlight": "var(--accent, #262626)",
+  "--mey-highlight-ink": "var(--accent-foreground, #fafafa)",
+  "--mey-ring": "var(--ring, #737373)",
+  "--mey-danger": "var(--destructive, #e04a4a)",
+  "--mey-element-accent": "var(--color-accent, #737373)",
+  "--mey-radius-md": "var(--radius, 0.625rem)",
+  "--mey-font-heading": "var(--font-heading, Inter)",
+  "--mey-font-body": "var(--font-body, Inter)",
+  "--mey-font-label": "var(--font-label, var(--font-heading, Inter))",
+  "--mey-font-logo": "var(--font-logo, var(--font-heading, Inter))",
+  "--mey-font-mono": "var(--font-mono, ui-monospace)",
+} as CSSProperties;
+
 /** Vars for an element + mode. Single-mode elements resolve to their ONE
  * set unconditionally — no ambient mode can tint them. Dual elements
  * resolve by canonical position: the first supported mode uses `tokens`,
  * the other uses `tokensAlt`. Element fonts resolve first; explicit theme
- * extras (brand font overrides) still win. */
+ * extras (brand font overrides) still win.
+ *
+ * The result also carries the L2 runtime bridge: every `--mey-*` semantic
+ * token derives from the legacy tokens in the same output, so slotted
+ * components (e.g. the button contract) resolve inside any app with a
+ * MeyProvider/MeyShell — zero app CSS changes required until the theme
+ * packs are wired (plan §3.3). */
 export function themeVarsFor(element: MeyElement, mode: MeyMode): CSSProperties {
   const theme = getElementTheme(element);
   const fonts = elementFontVars(element);
-  if (theme.modes.length === 1) return { ...fonts, ...theme.tokens, ...theme.extras };
+  if (theme.modes.length === 1) return { ...fonts, ...theme.tokens, ...theme.extras, ...MEY_L2_BRIDGE };
   const set = mode === theme.modes[0] ? theme.tokens : (theme.tokensAlt ?? theme.tokens);
-  return { ...fonts, ...set, ...theme.extras };
+  return { ...fonts, ...set, ...theme.extras, ...MEY_L2_BRIDGE };
 }
 
-/** The element's canonical accent. */
-export function elementAccent(element: MeyElement): string {
+/** The element's canonical accent. */export function elementAccent(element: MeyElement): string {
   const accent = (getElementTheme(element).extras as Record<string, string> | undefined)?.["--color-accent"];
   return accent ?? "#737373";
 }
