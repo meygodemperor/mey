@@ -40,7 +40,6 @@ import {
 } from "@/lib/transcend-read";
 import {
   latestYesBookLocal,
-  meyToday,
   meyTranscendReadConfigStore,
   meyTranscendReadStore,
   meyTranscendStore,
@@ -51,6 +50,7 @@ import {
   type MeyTranscendReadSet,
   type MeyTranscendStatus,
 } from "@/lib/transcend";
+import { useMeyToday } from "@/lib/use-mey-today";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 
 interface LogRow {
@@ -62,10 +62,13 @@ interface LogRow {
 
 export default function TranscendRead({ element }: { element: MeyGatewayElement }) {
   // Live snapshots — any `null`/`undefined` means still loading (cold start
-  // only). After the first prime, remounts serve storage synchronously.
+  // only). After the first prime, remounts serve storage synchronously. The
+  // day is reactive so the wallpaper board resets to ink on its own at 3am
+  // without a tab switch remount.
   const boardRows = useMeyStoreRows(meyTranscendStore);
   const setsRows = useMeyStoreRows(meyTranscendReadStore);
   const cfg = useMeyStoreRow(meyTranscendReadConfigStore, element);
+  const day = useMeyToday();
   if (boardRows === null || setsRows === null || cfg === undefined) {
     return (
       <section className="av-section">
@@ -79,13 +82,13 @@ export default function TranscendRead({ element }: { element: MeyGatewayElement 
       </section>
     );
   }
-  const day = meyToday();
   const found = boardRows.find((r) => r.element === element && r.day === day);
   const sets = setsRows.filter((s) => s.element === element && s.day === day);
   return (
     <ReadForm
       key={`${element}:${day}`}
       element={element}
+      day={day}
       boardStatus={found?.status ?? "off"}
       boardNote={found?.note ?? ""}
       storedSets={sets}
@@ -102,12 +105,14 @@ function unusedBook(books: string[], rows: LogRow[]): string {
 
 function ReadForm({
   element,
+  day,
   boardStatus,
   boardNote,
   storedSets,
   storedCfg,
 }: {
   element: MeyGatewayElement;
+  day: string;
   boardStatus: MeyTranscendStatus;
   boardNote: string;
   storedSets: MeyTranscendReadSet[];
@@ -151,7 +156,7 @@ function ReadForm({
   const cfg = useMeyStoreRow(meyTranscendReadConfigStore, element);
   useEffect(() => {
     if (dirtyRef.current || boardRows === null || setsRows === null || cfg === undefined) return;
-    const found = boardRows.find((r) => r.element === element && r.day === meyToday());
+    const found = boardRows.find((r) => r.element === element && r.day === day);
     const loaded = { status: found?.status ?? "off", note: found?.note ?? "" } as {
       status: MeyTranscendStatus;
       note: string;
@@ -168,12 +173,12 @@ function ReadForm({
         prevBooks.current = [...cfg.books];
       }
     }
-    if (setsRows.some((s) => s.element === element && s.day === meyToday())) {
+    if (setsRows.some((s) => s.element === element && s.day === day)) {
       seedRef.current = null;
       seededRef.current = true;
       setRows((prev) => {
         const mine = setsRows
-          .filter((s) => s.element === element && s.day === meyToday())
+          .filter((s) => s.element === element && s.day === day)
           .sort((a, b) => a.idx - b.idx);
         const next = mine.map((s) => ({ book: s.book, amount: s.amount, verdict: s.verdict }));
         const prevBare = prev.map(({ book, amount, verdict }) => ({ book, amount, verdict }));
@@ -182,7 +187,7 @@ function ReadForm({
           : mine.map((s) => ({ id: nextRowId++, book: s.book, amount: s.amount, verdict: s.verdict }));
       });
     }
-  }, [boardRows, setsRows, cfg, element]);
+  }, [boardRows, setsRows, cfg, element, day]);
 
   // Empty today with books to log: seed one row from the latest completed
   // book (server, else local mirror), else the first book in the list. Runs
@@ -289,7 +294,7 @@ function ReadForm({
     if (!untouchedSeed) {
       void writeMeyTranscendReadSets(
         element,
-        meyToday(),
+        day,
         rows.map(({ book, amount, verdict }) => ({ book, amount, verdict })),
       ).catch((err) => console.error("[transcend] read sets persist failed:", err));
     }

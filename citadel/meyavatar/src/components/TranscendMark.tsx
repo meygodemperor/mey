@@ -15,16 +15,17 @@ import { MeyButton, MeyEye, MeyEyeTag, MeyLabel, MeySkeleton, MeySkeletonText, t
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import {
-  meyToday,
   meyTranscendStore,
   writeMeyTranscend,
   type MeyTranscendStatus,
 } from "@/lib/transcend";
+import { useMeyToday } from "@/lib/use-mey-today";
 
 export default function TranscendMark({ element }: { element: MeyGatewayElement }) {
   // `undefined` while the mirror loads (cold start only) — a skeleton, never
   // a wrong off/empty form. After the first prime this is instant.
   const boardRows = useMeyStoreRows(meyTranscendStore);
+  const today = useMeyToday();
   if (boardRows === null) {
     return (
       <section className="av-section">
@@ -37,11 +38,10 @@ export default function TranscendMark({ element }: { element: MeyGatewayElement 
       </section>
     );
   }
-  const day = meyToday();
-  const found = boardRows.find((r) => r.element === element && r.day === day);
+  const found = boardRows.find((r) => r.element === element && r.day === today);
   return (
     <MarkForm
-      key={`${element}:${day}:${found?.id ?? "none"}`}
+      key={`${element}:${today}:${found?.id ?? "none"}`}
       element={element}
       initialStatus={found?.status ?? "off"}
       initialNote={found?.note ?? ""}
@@ -73,10 +73,10 @@ function MarkForm({
   // While untouched, follow the live snapshot (realtime marks from other
   // sessions land here). The store write patches the snapshot, so no fetch.
   const boardRows = useMeyStoreRows(meyTranscendStore);
+  const today = useMeyToday();
   useEffect(() => {
     if (dirtyRef.current || boardRows === null) return;
-    const day = meyToday();
-    const row = boardRows.find((r) => r.element === element && r.day === day);
+    const row = boardRows.find((r) => r.element === element && r.day === today);
     const next = { status: row?.status ?? "off", note: row?.note ?? "" } as {
       status: MeyTranscendStatus;
       note: string;
@@ -84,7 +84,7 @@ function MarkForm({
     initial.current = next;
     setStatus((prev) => (prev === next.status ? prev : next.status));
     setNote((prev) => (prev === next.note ? prev : next.note));
-  }, [boardRows, element]);
+  }, [boardRows, element, today]);
 
   function back() {
     router.replace("/transcend");

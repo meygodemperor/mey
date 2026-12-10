@@ -18,12 +18,12 @@ import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { slugFromElement } from "@/lib/gateway-slugs";
 import {
-  meyToday,
   meyTranscendStore,
   readMeyTranscendToday,
   subscribeMeyTranscendToday,
   writeMeyTranscend,
 } from "@/lib/transcend";
+import { useMeyToday } from "@/lib/use-mey-today";
 import { meyScoreElement, meyScoreGrade, meyQuestAwardsStore } from "@/lib/quests";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 
@@ -37,24 +37,23 @@ export default function GatewayStage() {
   // the first prime, remounts serve stored rows synchronously: no defaults.
   const boardRows = useMeyStoreRows(meyTranscendStore);
   const awards = useMeyStoreRows(meyQuestAwardsStore);
+  const today = useMeyToday();
   const [breakdownOpen, setBreakdownOpen] = useState(false);
 
   const loading = boardRows === null || awards === null;
 
   const todayRows = useMemo(() => {
     if (boardRows === null) return null;
-    const day = meyToday();
-    return boardRows.filter((row) => row.day === day);
-  }, [boardRows]);
+    return boardRows.filter((row) => row.day === today);
+  }, [boardRows, today]);
 
   // The grade rides the live snapshots — board dones plus banked bonus.
   const score = useMemo(() => {
-    const day = meyToday();
     const dones = todayRows?.filter((row) => row.status === "done").length ?? 0;
     const bonus =
-      awards?.filter((award) => award.day === day).reduce((sum, award) => sum + award.points, 0) ?? 0;
+      awards?.filter((award) => award.day === today).reduce((sum, award) => sum + award.points, 0) ?? 0;
     return { score: dones + bonus, dones, bonus };
-  }, [todayRows, awards]);
+  }, [todayRows, awards, today]);
 
   useEffect(() => {
     // Realtime: other sessions' marks pull into the mirror within a second

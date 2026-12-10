@@ -31,8 +31,8 @@ import {
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
-import { meyToday } from "@/lib/transcend";
 import { meyTranscendStore, subscribeMeyTranscendToday, type MeyTranscendRow } from "@/lib/transcend";
+import { useMeyToday } from "@/lib/use-mey-today";
 import DayMarkEye from "./DayMarkEye";
 import {
   meyScoreElement,
@@ -121,8 +121,8 @@ export default function CitadelStage() {
     };
   }, [dataReady]);
 
-  const days = useMemo(() => citadelWindowDays(dayCount), [dayCount]);
-  const today = meyToday();
+  const today = useMeyToday();
+  const days = useMemo(() => citadelWindowDays(dayCount), [dayCount, today]);
 
   // The history floor: the earliest day with any mark or award — the
   // list bottoms out on the first graded day, never before it.
@@ -143,7 +143,7 @@ export default function CitadelStage() {
   const [cardCount, setCardCount] = useState(CARD_PAGE_DAYS);
   const totalCards = oldestDay ? daySpanCount(today, oldestDay) : CARD_PAGE_DAYS;
   const visibleCards = Math.min(cardCount, totalCards);
-  const cards = useMemo(() => citadelDaysNewestFirst(visibleCards), [visibleCards]);
+  const cards = useMemo(() => citadelDaysNewestFirst(visibleCards), [visibleCards, today]);
 
   // The sentinel pulls the next page as it nears the viewport.
   const sentinelRef = useRef<HTMLDivElement | null>(null);

@@ -40,7 +40,6 @@ import {
   type MeyExerciseUnit,
 } from "@/lib/transcend-exercise";
 import {
-  meyToday,
   meyTranscendExerciseConfigStore,
   meyTranscendExerciseStore,
   meyTranscendStore,
@@ -51,6 +50,7 @@ import {
   type MeyTranscendSet,
   type MeyTranscendStatus,
 } from "@/lib/transcend";
+import { useMeyToday } from "@/lib/use-mey-today";
 
 interface LogRow {
   id: number;
@@ -61,10 +61,13 @@ interface LogRow {
 
 export default function TranscendExercise({ element }: { element: MeyGatewayElement }) {
   // Live snapshots — any `null`/`undefined` means still loading (cold start
-  // only). After the first prime, remounts serve storage synchronously.
+  // only). After the first prime, remounts serve storage synchronously. The
+  // day is reactive so the wallpaper board resets to ink on its own at 3am
+  // without a tab switch remount.
   const boardRows = useMeyStoreRows(meyTranscendStore);
   const setsRows = useMeyStoreRows(meyTranscendExerciseStore);
   const cfg = useMeyStoreRow(meyTranscendExerciseConfigStore, element);
+  const day = useMeyToday();
   if (boardRows === null || setsRows === null || cfg === undefined) {
     return (
       <section className="av-section">
@@ -78,13 +81,13 @@ export default function TranscendExercise({ element }: { element: MeyGatewayElem
       </section>
     );
   }
-  const day = meyToday();
   const found = boardRows.find((r) => r.element === element && r.day === day);
   const sets = setsRows.filter((s) => s.element === element && s.day === day);
   return (
     <ExerciseForm
       key={`${element}:${day}`}
       element={element}
+      day={day}
       boardStatus={found?.status ?? "off"}
       boardNote={found?.note ?? ""}
       storedSets={sets}
@@ -106,12 +109,14 @@ function sortedUnits(un: Record<string, MeyExerciseUnit>): string {
 
 function ExerciseForm({
   element,
+  day,
   boardStatus,
   boardNote,
   storedSets,
   storedCfg,
 }: {
   element: MeyGatewayElement;
+  day: string;
   boardStatus: MeyTranscendStatus;
   boardNote: string;
   storedSets: MeyTranscendSet[];
@@ -173,7 +178,6 @@ function ExerciseForm({
   const cfg = useMeyStoreRow(meyTranscendExerciseConfigStore, element);
   useEffect(() => {
     if (dirtyRef.current || boardRows === null || setsRows === null || cfg === undefined) return;
-    const day = meyToday();
     const found = boardRows.find((r) => r.element === element && r.day === day);
     const loaded = { status: found?.status ?? "off", note: found?.note ?? "" } as {
       status: MeyTranscendStatus;
@@ -207,7 +211,7 @@ function ExerciseForm({
           : mine.map((s) => ({ id: nextRowId++, exercise: s.exercise, amount: s.amount, verdict: s.verdict }));
       });
     }
-  }, [boardRows, setsRows, cfg, element]);
+  }, [boardRows, setsRows, cfg, element, day]);
 
   const back = () => router.replace("/transcend");
 
@@ -228,7 +232,7 @@ function ExerciseForm({
   function persistSets(next: LogRow[]) {
     void writeMeyTranscendSets(
       element,
-      meyToday(),
+      day,
       next.map(({ exercise, amount, verdict }) => ({ exercise, amount, verdict })),
     ).catch((err) => console.error("[transcend] sets persist failed:", err));
   }
