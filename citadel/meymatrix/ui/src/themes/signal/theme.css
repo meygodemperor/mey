@@ -1,0 +1,38 @@
+/* Signal — the style-identity salon voice (KlipperKiller lineage).
+ *
+ * Phase 2 cutover: token block ported 1:1 from STYLE_TOKENS/STYLE_FONTS in
+ * brand/builtin.ts. The style divider's look (scissors/starburst) is
+ * structural and stays a fork until the divider grows a `killer` variant;
+ * this pack carries tokens only for now.
+ *
+ * Not imported by apps yet — wiring lands with app migration.
+ */
+[data-mey-theme="signal"] {
+  color-scheme: dark;
+  --mey-bg: #0a0513;
+  --mey-surface: #170d2b;
+  --mey-surface-muted: #1e1236;
+  --mey-overlay: #170d2b;
+  --mey-line: #34215a;
+  --mey-line-strong: #4b3184;
+  --mey-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+  --mey-text: #f4efff;
+  --mey-text-muted: #b7a7db;
+  --mey-text-contrast: #ffffff;
+
+  --mey-accent: #6610f2;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #ff2d4b;
+  --mey-highlight: #271845;
+  --mey-highlight-ink: #f4efff;
+  --mey-ring: #6610f2;
+  --mey-danger: #ff2d4b;
+  --mey-element-accent: #6610f2;
+
+  --mey-font-heading: "Anton", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Anton", system-ui, sans-serif;
+}

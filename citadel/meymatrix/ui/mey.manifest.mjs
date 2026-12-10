@@ -97,9 +97,9 @@ export const entries = {
 export const themes = {
   base: { label: "Base", identity: "none", modes: ["dark"], extends: "-", css: "src/themes/base/theme.css", status: "stable" },
   neutral: { label: "Neutral", identity: "any", modes: ["dark", "light"], extends: "base", css: "src/themes/neutral/theme.css", status: "stable" },
-  porcelain: { label: "Porcelain", identity: "sun", modes: ["light"], extends: "base", css: "(element-theme)", status: "stable" },
-  brutal: { label: "Brutal", identity: "fire", modes: ["dark"], extends: "base", css: "(element-theme)", status: "stable" },
-  paper: { label: "Paper", identity: "lightning", modes: ["light", "dark"], extends: "base", css: "(element-theme)", status: "stable" },
-  signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "(element-theme)", status: "stable" },
-  way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "(element-theme)", status: "stable" },
+  porcelain: { label: "Porcelain", identity: "sun", modes: ["light"], extends: "base", css: "src/themes/porcelain/theme.css", status: "stable" },
+  brutal: { label: "Brutal", identity: "fire", modes: ["dark"], extends: "base", css: "src/themes/brutal/theme.css", status: "stable" },
+  paper: { label: "Paper", identity: "lightning", modes: ["light", "dark"], extends: "base", css: "src/themes/paper/theme.css", status: "stable" },
+  signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "src/themes/signal/theme.css", status: "stable" },
+  way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
 };

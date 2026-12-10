@@ -75,9 +75,9 @@ still override it.
 | Theme | Label | Identity | Modes | Extends | CSS | Status |
 |---|---|---|---|---|---|---|
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
-| brutal | Brutal | fire | dark | base | (element-theme) | stable |
+| brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
-| paper | Paper | lightning | light, dark | base | (element-theme) | stable |
-| porcelain | Porcelain | sun | light | base | (element-theme) | stable |
-| signal | Signal | style | dark | base | (element-theme) | stable |
-| way | Way | way | dark | base | (element-theme) | stable |
+| paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
+| porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
+| signal | Signal | style | dark | base | src/themes/signal/theme.css | stable |
+| way | Way | way | dark | base | src/themes/way/theme.css | stable |

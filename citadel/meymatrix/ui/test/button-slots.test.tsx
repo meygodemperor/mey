@@ -80,7 +80,7 @@ describe("theme voices differentiate the slotted button", () => {
   });
 
   it("theme packs only declare allowed L2 tokens (plus component slots)", () => {
-    for (const file of ["../src/themes/porcelain/theme.css", "../src/themes/brutal/theme.css"]) {
+    for (const file of ["../src/themes/porcelain/theme.css", "../src/themes/brutal/theme.css", "../src/themes/paper/theme.css", "../src/themes/signal/theme.css", "../src/themes/way/theme.css"]) {
       const css = read(file);
       // Declarations only — `--name:` — not comment references like "--avatar".
       const declared = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);

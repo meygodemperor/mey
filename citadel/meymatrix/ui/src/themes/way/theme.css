@@ -1,0 +1,40 @@
+/* Way — the MeyGateway voice. Identity and pack share the name `way`
+ * (owner decision): wordmark-only identity, dark-only pack.
+ *
+ * Phase 2 cutover: token block ported 1:1 from the way theme registered in
+ * wordmark/MeyWordmark.tsx. MeyGateway binds theme="way"; identity comes
+ * from theme metadata.
+ *
+ * Not imported by apps yet — wiring lands with app migration.
+ */
+[data-mey-theme="way"] {
+  color-scheme: dark;
+  --mey-bg: #07060a;
+  --mey-surface: #0e0b14;
+  --mey-surface-muted: #171221;
+  --mey-overlay: #0e0b14;
+  --mey-line: rgba(244, 241, 234, 0.12);
+  --mey-line-strong: rgba(244, 241, 234, 0.16);
+  --mey-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+  --mey-text: #f4f1ea;
+  --mey-text-muted: #9a9488;
+  --mey-text-contrast: #ffffff;
+
+  --mey-accent: #9146ef;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #c9a4ff;
+  --mey-highlight: #9146ef;
+  --mey-highlight-ink: #ffffff;
+  --mey-ring: #9146ef;
+  --mey-danger: #e04a4a;
+  --mey-element-accent: #9146ef;
+
+  --mey-radius-md: 0.25rem;
+
+  --mey-font-heading: var(--font-oswald, "Oswald"), system-ui, sans-serif;
+  --mey-font-body: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --mey-font-label: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+  --mey-font-logo: var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif;
+  --mey-font-mono: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+}
