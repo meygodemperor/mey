@@ -38,8 +38,10 @@
 }
 
 /* Button voice — the comic press, ported 1:1 from the MeyAvatarButton fork
- * (avatar.css .mey-button--avatar) so the cutover is visually lossless. */
+ * (avatar.css .mey-button--avatar) so the cutover is visually lossless.
+ * Forks size by padding, so height goes auto. */
 [data-mey-theme="porcelain"] [data-mey-button] {
+  height: auto;
   font-family: "Oswald";
   font-weight: 700;
   text-transform: uppercase;
@@ -96,4 +98,21 @@
   --mey-button-ink: #1a0b0b;
   background: var(--mey-surface, #ffffff);
   border-color: #1a0b0b;
+}
+
+/* Card voice — the comic keyline card, ported 1:1 from
+ * avatar.css .mey-card--avatar. */
+[data-mey-theme="porcelain"] [data-mey-card] {
+  --mey-card-bg: #ffffff;
+  --mey-card-ink: #1a0b0b;
+  --mey-card-radius: var(--card-radius, 12px);
+  --mey-card-line: #1a0b0b;
+  border: 2px solid #1a0b0b;
+  box-shadow: 5px 5px 0 #1a0b0b;
+}
+
+[data-mey-theme="porcelain"] [data-mey-card][data-interactive="true"]:hover {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 #1a0b0b;
+  border-color: var(--primary, #ff4400);
 }

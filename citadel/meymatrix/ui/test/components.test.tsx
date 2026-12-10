@@ -45,12 +45,13 @@ describe("MeyButton + MeyCard render", () => {
     expect(html).toContain("--primary:#990000");
   });
 
-  it("renders fire and sun overrides with their tokens self-spread", () => {
+  it("renders fire and sun through the canonical slotted pair", () => {
     const fire = renderToStaticMarkup(<MeyButton element="fire">Ember</MeyButton>);
-    expect(fire).toContain("mey-button--agency");
+    expect(fire).toContain("mey-button--default");
     expect(fire).toContain("--primary:#ffe600");
     const sun = renderToStaticMarkup(<MeyButton element="sun">Ember</MeyButton>);
-    expect(sun).toContain("mey-button--avatar");
+    expect(sun).toContain('data-element="sun"');
+    expect(sun).not.toContain("mey-button--avatar");
     expect(sun).toContain("--primary:#ff4400");
     const card = renderToStaticMarkup(
       <MeyCard element="fire" interactive>
@@ -74,7 +75,8 @@ describe("MeyButton + MeyCard render", () => {
 
   it("renders the lightning override set", () => {
     const button = renderToStaticMarkup(<MeyButton element="lightning">Enrol</MeyButton>);
-    expect(button).toContain("mey-button--lightning");
+    expect(button).toContain('data-element="lightning"');
+    expect(button).not.toContain("mey-button--lightning");
     expect(button).toContain("mey-button--default");
     expect(button).toContain("--primary:#F9C440");
     expect(button).toContain('data-element="lightning"');
@@ -101,6 +103,7 @@ describe("MeyButton + MeyCard render", () => {
       </MeyCard>,
     );
     expect(card).toContain("mey-card--lightning");
+    expect(card).toContain("data-mey-card");
     expect(card).toContain('data-interactive="true"');
   });
 
@@ -130,14 +133,15 @@ describe("MeyButton + MeyCard render", () => {
         Ember
       </MeyButton>,
     );
-    expect(fire).toContain("mey-button--agency");
+    expect(fire).not.toContain("mey-button--agency");
     expect(fire).toContain('data-variant="destructive"');
     const sun = renderToStaticMarkup(
       <MeyButton element="sun" variant="destructive">
         Ember
       </MeyButton>,
     );
-    expect(sun).toContain("mey-button--avatar");
+    expect(sun).not.toContain("mey-button--avatar");
+    expect(sun).toContain('data-variant="destructive"');
     expect(sun).toContain('data-variant="destructive"');
   });
 
@@ -148,7 +152,7 @@ describe("MeyButton + MeyCard render", () => {
       </MeyProvider>,
     );
     expect(html).toContain('data-element="sun"');
-    expect(html).toContain("mey-card--avatar");
+    expect(html).toContain("mey-card--sun");
   });
 
   it("renders an anchor when href is provided", () => {

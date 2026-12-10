@@ -24,9 +24,9 @@ describe("slotted MeyCard (phase 2 pilot)", () => {
     }
   });
 
-  it("still resolves element forks from the registry", () => {
+  it("keeps the fire frieze fork and routes the rest through the one card", () => {
     expect(renderToStaticMarkup(<MeyCard element="fire">x</MeyCard>)).toContain("mey-card--agency");
-    expect(renderToStaticMarkup(<MeyCard element="sun">x</MeyCard>)).toContain("mey-card--avatar");
+    expect(renderToStaticMarkup(<MeyCard element="sun">x</MeyCard>)).toContain("mey-card--sun");
     expect(renderToStaticMarkup(<MeyCard element="lightning">x</MeyCard>)).toContain("mey-card--lightning");
   });
 

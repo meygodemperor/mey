@@ -68,7 +68,7 @@ export default function ChessShell({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   return (
     <MeyShell
-      element="sun"
+      theme="porcelain"
       cssVars={CHESS_NIGHT}
       pwa={<MeyPwaMount />}
       nav={() => (

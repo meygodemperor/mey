@@ -43,10 +43,13 @@ describe("element-brand registry", () => {
     expect(resolveMeyComponent("shadow", "MeyCard", Placeholder)).toBe(Placeholder);
   });
 
-  it("resolves lightning to its full override set", () => {
-    for (const slot of ["MeyBackground", "MeyWordmark", "MeyButton", "MeyCard", "MeyNav", "MeyDivider"] as const) {
+  it("resolves lightning to its remaining override set", () => {
+    for (const slot of ["MeyBackground", "MeyWordmark", "MeyNav", "MeyDivider"] as const) {
       expect(resolveMeyComponent("lightning", slot, Placeholder), slot).not.toBe(Placeholder);
     }
+    // Button/card moved to theme voices (paper) in the phase-2 cutover.
+    expect(resolveMeyComponent("lightning", "MeyButton", Placeholder)).toBe(Placeholder);
+    expect(resolveMeyComponent("lightning", "MeyCard", Placeholder)).toBe(Placeholder);
     expect(resolveMeyComponent("lightning", "MeyTablet", Placeholder)).toBe(Placeholder);
   });
 
@@ -80,11 +83,12 @@ describe("element-brand registry", () => {
     expect(token(themeVarsFor("lightning", "light"), "--color-accent")).toBe("#F9C440");
   });
 
-  it("resolves fire and sun to their overrides", () => {
-    expect(resolveMeyComponent("fire", "MeyButton", Placeholder)).not.toBe(Placeholder);
+  it("resolves fire and sun to their remaining overrides", () => {
+    // Button/card voices live in the theme packs now (brutal/porcelain).
+    expect(resolveMeyComponent("fire", "MeyButton", Placeholder)).toBe(Placeholder);
     expect(resolveMeyComponent("fire", "MeyCard", Placeholder)).not.toBe(Placeholder);
-    expect(resolveMeyComponent("sun", "MeyButton", Placeholder)).not.toBe(Placeholder);
-    expect(resolveMeyComponent("sun", "MeyCard", Placeholder)).not.toBe(Placeholder);
+    expect(resolveMeyComponent("sun", "MeyButton", Placeholder)).toBe(Placeholder);
+    expect(resolveMeyComponent("sun", "MeyCard", Placeholder)).toBe(Placeholder);
     // sanity: the proxies themselves are real components
     expect(typeof MeyButton).toBe("function");
     expect(typeof MeyCard).toBe("function");

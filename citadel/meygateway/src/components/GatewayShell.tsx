@@ -10,7 +10,7 @@ import GatewayNav from "./landing/GatewayNav";
 export function GatewayShell({ children }: { children: ReactNode }) {
   return (
     <MeyShell
-      element="way"
+      theme="way"
       cssVars={FONT_VARS}
       nav={() => <GatewayNav />}
       footer={() => <GatewayFooter />}

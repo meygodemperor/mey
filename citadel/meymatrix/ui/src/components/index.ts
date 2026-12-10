@@ -23,16 +23,11 @@ export {
   type MeyLandingHeroProps,
   type MeyLandingHeroImplProps,
 } from "./MeyLandingHero";
-export { MeyAgencyButton } from "./agency/MeyAgencyButton";
 export { MeyAgencyCard } from "./agency/MeyAgencyCard";
 export { MeyAgencyNav } from "./agency/MeyAgencyNav";
 export { MeyAgencyWordmark } from "./agency/MeyAgencyWordmark";
 export { default as MeyAgencyBackground } from "./agency/MeyAgencyBackground";
-export { MeyAvatarButton } from "./avatar/MeyAvatarButton";
-export { MeyAvatarCard } from "./avatar/MeyAvatarCard";
 export { MeyAvatarWordmark } from "./avatar/MeyAvatarWordmark";
-export { MeyLightningButton } from "./lightning/MeyLightningButton";
-export { MeyLightningCard } from "./lightning/MeyLightningCard";
 export { MeyLightningNav } from "./lightning/MeyLightningNav";
 export { MeyLightningWordmark } from "./lightning/MeyLightningWordmark";
 export { MeyLightningDivider } from "./lightning/MeyLightningDivider";

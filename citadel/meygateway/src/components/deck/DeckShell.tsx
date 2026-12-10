@@ -8,7 +8,7 @@ import GatewayDeck from "./GatewayDeck";
 export function DeckShell() {
   return (
     <MeyShell
-      element="way"
+      theme="way"
       main={false}
       skipLink={false}
       className="gw-deck-shell"

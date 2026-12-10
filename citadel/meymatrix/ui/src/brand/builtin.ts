@@ -2,27 +2,22 @@ import type { CSSProperties } from "react";
 import type { MeyCoreElement, MeyElement } from "../elements";
 import { themedTokens } from "./tokens";
 import type { MeyElementTheme } from "./types";
-import { MeyAgencyButton } from "../components/agency/MeyAgencyButton";
 import { MeyAgencyCard } from "../components/agency/MeyAgencyCard";
 import { MeyAgencyNav } from "../components/agency/MeyAgencyNav";
 import { MeyAgencyWordmark } from "../components/agency/MeyAgencyWordmark";
 import MeyAgencyBackground from "../components/agency/MeyAgencyBackground";
-import { MeyAvatarButton } from "../components/avatar/MeyAvatarButton";
 import { MeyAvatarTabs } from "../components/avatar/MeyAvatarTabs";
 import { MeyAvatarInput } from "../components/avatar/MeyAvatarInput";
 import { MeyAvatarSelect } from "../components/avatar/MeyAvatarSelect";
 import { MeyAvatarLabel } from "../components/avatar/MeyAvatarLabel";
 import { MeyAvatarTextarea } from "../components/avatar/MeyAvatarTextarea";
 import { MeyAvatarActionButton } from "../components/avatar/MeyAvatarActionButton";
-import { MeyAvatarCard } from "../components/avatar/MeyAvatarCard";
 import { MeyAvatarEyePicker } from "../components/avatar/MeyAvatarEyePicker";
 import { MeyAvatarDatePicker } from "../components/avatar/MeyAvatarDatePicker";
 import { MeyAvatarCalendarPicker } from "../components/avatar/MeyAvatarCalendarPicker";
 import { MeyAvatarWordmark } from "../components/avatar/MeyAvatarWordmark";
 import MeyAvatarBackground from "../components/avatar/MeyAvatarBackground";
 import { MeyStyleDivider } from "../components/style/MeyStyleDivider";
-import { MeyLightningButton } from "../components/lightning/MeyLightningButton";
-import { MeyLightningCard } from "../components/lightning/MeyLightningCard";
 import { MeyLightningNav } from "../components/lightning/MeyLightningNav";
 import { MeyLightningWordmark } from "../components/lightning/MeyLightningWordmark";
 import MeyLightningBackground from "../components/lightning/MeyLightningBackground";
@@ -241,7 +236,6 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Rajdhani"',
     },
     components: {
-      MeyButton: MeyAgencyButton,
       MeyCard: MeyAgencyCard,
       MeyAxialNav: MeyAgencyNav,
       MeyWordmark: MeyAgencyWordmark,
@@ -266,9 +260,7 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Oswald"',
     },
     components: {
-      MeyButton: MeyAvatarButton,
       MeyActionButton: MeyAvatarActionButton,
-      MeyCard: MeyAvatarCard,
       MeyEyePicker: MeyAvatarEyePicker,
       MeyDatePicker: MeyAvatarDatePicker,
       MeyCalendarPicker: MeyAvatarCalendarPicker,
@@ -300,8 +292,6 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: 'var(--font-load-mono, "IBM Plex Mono"), ui-monospace, monospace',
     },
     components: {
-      MeyButton: MeyLightningButton,
-      MeyCard: MeyLightningCard,
       MeyNav: MeyLightningNav,
       MeyWordmark: MeyLightningWordmark,
       MeyBackground: MeyLightningBackground,

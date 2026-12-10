@@ -1,0 +1,177 @@
+/* Paper — the lightning-identity editorial voice (MeyPower lineage).
+ *
+ * Phase 2 cutover: the button/card forks' look ported 1:1 from
+ * lightning.css. Dual mode: light (paper) canonical, dark (ink) alt.
+ *
+ * Not imported by apps yet — wiring lands with app migration.
+ */
+[data-mey-theme="paper"] {
+  color-scheme: light;
+  --mey-bg: #f6f3ea;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #efe9d8;
+  --mey-overlay: #ffffff;
+  --mey-line: #0a0a0a;
+  --mey-line-strong: #0a0a0a;
+  --mey-shadow: 3px 3px 0 #0a0a0a;
+
+  --mey-text: #0a0a0a;
+  --mey-text-muted: #6b6656;
+  --mey-text-contrast: #ffffff;
+
+  --mey-accent: #f9c440;
+  --mey-accent-ink: #0a0a0a;
+  --mey-accent2: #ffe9a3;
+  --mey-highlight: #ffe9a3;
+  --mey-highlight-ink: #0a0a0a;
+  --mey-ring: #0a0a0a;
+  --mey-danger: #c62828;
+  --mey-element-accent: #f9c440;
+
+  --mey-font-heading: var(--font-load-bricolage, "Bricolage Grotesque"), system-ui, sans-serif;
+  --mey-font-body: var(--font-load-figtree, "Figtree"), system-ui, sans-serif;
+  --mey-font-label: var(--font-load-mono, "IBM Plex Mono"), ui-monospace, monospace;
+}
+
+[data-mey-theme="paper"][data-mey-mode="dark"] {
+  color-scheme: dark;
+  --mey-bg: #0a0a0a;
+  --mey-surface: #141414;
+  --mey-surface-muted: #262626;
+  --mey-overlay: #141414;
+  --mey-line: rgba(255, 255, 255, 0.12);
+  --mey-line-strong: rgba(255, 255, 255, 0.18);
+  --mey-shadow: 3px 3px 0 #f6f3ea;
+
+  --mey-text: #f6f3ea;
+  --mey-text-muted: #a3a3a3;
+  --mey-text-contrast: #0a0a0a;
+
+  --mey-accent: #f9c440;
+  --mey-accent-ink: #0a0a0a;
+  --mey-highlight: #262626;
+  --mey-highlight-ink: #f6f3ea;
+  --mey-ring: #f9c440;
+  --mey-danger: #c62828;
+}
+
+/* Button voice — the ink keyline key, ported 1:1 from
+ * lightning.css .mey-button--lightning. Forks size by padding, so height
+ * goes auto. */
+[data-mey-theme="paper"] [data-mey-button] {
+  height: auto;
+  border: 2px solid var(--foreground, #0a0a0a);
+  --mey-button-radius: var(--btn-radius, 0.6rem);
+  font-family: var(--font-body, "Figtree", system-ui, sans-serif);
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-mey-theme="paper"] [data-mey-button]:disabled {
+  cursor: not-allowed;
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-size="sm"] {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+}
+[data-mey-theme="paper"] [data-mey-button][data-size="default"] {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.875rem;
+}
+[data-mey-theme="paper"] [data-mey-button][data-size="lg"] {
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+}
+[data-mey-theme="paper"] [data-mey-button][data-size="icon"] {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+[data-mey-theme="paper"] [data-mey-button]:focus-visible {
+  outline: 3px solid var(--primary, #f9c440);
+  outline-offset: 2px;
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-variant="default"]:not(:disabled):hover,
+[data-mey-theme="paper"] [data-mey-button][data-variant="secondary"]:not(:disabled):hover,
+[data-mey-theme="paper"] [data-mey-button][data-variant="destructive"]:not(:disabled):hover {
+  transform: translate(-1px, -1px);
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-variant="default"] {
+  box-shadow: 3px 3px 0 var(--foreground, #0a0a0a);
+}
+[data-mey-theme="paper"] [data-mey-button][data-variant="default"]:hover:not(:disabled),
+[data-mey-theme="paper"] [data-mey-button][data-variant="default"]:focus-visible {
+  box-shadow: 4px 4px 0 var(--foreground, #0a0a0a);
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-variant="secondary"] {
+  box-shadow: 3px 3px 0 var(--foreground, #0a0a0a);
+}
+[data-mey-theme="paper"] [data-mey-button][data-variant="secondary"]:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--foreground, #0a0a0a);
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-variant="outline"] {
+  background: transparent;
+  color: var(--foreground, #0a0a0a);
+  border-color: var(--foreground, #0a0a0a);
+  box-shadow: none;
+}
+[data-mey-theme="paper"] [data-mey-button][data-variant="outline"]:hover:not(:disabled) {
+  background: var(--foreground, #0a0a0a);
+  color: var(--background, #f6f3ea);
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-variant="ghost"] {
+  background: transparent;
+  color: var(--foreground, #0a0a0a);
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-mey-theme="paper"] [data-mey-button][data-variant="ghost"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--foreground, #0a0a0a) 8%, transparent);
+}
+
+[data-mey-theme="paper"] [data-mey-button][data-variant="link"] {
+  background: transparent;
+  color: var(--foreground, #0a0a0a);
+  border-color: transparent;
+  padding-inline: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--primary, #f9c440);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+[data-mey-theme="paper"] [data-mey-button][data-variant="link"]:hover:not(:disabled) {
+  text-decoration-color: var(--foreground, #0a0a0a);
+}
+
+/* Card voice — the ink keyline card, ported 1:1 from
+ * lightning.css .mey-card--lightning. */
+[data-mey-theme="paper"] [data-mey-card] {
+  --mey-card-line: var(--foreground, #0a0a0a);
+  --mey-card-radius: var(--card-radius, 1rem);
+  --mey-card-pad: var(--card-pad, 1.15rem 1.2rem);
+  border: 2px solid var(--foreground, #0a0a0a);
+  box-shadow: 3px 3px 0 var(--foreground, #0a0a0a);
+}
+
+[data-mey-theme="paper"] [data-mey-card][data-interactive="true"] {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+[data-mey-theme="paper"] [data-mey-card][data-interactive="true"]:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 6px 0 var(--foreground, #0a0a0a);
+}
+
+[data-mey-theme="paper"] [data-mey-card][data-interactive="true"]:focus-within {
+  outline: 3px solid var(--primary, #f9c440);
+  outline-offset: 2px;
+}

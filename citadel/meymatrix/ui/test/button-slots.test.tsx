@@ -28,10 +28,14 @@ describe("slotted MeyButton (phase 2 pilot)", () => {
     }
   });
 
-  it("still resolves element forks from the registry", () => {
-    expect(renderToStaticMarkup(<MeyButton element="fire">Ember</MeyButton>)).toContain("mey-button--agency");
-    expect(renderToStaticMarkup(<MeyButton element="sun">Ember</MeyButton>)).toContain("mey-button--avatar");
-    expect(renderToStaticMarkup(<MeyButton element="lightning">Bolt</MeyButton>)).toContain("mey-button--lightning");
+  it("renders every element through the one canonical button (cutover)", () => {
+    for (const element of ["fire", "sun", "lightning"] as const) {
+      const html = renderToStaticMarkup(<MeyButton element={element}>Bolt</MeyButton>);
+      expect(html).toContain('data-element="' + element + '"');
+      expect(html).not.toContain("mey-button--agency");
+      expect(html).not.toContain("mey-button--avatar");
+      expect(html).not.toContain("mey-button--lightning");
+    }
   });
 
   it("publishes its slot contract in the stylesheet", () => {
@@ -81,7 +85,8 @@ describe("theme voices differentiate the slotted button", () => {
       // Declarations only — `--name:` — not comment references like "--avatar".
       const declared = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
       for (const name of new Set(declared)) {
-        const allowed = isMeyL2Token(name) || name.startsWith("--mey-button");
+        const allowed =
+          isMeyL2Token(name) || name.startsWith("--mey-button") || name.startsWith("--mey-card");
         expect(allowed, `${name} in ${file} is not in the schema`).toBe(true);
       }
     }

@@ -47,7 +47,7 @@ export function AvatarShell({ children }: AvatarShellProps) {
 
   return (
     <MeyShell
-      element="sun"
+      theme="porcelain"
       nav={() => (
         <div data-avatar-nav>
           <AvatarNav />
