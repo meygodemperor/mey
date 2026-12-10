@@ -139,12 +139,16 @@ function meyAiDataArray(value: unknown): unknown[] {
 /** Session list on the primary, newest first, trimmed to what the page needs. */
 export async function meyAiListSessions(backend: MeyAiBackend): Promise<MeyAiSessionSummary[]> {
   const raw = await meyAiJson<unknown>(backend, "/api/session?order=desc&archived=false&limit=50");
+  const directory = meyAiPrimaryDirectory();
   return meyAiDataArray(raw).flatMap((item) => {
     const session = meyAiRecord(item);
     const id = typeof session.id === "string" ? session.id : "";
     if (!id) return [];
     const time = meyAiRecord(session.time);
     const location = meyAiRecord(session.location);
+    /* App-only list: when the primary shares a host with other OpenCode
+       work, only sessions created in the app workspace are shown. */
+    if (directory && location.directory !== directory) return [];
     return [{
       id,
       title: typeof session.title === "string" && session.title ? session.title : "Untitled session",
