@@ -24,6 +24,11 @@ export {
   type MeyProviderProps,
 } from "./provider/MeyProvider";
 export {
+  MeyTheme,
+  getMeyTheme,
+  listMeyThemes,
+  type MeyThemeProps,
+  type MeyThemeMeta,
   MeyModeProvider,
   useMeyMode,
   themeVarsFor,

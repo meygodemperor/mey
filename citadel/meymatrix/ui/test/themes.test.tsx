@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ELEMENT_THEMES } from "../src/brand/builtin";
 import { getMeyTheme, listMeyThemes, resolveThemeElementTheme, themeIdentity } from "../src/brand/themes";
 import { MeyButton } from "../src/components/MeyButton";
+import { MeyTheme } from "../src/brand/MeyTheme";
 import { MeyShell } from "../src/shell/MeyShell";
 import { MeyWordmark } from "../src/wordmark/MeyWordmark";
 import { MeyTitle } from "../src/title/MeyTitle";
@@ -138,5 +139,37 @@ describe("way single registration (F2.11)", () => {
     expect((merged.tokens as Record<string, string>)["--primary"]).toBe("#111111");
     expect(merged.components?.MeyButton).toBeDefined();
     expect(merged.components?.MeyCard).toBeDefined();
+  });
+});
+
+describe("MeyTheme standalone scope", () => {
+  it("scopes a primitive with no provider and no element prop", () => {
+    const html = renderToStaticMarkup(
+      <MeyTheme theme="porcelain">
+        <MeyButton>Press</MeyButton>
+      </MeyTheme>,
+    );
+    expect(html).toContain('data-mey-theme="porcelain"');
+    expect(html).toContain('data-element="sun"');
+    expect(html).toContain("--mey-accent:var(--primary");
+    expect(html).toContain("data-mey-button");
+  });
+
+  it("clamps an unsupported mode to the pack's first mode", () => {
+    const html = renderToStaticMarkup(
+      <MeyTheme theme="porcelain" mode="dark">
+        <p>x</p>
+      </MeyTheme>,
+    );
+    expect(html).toContain('data-mey-mode="light"');
+  });
+
+  it("unknown theme does not throw", () => {
+    const html = renderToStaticMarkup(
+      <MeyTheme theme="nope">
+        <p>x</p>
+      </MeyTheme>,
+    );
+    expect(html).toContain('data-mey-theme="nope"');
   });
 });
