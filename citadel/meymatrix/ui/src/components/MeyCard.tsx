@@ -22,11 +22,11 @@ export interface MeyCardImplProps extends MeyCardProps {
 /**
  * MeyCard — the element-aware card proxy.
  *
- * The fallback is a token-driven card frame (`rounded-lg border bg-card`)
- * that self-scopes the resolved element's theme, so it is tinted by element
- * even outside a shell. Root carries p-6 default padding so content reads
- * well out of the box (override with className). `interactive` adds the
- * hover affordance. Emits `mey-card--{element}` for per-element hooks.
+ * The fallback is a slotted card frame (card.css owns the look; no color
+ * utilities in the markup) that self-scopes the resolved element's theme.
+ * Root carries the --mey-card-pad default so content reads well out of the
+ * box (override with className). `interactive` adds the hover affordance.
+ * Emits `mey-card--{element}` for per-element hooks.
  * An element may replace the whole implementation via `components.MeyCard`.
  */
 export function MeyCard(props: MeyCardProps) {
@@ -37,15 +37,7 @@ export function MeyCard(props: MeyCardProps) {
 
 function MeyCardImpl({ element, interactive, className, style, children, ...rest }: MeyCardImplProps) {
   const theme = useMeyElementTheme(element);
-  const classes = [
-    "mey-card",
-    `mey-card--${element}`,
-    "rounded-[var(--card-radius,0.5rem)] border bg-card text-card-foreground shadow-sm p-[var(--card-pad,1.5rem)]",
-    interactive && "transition-colors hover:border-primary",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const classes = ["mey-card", `mey-card--${element}`, className].filter(Boolean).join(" ");
   const merged: CSSProperties = {
     ...theme.vars,
     ...style,

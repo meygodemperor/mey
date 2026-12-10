@@ -1,7 +1,40 @@
-/* MeyCard — the generic elemental frame. Kept in CSS (not inline) so the
- * `interactive` hover utility can win over the resting accent tint. */
+/* MeyCard — the generic elemental frame, slotted (phase 2 pilot).
+ *
+ * The look lives here in CSS slots; the markup carries no color utilities.
+ * Legacy re-skin classes (`mey-card--{element}`) are kept for fork hooks
+ * and tests. Slot contract (re-derived, never inherited — plan §3.4):
+ *   --mey-card-bg / --mey-card-ink      fill + text
+ *   --mey-card-line / --mey-card-line-hover   resting accent-tinted line, hover line
+ *   --mey-card-radius / --mey-card-pad  shape + rhythm
+ *   --mey-card-shadow                   elevation
+ */
 @layer components {
-  .mey-card {
-    border-color: color-mix(in srgb, var(--color-accent) 22%, var(--border));
+  :where([data-mey-card]) {
+    --mey-card-bg: var(--mey-surface, var(--card, #141414));
+    --mey-card-ink: var(--mey-text, var(--card-foreground, #fafafa));
+    --mey-card-line: color-mix(
+      in srgb,
+      var(--mey-element-accent, var(--color-accent, #737373)) 22%,
+      var(--mey-line, var(--border, rgba(255, 255, 255, 0.1)))
+    );
+    --mey-card-line-hover: var(--mey-accent, var(--primary, #737373));
+    --mey-card-radius: var(--mey-radius-lg, var(--card-radius, 0.5rem));
+    --mey-card-pad: var(--mey-space-5, 1.5rem);
+    --mey-card-shadow: var(--mey-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.3));
+
+    background: var(--mey-card-bg);
+    color: var(--mey-card-ink);
+    border: 1px solid var(--mey-card-line);
+    border-radius: var(--mey-card-radius);
+    padding: var(--mey-card-pad);
+    box-shadow: var(--mey-card-shadow);
+  }
+
+  :where([data-mey-card][data-interactive="true"]) {
+    transition: color 150ms, background-color 150ms, border-color 150ms;
+  }
+
+  :where([data-mey-card][data-interactive="true"]:hover) {
+    border-color: var(--mey-card-line-hover);
   }
 }

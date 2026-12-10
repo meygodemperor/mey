@@ -39,7 +39,9 @@ describe("MeyButton + MeyCard render", () => {
       </MeyCard>,
     );
     expect(html).toContain("mey-card--shadow");
-    expect(html).toContain("p-[var(--card-pad,1.5rem)]");
+    // The frame moved to CSS slots (card.css) — no frame utilities.
+    expect(html).not.toContain("p-[var(--card-pad,1.5rem)]");
+    expect(html).toContain("data-mey-card");
     expect(html).toContain("--primary:#990000");
   });
 
