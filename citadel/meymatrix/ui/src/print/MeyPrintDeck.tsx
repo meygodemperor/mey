@@ -51,7 +51,6 @@ function SheetOverlay({
   total,
   pageW,
   pageH,
-  sW,
   sH,
   rotateStage,
   winX,

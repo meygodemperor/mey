@@ -45,9 +45,9 @@ export interface MeyModeProviderProps {
 }
 
 /**
- * Mode scope. Emits a `data-mode` wrapper ONLY — no tokens. Theme vars
- * live in override roots (self-spread); the fallback inherits ambient
- * tokens and must never be tinted by this scope.
+ * Mode scope. Provides mode state via context AND emits a `data-mode`
+ * wrapper — no tokens. Theme vars live in override roots (self-spread);
+ * the fallback inherits ambient tokens and must never be tinted here.
  */
 export function MeyModeProvider({ element: elementProp, defaultMode = "dark", children }: MeyModeProviderProps) {
   const element = elementProp ?? useMeyElement();
@@ -79,9 +79,11 @@ export function MeyModeProvider({ element: elementProp, defaultMode = "dark", ch
   };
 
   return (
-    <div data-mey-mode data-mode={mode}>
-      {children}
-    </div>
+    <MeyModeContext.Provider value={{ mode, supported, setMode }}>
+      <div data-mey-mode data-mode={mode}>
+        {children}
+      </div>
+    </MeyModeContext.Provider>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { ELEMENT_THEMES, genericTheme } from "./builtin";
-import { MEY_COMPONENT_KEYS, type MeyComponentKey } from "./keys.gen";
+import type { MeyComponentKey } from "./keys.gen";
 import type { MeyElementTheme } from "./types";
 
 /**

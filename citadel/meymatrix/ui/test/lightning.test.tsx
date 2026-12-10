@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MeyProvider } from "../src/provider/MeyProvider";
 import { MeyModeProvider } from "../src/brand/MeyMode";
 import MeyLightningBackground from "../src/components/lightning/MeyLightningBackground";
 import {

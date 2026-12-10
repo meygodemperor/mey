@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import type { MeyCoreElement } from "../elements";
 import { SHARED_VIEW_BOX, EMBLEM_EYE_WIDTH, emblemSpec } from "../emblems";
 import { MeyEye } from "../eye/MeyEye";
 import { MeyGlyph } from "../glyphs/MeyGlyph";

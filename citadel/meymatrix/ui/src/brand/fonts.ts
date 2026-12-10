@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { MeyCoreElement, MeyElement } from "../elements";
+import type { MeyElement } from "../elements";
 
 /**
  * The Mey element font system.

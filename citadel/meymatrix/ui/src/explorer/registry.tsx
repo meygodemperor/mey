@@ -13,7 +13,7 @@ import { MeyGlyph } from "../glyphs/MeyGlyph";
 import { MeyTitle } from "../title/MeyTitle";
 import { MEY_TITLE_FONT_KEYS, meyTitleAccent, type MeyTitleFont } from "../title/vars";
 import type { MeyMode } from "../brand/types";
-import { EyeGrid, StaticGrid, GatewayDemo, GatewayStatic, GatewayGlyph, AxialEye, AxialEmblem, CarouselSun, CarouselCustom, CarouselGateway, ButtonShowcase, CardShowcase, AxialNavSun, AxialNavLightning, AxialNavVoices, GlyphGrid, TitleShowcase, WorkbenchDemo, EditorShellDemo, PaneDemo, ViewportDemo, OutlineDemo, SourceViewDemo, InspectorDemo, ConsoleDemo, TreeViewDemo, GraphDemo, DEMO_OUTLINE, DEMO_SOURCE, DEMO_FIELDS, DEMO_CONSOLE, DEMO_TREES, DEMO_NODES, DEMO_EDGES } from "./demos";
+import { EyeGrid, StaticGrid, GatewayDemo, GatewayStatic, GatewayGlyph, AxialEye, AxialEmblem, CarouselSun, CarouselCustom, CarouselGateway, ButtonShowcase, CardShowcase, AxialNavSun, AxialNavLightning, AxialNavVoices, GlyphGrid, TitleShowcase, WorkbenchDemo, PaneDemo, ViewportDemo, OutlineDemo, SourceViewDemo, InspectorDemo, ConsoleDemo, TreeViewDemo, GraphDemo, DEMO_OUTLINE, DEMO_SOURCE, DEMO_FIELDS, DEMO_CONSOLE, DEMO_TREES, DEMO_NODES, DEMO_EDGES } from "./demos";
 
 /** Control metadata for the Test tab — which widget edits this prop.
  * Untagged props are documentation-only (Props tab) and hidden from Test. */

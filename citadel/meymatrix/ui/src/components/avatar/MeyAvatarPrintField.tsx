@@ -79,10 +79,6 @@ export default function MeyAvatarPrintField({
     };
     const red = hexToRgb(accent);
     const inkRgb = hexToRgb(ink);
-    const bgM = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(bg);
-    const bgRgb = bgM
-      ? `${parseInt(bgM[1], 16)}, ${parseInt(bgM[2], 16)}, ${parseInt(bgM[3], 16)}`
-      : "250, 248, 246";
 
     // Letterpress: sparse type fragments, ~1/10th of matrix density.
     const dropCount = letterpress

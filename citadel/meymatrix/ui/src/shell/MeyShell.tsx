@@ -4,7 +4,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { MeyProvider, resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme } from "../brand/registry";
-import { getMeyTheme, resolveThemeElementTheme, themeIdentity } from "../brand/themes";
+import { getMeyTheme, themeIdentity } from "../brand/themes";
 import { MeyModeProvider, themeVarsFor, useMeyMode } from "../brand/MeyMode";
 import {
   MeyCustomizeProvider,

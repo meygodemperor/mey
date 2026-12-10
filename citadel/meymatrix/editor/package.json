@@ -1,7 +1,7 @@
 {
   "name": "@meymatrix/editor",
   "version": "0.1.0",
-  "description": "@meymatrix/editor — BlockNote lives here so the base kit stays light. Stock BlockNote only, no custom skin (re-add surfaces one at a time). Source-only: consumed via workspace:*, compiled in-process by the host bundler.",
+  "description": "@meymatrix/editor \u2014 BlockNote lives here so the base kit stays light. Stock BlockNote only, no custom skin (re-add surfaces one at a time). Source-only: consumed via workspace:*, compiled in-process by the host bundler.",
   "license": "ISC",
   "sideEffects": false,
   "exports": {
@@ -23,11 +23,6 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react-dom": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@types/react": "^19",

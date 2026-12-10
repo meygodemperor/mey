@@ -21,4 +21,6 @@ apps declare stores, the kit handles durability, ordering and triggers.
   precache. Mirrors hold the signed-in user's rows only.
 - Server code imports `@meymatrix/pwa/push/server`; client code imports
   `@meymatrix/pwa/push/client`. Crossing that line bundles Node into the browser.
+  The package root (`@meymatrix/pwa`) is the client-safe surface
+  (config + sync + react + push/client) and never re-exports the server.
 - Storage keys stay lowercase (`mey-pwa`, `mey-pwa-install-dismissed`).

@@ -1,7 +1,7 @@
 {
   "name": "@meymatrix/pwa",
   "version": "0.1.0",
-  "description": "@meymatrix/pwa — the Mey ecosystem's offline-first kit. Installability, service-worker lifecycle, IndexedDB-backed sync outbox and web-push against the one shared Supabase project. No app logic.",
+  "description": "@meymatrix/pwa \u2014 the Mey ecosystem's offline-first kit. Installability, service-worker lifecycle, IndexedDB-backed sync outbox and web-push against the one shared Supabase project. No app logic.",
   "license": "ISC",
   "sideEffects": false,
   "exports": {
@@ -21,7 +21,6 @@
     "web-push": "^3.6.7"
   },
   "peerDependencies": {
-    "next": ">=15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

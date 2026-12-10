@@ -116,7 +116,7 @@ export function meyMapClampCamera(cam: MeyMapCamera, b: MeyMapBounds, aspect: nu
 /** World point → screen pixel offset, for hit-testing and label layout. */
 export function meyMapToScreen(
   cam: MeyMapCamera,
-  aspect: number,
+  _aspect: number,
   px: number,
   py: number,
   widthPx: number,
