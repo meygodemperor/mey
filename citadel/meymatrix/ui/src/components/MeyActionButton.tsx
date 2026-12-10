@@ -10,7 +10,7 @@ import "./mey-action-button.css";
 
 /** Centered stroke mark. x and plus are symmetric; check, pencil, swap
  * and the arrows carry their own offsets. */
-export type MeyActionIcon = "x" | "check" | "plus" | "pencil" | "arrowLeft" | "arrowUp" | "arrowRight" | "swap";
+export type MeyActionIcon = "x" | "check" | "plus" | "pencil" | "arrowLeft" | "arrowUp" | "arrowRight" | "swap" | "mic";
 
 export type MeyActionSize = "sm" | "md" | "lg";
 
@@ -56,6 +56,7 @@ const ICON_OFFSET: Record<MeyActionIcon, readonly [number, number]> = {
   arrowUp: [0, -1],
   arrowRight: [1, 0],
   swap: [-1, 0],
+  mic: [0, 0],
 };
 
 const ICON_PATH: Record<MeyActionIcon, ReactNode> = {
@@ -70,6 +71,12 @@ const ICON_PATH: Record<MeyActionIcon, ReactNode> = {
     <>
       <polyline points="23 4 23 10 17 10" />
       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+    </>
+  ),
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
     </>
   ),
 };

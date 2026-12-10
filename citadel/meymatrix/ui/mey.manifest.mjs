@@ -60,6 +60,13 @@ export const entries = {
 
   MeyLandingHero: { category: "pattern", css: "components/MeyLandingHero.css" },
   MeyFABSection: { category: "pattern", css: "fabs/mey-fab-section.css" },
+  MeyMessageBubble: { category: "pattern", css: "chat/chat.css" },
+  MeyToolCallCard: { category: "pattern", css: "chat/chat.css" },
+  MeySessionRow: { category: "pattern", css: "chat/chat.css" },
+  MeyComposer: { category: "pattern", css: "chat/chat.css" },
+  MeyPermissionCard: { category: "pattern", css: "chat/chat.css" },
+  MeyMiniMandala: { category: "pattern", css: "chat/chat.css" },
+  MeyScrollbar: { category: "pattern", subpath: "scrollbar", css: "scrollbar/scrollbar.css" },
   MeyMap: { category: "pattern", css: "map/map.css" },
   MeyQR: { category: "pattern", subpath: "qr" },
   MeySkeleton: { category: "pattern", css: "feedback/feedback.css" },

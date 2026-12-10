@@ -1,0 +1,40 @@
+/**
+ * MeyScrollbar — the comic scrollbar, app-wide by default on pointer-fine
+ * devices: accent thumb with an ink outline over paper. Render
+ * <MeyScrollbar /> once in the app shell; every scrollable window (page,
+ * chat, citadel, any overflow container) inherits it automatically.
+ * Touch devices keep their native overlay scrollbars.
+ */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-color: var(--color-av-accent, var(--mey-accent, #ff4400)) var(--color-av-paper-2, var(--mey-surface, #f3efe9));
+  }
+  *::-webkit-scrollbar {
+    width: 18px;
+    height: 18px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--color-av-paper-2, var(--mey-surface, #f3efe9));
+    border-left: 2px solid var(--color-av-ink, var(--mey-text, #1a0b0b));
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-av-accent, var(--mey-accent, #ff4400));
+    border: 2px solid var(--color-av-ink, var(--mey-text, #1a0b0b));
+    border-radius: 8px;
+    box-shadow: 2px 2px 0 0 var(--color-av-ink, var(--mey-text, #1a0b0b));
+  }
+  /* Hover/drag keeps the same colour — the shadow alone answers the press:
+     present at rest, lifted (removed) while held, never a darker fill. */
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-av-accent, var(--mey-accent, #ff4400));
+    filter: none;
+  }
+  *::-webkit-scrollbar-thumb:active {
+    background: var(--color-av-accent, var(--mey-accent, #ff4400));
+    filter: none;
+    box-shadow: none;
+  }
+  *::-webkit-scrollbar-corner {
+    background: var(--color-av-paper-2, var(--mey-surface, #f3efe9));
+  }
+}

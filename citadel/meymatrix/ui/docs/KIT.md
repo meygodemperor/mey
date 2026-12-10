@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-53 components across the manifest. `unresolved` = no
+60 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -15,6 +15,7 @@ still override it.
 | MeyButton | control | stable | button | components/mey-button.css |  |
 | MeyCalendarPicker | control | stable | — | — |  |
 | MeyCard | surface | stable | card | components/card.css |  |
+| MeyComposer | pattern | stable | — | chat/chat.css |  |
 | MeyConsole | workbench | stable | — | — |  |
 | MeyCountdown | surface | stable | countdown | components/countdown.css |  |
 | MeyDatePicker | control | stable | — | — |  |
@@ -36,12 +37,17 @@ still override it.
 | MeyLandingHero | pattern | stable | — | components/MeyLandingHero.css |  |
 | MeyLogo | identity | stable | — | — | yes |
 | MeyMap | pattern | stable | — | map/map.css |  |
+| MeyMessageBubble | pattern | stable | — | chat/chat.css |  |
+| MeyMiniMandala | pattern | stable | — | chat/chat.css |  |
 | MeyNav | nav | stable | nav | nav/nav.css |  |
 | MeyOutline | workbench | stable | — | — |  |
 | MeyPane | workbench | stable | — | — |  |
+| MeyPermissionCard | pattern | stable | — | chat/chat.css |  |
 | MeyQR | pattern | stable | qr | — |  |
 | MeyReviewList | control | stable | — | — |  |
+| MeyScrollbar | pattern | stable | scrollbar | scrollbar/scrollbar.css |  |
 | MeySelect | control | stable | select | controls/controls.css |  |
+| MeySessionRow | pattern | stable | — | chat/chat.css |  |
 | MeyShell | nav | stable | shell | — | yes |
 | MeyShrineEyePicker | identity | stable | — | eye/mey-shrine-eye-picker.css |  |
 | MeyShrineNav | workbench | stable | — | — | yes |
@@ -55,6 +61,7 @@ still override it.
 | MeyTag | control | stable | tag | controls/controls.css |  |
 | MeyTextarea | control | stable | textarea | controls/controls.css |  |
 | MeyTitle | identity | stable | — | — |  |
+| MeyToolCallCard | pattern | stable | — | chat/chat.css |  |
 | MeyTreeView | workbench | stable | — | — | yes |
 | MeyUnveilCountdown | editor | stable | — | — | yes |
 | MeyVerdict | surface | stable | verdict | — |  |

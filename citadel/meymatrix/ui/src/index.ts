@@ -67,10 +67,29 @@ export {
 } from "./components";
 export { MeyCard, type MeyCardProps } from "./components";
 export {
+  MeyMessageBubble,
+  type MeyMessageBubbleProps,
+  MeyToolCallCard,
+  type MeyToolCallCardProps,
+  MeySessionRow,
+  type MeySessionRowProps,
+  MeyComposer,
+  type MeyComposerProps,
+  MeyPermissionCard,
+  type MeyPermissionCardProps,
+  type MeyPermissionDecision,
+  MeyMiniMandala,
+  type MeyMiniMandalaProps,
+  type MeyMiniMandalaItem,
+  type MeyMiniMandalaOrigin,
+} from "./chat";
+export { MeyScrollbar } from "./scrollbar";
+export {
   MeyAxialNav,
   axialNavOrder,
   axialNavCenter,
   type MeyAxialNavProps,
+  type MeyNavLinkProps,
 } from "./nav";
 export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
 export {

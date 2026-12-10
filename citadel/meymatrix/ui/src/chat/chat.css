@@ -1,0 +1,214 @@
+/**
+ * Mey chat primitives — the comic plate voice for agent conversations:
+ * ink edges, hard offset shadows, accent plates. Slot vars fall back to
+ * the MeyAvatar palette so the pieces read correctly inside any shell
+ * that defines --color-av-* tokens.
+ */
+@layer components {
+  :where([data-mey-chat]) {
+    --mey-chat-accent: var(--color-av-accent, var(--mey-element-accent, #ff4400));
+    --mey-chat-ink: var(--color-av-ink, var(--mey-text, #1a0b0b));
+    --mey-chat-paper: var(--color-av-paper, var(--mey-surface, #faf8f6));
+    --mey-chat-line: color-mix(in srgb, var(--mey-chat-ink) 48%, transparent);
+    --mey-chat-hard: 4px 4px 0 0 var(--mey-chat-ink);
+    color: var(--mey-chat-ink);
+  }
+
+  /* Message bubbles */
+  .mey-chat-bubble {
+    width: fit-content;
+    max-width: 92%;
+    padding: 1.1rem 1.35rem;
+    font-size: 16px;
+    line-height: 1.62;
+    overflow-wrap: anywhere;
+  }
+  .mey-chat-bubble--user {
+    max-width: min(72%, 26rem);
+    align-self: flex-end;
+    margin-left: auto;
+    background: var(--mey-chat-accent);
+    color: #fff;
+    border: 2px solid var(--mey-chat-ink);
+    border-radius: 1.25rem 1.25rem 1.25rem 0.4rem;
+    box-shadow: var(--mey-chat-hard);
+  }
+  /* Agent turns ride plain with an accent bar — like OpenCode's own
+     transcript — instead of a boxy plate; the cards carry the chrome. */
+  /* A bubble holding a mini mandala takes the full chat width. */
+  .mey-chat-bubble--assistant:has(.mey-mini-mandala) {
+    width: 100%;
+    max-width: 100%;
+  }
+  .mey-chat-bubble--assistant {
+    margin-right: auto;
+    padding: 0.5rem 0 0.5rem 1.25rem;
+    background: transparent;
+    border: none;
+    border-left: 4px solid var(--mey-chat-accent);
+    border-radius: 0 0.75rem 0.75rem 0;
+    box-shadow: none;
+  }
+
+  /* Tool / subagent call cards */
+  .mey-tool-card {
+    max-width: 30rem;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    border: 2px solid color-mix(in srgb, var(--mey-chat-ink) 55%, transparent);
+    border-radius: 1rem;
+    padding: 0.8rem 1rem;
+    background: var(--color-av-paper-2, var(--mey-chat-paper));
+    box-shadow: 2px 2px 0 0 var(--mey-chat-ink);
+  }
+  .mey-tool-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .mey-tool-card__title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .mey-tool-card__status {
+    border: 1.5px solid var(--mey-chat-ink);
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+    font-size: 11px;
+    text-transform: capitalize;
+    background: color-mix(in srgb, var(--mey-chat-accent) 18%, transparent);
+  }
+  .mey-tool-card__brief {
+    margin-top: 0.25rem;
+    font-size: 14px;
+    opacity: 0.85;
+    white-space: pre-wrap;
+  }
+  .mey-tool-card details {
+    margin-top: 0.3rem;
+    font-size: 12px;
+  }
+  .mey-tool-card summary {
+    cursor: pointer;
+    opacity: 0.65;
+    padding: 0.15rem 0;
+  }
+  .mey-tool-card__body {
+    margin-top: 0.25rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    opacity: 0.8;
+  }
+
+  /* Session rows */
+  .mey-session-row {
+    display: flex;
+    align-items: stretch;
+    border: 2px solid var(--mey-chat-ink);
+    border-radius: 1rem;
+    background: var(--color-av-paper-2, var(--mey-chat-paper));
+    box-shadow: 3px 3px 0 0 var(--mey-chat-ink);
+    margin-bottom: 0.85rem;
+  }
+  .mey-session-row--active {
+    border-color: var(--mey-chat-ink);
+    box-shadow: 4px 4px 0 0 var(--mey-chat-accent);
+    background: color-mix(in srgb, var(--mey-chat-accent) 9%, var(--mey-chat-paper));
+  }
+  .mey-session-row__main {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 0.95rem 0.6rem 0.95rem 1.3rem;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+  }
+  .mey-session-row__title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--mey-font-heading, inherit);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .mey-session-row__meta {
+    display: block;
+    margin-top: 0.15rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    opacity: 0.62;
+  }
+  .mey-session-row__delete {
+    flex-shrink: 0;
+    padding: 0 0.9rem 0 0.35rem;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    display: grid;
+    place-items: center;
+  }
+  .mey-session-row__delete:hover {
+    opacity: 1;
+  }
+  .mey-session-row__delete--confirm {
+    opacity: 1;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Composer — the docked message plate */
+  /* Buttons flank the plate from outside: [leading] [input plate] [trailing]. */
+  .mey-composer {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .mey-composer__plate {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: 0.85rem 1.1rem;
+    background: var(--mey-chat-paper);
+    border: 2px solid var(--mey-chat-ink);
+    border-radius: 1.6rem;
+    box-shadow: 4px 4px 0 0 var(--mey-chat-ink);
+  }
+  .mey-composer__field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+  }
+
+  /* Permission cards */
+  .mey-permission-card {
+    border: 2px solid var(--mey-chat-ink);
+    border-radius: 1.25rem;
+    padding: 1rem;
+    background: var(--mey-chat-paper);
+    box-shadow: 4px 4px 0 0 var(--mey-chat-accent);
+  }
+  .mey-permission-card__label {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mey-permission-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+}
