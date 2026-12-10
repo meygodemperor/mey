@@ -46,8 +46,8 @@ const handler = createMcpHandler(
               type: "text" as const,
               text: JSON.stringify(
                 result.timedOut
-                  ? { timedOut: true, laptopSessionID: result.laptopSessionID, summary: result.summary }
-                  : { laptopSessionID: result.laptopSessionID, summary: result.summary },
+                  ? { timedOut: true, laptopSessionID: result.laptopSessionID, summary: result.summary, images: result.images }
+                  : { laptopSessionID: result.laptopSessionID, summary: result.summary, images: result.images },
                 null,
                 2,
               ),

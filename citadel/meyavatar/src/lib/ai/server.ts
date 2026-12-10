@@ -256,10 +256,51 @@ function meyAiAssistantText(messagesRaw: unknown): { joined: string; count: numb
  * on without. Timeout returns whatever partial answer exists plus the
  * laptop session id so the primary can follow up later.
  */
+/** Collect images from a laptop session's messages — screenshots the
+ *  subagent produced, as blob references or inline data URIs. */
+function meyAiCollectImages(messagesRaw: unknown): Array<{ src: string; caption?: string }> {
+  const found = new Map<string, string | undefined>();
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 6 || !value || typeof value !== "object") return;
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, depth + 1));
+      return;
+    }
+    const row = value as Record<string, unknown>;
+    const mime =
+      typeof row.mimeType === "string"
+        ? row.mimeType
+        : typeof row.mediaType === "string"
+          ? row.mediaType
+          : typeof row.mime === "string"
+            ? row.mime
+            : "";
+    const fname = typeof row.filename === "string" ? row.filename : typeof row.name === "string" ? row.name : "";
+    const uri = typeof row.uri === "string" ? row.uri : "";
+    if (uri.startsWith("data:image/") && !found.has(uri)) {
+      found.set(uri, fname || undefined);
+      return;
+    }
+    const isImage = mime.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(fname);
+    if (isImage) {
+      const id = [row.blobId, row.blobID, row.blob_id, row.hash, row.id].find(
+        (candidate): candidate is string => typeof candidate === "string" && /^[A-Za-z0-9_-]{4,}$/.test(candidate),
+      );
+      if (id) {
+        const src = `/api/ai/laptop-blob/${id}`;
+        if (!found.has(src)) found.set(src, fname || undefined);
+      }
+    }
+    Object.values(row).forEach((entry) => visit(entry, depth + 1));
+  };
+  visit(messagesRaw, 0);
+  return [...found.entries()].slice(0, 4).map(([src, caption]) => ({ src, caption }));
+}
+
 export async function meyAiDelegateToLaptop(
   task: string,
   timeoutMs = 300_000,
-): Promise<{ laptopSessionID: string; summary: string; timedOut: boolean }> {
+): Promise<{ laptopSessionID: string; summary: string; timedOut: boolean; images: Array<{ src: string; caption?: string }> }> {
   const laptop = meyAiLaptop();
   if (!laptop) throw new MeyAiUpstreamError(503, "Laptop subagent is not configured.");
   const created = meyAiRecord(
@@ -274,28 +315,31 @@ export async function meyAiDelegateToLaptop(
   await meyAiPrompt(
     laptop,
     sessionID,
-    `[Delegated from MeyAvatar AI] ${task}\n\nReport back a concise summary of what you did and anything the user should check.`,
+    `[Delegated from MeyAvatar AI] ${task}\n\nReport back a concise summary of what you did and anything the user should check. Always provide PNG proof of your change: create or capture a PNG image showing the result (screenshot or rendered output), save it in the repo, and read it back so the image is included in your reply. Name the image file in your summary.`,
   );
   const deadline = Date.now() + timeoutMs;
   let stable = 0;
   let last = "";
   let joined = "";
+  let lastMessages: unknown = null;
   while (Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 3_000));
     const messages = await meyAiGetMessages(laptop, sessionID);
+    lastMessages = messages;
     const snapshot = meyAiAssistantText(messages);
     joined = snapshot.joined;
     if (snapshot.joined && snapshot.joined === last) stable += 1;
     else stable = 0;
     last = snapshot.joined;
     if (stable >= 2 && snapshot.count > 0) {
-      return { laptopSessionID: sessionID, summary: joined, timedOut: false };
+      return { laptopSessionID: sessionID, summary: joined, timedOut: false, images: meyAiCollectImages(messages) };
     }
   }
   return {
     laptopSessionID: sessionID,
     summary: joined || "The laptop subagent is still working; no answer yet.",
     timedOut: true,
+    images: meyAiCollectImages(lastMessages),
   };
 }
 

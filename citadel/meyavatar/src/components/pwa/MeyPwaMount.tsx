@@ -102,7 +102,7 @@ export default function MeyPwaMount() {
         <div
           role="dialog"
           aria-label="Install MeyAvatar"
-          className="fixed inset-x-4 bottom-4 z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
+          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
         >
           <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">
             Carry the festival in your pocket — install MeyAvatar.
@@ -119,7 +119,7 @@ export default function MeyPwaMount() {
         <div
           role="dialog"
           aria-label="Update available"
-          className="fixed inset-x-4 bottom-4 z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
+          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
         >
           <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">A fresher festival awaits — reload to update.</p>
           <MeyButton element="sun" size="sm" onClick={applyUpdate}>

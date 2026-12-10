@@ -121,6 +121,14 @@ body:has([data-mandala-page]) {
   padding-top: 0;
   padding-bottom: 0;
 }
+/* The wallpaper inset as one variable: every fixed bottom-docked surface
+   (content padding below, FAB rail, the AI chat section) clears the
+   taskbar strip through it — new sections get support by using the var,
+   no per-page expression needed. */
+[data-mey-shell][data-mey-wallpaper] {
+  --mey-wallpaper-inset: 66px;
+  --mey-fab-clear-bottom: calc(5.5rem + 66px);
+}
 /* Wallpaper player (MeyCrucifix tray): the DESKTOP-layer WebKit view sits
  * under the taskbar, so every page keeps a permanent strip at its end.
  * Detection is the `MeyWallpaper` UA token on the shell — no URL param, no

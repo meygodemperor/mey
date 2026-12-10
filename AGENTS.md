@@ -53,6 +53,8 @@ All apps share one Supabase project. Secrets in gitignored `.env.local`. Table p
 
 IndexedDB is truth UI reads; Supabase converges. See `@mey-pwa-sync` for wiring, worker rules, push server/client split, MeyAvatar reference.
 
+Wallpaper mode (MeyCrucifix tray, desktop): the shell sets `--mey-wallpaper-inset: 66px` when the `MeyWallpaper` UA token is present — scroll pages clear it via content padding automatically. Any NEW fixed-bottom surface (FABs, banners, chat composers, sticky footers) MUST offset by `var(--mey-wallpaper-inset, 0px)` (FABs via `--mey-fab-clear-bottom`) or the taskbar will overlay it. Height-locked sections must subtract it from their `100dvh` budget.
+
 ## Components & brands — reuse first, extend by brand
 
 Reuse `Mey*` as-is. Extend via emblem smallest-first: re-skin tokens → re-style nav/background → re-build override. Register in config module, apps import `BRAND_CONFIG` and wrap in `<MeyShell>`. See `@meykit-architecture`.

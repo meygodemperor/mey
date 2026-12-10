@@ -5,6 +5,11 @@ import {
   MeyActionButton,
   MeyComposer,
   MeyFABSection,
+  MeyBugTicket,
+  type MeyBugTicketEnvironment,
+  type MeyBugTicketHistoryEntry,
+  type MeyBugTicketStatus,
+  type MeyBugTicketSubagent,
   MeyMessageBubble,
   MeyMiniMandala,
   type MeyGatewayElement,
@@ -40,6 +45,62 @@ interface MeyAiPart {
   status: string;
   input: string;
   output: string;
+  textOut: string;
+  images: string[];
+}
+
+/** Plain text entries inside a tool part's content (the readable result). */
+function meyAiCollectPartText(content: unknown): string {
+  const texts: string[] = [];
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 5 || !value || typeof value !== "object") return;
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, depth + 1));
+      return;
+    }
+    const row = meyAiRecord(value);
+    if (row.type === "text" && typeof row.text === "string") texts.push(row.text);
+    Object.values(row).forEach((entry) => visit(entry, depth + 1));
+  };
+  visit(content, 0);
+  return meyAiTruncate(texts.join("\n"), 600);
+}
+
+/** Image references inside a tool part's content, as laptop-blob URLs. */
+function meyAiCollectPartImages(content: unknown): string[] {
+  const found: string[] = [];
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 6 || !value || typeof value !== "object" || found.length >= 4) return;
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, depth + 1));
+      return;
+    }
+    const row = meyAiRecord(value);
+    const mime = meyAiString(row.mimeType) || meyAiString(row.mediaType) || meyAiString(row.mime);
+    const data = meyAiString(row.data);
+    const uri = meyAiString(row.uri);
+    if (uri.startsWith("data:image/")) {
+      if (!found.includes(uri)) found.push(uri);
+      return;
+    }
+    if (mime.startsWith("image/") && data.startsWith("data:image/")) {
+      if (!found.includes(data)) found.push(data);
+      return;
+    }
+    const fname = meyAiString(row.filename) || meyAiString(row.name);
+    if (mime.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(fname)) {
+      const id = [row.blobId, row.blobID, row.blob_id, row.hash, row.id].find(
+        (c): c is string => typeof c === "string" && /^[A-Za-z0-9_-]{4,}$/.test(c),
+      );
+      if (id) {
+        const src = `/api/ai/laptop-blob/${id}`;
+        if (!found.includes(src)) found.push(src);
+      }
+    }
+    Object.values(row).forEach((entry) => visit(entry, depth + 1));
+  };
+  visit(content, 0);
+  return found;
 }
 
 interface MeyAiMessage {
@@ -66,7 +127,8 @@ interface MeyAiToolRef {
 type MeyAiUnit =
   | { kind: "user"; message: MeyAiMessage }
   | { kind: "assistant"; message: MeyAiMessage }
-  | { kind: "tools"; refs: MeyAiToolRef[] };
+  | { kind: "tools"; refs: MeyAiToolRef[] }
+  | { kind: "ticket"; ticket: MeyAiBugTicketData };
 
 type MeyAiRecord = Record<string, unknown>;
 
@@ -114,6 +176,8 @@ function meyAiParseMessages(raw: unknown): MeyAiMessage[] {
         status: meyAiString(state.status),
         input: state.input === undefined ? "" : meyAiTruncate(JSON.stringify(state.input), 240),
         output: state.content === undefined ? "" : meyAiTruncate(JSON.stringify(state.content), 3000),
+        textOut: meyAiCollectPartText(state.content),
+        images: meyAiCollectPartImages(state.content),
       });
     }
     return [{ id, type, text: meyAiString(message.text), parts }];
@@ -222,12 +286,209 @@ function meyAiMandalaFromOutput(output: string): MeyAiMandalaData[] {
   }
 }
 
+interface MeyAiBugTicketData {
+  id: string;
+  title: string;
+  details?: string;
+  status?: MeyBugTicketStatus;
+  environment?: MeyBugTicketEnvironment | null;
+  phase?: string;
+  note?: string;
+  history?: MeyBugTicketHistoryEntry[];
+  subagent?: MeyBugTicketSubagent | null;
+}
+
+function meyAiParseBugTicket(body: string): MeyAiBugTicketData | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body) as unknown;
+  } catch {
+    return null;
+  }
+  const row = meyAiRecord(parsed);
+  const id = meyAiString(row.id);
+  const title = meyAiString(row.title);
+  if (!id || !title) return null;
+  const statusRaw = meyAiString(row.status);
+  const envRaw = meyAiString(row.environment);
+  const sub = meyAiRecord(row.subagent);
+  const historyRaw = Array.isArray(row.history) ? row.history : [];
+  return {
+    id,
+    title,
+    details: meyAiString(row.details) || undefined,
+    status: statusRaw === "completed" || statusRaw === "not_yet_completed" ? statusRaw : undefined,
+    environment: envRaw === "dev" || envRaw === "production" ? envRaw : null,
+    phase: meyAiString(row.phase) || undefined,
+    note: meyAiString(row.note) || undefined,
+    history: historyRaw.flatMap((entry) => {
+      const h = meyAiRecord(entry);
+      const text = meyAiString(h.text);
+      return text ? [{ text, status: meyAiString(h.status) as MeyBugTicketStatus, environment: (meyAiString(h.environment) as MeyBugTicketEnvironment) || null, at: meyAiString(h.at) || undefined }] : [];
+    }),
+    subagent: Object.keys(sub).length
+      ? {
+          label: meyAiString(sub.label) || undefined,
+          task: meyAiString(sub.task) || undefined,
+          status: meyAiString(sub.status) || undefined,
+          result: meyAiString(sub.result) || undefined,
+          sessionID: meyAiString(sub.sessionID) || undefined,
+          images: (Array.isArray(sub.images) ? sub.images : []).flatMap((entry) => {
+            const im = meyAiRecord(entry);
+            const src = meyAiString(im.src);
+            return src && (src.startsWith("/") || src.startsWith("http") || src.startsWith("data:image/"))
+              ? [{ src, caption: meyAiString(im.caption) || undefined }]
+              : [];
+          }),
+        }
+      : null,
+  };
+}
+
+/** Later fences for the same ticket fold into the first rendering. */
+function meyAiMergeBugTicket(base: MeyAiBugTicketData, next: MeyAiBugTicketData): MeyAiBugTicketData {
+  const history = [...(base.history ?? [])];
+  for (const entry of next.history ?? []) {
+    if (!history.some((h) => h.text === entry.text && h.status === entry.status && h.environment === entry.environment)) {
+      history.push(entry);
+    }
+  }
+  return {
+    ...base,
+    ...Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined && v !== null)),
+    id: base.id,
+    history: history.length ? history : undefined,
+    subagent: next.subagent ? { ...(base.subagent ?? {}), ...next.subagent } : base.subagent,
+  };
+}
+
+function meyAiBugTicketFromOutput(output: string): MeyAiBugTicketData[] {
+  if (!output || !output.includes("bug-")) return [];
+  const found = new Map<string, MeyAiBugTicketData>();
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 4) return;
+    if (typeof value === "string") {
+      try {
+        visit(JSON.parse(value) as unknown, depth + 1);
+      } catch {
+        /* plain text */
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, depth + 1));
+      return;
+    }
+    const row = meyAiRecord(value);
+    const id = meyAiString(row.id);
+    if (id.startsWith("bug-") && meyAiString(row.title)) {
+      found.set(id, meyAiParseBugTicket(JSON.stringify(row)) ?? { id, title: meyAiString(row.title) });
+      return;
+    }
+    Object.values(row).forEach((entry) => visit(entry, depth + 1));
+  };
+  try {
+    visit(JSON.parse(output) as unknown, 0);
+  } catch {
+    return [];
+  }
+  return [...found.values()].slice(0, 6);
+}
+
+/** Screenshot blobs from a delegate result — rendered only inside the
+ *  expanded subagent/tool area, never in the main chat body. */
+function meyAiDelegateImagesFromOutput(output: string): Array<{ src: string; caption?: string }> {
+  if (!output || (!output.includes("blobID") && !output.includes("blobId"))) return [];
+  const found = new Map<string, string | undefined>();
+  const visit = (value: unknown, depth: number): void => {
+    if (depth > 5) return;
+    if (typeof value === "string") {
+      try {
+        visit(JSON.parse(value) as unknown, depth + 1);
+      } catch {
+        /* plain text */
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, depth + 1));
+      return;
+    }
+    const row = meyAiRecord(value);
+    if (Array.isArray(row.images)) {
+      for (const entry of row.images) {
+        const im = meyAiRecord(entry);
+        const blobID = meyAiString(im.blobID) || meyAiString(im.blobId);
+        const src = meyAiString(im.src);
+        if (blobID) found.set(`/api/ai/laptop-blob/${blobID}`, meyAiString(im.caption) || undefined);
+        else if (src.startsWith("/") || src.startsWith("data:image/")) found.set(src, meyAiString(im.caption) || undefined);
+      }
+    }
+    Object.values(row).forEach((entry) => visit(entry, depth + 1));
+  };
+  try {
+    visit(JSON.parse(output) as unknown, 0);
+  } catch {
+    return [];
+  }
+  return [...found.entries()].slice(0, 4).map(([src, caption]) => ({ src, caption }));
+}
+
+/** Delegate result (laptop session id + summary + screenshot blobs) from a tool output. */
+function meyAiDelegateResultFromOutput(
+  output: string,
+): { laptopSessionID: string; summary: string; timedOut?: boolean; images: Array<{ src: string; caption?: string }> } | null {
+  if (!output || !output.includes("laptopSessionID")) return null;
+  let found: ReturnType<typeof meyAiDelegateResultFromOutput> = null;
+  const visit = (value: unknown, depth: number): void => {
+    if (found || depth > 5) return;
+    if (typeof value === "string") {
+      try {
+        visit(JSON.parse(value) as unknown, depth + 1);
+      } catch {
+        /* plain text */
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, depth + 1));
+      return;
+    }
+    const row = meyAiRecord(value);
+    const sessionID = meyAiString(row.laptopSessionID);
+    if (sessionID) {
+      const images = (Array.isArray(row.images) ? row.images : []).flatMap((entry) => {
+        const im = meyAiRecord(entry);
+        const blobID = meyAiString(im.blobID) || meyAiString(im.blobId);
+        const src = meyAiString(im.src);
+        if (blobID) return [{ src: `/api/ai/laptop-blob/${blobID}`, caption: meyAiString(im.caption) || undefined }];
+        return src.startsWith("/") || src.startsWith("data:image/") ? [{ src, caption: meyAiString(im.caption) || undefined }] : [];
+      });
+      found = { laptopSessionID: sessionID, summary: meyAiString(row.summary), timedOut: row.timedOut === true, images };
+      return;
+    }
+    Object.values(row).forEach((entry) => visit(entry, depth + 1));
+  };
+  try {
+    visit(JSON.parse(output) as unknown, 0);
+  } catch {
+    return null;
+  }
+  return found;
+}
+
 /**
  * Streaming-safe markdown for assistant turns: paragraphs, lists,
  * headings, blockquotes, code fences — and ```mey-mandala fences, which
  * render as mini mandalas instead of code.
  */
-function MeyAiMarkdown({ text }: { text: string }) {
+function MeyAiMarkdown({
+  text,
+  renderTicket,
+}: {
+  text: string;
+  renderTicket?: (id: string, occurrence: number) => React.ReactNode;
+}) {
   const blocks: React.ReactNode[] = [];
   const lines = text.split("\n");
   let para: string[] = [];
@@ -292,6 +553,13 @@ function MeyAiMarkdown({ text }: { text: string }) {
       continue;
     }
     if (code) { code.push(line); continue; }
+    const ticketMark = line.match(/^\s*@@MEY_BUG_TICKET:([^:]+):(\d+)@@\s*$/);
+    if (ticketMark) {
+      flushPara(); flushList(); flushQuote();
+      const node = renderTicket?.(decodeURIComponent(ticketMark[1]), Number(ticketMark[2]));
+      if (node) blocks.push(<div key={key++} style={blockGap()}>{node}</div>);
+      continue;
+    }
     const heading = line.match(/^(#{1,3})\s+(.*)$/);
     if (heading) {
       flushPara(); flushList(); flushQuote();
@@ -314,7 +582,7 @@ function MeyAiMarkdown({ text }: { text: string }) {
     flushQuote();
     para.push(line);
   }
-  if (code && codeLang !== "mey-mandala") blocks.push(<pre key={key++} className="overflow-x-auto rounded-xl border border-current/20 p-4 font-mono text-xs" style={blockGap()}>{code.join("\n")}</pre>);
+  if (code && codeLang !== "mey-mandala" && codeLang !== "mey-bug-ticket") blocks.push(<pre key={key++} className="overflow-x-auto rounded-xl border border-current/20 p-4 font-mono text-xs" style={blockGap()}>{code.join("\n")}</pre>);
   flushPara();
   flushList();
   flushQuote();
@@ -372,6 +640,11 @@ export default function MeyAiStage() {
   const [dictationOK, setDictationOK] = useState(false);
   const [confirmDeleteID, setConfirmDeleteID] = useState("");
   const [streamed, setStreamed] = useState<Record<string, string>>({});
+  const [subagentView, setSubagentView] = useState<{ sessionID: string; label: string } | null>(null);
+  const [subMessages, setSubMessages] = useState<MeyAiMessage[]>([]);
+  const [subComposer, setSubComposer] = useState("");
+  const [subBusy, setSubBusy] = useState(false);
+  const subScrollRef = useRef<HTMLDivElement | null>(null);
   const recognitionRef = useRef<MeySpeechRecognitionLike | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -549,6 +822,52 @@ export default function MeyAiStage() {
     setDictationOK(canRecognize || canRecord);
   }, []);
 
+  const loadSubMessages = useCallback(async (sessionID: string) => {
+    const raw = await meyAiFetchJson(`/api/ai/laptop-session/${encodeURIComponent(sessionID)}/messages`);
+    setSubMessages(meyAiParseMessages(raw));
+  }, []);
+
+  const openSubagent = (sessionID: string, label?: string) => {
+    setSubagentView({ sessionID, label: label ?? "Subagent" });
+    setSubMessages([]);
+    void loadSubMessages(sessionID).catch((err) => setError(err instanceof Error ? err.message : "Subagent session could not load."));
+  };
+
+  const sendToSubagent = async () => {
+    const text = subComposer.trim();
+    if (!text || !subagentView || subBusy) return;
+    setSubComposer("");
+    setSubMessages((prev) => [...prev, { id: `local-sub-${Date.now()}`, type: "user", text, parts: [] }]);
+    try {
+      await meyAiFetchJson(`/api/ai/laptop-session/${encodeURIComponent(subagentView.sessionID)}/prompt`, {
+        method: "POST",
+        body: JSON.stringify({ text }),
+      });
+      setSubBusy(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The subagent could not be messaged.");
+    }
+  };
+
+  useEffect(() => {
+    const el = subScrollRef.current;
+    if (el && subagentView) el.scrollTop = el.scrollHeight;
+  }, [subMessages, subagentView]);
+
+  useEffect(() => {
+    if (!subBusy || !subagentView) return;
+    let polls = 0;
+    const tick = window.setInterval(() => {
+      polls += 1;
+      void loadSubMessages(subagentView.sessionID).catch(() => {});
+      if (polls >= 24) {
+        window.clearInterval(tick);
+        setSubBusy(false);
+      }
+    }, 2500);
+    return () => window.clearInterval(tick);
+  }, [loadSubMessages, subBusy, subagentView]);
+
   const selectSession = async (id: string) => {
     setActiveID(id);
     setView("chat");
@@ -599,10 +918,9 @@ export default function MeyAiStage() {
     }
   };
 
-  const send = async () => {
-    const text = composer.trim();
+  const dispatchPrompt = async (rawText: string) => {
+    const text = rawText.trim();
     if (!text || !activeID || busy) return;
-    setComposer("");
     setError("");
     setMessages((prev) => [...prev, { id: `local-${Date.now()}`, type: "user", text, parts: [] }]);
     try {
@@ -615,6 +933,13 @@ export default function MeyAiStage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "The prompt could not be sent.");
     }
+  };
+
+  const send = async () => {
+    const text = composer.trim();
+    if (!text) return;
+    setComposer("");
+    await dispatchPrompt(text);
   };
 
   const interrupt = async () => {
@@ -734,6 +1059,106 @@ export default function MeyAiStage() {
   }
   const streamedOrphans = [...orphanMap.entries()];
 
+  /* Bug tickets: fences across the whole transcript merge by id — the
+     first occurrence renders the ticket, later ones update it in place. */
+  const ticketRegistry = new Map<string, MeyAiBugTicketData>();
+  const ticketOccurrences = new Map<string, number>();
+  const transformedTexts = new Map<string, string>();
+  const shownTextOf = (message: MeyAiMessage, part: MeyAiPart, index: number) => {
+    const live = streamed[`${message.id}:${index}`] ?? "";
+    return live.length > part.text.length ? live : part.text;
+  };
+  const extractTickets = (key: string, text: string) => {
+    const transformed = text.replace(/```mey-bug-ticket\s*\n([\s\S]*?)```/g, (whole, body: string) => {
+      const parsed = meyAiParseBugTicket(body);
+      if (!parsed) return whole;
+      const occurrence = ticketOccurrences.get(parsed.id) ?? 0;
+      ticketOccurrences.set(parsed.id, occurrence + 1);
+      const existing = ticketRegistry.get(parsed.id);
+      ticketRegistry.set(parsed.id, existing ? meyAiMergeBugTicket(existing, parsed) : parsed);
+      return `\n\n@@MEY_BUG_TICKET:${encodeURIComponent(parsed.id)}:${occurrence}@@\n\n`;
+    });
+    transformedTexts.set(key, transformed);
+  };
+  for (const message of messages) {
+    if (message.type !== "assistant") continue;
+    if (message.text) extractTickets(`text:${message.id}`, message.text);
+    message.parts.forEach((part, index) => {
+      if (part.type !== "tool") extractTickets(`part:${message.id}:${index}`, shownTextOf(message, part, index));
+    });
+  }
+  for (const [messageID, texts] of streamedOrphans) {
+    texts.forEach((text, i) => extractTickets(`orphan:${messageID}:${i}`, text));
+  }
+  /* Tool-result tickets: guarantees a visible ticket even when the agent
+     filed/updated via MCP without emitting a fence. Later fences merge
+     into the same registry entry and render at their first occurrence. */
+  const toolTicketsByMessage = new Map<string, MeyAiBugTicketData[]>();
+  const fenceTicketIDs = new Set(ticketRegistry.keys());
+  {
+    let lastTicketID: string | null = null;
+    const attachSubagent = (ticketID: string, subagent: NonNullable<MeyAiBugTicketData["subagent"]>) => {
+      const current = ticketRegistry.get(ticketID);
+      if (!current) return;
+      ticketRegistry.set(ticketID, { ...current, subagent: { ...(current.subagent ?? {}), ...subagent } });
+    };
+    for (const message of messages) {
+      if (message.type !== "assistant") continue;
+      const foundHere: MeyAiBugTicketData[] = [];
+      for (const part of message.parts) {
+        if (part.type !== "tool") continue;
+        for (const ticket of meyAiBugTicketFromOutput(part.output)) {
+          const existing = ticketRegistry.get(ticket.id);
+          ticketRegistry.set(ticket.id, existing ? meyAiMergeBugTicket(existing, ticket) : ticket);
+          foundHere.push(ticket);
+          lastTicketID = ticket.id;
+        }
+        const delegate = meyAiDelegateResultFromOutput(part.output);
+        if (delegate && lastTicketID) {
+          attachSubagent(lastTicketID, {
+            label: "Laptop subagent",
+            status: delegate.timedOut ? "timed out" : "completed",
+            result: delegate.summary,
+            sessionID: delegate.laptopSessionID,
+            images: delegate.images,
+          });
+        }
+      }
+      if (foundHere.length) toolTicketsByMessage.set(message.id, foundHere);
+    }
+  }
+  const emittedTicketIDs = new Set<string>();
+  const renderTicketData = (ticket: MeyAiBugTicketData) => (
+    <MeyBugTicket
+      element="sun"
+      {...ticket}
+      onOpenSubagent={ticket.subagent?.sessionID ? (sessionID) => openSubagent(sessionID, ticket.subagent?.label) : undefined}
+    />
+  );
+  const renderTicket = (ticketID: string, occurrence: number) => {
+    if (occurrence > 0) return null;
+    const ticket = ticketRegistry.get(ticketID);
+    if (!ticket) return null;
+    emittedTicketIDs.add(ticketID);
+    return (
+      <MeyBugTicket
+        element="sun"
+        {...ticket}
+        onOpenSubagent={
+          ticket.subagent?.sessionID ? (sessionID) => openSubagent(sessionID, ticket.subagent?.label) : undefined
+        }
+        onDeploy={
+          ticket.status === "completed" && ticket.environment === "dev"
+            ? () =>
+                void dispatchPrompt(
+                  `Please deploy the fix for bug ticket ${ticket.id} ("${ticket.title}") to production, verify it live, then update the same ticket to completed/production. Deploy is manual via this button only — if deploying is not possible from here, say so and leave the ticket at dev.`,
+                )
+            : undefined
+        }
+      />
+    );
+  };
+
   /* Collapse consecutive tool calls (even across assistant messages) into
      one summary row; a text-bearing turn or a user turn closes the run. */
   const units: MeyAiUnit[] = [];
@@ -747,10 +1172,12 @@ export default function MeyAiStage() {
     const toolRefs: MeyAiToolRef[] = message.parts.flatMap((part, index) =>
       part.type === "tool" ? [{ messageID: message.id, part, index }] : [],
     );
+    const stripped = (s: string) => s.replace(/@@MEY_BUG_TICKET:[^@]+@@/g, "").trim();
     const hasText =
-      Boolean(message.text?.trim()) ||
+      Boolean(stripped(transformedTexts.get(`text:${message.id}`) ?? message.text ?? "")) ||
       message.parts.some(
-        (part, index) => part.type !== "tool" && (part.text.trim() || (streamed[`${message.id}:${index}`] ?? "").trim()),
+        (part, index) =>
+          part.type !== "tool" && Boolean(stripped(transformedTexts.get(`part:${message.id}:${index}`) ?? shownTextOf(message, part, index))),
       );
     if (hasText && toolRefs.length === 0) toolRun = null;
     if (hasText) units.push({ kind: "assistant", message });
@@ -760,6 +1187,13 @@ export default function MeyAiStage() {
         units.push(toolRun);
       }
       toolRun.refs.push(...toolRefs);
+    }
+    /* Tickets filed via MCP without a fence still get their card here. */
+    for (const ticket of toolTicketsByMessage.get(message.id) ?? []) {
+      if (!fenceTicketIDs.has(ticket.id) && !emittedTicketIDs.has(ticket.id)) {
+        units.push({ kind: "ticket", ticket: ticketRegistry.get(ticket.id) ?? ticket });
+        emittedTicketIDs.add(ticket.id);
+      }
     }
   }
 
@@ -804,7 +1238,120 @@ export default function MeyAiStage() {
       </section>
 
       {/* Conversation pane */}
-      <section className={`${view === "sessions" ? "hidden md:flex" : "flex"} relative h-[calc(100dvh-5.9rem)] min-w-0 flex-col max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[5.5rem] max-sm:top-3 max-sm:z-30 max-sm:h-auto md:h-[calc(100dvh-13.5rem)]`} aria-label="Conversation">
+      <section className={`${view === "sessions" ? "hidden md:flex" : "flex"} relative h-[calc(100dvh-5.9rem)] min-w-0 flex-col max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(5.5rem_+_var(--mey-wallpaper-inset,0px))] max-sm:top-3 max-sm:z-30 max-sm:h-auto md:h-[calc(100dvh_-_13.5rem_-_var(--mey-wallpaper-inset,0px))]`} aria-label="Conversation">
+      {subagentView ? (
+        <>
+          <div className="relative flex items-center gap-2 px-3 py-2 md:px-1">
+            <span className="relative z-10">
+              <MeyActionButton
+                element="sun"
+                color="sun"
+                icon="arrowLeft"
+                label="Back to chat"
+                size="md"
+                onClick={() => setSubagentView(null)}
+              />
+            </span>
+            <span className="font-heading pointer-events-none absolute inset-x-0 truncate px-14 text-center text-base font-bold tracking-wide">
+              {subagentView.label}
+            </span>
+          </div>
+          <div ref={subScrollRef} className="mey-chat-scroll flex flex-1 flex-col space-y-5 overflow-y-auto overscroll-contain px-4 pb-40 pt-6 [scrollbar-width:thin]">
+            {subMessages.length === 0 && <p className="py-10 text-center text-sm opacity-60">Loading subagent session…</p>}
+            {subMessages.map((message) =>
+              message.type === "user" ? (
+                <MeyMessageBubble key={message.id} element="sun" voice="user">
+                  <p className="whitespace-pre-wrap">{message.text}</p>
+                </MeyMessageBubble>
+              ) : (
+                <div key={message.id} className="space-y-2">
+                  {(message.text || message.parts.some((part) => part.type !== "tool")) && (
+                    <MeyMessageBubble element="sun" voice="assistant">
+                      {message.text && <MeyAiMarkdown text={message.text} />}
+                      {message.parts.map((part, index) => {
+                        if (part.type === "tool") return null;
+                        if (part.type === "reasoning" && part.text) {
+                          return (
+                            <details key={index} className="text-xs opacity-60">
+                              <summary className="cursor-pointer py-1">Reasoning</summary>
+                              <p className="whitespace-pre-wrap py-1">{part.text}</p>
+                            </details>
+                          );
+                        }
+                        return part.text ? <MeyAiMarkdown key={index} text={part.text} /> : null;
+                      })}
+                    </MeyMessageBubble>
+                  )}
+                  {message.parts.map((part, index) =>
+                    part.type === "tool" ? (
+                      <MeyToolCallCard
+                        key={index}
+                        element="sun"
+                        title={part.name || "tool"}
+                        status={part.status || undefined}
+                        input={part.input || undefined}
+                        result={
+                          <>
+                            {(part.images.length ? part.textOut : part.output) && (
+                              <p className="whitespace-pre-wrap break-words">{part.images.length ? part.textOut : part.output}</p>
+                            )}
+                            {part.images.map((src, i) => (
+                              <img
+                                key={i}
+                                src={src}
+                                alt="Subagent screenshot"
+                                className="mt-2 block w-full rounded-xl border border-current/20 object-contain"
+                                style={{ maxHeight: "18rem" }}
+                              />
+                            ))}
+                          </>
+                        }
+                      />
+                    ) : null,
+                  )}
+                </div>
+              ),
+            )}
+            {subBusy && <p className="text-xs opacity-60">Working…</p>}
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[45] px-4 pb-3">
+            <MeyComposer
+              element="sun"
+              className="pointer-events-auto touch-pan-y"
+              trailing={
+                <button
+                  type="button"
+                  onClick={() => void sendToSubagent()}
+                  disabled={!subComposer.trim() || subBusy}
+                  aria-label="Send to subagent"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[var(--color-av-ink)] bg-[var(--color-av-accent)] text-white shadow-[2px_2px_0_var(--color-av-ink)] disabled:opacity-40"
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 19V5M6 11l6-6 6 6" />
+                  </svg>
+                </button>
+              }
+            >
+              <textarea
+                value={subComposer}
+                onChange={(event) => setSubComposer(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    void sendToSubagent();
+                  }
+                }}
+                rows={1}
+                aria-label="Message the subagent"
+                placeholder="Message the subagent…"
+                className="max-h-36 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2 text-base outline-none"
+                style={{ outline: "none", height: "100%", paddingTop: "0.3rem", paddingBottom: "0.3rem" }}
+              />
+            </MeyComposer>
+          </div>
+        </>
+      ) : (
+        <>
         <div className="relative flex items-center gap-2 px-3 py-2 md:px-1">
           <span className="relative z-10 md:hidden">
             <MeyActionButton element="sun" color="sun" icon="arrowLeft" label="All sessions" size="md" onClick={() => setView("sessions")} />
@@ -879,6 +1426,16 @@ export default function MeyAiStage() {
                           items={mandala.items}
                         />
                       ))}
+                      {refs.flatMap((ref) => meyAiDelegateImagesFromOutput(ref.part.output)).map((image, i) => (
+                        <img
+                          key={`delegate-img-${i}`}
+                          src={image.src}
+                          alt={image.caption ?? "Subagent screenshot"}
+                          title={image.caption}
+                          className="block w-full rounded-xl border border-current/20 object-contain"
+                          style={{ maxHeight: "18rem" }}
+                        />
+                      ))}
                       {refs.map((ref, i) => (
                         <div key={i}>
                           <p className="font-bold">
@@ -886,7 +1443,9 @@ export default function MeyAiStage() {
                             {ref.part.status ? ` · ${ref.part.status}` : ""}
                           </p>
                           {ref.part.input && <p className="whitespace-pre-wrap break-all">{ref.part.input}</p>}
-                          {ref.part.output && <p className="mt-1 whitespace-pre-wrap break-words">{ref.part.output}</p>}
+                          {(ref.part.images.length ? ref.part.textOut : ref.part.output) && (
+                            <p className="mt-1 whitespace-pre-wrap break-words">{ref.part.images.length ? ref.part.textOut : ref.part.output}</p>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -894,10 +1453,15 @@ export default function MeyAiStage() {
                 />
               );
             }
+            if (unit.kind === "ticket") {
+              return <div key={`ticket-${unit.ticket.id}`}>{renderTicketData(unit.ticket)}</div>;
+            }
             const message = unit.message;
             return (
               <MeyMessageBubble key={message.id} element="sun" voice="assistant">
-                {message.text && <MeyAiMarkdown text={message.text} />}
+                {message.text && (
+                      <MeyAiMarkdown text={transformedTexts.get(`text:${message.id}`) ?? message.text} renderTicket={renderTicket} />
+                    )}
                 {message.parts.map((part, index) => {
                   if (part.type === "tool") return null;
                   const liveText = streamed[`${message.id}:${index}`] ?? "";
@@ -910,7 +1474,13 @@ export default function MeyAiStage() {
                       </details>
                     );
                   }
-                  return shownText ? <MeyAiMarkdown key={index} text={shownText} /> : null;
+                  return shownText ? (
+                        <MeyAiMarkdown
+                          key={index}
+                          text={transformedTexts.get(`part:${message.id}:${index}`) ?? shownText}
+                          renderTicket={renderTicket}
+                        />
+                      ) : null;
                 })}
               </MeyMessageBubble>
             );
@@ -918,7 +1488,7 @@ export default function MeyAiStage() {
           {streamedOrphans.map(([messageID, texts]) => (
             <MeyMessageBubble key={messageID} element="sun" voice="assistant">
               {texts.map((text, index) => (
-                <MeyAiMarkdown key={index} text={text} />
+                <MeyAiMarkdown key={index} text={transformedTexts.get(`orphan:${messageID}:${index}`) ?? text} renderTicket={renderTicket} />
               ))}
             </MeyMessageBubble>
           ))}
@@ -1010,6 +1580,8 @@ export default function MeyAiStage() {
           />
         </MeyComposer>
         </div>
+        </>
+      )}
       </section>
       {/* FAB rail for the sessions list — a labelled pill on desktop, a
           circle on mobile; never over the chat on mobile. */}
