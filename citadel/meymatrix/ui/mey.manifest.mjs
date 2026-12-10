@@ -66,6 +66,7 @@ export const entries = {
   MeyComposer: { category: "pattern", css: "chat/chat.css" },
   MeyPermissionCard: { category: "pattern", css: "chat/chat.css" },
   MeyMiniMandala: { category: "pattern", css: "chat/chat.css" },
+  MeyBugTicket: { category: "pattern", css: "chat/chat.css" },
   MeyScrollbar: { category: "pattern", subpath: "scrollbar", css: "scrollbar/scrollbar.css" },
   MeyMap: { category: "pattern", css: "map/map.css" },
   MeyQR: { category: "pattern", subpath: "qr" },

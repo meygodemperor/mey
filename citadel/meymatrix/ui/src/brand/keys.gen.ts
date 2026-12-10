@@ -7,6 +7,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyAxialNav",
   "MeyBackground",
   "MeyBlockNoteView",
+  "MeyBugTicket",
   "MeyButton",
   "MeyCalendarPicker",
   "MeyCard",
