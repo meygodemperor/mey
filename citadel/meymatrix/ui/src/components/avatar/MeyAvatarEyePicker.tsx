@@ -1,4 +1,3 @@
-"use client";
 
 import type { MeyCoreElement } from "../../elements";
 import { MeyEyePickerFallback, type MeyEyePickerImplProps } from "../../eye/MeyEyePicker";

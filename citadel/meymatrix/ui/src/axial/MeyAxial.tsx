@@ -1,4 +1,3 @@
-"use client";
 
 import type { CSSProperties, ReactNode } from "react";
 import type { MeyCoreElement } from "../elements";

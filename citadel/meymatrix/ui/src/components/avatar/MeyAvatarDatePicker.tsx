@@ -1,4 +1,3 @@
-"use client";
 
 import { MeyDatePickerImpl, type MeyDatePickerImplProps } from "../MeyDatePicker";
 import "./avatar-controls.css";

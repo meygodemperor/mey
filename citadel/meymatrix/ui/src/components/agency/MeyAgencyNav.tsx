@@ -1,4 +1,3 @@
-"use client";
 
 import type { CSSProperties } from "react";
 import { GLYPHS, GLYPH_STROKE, MEY_GLYPH_ELEMENTS } from "../../glyphs/paths";

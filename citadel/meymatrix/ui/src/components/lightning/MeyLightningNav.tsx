@@ -1,4 +1,3 @@
-"use client";
 
 import type { MeyNavImplProps } from "../../nav/MeyNav";
 import { MeyNavImpl } from "../../nav/MeyNav";

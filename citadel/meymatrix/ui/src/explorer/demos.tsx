@@ -1,4 +1,3 @@
-"use client";
 
 import { ELEMENTS } from "../elements";
 import { MeyEye } from "../eye/MeyEye";

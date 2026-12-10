@@ -1,4 +1,3 @@
-"use client";
 
 import type { PrintPoint } from "./tileRects";
 

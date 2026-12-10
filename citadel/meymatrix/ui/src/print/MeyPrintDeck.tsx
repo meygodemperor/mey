@@ -1,4 +1,3 @@
-"use client";
 
 import type { CSSProperties, ReactNode } from "react";
 import { tileRects, tileMarks, type PrintTile } from "./tileRects";
