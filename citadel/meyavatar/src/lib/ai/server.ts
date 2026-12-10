@@ -261,7 +261,7 @@ function meyAiAssistantText(messagesRaw: unknown): { joined: string; count: numb
 function meyAiCollectImages(messagesRaw: unknown): Array<{ src: string; caption?: string }> {
   const found = new Map<string, string | undefined>();
   const visit = (value: unknown, depth: number): void => {
-    if (depth > 6 || !value || typeof value !== "object") return;
+    if (depth > 12 || !value || typeof value !== "object") return;
     if (Array.isArray(value)) {
       value.forEach((entry) => visit(entry, depth + 1));
       return;
@@ -334,7 +334,19 @@ export async function meyAiDelegateToLaptop(
     lastMessages = messages;
     const snapshot = meyAiAssistantText(messages);
     joined = snapshot.joined;
-    if (snapshot.joined && snapshot.joined === last) stable += 1;
+    /* A long tool call (e.g. a browser screenshot) can sit silent for many
+       seconds — never call it stable while any tool is still running. */
+    const hasRunningTool = meyAiDataArray(messages).some((entry) => {
+      const message = meyAiRecord(entry);
+      const content = Array.isArray(message.content) ? message.content : [];
+      return content.some((partEntry) => {
+        const part = meyAiRecord(partEntry);
+        const state = meyAiRecord(part.state);
+        return part.type === "tool" && (state.status === "running" || state.status === "pending");
+      });
+    });
+    if (hasRunningTool) stable = 0;
+    else if (snapshot.joined && snapshot.joined === last) stable += 1;
     else stable = 0;
     last = snapshot.joined;
     if (stable >= 2 && snapshot.count > 0) {
