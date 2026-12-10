@@ -1310,9 +1310,10 @@ class Controller:
         return True, "Saved — spacing is automatic on every page now"
 
     def restart_wallpaper(self) -> tuple[bool, str]:
-        # start() is idempotent: it ensures the server and (re)loads the URL.
+        # start() is idempotent: it returns "already running" on the same
+        # URL, so a same-URL restart must go through the force path.
         self._wallpaper_resume_at = 0.0
-        ok, message = self.wallpaper.start()
+        ok, message = self.wallpaper.restart()
         self.wallpaper_state = {
             "enabled": bool((self.config.get("wallpaper") or {}).get("enabled", False)),
             "running": ok,

@@ -122,6 +122,21 @@ class WallpaperUnitTests(unittest.TestCase):
         self.assertEqual(len(runner.launched), 2)
         self.assertEqual(ctrl.url, "https://example.com/b")
 
+    def test_restart_relaunches_same_url(self):
+        ctrl, runner = make_controller()
+        self.assertTrue(ctrl.start()[0])
+        ok, _message = ctrl.restart()
+        self.assertTrue(ok)
+        self.assertEqual(len(runner.launched), 2)
+        self.assertTrue(ctrl.is_running())
+
+    def test_restart_when_down_starts(self):
+        ctrl, runner = make_controller()
+        ok, _message = ctrl.restart()
+        self.assertTrue(ok)
+        self.assertEqual(len(runner.launched), 1)
+        self.assertTrue(ctrl.is_running())
+
     def test_start_reports_launch_failure(self):
         ctrl, _runner = make_controller(fail_popen=True)
         ok, message = ctrl.start()
@@ -192,6 +207,11 @@ class FakeWallpaper:
         self.starts += 1
         if url:
             self.url = url
+        self._running = True
+        return True, "wallpaper started"
+
+    def restart(self):
+        self.starts += 1
         self._running = True
         return True, "wallpaper started"
 

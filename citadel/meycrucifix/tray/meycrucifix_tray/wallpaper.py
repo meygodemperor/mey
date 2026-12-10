@@ -111,6 +111,19 @@ class WallpaperController:
             self._kill_locked()
         return True, "wallpaper paused"
 
+    def restart(self) -> tuple[bool, str]:
+        """Relaunch the player on the same URL (fresh page, session kept).
+
+        `start()` is idempotent and returns early when already running, so
+        the tray's Restart button needs this force path to pick up a new
+        site bundle.
+        """
+        with self._lock:
+            url = self.url
+            self._kill_locked()
+            self.restore_desktop_icons()
+        return self.start(url)
+
     def _kill_locked(self) -> None:
         proc, self._proc = self._proc, None
         if proc is not None:
