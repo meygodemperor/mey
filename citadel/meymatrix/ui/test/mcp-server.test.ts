@@ -245,3 +245,18 @@ describe("mey_pack_check darkplus", () => {
     expect(res.voice?.console).toBe("voiced");
   });
 });
+
+describe("mey_pack_check editor surfaces", () => {
+  it("reports editor-family voice coverage (geist leaves pane/source default)", async () => {
+    const res = await call("mey_pack_check", { id: "geist" });
+    expect(res.voice?.pane).toBe("default");
+    expect(res.voice?.source).toBe("default");
+  });
+
+  it("darkplus voices the editor surfaces it renders", async () => {
+    const res = await call("mey_pack_check", { id: "darkplus" });
+    expect(res.voice?.pane).toBe("voiced");
+    expect(res.voice?.source).toBe("voiced");
+    expect(res.voice?.tree).toBe("voiced");
+  });
+});

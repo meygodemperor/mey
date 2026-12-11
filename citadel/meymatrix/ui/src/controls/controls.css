@@ -27,7 +27,6 @@
   --mey-control-ink: var(--foreground, #fafafa);
 }
 .mey-label { --mey-control-ink: var(--foreground, #fafafa); }
-}
 .mey-tag { --mey-tag-outline-ink: var(--foreground, #fafafa); }
 .mey-tag--default {
   --mey-tag-ink: var(--color-accent);

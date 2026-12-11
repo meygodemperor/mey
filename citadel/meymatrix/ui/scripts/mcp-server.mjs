@@ -699,7 +699,42 @@ const VOICE_SURFACES = [
   ["console", [".mey-console"]],
   ["chat", [".mey-chat"]],
   ["nav", ["[data-mey-nav]", ".mey-nav"]],
+  ["pane", ["[data-mey-pane]", ".mey-pane__bar"]],
+  ["source", [".mey-source-view", "--mey-source-"]],
+  ["tree", [".mey-tree-view"]],
+  ["activitybar", [".mey-activitybar"]],
+  ["statusbar", [".mey-statusbar"]],
+  ["editortabs", [".mey-editortabs"]],
 ];
+
+/** Surfaces whose kit CSS is deliberately unlayered (controls.css NOTE):
+ * direct-property pack rules against these silently lose to the sheet —
+ * voice them with slots or inline cssVars instead. */
+const UNLAYERED_SURFACE_CLASSES = [".mey-input", ".mey-textarea", ".mey-select__control", ".mey-select", ".mey-switch", ".mey-label", ".mey-tag"];
+
+function unlayeredOverrideWarnings(cssText) {
+  const warnings = [];
+  for (const cls of UNLAYERED_SURFACE_CLASSES) {
+    let at = 0;
+    while (true) {
+      const i = cssText.indexOf(cls, at);
+      if (i < 0) break;
+      at = i + cls.length;
+      const open = cssText.indexOf("{", i);
+      if (open < 0) continue;
+      const close = cssText.indexOf("}", open);
+      if (close < 0) continue;
+      const body = cssText.slice(open + 1, close);
+      for (const decl of body.split(";")) {
+        const m = decl.match(/^\s*([a-z-]+)\s*:/);
+        if (m && !m[1].startsWith("--")) {
+          warnings.push(`direct "${m[1]}" on ${cls} loses to unlayered controls.css — use a slot var or cssVars`);
+        }
+      }
+    }
+  }
+  return [...new Set(warnings)];
+}
 
 /**
  * Scored pack report for the iterative theme loop: token completeness per
@@ -749,6 +784,7 @@ function packCheck(id) {
     if (m === scheme.canonical) return false;
     return m === "dark" ? !Object.keys(dark).length : !Object.keys(light).length;
   });
+  const overrideWarnings = unlayeredOverrideWarnings(cssText);
   const ok =
     Object.values(completeness).every((l) => l.length === 0) &&
     Object.values(contrast).every((l) => l.length === 0);
@@ -761,6 +797,7 @@ function packCheck(id) {
     ...(modesMissingBlocks.length ? { modesMissingBlocks } : {}),
     voice,
     fonts: { loaded: [...packFamilies].filter((f) => loaded.has(f)), missing: missingFonts },
+    ...(overrideWarnings.length ? { warnings: overrideWarnings } : {}),
     registration: { manifest: true, cssFile: existsSync(cssPath), packageExport: pkgExport },
   };
 }

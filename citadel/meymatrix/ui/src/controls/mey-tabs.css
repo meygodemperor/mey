@@ -15,6 +15,7 @@
   --mey-tabs-active-line: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent);
   --mey-control-ring: var(--color-accent);
   --mey-control-radius: var(--radius-md, 0.375rem);
+}
 
 .mey-tabs__list {
   display: inline-flex;

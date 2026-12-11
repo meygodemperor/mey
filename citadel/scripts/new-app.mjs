@@ -2,7 +2,7 @@
 /**
  * Scaffold a new Mey app from templates/app.
  *
- *   node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>]
+ *   node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--workbench]
  *
  * <slug> is the bare name without the Mey prefix (e.g. `hero` -> dir
  * `meyhero`, package `@meyhero/app`, display `MeyHero`). Steps:
@@ -23,6 +23,7 @@ const root = join(here, "..");
 const args = process.argv.slice(2);
 const slugArg = args.find((a) => !a.startsWith("--"));
 const themeArg = args.includes("--theme") ? args[args.indexOf("--theme") + 1] : "porcelain";
+const workbench = args.includes("--workbench");
 const { themes: PACKS } = await import(join(root, "meymatrix/ui/mey.manifest.mjs"));
 if (!PACKS[themeArg]) {
   console.error(`✗ unknown theme "${themeArg}". Known: ${Object.keys(PACKS).sort().join(", ")}`);
@@ -127,6 +128,86 @@ function replaceInFile(file) {
     else if (TEXT.test(e.name)) replaceInFile(p);
   }
 })(dest);
+
+/* Workbench variant: full-bleed editor frame instead of the marketing
+ * shell (loop round 7: nav/footer/PWA banner all fight an editor frame —
+ * the install banner would cover the status bar on every load). */
+if (workbench) {
+  const page = `"use client";
+
+import {
+  MeyActivityBar,
+  MeyEditorShell,
+  MeyIcon,
+  MeyStatusBar,
+  MeyStatusBarItem,
+  MeyWorkbench,
+} from "@meymatrix/ui";
+import { useState } from "react";
+
+/**
+ * Workbench frame (scaffolded with --workbench): activity rail +
+ * sidebar/editor/panel panes + status bar inside the editor shell.
+ * Replace the placeholder panes with real views.
+ */
+export default function Page() {
+  const [view, setView] = useState("explorer");
+  return (
+    <MeyEditorShell
+      statusbar={
+        <MeyStatusBar
+          left={<MeyStatusBarItem icon={<MeyIcon name="branch" size={14} />}>main</MeyStatusBarItem>}
+          right={<MeyStatusBarItem>Ln 1, Col 1</MeyStatusBarItem>}
+        />
+      }
+    >
+      <div className="flex h-full min-h-0">
+        <MeyActivityBar
+          value={view}
+          onChange={setView}
+          items={[
+            { id: "explorer", label: "Explorer", icon: <MeyIcon name="files" size={24} /> },
+            { id: "search", label: "Search", icon: <MeyIcon name="search" size={24} /> },
+          ]}
+        />
+        <MeyWorkbench
+          className="min-w-0 flex-1"
+          left={{ title: "Explorer", children: <p className="px-3 py-2 text-sm opacity-70">Sidebar views mount here.</p> }}
+          center={{ bare: true, scroll: false, children: <p className="px-3 py-2 text-sm opacity-70">Editor surface mounts here.</p> }}
+          bottom={{ bare: true, scroll: false, children: <p className="px-3 py-2 text-sm opacity-70">Panel mounts here.</p> }}
+        />
+      </div>
+    </MeyEditorShell>
+  );
+}
+`;
+  writeFileSync(join(dest, "src/app/page.tsx"), page);
+  const shell = `"use client";
+
+import type { ReactNode } from "react";
+import { MeyShell } from "@meymatrix/ui";
+
+/**
+ * AppShell (workbench variant) — theme scope only, no nav/footer chrome
+ * and no PWA install banner (it would cover the status bar). The
+ * workbench frame owns the whole viewport.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <MeyShell theme="${themeArg}" skipLink={false}>
+      {children}
+    </MeyShell>
+  );
+}
+`;
+  writeFileSync(join(dest, "src/components/AppShell.tsx"), shell);
+  const globalsPath = join(dest, "src/app/globals.css");
+  writeFileSync(
+    globalsPath,
+    readFileSync(globalsPath, "utf8") +
+      "\n/* Workbench lock: the document never scrolls; panes do. */\nhtml,\nbody {\n  height: 100%;\n  overflow: hidden;\n}\n",
+  );
+}
 
 /* Workspace membership. */
 const wsPath = join(root, "pnpm-workspace.yaml");

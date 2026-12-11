@@ -284,6 +284,16 @@
   padding-top: 6px;
 }
 
+/* ---- voice: quick input (palette) ---- */
+[data-mey-theme="darkplus"] .mey-quickinput {
+  --mey-quickinput-active-bg: #37373d;
+  --mey-quickinput-active-ink: #ffffff;
+}
+[data-mey-theme="darkplus"][data-mey-mode="light"] .mey-quickinput {
+  --mey-quickinput-active-bg: color-mix(in srgb, var(--mey-text) 12%, transparent);
+  --mey-quickinput-active-ink: var(--mey-text);
+}
+
 /* ---- voice: thin editor scrollbars (10px, square thumb) ---- */
 [data-mey-theme="darkplus"] .mey-source-view,
 [data-mey-theme="darkplus"] .mey-pane__body,
