@@ -66,3 +66,14 @@ Never angel-round load-bearing or external values: ports, IDs, WCAG thresholds, 
 ## Sun-voiced chrome
 
 MeyAvatar is sun-voiced: bind `theme="porcelain"` once on `MeyShell` (identity sun comes from the pack) — do not pass `element=` per component. Per-eye voicing only for data naming the eye. `color` only for semantic accents.
+
+## Domains — m-e-y, always
+
+The apex domain is **meyempire.com** — spelled m-e-y-e-m-p-i-r-e
+("Mey" + "Empire", one word). App subdomains are `mey<word>`:
+`meyember.meyempire.com`, `meyavatar.meyempire.com`, `meydelta.meyempire.com`.
+Voice transcription mangles this constantly ("myamber", "my empire") —
+normalize on arrival: any "my<word>" domain or brand mention means the
+Mey form, in domains exactly as in prose. DNS records live in the
+Cloudflare meyempire.com zone; app records CNAME to the Vercel
+deployment (see mey-deploy-release).
