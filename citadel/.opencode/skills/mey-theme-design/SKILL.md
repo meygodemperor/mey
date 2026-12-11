@@ -1,45 +1,72 @@
 ---
 name: mey-theme-design
-description: Design and implement a new @meymatrix/ui theme pack end-to-end — from a brief (app + identity + vibe) to a complete validated CSS token sheet. Use when a new element/app needs its own look before it can be bound.
+description: Design and implement a new @meymatrix/ui theme pack iteratively — draft, score with mey_pack_check, screenshot the component matrix in both modes, and iterate voices until it actually looks right. Use when a new element/app needs its own look before it can be bound.
 metadata:
   opencode/autoinvoke: false
 ---
 
-# Design + implement a theme
+# Design + implement a theme (iterative loop)
 
 Canonical case: *MeyHero wants to use `water`, which has never had a real
 theme. Before the app binds it, design a water-identity theme for it.*
-Worked example: `references/theme-walkthrough.md`.
+Worked example: `references/theme-walkthrough.md`. Voice patterns:
+`references/voice-cookbook.md`.
 
-## Procedure
+A pack is **not** done when it validates — it's done when it has been
+looked at, in both modes, across the component matrix. One-pass drafting
+ships packs that silently render generic tokens (rounds 1–6 evidence).
 
-1. **Read the brief.** Which app, which identity (element), what references?
-   Pull live facts: `mey_themes` (existing packs to crib structure from),
-   `mey_tokens` (the full L2 schema). Never invent token names.
+## The loop
+
+1. **Read the brief.** Which app, which identity (element), what
+   references? Pull live facts: `mey_themes`, `mey_tokens`,
+   `mey_pack_check` on the nearest existing pack to crib its structure.
+   Never invent token names.
 2. **Name it.** A voice-word id that collides with no element or brand
-   (`porcelain`, `brutal`, `paper`, `signal`, `way` are taken). Namespace
-   with `voice:` only if a brand name must appear.
+   (`porcelain`, `brutal`, `paper`, `signal`, `way`, `geist` are taken).
 3. **Make the design choices** — walk `references/design-checklist.md`.
-   Every choice maps to named L2 tokens; nothing is a bare hex in a
-   component. Decide: identity seed opt-in
-   (`--mey-accent: var(--mey-element-accent)`) or override accent; modes the
-   app will actually render; typography; shape; line/shadow style; density.
-4. **Draft** with `mey_theme_draft` — every required token filled, unknown
-   tokens impossible by construction. Modes get matching blocks with
-   `color-scheme`.
-5. **Component voice without forks.** Canonical components already follow
-   L2, so the theme is live everywhere with zero component code. A
-   per-component exception = token slots under
-   `[data-mey-theme="<id>"] [data-mey-<part>]`. A structural flourish =
-   `data-part` hook styled in *app* CSS. A behavior change = allowlisted
-   skin (max 5 repo-wide, last resort).
-6. **Write it** with `mey_new_theme` (approval), add the manifest `themes`
-   entry (`identity`, `modes`, `extends: "base"`, css path), then
-   `pnpm --filter @meymatrix/ui gen`.
-7. **Validate:** `mey_validate` on the pack (completeness after extends,
-   declared modes match blocks, WCAG AA for text/bg, accent-ink/accent,
-   text-muted/surface), plus `gen:check` and typecheck.
-8. **Wire the app:** `<MeyShell theme="<id>">` (identity comes from theme
-   metadata — no element prop), `@import "@meymatrix/ui/themes/<id>"` in
-   globals.css, app extras stay in app CSS. Add the pack to the explorer
-   gallery for human review.
+   Decide canonical mode first (`modes[0]`), per-mode palettes
+   (`light*`/`dark*` draft params), identity-seed accent or override,
+   typography (pack families must be loaded by `@meymatrix/font/css` —
+   `mey_pack_check` flags missing ones), radius/shape, density.
+4. **Draft** with `mey_theme_draft` (per-mode params for the non-canonical
+   block; contrast warnings come back with the draft — fix them now).
+5. **Score it before writing:** after `mey_new_theme` (atomic: CSS +
+   manifest entry + package export in one call), run
+   `mey_pack_check <id>`:
+   - completeness per mode (required tokens resolved after extends),
+   - contrast pairs per mode (AA 4.5:1),
+   - **voice coverage** per surface (button/card/dialog/controls/tabs/
+     table/console/chat/nav) — every surface must be `voiced` or an
+     explicit, conscious `default`,
+   - fonts loaded, registration complete.
+   Fix failures here, not after wiring.
+6. **Voice pass** using `references/voice-cookbook.md`: canonical
+   components follow L2 slots (button/card/table/controls/page-header),
+   but the *look* lives in pack voice rules — token recolor alone reads
+   generic. Voice each surface the app actually renders.
+7. **Preview + iterate (the step that used to not exist):** render the
+   component matrix in the pack (dev showcase preview route or a
+   temporary page in the target app): button variants, card (flow on/off),
+   dialog, input/select/textarea/switch, tabs, table, console rows,
+   chat bubbles + composer, nav. Screenshot **both modes**. Defect list:
+   contrast at brightest crossing, unvoiced surfaces rendering generic,
+   type/radius mismatches vs the brief. Adjust tokens/voices, re-check
+   with `mey_pack_check`, re-screenshot. Two clean passes = done.
+8. **Wire the app:** `<MeyShell theme="<id>">`, `@import
+   "@meymatrix/ui/themes/<id>"` **and** `@import "@meymatrix/ui/themes/base"`
+   in globals.css (doctor flags missing either). No `element=` for styling.
+9. **Sign-off:** pack_check ok, both-mode matrix screenshots reviewed,
+   `gen:check` + typecheck green, fonts loaded or fallback deliberate.
+
+## Honest scope notes (learned the hard way)
+
+- Token completeness ≠ look. A pack can pass every token check and
+  still render like the generic element — voices are the look.
+- `mey_validate` checks tokens/registration/imports; it does not look
+  at pixels. `mey_pack_check` scores the pack; only screenshots judge it.
+- Element nav voices (bar background/font) live in `builtin.ts` element
+  entries, not pack CSS — a pack alone cannot re-voice MeyNav's bar.
+- New element + pack together: follow `meymatrix/ui/docs/ELEMENT-CREATION.md`
+  and prefer the generated token bag (`PACK_LEGACY_TOKENS`) over a
+  hand-mirrored one.

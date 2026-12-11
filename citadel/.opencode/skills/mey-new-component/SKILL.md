@@ -19,10 +19,12 @@ metadata:
    Creates `src/components/Mey<Name>.tsx`, `src/components/mey-<kebab>.css`
    with the slot header, a manifest entry, and regenerates keys/docs.
 
-3. **Fill the contract:** props interface (element prop deprecated — themes
-   carry identity), `data-mey-<kebab>` root + `data-part` hooks, slot CSS
-   re-derived from L2 (`--mey-<kebab>-*`) in `@layer components`. No color
-   utilities in markup; Tailwind for layout only.
+3. **Fill the contract:** the scaffold now emits the current architecture —
+   server-safe (no `"use client"` unless hooks/browser APIs arrive), no
+   `element` prop (themes carry identity via ambient `data-mey-theme`),
+   `data-mey-<kebab>` root + `data-part` hooks, slot CSS re-derived from L2
+   (`--mey-<kebab>-*`) in `@layer components` with the layer-order
+   declaration first. No color utilities in markup; Tailwind for layout only.
 
 4. **No forks for looks.** If variants need a voice, that's theme-pack CSS
    under `[data-mey-theme]` — not a second component file.
