@@ -38,6 +38,8 @@ export interface MeyFlushResult {
   pushed: number;
   failed: number;
   errors: string[];
+  /** Rows merged from pullStore this flush (absent on older results). */
+  pulled?: number;
 }
 
 const OUTBOX = "outbox";
@@ -108,6 +110,41 @@ export async function meyFlushOutbox(handler: MeyPushHandler): Promise<MeyFlushR
         await meyDbPut(OUTBOX, { ...op, attempts: op.attempts + 1, lastError: message });
       }
     }
+  }
+  // Pull phase: refresh mirrors from the server. Rows with still-pending
+  // local ops are never overwritten (the queued push wins), and older
+  // server rows never clobber newer local ones — the exact merge every app
+  // used to hand-roll around this call.
+  if (handler.pullStore) {
+    const pendingByStore = new Map<string, Set<string>>();
+    for (const op of await meyPendingOps()) {
+      if (!owned.has(op.store)) continue;
+      const set = pendingByStore.get(op.store) ?? new Set<string>();
+      set.add(op.rowId);
+      pendingByStore.set(op.store, set);
+    }
+    let pulled = 0;
+    for (const store of handler.stores) {
+      try {
+        const rows = await handler.pullStore(store);
+        const pending = pendingByStore.get(store) ?? new Set<string>();
+        for (const row of rows) {
+          const id = row.id;
+          if (typeof id !== "string" || pending.has(id)) continue;
+          const local = await meyDbGet<Record<string, unknown>>(store, id);
+          const serverAt = row.updated_at;
+          const localAt = local?.updated_at;
+          if (!local || typeof serverAt !== "string" || typeof localAt !== "string" || serverAt >= localAt) {
+            await meyDbPut(store, row);
+            pulled += 1;
+          }
+        }
+      } catch (err) {
+        result.failed += 1;
+        result.errors.push(err instanceof Error ? err.message : "Pull failed.");
+      }
+    }
+    result.pulled = pulled;
   }
   return result;
 }

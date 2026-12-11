@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
@@ -20,6 +21,24 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient> {
       },
     },
   });
+}
+
+/**
+ * Service-role client — server-only, bypasses RLS. For single-operator
+ * appliances and server routes that stamp the owner identity themselves.
+ * Never import from client code; the key must never be NEXT_PUBLIC_*.
+ * This is the one sanctioned pipe for service-role access — apps should
+ * not reach for `@supabase/supabase-js` directly to build one.
+ */
+export function createServiceSupabaseClient(): SupabaseClient {
+  const { url } = supabaseEnv();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is not set — copy it into the app's .env.local (server-only; never prefix it NEXT_PUBLIC_).",
+    );
+  }
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 export interface SessionRefresh {

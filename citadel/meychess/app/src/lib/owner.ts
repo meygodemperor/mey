@@ -4,7 +4,8 @@
  * server stamps every write with the owner id and reads through the same
  * filter. The service key stays on the server side of the bundle.
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createServiceSupabaseClient } from "@meymatrix/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const MEYCHESS_OWNER_UID =
   process.env.MEYCHESS_OWNER_UID ??
@@ -13,12 +14,6 @@ export const MEYCHESS_OWNER_UID =
 let cached: SupabaseClient | null = null;
 
 export function ownerClient(): SupabaseClient {
-  if (!cached) {
-    cached = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { persistSession: false } },
-    );
-  }
+  if (!cached) cached = createServiceSupabaseClient();
   return cached;
 }

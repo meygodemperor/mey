@@ -5,14 +5,7 @@
  * Server rows only replace local rows that have nothing pending.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  createMeySyncedStore,
-  meyDbGet,
-  meyDbPut,
-  meyFlushOutbox,
-  meyPendingOps,
-  type MeyFlushResult,
-} from "@meymatrix/pwa/sync";
+import { createMeySyncedStore, meyFlushOutbox, type MeyFlushResult } from "@meymatrix/pwa/sync";
 
 export interface MeySeatStateRow {
   id: string;
@@ -51,6 +44,16 @@ export async function flushMeySeatState(client: SupabaseClient): Promise<MeyFlus
 
   const result = await meyFlushOutbox({
     stores: ["seat-state"],
+    async pullStore() {
+      const { data: rows, error } = await client
+        .from("meyavatar_seat_state")
+        .select("seat,state,updated_at")
+        .eq("user_id", user.id);
+      if (error) throw error;
+      return ((rows ?? []) as { seat: string; state: Record<string, unknown>; updated_at: string }[]).map(
+        (r) => ({ id: r.seat, state: r.state, updated_at: r.updated_at }),
+      );
+    },
     async pushOp(op) {
       if (op.store !== "seat-state") return;
       if (op.op === "remove") {
@@ -76,20 +79,5 @@ export async function flushMeySeatState(client: SupabaseClient): Promise<MeyFlus
     },
   });
 
-  const pending = new Set(
-    (await meyPendingOps()).filter((op) => op.store === "seat-state").map((op) => op.rowId),
-  );
-  const { data: rows, error } = await client
-    .from("meyavatar_seat_state")
-    .select("seat,state,updated_at")
-    .eq("user_id", user.id);
-  if (error) throw error;
-  for (const row of (rows ?? []) as { seat: string; state: Record<string, unknown>; updated_at: string }[]) {
-    if (pending.has(row.seat)) continue;
-    const local = await meyDbGet<MeySeatStateRow>("seat-state", row.seat);
-    if (!local || row.updated_at >= local.updated_at) {
-      await meyDbPut("seat-state", { id: row.seat, state: row.state, updated_at: row.updated_at });
-    }
-  }
   return result;
 }

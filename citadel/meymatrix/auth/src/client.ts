@@ -24,12 +24,22 @@ export function signInWithPassword(email: string, password: string) {
  * Returns Supabase's `{ data: { url }, error }` — the caller redirects to
  * `data.url`. Browser only (`window.location.origin`).
  */
-export function signInWithGoogle(nextPath = "/transcend") {
+export function signInWithGoogle(nextPath = "/") {
   const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
   return getBrowserClient().auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo },
   });
+}
+
+/**
+ * Keep post-login redirects on-site. Anything not starting with a single
+ * "/" (protocol-relative "//evil" included) falls back. Lives here so every
+ * app's auth callback gets the same safe default instead of reinventing it.
+ */
+export function safeNextPath(value: string | null, fallback = "/"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return fallback;
+  return value;
 }
 
 export function signOut() {
