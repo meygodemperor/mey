@@ -1,0 +1,437 @@
+/* struggle — the MeyVanguard voice: the awakening's pink on maroon-black.
+ * Identity is the abyss element (hammer-eye, accent #ff0066). Canonical
+ * mode is dark — Struggle Night: near-black maroon ground (#140309),
+ * paper-pink ink (#fbe9ef), hot pink accent (#ff0066) with blush
+ * (#ff8ab5) as its soft pair, hairline pink rules. The light block is
+ * the muster-roll paper register: blush paper (#fbe9ef) with the pink
+ * deepened to #c4004d so it still passes on paper — same personality,
+ * daylight printing. Space Grotesk carries display and body (the live
+ * site's customized ground), JetBrains Mono runs the micro-labels,
+ * Chakra Petch the "Mey" prefix, Oswald the hero mark. Pill geometry
+ * for actions, 16px glass plates for cards.
+ *
+ * Token blocks live in @layer mey.theme (furnace precedent); voice
+ * rules below the layer are unlayered porcelain-style, because
+ * controls.css is deliberately unlayered and layered voices lose. */
+@layer mey.theme {
+[data-mey-theme="struggle"] {
+  color-scheme: dark;
+  --mey-bg: #140309;
+  --mey-surface: #22060f;
+  --mey-surface-muted: #2c0a16;
+  --mey-overlay: #22060f;
+  --mey-line: rgba(255, 0, 102, 0.18);
+  --mey-line-strong: rgba(255, 0, 102, 0.38);
+  --mey-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --mey-text: #fbe9ef;
+  --mey-text-muted: #d9a7b8;
+  --mey-text-contrast: #1f020c;
+  --mey-accent: #ff0066;
+  --mey-accent-ink: #1f020c;
+  --mey-accent2: #ff8ab5;
+  --mey-highlight: #3d0f1f;
+  --mey-highlight-ink: #ffb3cd;
+  --mey-ring: #ff0066;
+  --mey-danger: #ff4757;
+  --mey-success: #2ee06a;
+  --mey-warning: #ffd23d;
+  --mey-info: #4dd8ff;
+  --mey-element-accent: #ff0066;
+  --mey-radius-md: 1rem;
+  --mey-font-heading: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-body: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, rgba(34, 6, 15, 0.82), rgba(20, 3, 9, 0.78));
+  --mey-nav-line: rgba(255, 0, 102, 0.32);
+  --mey-nav-shadow: 0 10px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 0, 102, 0.14);
+  --mey-stage-grid: rgba(255, 0, 102, 0.10);
+  --mey-stage-ray: rgba(255, 0, 102, 0.14);
+  --mey-stage-confetti-a: #ff0066;
+  --mey-stage-confetti-b: #ff8ab5;
+  --mey-stage-confetti-c: #ffb3cd;
+  --mey-stage-contour: #ff0066;
+  --mey-stage-wave: #ff8ab5;
+  --mey-stage-bloom-a: rgba(255, 0, 102, 0.26);
+  --mey-stage-bloom-b: rgba(255, 138, 181, 0.18);
+  --mey-stage-aurora-a: rgba(255, 0, 102, 0.20);
+  --mey-stage-aurora-b: rgba(255, 138, 181, 0.14);
+  --mey-stage-aurora-c: rgba(179, 0, 71, 0.16);
+  --mey-stage-grain-opacity: 0.14;
+  --mey-source-key: #ff8ab5;
+  --mey-source-string: #ffb3cd;
+  --mey-source-literal: #ffd23d;
+  --mey-source-comment: #a06a7d;
+  --mey-source-plain: #fbe9ef;
+  --mey-source-type: #ff8ab5;
+  --mey-source-fn: #ff0066;
+}
+
+[data-mey-theme="struggle"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #fbe9ef;
+  --mey-surface: #fff7fa;
+  --mey-surface-muted: #f6dbe6;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(66, 8, 28, 0.18);
+  --mey-line-strong: rgba(66, 8, 28, 0.38);
+  --mey-shadow: 0 18px 48px rgba(90, 10, 38, 0.18);
+  --mey-text: #42081c;
+  --mey-text-muted: #8f4a63;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #c4004d;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #ff0066;
+  --mey-highlight: #ffd3e3;
+  --mey-highlight-ink: #6d0a2a;
+  --mey-ring: #c4004d;
+  --mey-danger: #b3261e;
+  --mey-success: #177245;
+  --mey-warning: #8a5200;
+  --mey-info: #1d5fb8;
+  --mey-element-accent: #ff0066;
+  --mey-radius-md: 1rem;
+  --mey-font-heading: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-body: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, rgba(255, 247, 250, 0.88), rgba(251, 233, 239, 0.82));
+  --mey-nav-line: rgba(196, 0, 77, 0.3);
+  --mey-nav-shadow: 0 10px 36px rgba(90, 10, 38, 0.16);
+  --mey-stage-grid: rgba(196, 0, 77, 0.10);
+  --mey-stage-ray: rgba(196, 0, 77, 0.10);
+  --mey-stage-confetti-a: #ff0066;
+  --mey-stage-confetti-b: #ff8ab5;
+  --mey-stage-confetti-c: #c4004d;
+  --mey-stage-contour: #c4004d;
+  --mey-stage-wave: #ff0066;
+  --mey-stage-bloom-a: rgba(255, 0, 102, 0.16);
+  --mey-stage-bloom-b: rgba(255, 138, 181, 0.22);
+  --mey-stage-aurora-a: rgba(255, 0, 102, 0.12);
+  --mey-stage-aurora-b: rgba(255, 179, 205, 0.18);
+  --mey-stage-aurora-c: rgba(196, 0, 77, 0.10);
+  --mey-stage-grain-opacity: 0.05;
+  --mey-source-key: #1d5fb8;
+  --mey-source-string: #9a4a08;
+  --mey-source-literal: #8a5200;
+  --mey-source-comment: #96506b;
+  --mey-source-plain: #42081c;
+  --mey-source-type: #c4004d;
+  --mey-source-fn: #9a0039;
+}
+}
+
+/* ---- voice: struggle plates (unlayered, porcelain-style) ---- */
+
+/* buttons: pill actions, Space Grotesk semibold — the muster-roll
+ * pill. Primary is hot pink with white ink (the live pill), deepened
+ * a step on hover; outline pills carry the pink hairline. */
+[data-mey-theme="struggle"] [data-mey-button] {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: 9999px;
+  --mey-button-radius: 9999px;
+}
+[data-mey-theme="struggle"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: #ffffff;
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 86%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="struggle"][data-mey-mode="light"] [data-mey-button][data-variant="default"] {
+  --mey-button-ink: #ffffff;
+}
+[data-mey-theme="struggle"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: color-mix(in srgb, var(--mey-accent) 8%, transparent);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="struggle"] [data-mey-button][data-variant="outline"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 10%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="struggle"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 10%, transparent);
+}
+[data-mey-theme="struggle"] [data-mey-button][data-variant="destructive"] {
+  --mey-button-bg: var(--mey-danger);
+  --mey-button-ink: #ffffff;
+  --mey-button-line: var(--mey-danger);
+}
+[data-mey-theme="struggle"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-accent);
+}
+
+/* cards: frosted maroon glass, pink hairline, soft inner light — the
+ * landing-card register. Light mode flips to frosted paper glass. */
+[data-mey-theme="struggle"] [data-mey-card] {
+  --mey-card-bg: linear-gradient(180deg, rgba(61, 15, 31, 0.35), rgba(34, 6, 15, 0.04) 42%), rgba(34, 6, 15, 0.78);
+  --mey-card-ink: var(--mey-text);
+  --mey-card-line: rgba(255, 0, 102, 0.32);
+  --mey-card-line-hover: rgba(255, 0, 102, 0.5);
+  --mey-card-radius: 16px;
+  --mey-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 40px rgba(255, 0, 102, 0.16);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  border-radius: 16px;
+  backdrop-filter: blur(24px) saturate(160%);
+}
+[data-mey-theme="struggle"][data-mey-mode="light"] [data-mey-card] {
+  --mey-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 247, 250, 0.08) 42%), rgba(255, 247, 250, 0.82);
+  --mey-card-line: rgba(196, 0, 77, 0.28);
+  --mey-card-line-hover: rgba(196, 0, 77, 0.45);
+  --mey-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 40px rgba(255, 0, 102, 0.10);
+}
+[data-mey-theme="struggle"] [data-mey-card][data-interactive="true"]:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 0, 102, 0.28), 0 0 44px rgba(255, 0, 102, 0.22);
+}
+
+/* dialog: frosted plate, pink keyline, deep maroon mouth. */
+[data-mey-theme="struggle"] [data-mey-dialog],
+[data-mey-theme="struggle"] .mey-dialog {
+  background: var(--mey-overlay);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 48px rgba(255, 0, 102, 0.2), var(--mey-shadow);
+}
+[data-mey-theme="struggle"] .mey-dialog::backdrop {
+  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
+}
+
+/* controls: pill wells, pink hairline, hot ring on focus. */
+[data-mey-theme="struggle"] .mey-input,
+[data-mey-theme="struggle"] .mey-textarea,
+[data-mey-theme="struggle"] .mey-select .mey-select__control {
+  --mey-control-bg: color-mix(in srgb, var(--mey-bg) 72%, transparent);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 9999px;
+  border-radius: 9999px;
+}
+[data-mey-theme="struggle"] .mey-textarea {
+  --mey-control-radius: 16px;
+  border-radius: 16px;
+}
+[data-mey-theme="struggle"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-control-line: var(--mey-line-strong);
+}
+
+/* tabs: recessed pill rail, lit pink active tab. */
+[data-mey-theme="struggle"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 9999px;
+}
+[data-mey-theme="struggle"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+}
+
+/* tags: blush pills. */
+[data-mey-theme="struggle"] .mey-tag {
+  border-radius: 9999px;
+}
+[data-mey-theme="struggle"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent2);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 45%, transparent);
+}
+[data-mey-theme="struggle"][data-mey-mode="light"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+}
+
+/* labels: mono micro-caps (the font-label role carries the face). */
+[data-mey-theme="struggle"] .mey-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mey-control-ink, var(--mey-text-muted));
+}
+
+/* table: open-ledger rules, pink wash on hover. */
+[data-mey-theme="struggle"] .mey-table {
+  --mey-table-bg: transparent;
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 10%, transparent);
+  --mey-table-radius: 16px;
+  border-radius: 16px;
+}
+
+/* console: the ledger strip — deep maroon well, mono rows. */
+[data-mey-theme="struggle"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 32px rgba(255, 0, 102, 0.12);
+}
+[data-mey-theme="struggle"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="struggle"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 10%, transparent);
+}
+
+/* chat: glass plates, pink user voice. */
+[data-mey-theme="struggle"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 0 0 32px rgba(255, 0, 102, 0.18);
+}
+[data-mey-theme="struggle"] .mey-chat-bubble {
+  border-radius: 16px;
+}
+
+/* nav bar: frosted maroon bar under the element entry's own voice. */
+[data-mey-theme="struggle"] [data-mey-nav],
+[data-mey-theme="struggle"] .mey-nav {
+  background: color-mix(in srgb, var(--mey-bg) 88%, transparent);
+  border-bottom: 1px solid var(--mey-line);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* pane: recessed header rail, mono plate title. */
+[data-mey-theme="struggle"] .mey-pane__bar {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-line);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* source view: deep well, pink syntax punctuation. */
+[data-mey-theme="struggle"] .mey-source-view {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 16px;
+}
+
+/* tree: mono ledger, pink wash on the active row. */
+[data-mey-theme="struggle"] .mey-tree-view {
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* activity bar: maroon rail, pink active edge. */
+[data-mey-theme="struggle"] .mey-activitybar {
+  background: var(--mey-surface);
+  color: var(--mey-text-muted);
+  border-right: 1px solid var(--mey-line);
+}
+[data-mey-theme="struggle"] .mey-activitybar__item[data-active] {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  color: var(--mey-accent2);
+}
+
+/* status bar: the struggle strip — hot pink ground, dark ink. */
+[data-mey-theme="struggle"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="struggle"] .mey-statusbar__item:hover {
+  background: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+}
+
+/* editor tabs: plate tabs under a pink top border. */
+[data-mey-theme="struggle"] .mey-editortabs {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-accent);
+}
+[data-mey-theme="struggle"] .mey-editortabs__tab[data-active] {
+  background: var(--mey-surface);
+  color: var(--mey-accent2);
+}
+
+/* tablet: the engraved ceremonial panel (MeyTablet) — deep maroon
+ * gradient glass, hard pink keyline, inner mouth shadow with the
+ * pink bloom outside. The constitution preamble panel's register. */
+[data-mey-theme="struggle"] .meycult-tablet {
+  background: linear-gradient(rgba(44, 10, 22, 0.55), rgba(20, 3, 9, 0.65));
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 10px;
+  padding: 32px 25.6px;
+  box-shadow:
+    inset 0 2px 20px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 138, 181, 0.18),
+    0 0 60px rgba(255, 0, 102, 0.25);
+}
+[data-mey-theme="struggle"][data-mey-mode="light"] .meycult-tablet {
+  background: linear-gradient(rgba(255, 255, 255, 0.62), rgba(251, 233, 239, 0.8));
+  border-color: rgba(66, 8, 28, 0.28);
+  box-shadow:
+    inset 0 2px 20px rgba(90, 10, 38, 0.08),
+    0 0 60px rgba(255, 0, 102, 0.12);
+}
+[data-mey-theme="struggle"] .meycult-tablet-frieze {
+  color: var(--mey-accent2);
+}
+
+/* page header: bold Space Grotesk display cut. */
+[data-mey-theme="struggle"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2rem, 5vw, 3rem);
+}
+
+/* scrollbars: thin pink bars on kit surfaces. */
+[data-mey-theme="struggle"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-mey-theme="struggle"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mey-accent) 55%, var(--mey-surface-muted));
+  border-radius: 9999px;
+}
+[data-mey-theme="struggle"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+}
+
+/* lit display word (app opt-in) — paper-to-blush gradient type for
+ * hero lines; deepened on paper so it stays AA in light mode. */
+[data-mey-theme="struggle"] .struggle-gradient {
+  background: linear-gradient(100deg, var(--mey-text) 30%, var(--mey-accent2) 52%, #ffffff 60%, var(--mey-accent2) 68%, var(--mey-text) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-mey-theme="struggle"][data-mey-mode="light"] .struggle-gradient {
+  background: linear-gradient(100deg, var(--mey-text) 30%, var(--mey-accent) 55%, #ff0066 65%, var(--mey-text) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

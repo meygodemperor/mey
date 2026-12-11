@@ -444,5 +444,49 @@ export const PACK_LEGACY_TOKENS: Record<
       "--ring": "#b01a24",
       "--radius": "0.75rem"
     }
+  },
+  "struggle": {
+    "canonical": {
+      "--background": "#140309",
+      "--foreground": "#fbe9ef",
+      "--card": "#22060f",
+      "--card-foreground": "#fbe9ef",
+      "--popover": "#22060f",
+      "--popover-foreground": "#fbe9ef",
+      "--primary": "#ff0066",
+      "--primary-foreground": "#1f020c",
+      "--secondary": "#2c0a16",
+      "--secondary-foreground": "#fbe9ef",
+      "--muted": "#2c0a16",
+      "--muted-foreground": "#d9a7b8",
+      "--accent": "#3d0f1f",
+      "--accent-foreground": "#ffb3cd",
+      "--destructive": "#ff4757",
+      "--border": "rgba(255, 0, 102, 0.18)",
+      "--input": "rgba(255, 0, 102, 0.38)",
+      "--ring": "#ff0066",
+      "--radius": "1rem"
+    },
+    "light": {
+      "--background": "#fbe9ef",
+      "--foreground": "#42081c",
+      "--card": "#fff7fa",
+      "--card-foreground": "#42081c",
+      "--popover": "#ffffff",
+      "--popover-foreground": "#42081c",
+      "--primary": "#c4004d",
+      "--primary-foreground": "#ffffff",
+      "--secondary": "#f6dbe6",
+      "--secondary-foreground": "#42081c",
+      "--muted": "#f6dbe6",
+      "--muted-foreground": "#8f4a63",
+      "--accent": "#ffd3e3",
+      "--accent-foreground": "#6d0a2a",
+      "--destructive": "#b3261e",
+      "--border": "rgba(66, 8, 28, 0.18)",
+      "--input": "rgba(66, 8, 28, 0.38)",
+      "--ring": "#c4004d",
+      "--radius": "1rem"
+    }
   }
 };

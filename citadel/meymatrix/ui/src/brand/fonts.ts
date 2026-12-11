@@ -80,7 +80,7 @@ export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   water: GENERIC_FONTS,
   air: GENERIC_FONTS,
   sun: { heading: "oswald", body: "oswald", logo: "chakra", label: "oswald", cult: "newrocker" },
-  abyss: GENERIC_FONTS,
+  abyss: { heading: "space", body: "space", label: "mono", logo: "chakra", mono: "mono" },
   sky: GENERIC_FONTS,
   shadow: GENERIC_FONTS,
   cross: GENERIC_FONTS,

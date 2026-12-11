@@ -120,6 +120,7 @@ still override it.
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
 | pow | Pow | burst | dark, light | base | src/themes/pow/theme.css | experimental |
 | signal | Signal | style | dark | base | src/themes/signal/theme.css | stable |
+| struggle | Struggle | abyss | dark, light | base | src/themes/struggle/theme.css | experimental |
 | study | Study | quill | dark, light | base | src/themes/study/theme.css | experimental |
 | terminal | Terminal | shadow | dark, light | base | src/themes/terminal/theme.css | experimental |
 | way | Way | way | dark | base | src/themes/way/theme.css | stable |

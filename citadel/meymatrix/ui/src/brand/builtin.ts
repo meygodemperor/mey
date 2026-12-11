@@ -209,7 +209,18 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       MeyBackground: MeyAvatarBackground,
     },
   },
-  abyss: generic("abyss", "Abyss", "#ff0066", "#fafafa"),
+  abyss: {
+    element: "abyss",
+    label: "Struggle",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#ff0066", "#ffffff").dark, ...PACK_LEGACY_TOKENS.struggle.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#ff0066", "#ffffff").light, ...PACK_LEGACY_TOKENS.struggle.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#ff0066",
+      "--color-accent2": "#ff8ab5",
+    } as CSSProperties,
+    nav: { background: "rgba(20,3,9,0.82)", backgroundDark: "rgba(20,3,9,0.82)", backgroundLight: "rgba(255,247,250,0.88)", font: "\"Space Grotesk\", system-ui, sans-serif" },
+  },
   sky: generic("sky", "Sky", "#44ffff", "#0a0a0a"),
   // Shadow carries the terminal pack's tokens since round 11 (the
   // deprecated prompt element handed its pack over; see elements.ts).

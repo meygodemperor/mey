@@ -145,6 +145,7 @@ export const themes = {
   terminal: { label: "Terminal", identity: "shadow", modes: ["dark", "light"], extends: "base", css: "src/themes/terminal/theme.css", status: "experimental" },
   study: { label: "Study", identity: "quill", modes: ["dark","light"], extends: "base", css: "src/themes/study/theme.css", status: "experimental" },
   pow: { label: "Pow", identity: "burst", modes: ["dark","light"], extends: "base", css: "src/themes/pow/theme.css", status: "experimental" },
+  struggle: { label: "Struggle", identity: "abyss", modes: ["dark","light"], extends: "base", css: "src/themes/struggle/theme.css", status: "experimental" },
 };
 
 /**
