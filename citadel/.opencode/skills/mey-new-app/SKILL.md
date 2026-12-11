@@ -20,7 +20,9 @@ metadata:
    copy: `src/proxy.ts` guard, `/login` + `/signup`, `/auth/callback` +
    `/auth/google`, guarded prefixes mirrored into `src/lib/pwa.ts`
    (seat-first start URL), a `/dashboard` stub, and a seat AppShell
-   mounting `AppSeatNav`. Default (non-seat) output is unchanged.
+   mounting `AppSeatNav`. Default (non-seat) output is unchanged. For
+   an app scaffolded without it, `node scripts/add-seat.mjs <app-dir>`
+   installs the same wiring idempotently (never overwrites).
 
    `<slug>` is the bare name (`hero` → `meyhero/`, `@meyhero/app`).
    It allocates the next free odd port, copies `templates/app`, replaces
@@ -57,6 +59,17 @@ metadata:
    `next/headers` into the browser bundle). Never hand-roll grouped
    numbers with `toLocaleString(locale)` — slim Node ICU throws on
    named locales; use `formatNumber`.
+
+   **Board-types convention (round 16):** client-safe view types for
+   boards/lists live in `src/lib/board-types.ts` — plain interfaces
+   (and tiny pure constants), no server imports. Server fetchers
+   (`src/lib/server-data.ts`) and client components both import
+   shapes from `board-types.ts`; a client component must never
+   import the server-data module itself — that pulls
+   `next/headers` into the browser bundle and breaks the client
+   build (the MeyVanguard leak this convention exists to prevent).
+   `add-seat.mjs`/`new-app.mjs --seat` seed the stub; replace its
+   placeholder line type with the app's real board shapes.
 
 6. **External-API preflight (before wiring any third-party API):**
    probe each one once with curl and record the real shape/status.

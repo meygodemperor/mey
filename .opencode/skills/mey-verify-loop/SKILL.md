@@ -18,6 +18,18 @@ Typecheck is the agent's call, not a ritual.
 - Verify only parts changed: `pnpm --filter <pkg> typecheck`, `pnpm --filter <pkg> test`
 - Test runs are grep-first, but **save the full output to a file on the first run before grepping** — `pnpm --filter <pkg> test > /tmp/opencode/<pkg>-test.log 2>&1; grep -E "FAIL|Test Files|Tests " /tmp/opencode/<pkg>-test.log`. Never `tail` alone (round 13: `tail` hid a vitest FAIL line and a red suite shipped as green); `tail` only after the grep summary is clean. Keep the saved file: on failure, read the tail/detail from it instead of re-running the whole suite just to see the error (round 15: a second full run was burned because the first run's output had been piped away).
 - Run once at end after all edits, batched. Never after each step.
+- **Typecheck gate at the first-build milestone — before any screenshot
+  loop, not at the end.** The moment a new app/component/theme first
+  builds (routes render, type surfaces exist), run the scoped
+  typecheck then. A red type surface discovered after screenshot
+  rounds means every capture was of a broken build; a green gate at
+  first-build makes the visual loop trustworthy from round 1.
+- **Session-start kickoff rule:** when the brief says publish/deploy,
+  load `mey-deploy-release` in the *initial* skill batch alongside
+  the other session skills — not mid-task when the deploy is already
+  due. Deploy constraints (clean tree, one project at a time, bundle
+  rules) shape commits from the first edit, so they belong in the
+  kickoff set, not the handoff checklist.
 - Deploy-bound work skips local typecheck — Vercel build type-checks, deploy is the gate. Confirm build clean after.
 - Screenshots via the browse tool are REQUIRED while designing anything new (element, theme, page, component) — permanent AGENTS.md rule, both modes where theming applies, desktop + 390px, taken *during* the build, not after. A design never screenshot during its creation is not done, however green the typecheck is.
 - Capture path-less: screenshot WITHOUT a `path` and read the returned file path directly — never `cp` screenshots around to a location you prefer.

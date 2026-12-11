@@ -42,6 +42,20 @@ shared tables are `mey_*`. The only client pipe in app code is
 - If a seed value must change after applying, patch the DB and the
   migration file in the same step, and say so in your report — a DB-only
   (or file-only) change is drift waiting for the next re-apply.
+- **Mechanical apply-payload rule (round 16):** generate every
+  `apply_migration` payload by reading the migration file on disk
+  and chunking it verbatim — read the file, split at statement
+  boundaries into ≤8 KB units if needed, name each unit after the
+  file (the DB migration name = the repo filename). Never retype,
+  paraphrase, or reconstruct SQL from memory into the payload: the
+  file on disk is the only source, copy is mechanical (a script/`cat`
+  of the exact bytes), so what applied is provably what is committed.
+- **Post-apply policy diff:** when a chunk contained a policy
+  `DROP`/`CREATE`, diff the live policy list (`pg_policies` via
+  `execute_sql`, or the MCP policy listing) against the file's
+  intent before moving on — a silently missed drop (name drift) or
+  a duplicate create only surfaces later as a permissive-policy
+  surprise.
 
 ## RLS patterns
 

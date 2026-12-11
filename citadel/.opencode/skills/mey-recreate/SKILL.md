@@ -41,7 +41,12 @@ a temporary loop-test app unless the owner keeps it.
 5. **Build in a temporary app** (`new-app.mjs` + the reference theme),
    original copy and fictional data throughout.
 6. **Diff rounds (the core of the skill).** Each round: screenshot ours
-   and the reference at the same viewport; diff checklist — canvas
+   and the reference at the same viewport — *literal* same-viewport
+   pairs (same width, same scroll position, re-shoot the original
+   fresh every round, never diff against a stale capture from an
+   earlier session); side-by-side composites preferred (reference
+   left, ours right, one image) so deltas are eyeballed in one look.
+   Diff checklist — canvas
    color, type size/weight/case, line-height, section padding,
    hairline weight/color, accent count and placement, caption/label
    placement, hover states. Log fidelity defects with measured values
@@ -125,3 +130,14 @@ catch drift (5/7 vs 6/7 lit stations) only after it ships.
 - **Kill dev servers by pid only** (from `dev.mjs status` output) —
   pattern kills (`pkill -f`) match your own shell command string
   and have killed deploy shells mid-run.
+- **Long-page recipe (clause/container pages): measure the containers
+  BEFORE coding.** On a long reading/clause page the look lives in
+  the clause containers, not the page chrome: eval computed styles
+  for each clause/container block — background, border (width/color),
+  border-radius, padding — plus any ceremonial furniture classes
+  (tablet/frieze-style plates on the reference, e.g. a preamble
+  tablet with a frieze band) BEFORE writing layout code. Guessing
+  container chrome from screenshots alone produces near-miss plates
+  that diff rounds then chase one pixel at a time (round 16 trace:
+  MeyVanguard constitution clauses). Record the measured values in
+  the token table (step 2) verbatim.
