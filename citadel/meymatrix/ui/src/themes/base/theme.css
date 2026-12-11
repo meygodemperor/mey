@@ -68,9 +68,28 @@
     --mey-motion-base: 240ms;
     --mey-motion-slow: 480ms;
 
+    --mey-source-key: #7fd1ff;
+    --mey-source-string: #a5d6a7;
+    --mey-source-literal: #ffcc80;
+    --mey-source-comment: #6a9955;
+    --mey-source-plain: inherit;
+    --mey-source-type: #4ec9b0;
+    --mey-source-fn: #dcdcaa;
+
     --mey-z-nav: 50;
     --mey-z-overlay: 70;
     --mey-z-toast: 80;
+  }
+}
+
+/* Light-OS source palette for unpacked surfaces (packs override). */
+@media (prefers-color-scheme: light) {
+  @layer mey.base {
+    :where(:root) {
+      --mey-source-key: #0b6bcb;
+      --mey-source-string: #1c7c33;
+      --mey-source-literal: #a05a00;
+    }
   }
 }
 

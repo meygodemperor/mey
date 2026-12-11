@@ -263,6 +263,18 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     extras: { "--color-accent": "#0070f3", "--color-accent2": "#ffffff" } as CSSProperties,
     nav: { background: "rgba(0, 0, 0, 0.9)", font: '"Space Grotesk"' },
   },
+  code: {
+    element: "code",
+    label: "Code",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#007fd4", "#ffffff").dark, ...PACK_LEGACY_TOKENS.darkplus.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#007fd4", "#ffffff").light, ...PACK_LEGACY_TOKENS.darkplus.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#007fd4",
+      "--font-mono": 'ui-monospace, "Cascadia Mono", Consolas, monospace',
+    } as CSSProperties,
+    nav: { background: "#181818", font: '"Inter", system-ui, sans-serif' },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

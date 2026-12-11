@@ -50,6 +50,7 @@ export const entries = {
   MeyNav: { category: "nav", subpath: "nav", css: "nav/nav.css" },
   MeyRailNav: { category: "nav", subpath: "nav", css: "nav/mey-rail-nav.css" },
   MeyDockNav: { category: "nav", subpath: "nav", css: "nav/mey-dock-nav.css" },
+  MeyActivityBar: { category: "nav", subpath: "nav", css: "nav/mey-activity-bar.css" },
   MeyAxialNav: { category: "nav", css: "nav/voices.css" },
   MeyShell: { category: "nav", subpath: "shell", unresolved: true },
 
@@ -87,6 +88,8 @@ export const entries = {
   MeySourceView: { category: "workbench" },
   MeyInspector: { category: "workbench" },
   MeyConsole: { category: "workbench" },
+  MeyStatusBar: { category: "workbench", css: "editor/mey-status-bar.css" },
+  MeyEditorTabs: { category: "workbench", css: "editor/mey-editor-tabs.css" },
   MeyTreeView: { category: "workbench", unresolved: true },
   MeyGraphCanvas: { category: "workbench", unresolved: true },
 
@@ -107,6 +110,7 @@ export const themes = {
   signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "src/themes/signal/theme.css", status: "stable" },
   way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
   geist: { label: "Geist", identity: "delta", modes: ["dark", "light"], extends: "base", css: "src/themes/geist/theme.css", status: "experimental" },
+  darkplus: { label: "Darkplus", identity: "code", modes: ["dark", "light"], extends: "base", css: "src/themes/darkplus/theme.css", status: "experimental" },
 };
 
 /**

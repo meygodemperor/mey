@@ -60,6 +60,18 @@ const brand: MeyTokenSpec[] = [
   { name: "--mey-element-accent", description: "Identity seed from the element; themes opt in." },
 ];
 
+/** Source-view syntax palette (MeySourceView slots): token roles for code
+ * surfaces. Optional in packs — base supplies the defaults. */
+const source: MeyTokenSpec[] = [
+  { name: "--mey-source-key", description: "Source keywords (import/return/if…). " },
+  { name: "--mey-source-string", description: "Source string/template literals." },
+  { name: "--mey-source-literal", description: "Source numeric/boolean/null literals." },
+  { name: "--mey-source-comment", description: "Source comments." },
+  { name: "--mey-source-plain", description: "Source plain text/variables." },
+  { name: "--mey-source-type", description: "Source types/classes/JSX tags." },
+  { name: "--mey-source-fn", description: "Source function calls." },
+];
+
 /** Scale families. */
 const scales: MeyTokenSpec[] = [
   { name: "--mey-radius-*", description: "Corner scale; --mey-radius-md is the default.", wildcard: ["sm", "md", "lg", "xl", "full"] },
@@ -71,7 +83,7 @@ const scales: MeyTokenSpec[] = [
 ];
 
 /** Every allowed L2 token. */
-export const MEY_L2_TOKENS: readonly MeyTokenSpec[] = [...surfaces, ...inks, ...brand, ...scales];
+export const MEY_L2_TOKENS: readonly MeyTokenSpec[] = [...surfaces, ...inks, ...brand, ...source, ...scales];
 
 /** Tokens every theme must define (after `extends` resolution). */
 export const MEY_REQUIRED_TOKENS: readonly string[] = [

@@ -1,0 +1,271 @@
+/* darkplus — VS Code Dark Modern values, recreated as a Mey pack:
+ * editor #1e1e1e, sidebar #252526, activity/panel #181818, hairlines
+ * #2b2b2b, text #cccccc, links/selection blue #007fd4. Light block is
+ * Light Modern. Voices below re-skin the workbench family (panels have
+ * no boxed borders here — hairlines only, like the reference). */
+@layer mey.theme {
+[data-mey-theme="darkplus"] {
+  color-scheme: dark;
+  --mey-bg: #1e1e1e;
+  --mey-surface: #252526;
+  --mey-surface-muted: #181818;
+  --mey-overlay: #252526;
+  --mey-line: #2b2b2b;
+  --mey-line-strong: #3c3c3c;
+  --mey-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --mey-text: #cccccc;
+  --mey-text-muted: #8b8b8b;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #0073c0;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #569cd6;
+  --mey-highlight: #2a2d2e;
+  --mey-highlight-ink: #cccccc;
+  --mey-ring: #0073c0;
+  --mey-danger: #f14c4c;
+  --mey-success: #89d185;
+  --mey-warning: #cca700;
+  --mey-info: #3794ff;
+  --mey-element-accent: #007fd4;
+  --mey-radius-md: 0.25rem;
+  --mey-font-heading: "Inter", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "Inter", system-ui, sans-serif;
+  --mey-font-logo: "Inter", system-ui, sans-serif;
+  --mey-font-hero: "Inter", system-ui, sans-serif;
+  --mey-font-mono: ui-monospace, Cascadia Mono, Consolas, monospace;
+  --mey-source-key: #569cd6;
+  --mey-source-string: #ce9178;
+  --mey-source-literal: #b5cea8;
+  --mey-source-comment: #6a9955;
+  --mey-source-plain: #d4d4d4;
+  --mey-source-type: #4ec9b0;
+  --mey-source-fn: #dcdcaa;
+}
+
+[data-mey-theme="darkplus"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #ffffff;
+  --mey-surface: #f3f3f3;
+  --mey-surface-muted: #e8e8e8;
+  --mey-overlay: #ffffff;
+  --mey-line: #e0e0e0;
+  --mey-line-strong: #c8c8c8;
+  --mey-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  --mey-text: #3b3b3b;
+  --mey-text-muted: #616161;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #0066b8;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #0000ff;
+  --mey-highlight: #f2f2f2;
+  --mey-highlight-ink: #3b3b3b;
+  --mey-ring: #0066b8;
+  --mey-danger: #cd3131;
+  --mey-success: #37a838;
+  --mey-warning: #8a6d00;
+  --mey-info: #0066b8;
+  --mey-element-accent: #0066b8;
+  --mey-radius-md: 0.25rem;
+  --mey-font-heading: "Inter", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "Inter", system-ui, sans-serif;
+  --mey-font-logo: "Inter", system-ui, sans-serif;
+  --mey-font-hero: "Inter", system-ui, sans-serif;
+  --mey-font-mono: ui-monospace, Cascadia Mono, Consolas, monospace;
+  --mey-source-key: #0000ff;
+  --mey-source-string: #a31515;
+  --mey-source-literal: #098658;
+  --mey-source-comment: #008000;
+  --mey-source-plain: #3b3b3b;
+  --mey-source-type: #267f99;
+  --mey-source-fn: #795e26;
+}
+
+/* ---- voice: buttons ---- */
+[data-mey-theme="darkplus"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 400;
+  --mey-button-radius: 2px;
+}
+[data-mey-theme="darkplus"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: #0e639c;
+  --mey-button-ink: #ffffff;
+  --mey-button-line: #0e639c;
+  --mey-button-hover-bg: #1177bb;
+}
+[data-mey-theme="darkplus"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: #3a3d41;
+  --mey-button-ink: #cccccc;
+  --mey-button-line: transparent;
+  --mey-button-hover-bg: #45494e;
+}
+[data-mey-theme="darkplus"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: #cccccc;
+  --mey-button-line: transparent;
+}
+[data-mey-theme="darkplus"] [data-mey-button][data-variant="ghost"]:hover {
+  --mey-button-ink: #ffffff;
+}
+[data-mey-theme="darkplus"][data-mey-mode="light"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: #e5e5e5;
+  --mey-button-ink: #3b3b3b;
+  --mey-button-hover-bg: #dcdcdc;
+}
+
+/* ---- voice: cards / dialogs / nav ---- */
+[data-mey-theme="darkplus"] [data-mey-card] {
+  --mey-card-shadow: none;
+  --mey-card-radius: 4px;
+  --mey-card-line: var(--mey-line);
+}
+[data-mey-theme="darkplus"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 4px;
+  box-shadow: var(--mey-shadow);
+  color: var(--mey-text);
+}
+[data-mey-theme="darkplus"] [data-mey-nav] {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+}
+
+/* ---- voice: controls ---- */
+[data-mey-theme="darkplus"] .mey-input,
+[data-mey-theme="darkplus"] .mey-textarea,
+[data-mey-theme="darkplus"] .mey-select__control {
+  --mey-control-bg: #3c3c3c;
+  --mey-control-ink: #cccccc;
+  --mey-control-line: #3c3c3c;
+  --mey-control-radius: 2px;
+  font-family: var(--mey-font-body);
+  font-size: 13px;
+}
+[data-mey-theme="darkplus"][data-mey-mode="light"] .mey-input,
+[data-mey-theme="darkplus"][data-mey-mode="light"] .mey-textarea,
+[data-mey-theme="darkplus"][data-mey-mode="light"] .mey-select__control {
+  --mey-control-bg: #ffffff;
+  --mey-control-ink: #3b3b3b;
+  --mey-control-line: #cecece;
+}
+[data-mey-theme="darkplus"] .mey-switch {
+  --mey-switch-on: #0e639c;
+}
+
+/* ---- voice: panel tabs (uppercase micro headers, like PROBLEMS) ---- */
+[data-mey-theme="darkplus"] .mey-tabs {
+  --mey-tabs-bg: transparent;
+  --mey-tabs-line: transparent;
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-text);
+}
+[data-mey-theme="darkplus"] .mey-tabs__trigger {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* ---- voice: table ---- */
+[data-mey-theme="darkplus"] .mey-table {
+  --mey-table-line: var(--mey-line);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-row-hover: var(--mey-highlight);
+  --mey-table-radius: 4px;
+}
+
+/* ---- voice: console ---- */
+[data-mey-theme="darkplus"] .mey-console {
+  background: transparent;
+}
+[data-mey-theme="darkplus"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  font-family: var(--mey-font-body);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 11px;
+}
+
+/* ---- voice: chat (conscious minimal) ---- */
+[data-mey-theme="darkplus"] .mey-chat {
+  --mey-chat-user-bg: #0e639c;
+  --mey-chat-assistant-bg: var(--mey-surface-muted);
+}
+
+/* ---- voice: workbench panes — hairlines, no boxes ---- */
+[data-mey-theme="darkplus"] .mey-pane {
+  border: 0;
+  background: var(--mey-surface);
+}
+[data-mey-theme="darkplus"] .mey-workbench__rail--left {
+  border-right: 1px solid var(--mey-line);
+}
+[data-mey-theme="darkplus"] .mey-workbench__rail--right {
+  border-left: 1px solid var(--mey-line);
+}
+[data-mey-theme="darkplus"] .mey-workbench__center .mey-pane {
+  background: var(--mey-bg);
+}
+[data-mey-theme="darkplus"] .mey-workbench__bottom .mey-pane {
+  background: var(--mey-surface-muted);
+  border-top: 1px solid var(--mey-line);
+}
+[data-mey-theme="darkplus"] .mey-pane__bar {
+  height: 35px;
+  padding: 0 12px;
+  border-bottom: 0;
+  background: transparent;
+}
+[data-mey-theme="darkplus"] .mey-pane__title {
+  font-family: var(--mey-font-body);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--mey-text);
+}
+[data-mey-theme="darkplus"] .mey-workbench__handle:hover,
+[data-mey-theme="darkplus"] .mey-workbench__handle:active {
+  background: var(--mey-accent);
+}
+
+/* ---- voice: tree + outline rows ---- */
+[data-mey-theme="darkplus"] .mey-tree-view__item,
+[data-mey-theme="darkplus"] .mey-outline__item {
+  font-family: var(--mey-font-body);
+  font-size: 13px;
+  color: var(--mey-text);
+  border-left: 0;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+[data-mey-theme="darkplus"] .mey-tree-view__row[data-selected] .mey-tree-view__item,
+[data-mey-theme="darkplus"] .mey-outline__row[data-selected] .mey-outline__item {
+  background: color-mix(in srgb, var(--mey-text) 14%, transparent);
+  color: var(--mey-text);
+  border-left-color: transparent;
+}
+[data-mey-theme="darkplus"] .mey-tree-view__item:hover,
+[data-mey-theme="darkplus"] .mey-outline__item:hover {
+  background: color-mix(in srgb, var(--mey-text) 8%, transparent);
+  color: var(--mey-text);
+}
+
+/* ---- voice: source surface ---- */
+[data-mey-theme="darkplus"] .mey-source-view {
+  background: var(--mey-bg);
+  color: var(--mey-source-plain);
+  font-family: var(--mey-font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+}
+[data-mey-theme="darkplus"] .mey-source-view__gutter {
+  background: transparent;
+  border-right: 0;
+  color: #858585;
+  min-width: 52px;
+}
+[data-mey-theme="darkplus"] .mey-source-view__code {
+  padding-top: 6px;
+}
+}
