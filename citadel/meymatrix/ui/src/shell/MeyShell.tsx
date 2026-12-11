@@ -114,9 +114,14 @@ function ShellFrame(props: MeyShellProps & { element: MeyElement }) {
 }
 
 function StaticFrame(props: MeyShellProps & { element: MeyElement }) {
+  // Seed the mode from the bound pack's canonical mode (modes[0]), not the
+  // element's — a light-canonical pack bound to a dark-canonical element
+  // otherwise boots in the wrong mode (loop round 2 catch: dawn rendered
+  // dark). Stored user mode still wins inside the provider.
+  const packDefaultMode = props.theme ? getMeyTheme(props.theme)?.modes[0] : undefined;
   return (
     <MeyProvider element={props.element}>
-      <MeyModeProvider element={props.element}>
+      <MeyModeProvider element={props.element} defaultMode={packDefaultMode}>
         <Frame
           {...props}
           motion="auto"
