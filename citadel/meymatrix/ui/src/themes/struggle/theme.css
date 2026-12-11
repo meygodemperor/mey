@@ -208,7 +208,9 @@
   background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
 }
 
-/* controls: pill wells, pink hairline, hot ring on focus. */
+/* controls: pill wells, pink hairline, hot ring on focus. Voice via
+ * --mey-control-* slots only (Round 13 contract) — direct props on the
+ * unlayered control surfaces lose to controls.css. */
 [data-mey-theme="struggle"] .mey-input,
 [data-mey-theme="struggle"] .mey-textarea,
 [data-mey-theme="struggle"] .mey-select .mey-select__control {
@@ -217,11 +219,9 @@
   --mey-control-line: var(--mey-line-strong);
   --mey-control-ring: var(--mey-ring);
   --mey-control-radius: 9999px;
-  border-radius: 9999px;
 }
 [data-mey-theme="struggle"] .mey-textarea {
   --mey-control-radius: 16px;
-  border-radius: 16px;
 }
 [data-mey-theme="struggle"] .mey-switch {
   --mey-switch-on: var(--mey-accent);
@@ -253,7 +253,7 @@
 
 /* tags: blush pills. */
 [data-mey-theme="struggle"] .mey-tag {
-  border-radius: 9999px;
+  --mey-tag-radius: 9999px;
 }
 [data-mey-theme="struggle"] .mey-tag--default {
   --mey-tag-ink: var(--mey-accent2);
@@ -264,14 +264,15 @@
   --mey-tag-ink: var(--mey-accent);
 }
 
-/* labels: mono micro-caps (the font-label role carries the face). */
+/* labels: mono micro-caps via the --mey-label-* slots (Round 13
+ * contract); ink rides --mey-control-ink, which controls.css reads. */
 [data-mey-theme="struggle"] .mey-label {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mey-control-ink, var(--mey-text-muted));
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.16em;
+  --mey-label-text-transform: uppercase;
+  --mey-control-ink: var(--mey-text-muted);
 }
 
 /* table: open-ledger rules, pink wash on hover. */
@@ -314,6 +315,21 @@
 }
 [data-mey-theme="struggle"] .mey-chat-bubble {
   border-radius: 16px;
+}
+/* permission/composer surfaces carry the same frosted-plate voice. */
+[data-mey-theme="struggle"] .mey-permission-card,
+[data-mey-theme="struggle"] .mey-chat-composer__card {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 40px rgba(255, 0, 102, 0.16);
+}
+[data-mey-theme="struggle"] .mey-composer__plate {
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 32px rgba(255, 0, 102, 0.12);
 }
 
 /* nav bar: frosted maroon bar under the element entry's own voice. */

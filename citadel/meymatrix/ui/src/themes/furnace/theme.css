@@ -252,12 +252,12 @@
 
 /* labels: mono stencil micro-caps everywhere. */
 [data-mey-theme="furnace"] .mey-label {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mey-control-ink, var(--mey-text-muted));
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.16em;
+  --mey-label-text-transform: uppercase;
+  --mey-control-ink: var(--mey-text-muted);
 }
 
 /* table: ledger paper rules, ember row wash, square corners. */
