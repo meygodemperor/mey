@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — brass on ink-teal, laid paper in light. */
+@import "@meymatrix/ui/themes/chart";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* Pre-paint chart values (canonical dark). MeyShell writes the live
+ * token set at runtime — these only cover first paint and overscroll. */
+:root {
+  color-scheme: dark;
+  --background: #0a1517;
+  --foreground: #ece5d0;
+  --card: #102024;
+  --card-foreground: #ece5d0;
+  --popover: #14282d;
+  --popover-foreground: #ece5d0;
+  --primary: #c9973f;
+  --primary-foreground: #1c1204;
+  --secondary: #1a2e33;
+  --secondary-foreground: #ece5d0;
+  --muted: #1a2e33;
+  --muted-foreground: #9db3ac;
+  --accent: #33270f;
+  --accent-foreground: #f3dfae;
+  --destructive: #ff8a70;
+  --destructive-foreground: #1c1204;
+  --border: rgba(233, 226, 207, 0.14);
+  --input: rgba(201, 151, 63, 0.45);
+  --ring: #c9973f;
+  --radius: 0.125rem;
+}
+
+html {
+  background: #0a1517;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #0a1517;
+  color: var(--mey-text, #ece5d0);
+  font-family: var(--mey-font-body, var(--font-body));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Mode-aware page ground: areas outside the shell scope (overscroll,
+ * first paint, a late-painting stage) take the laid paper in light
+ * mode instead of falling back to the night chart. */
+:root:has([data-mode="light"]) {
+  background: #f3ead3;
+}
+:root:has([data-mode="light"]) body {
+  background: #f3ead3;
+}
+
+::selection {
+  background: var(--mey-accent, #c9973f);
+  color: var(--mey-accent-ink, #1c1204);
+}
+
+/* Content sheet clears the wallpaper taskbar when MeyCrucifix tray
+ * mode is live; normal browsers just get the 0px inset. */
+[data-atlas-content] {
+  overflow-x: clip;
+  padding-bottom: var(--mey-wallpaper-inset, 0px);
+}
+
+/* MeyPageChrome contract — standalone pages drop the shell chrome. */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* Chart-table flourishes (app-only, token-driven in both modes). */
+
+/* Lat/long ruling: hairline grid over the surface — graticule paper
+ * for hero plates and instrument panels. */
+.atlas-graticule {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--mey-line) 65%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--mey-line) 65%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Brass glow behind the compass eye. */
+.atlas-aura {
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--mey-accent) 26%, transparent), transparent 74%);
+}
+
+/* Ruled coordinate eyebrow used across plates. */
+.atlas-eyebrow {
+  font-family: var(--mey-font-label, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mey-accent);
+}
+
+/* Timeline spine for a trip's stops: brass rule with square nodes. */
+.atlas-spine {
+  position: relative;
+}
+.atlas-spine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--mey-accent), var(--mey-line-strong) 70%, transparent);
+}
+@media (min-width: 640px) {
+  .atlas-spine::before {
+    left: 15px;
+  }
+}
+.atlas-spine-node {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
