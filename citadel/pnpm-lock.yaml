@@ -468,6 +468,15 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  meymatrix/opencode:
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   meymatrix/pwa:
     dependencies:
       '@supabase/supabase-js':
@@ -566,6 +575,9 @@ importers:
       '@meymatrix/font':
         specifier: workspace:*
         version: link:../meymatrix/font
+      '@meymatrix/opencode':
+        specifier: workspace:*
+        version: link:../meymatrix/opencode
       '@meymatrix/pwa':
         specifier: workspace:*
         version: link:../meymatrix/pwa

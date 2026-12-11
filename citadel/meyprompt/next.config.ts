@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     "@meymatrix/auth",
     "@meymatrix/pwa",
     "@meymatrix/font",
+    "@meymatrix/opencode",
   ],
 };
 
