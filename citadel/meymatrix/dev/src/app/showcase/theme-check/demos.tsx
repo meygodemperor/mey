@@ -5,7 +5,7 @@
  * need state to render meaningfully (dialogs, pickers, lists, tabs…).
  * Everything else is rendered statically by the server page.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MeyAxialNav,
   MeyButton,
@@ -295,5 +295,141 @@ export function InspirePanel({
         ))}
       </div>
     </section>
+  );
+}
+
+/**
+ * A11yOverlay — `?a11y=1` mode for the theme-check page: live computed-style
+ * audit badges (contrast < 4.5 red, tap targets < 24px amber, interactive
+ * elements without accessible names red) + focus-order numbering +
+ * summary chip. Read-only; badges track scroll without layout shift.
+ */
+function luminance(r: number, g: number, b: number): number {
+  const f = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function parseRgb(v: string): [number, number, number, number] | null {
+  const m = v.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const parts = m[1].split(",").map((x) => parseFloat(x));
+  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
+}
+
+function effectiveBg(el: Element): [number, number, number] {
+  let node: Element | null = el;
+  while (node) {
+    const bg = parseRgb(getComputedStyle(node).backgroundColor);
+    if (bg && bg[3] > 0) return [bg[0], bg[1], bg[2]];
+    node = node.parentElement;
+  }
+  return [255, 255, 255];
+}
+
+export function A11yOverlay() {
+  const [summary, setSummary] = useState<{ contrast: number; targets: number; labels: number; focusable: number } | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const root = document.querySelector("[data-theme-check]");
+    if (!root) return;
+    const layer = document.createElement("div");
+    layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9999";
+    document.body.appendChild(layer);
+    const placed: { el: Element; badge: HTMLSpanElement }[] = [];
+    const flagged: { el: Element; outline: string }[] = [];
+
+    const badge = (el: Element, text: string, bg: string) => {
+      const b = document.createElement("span");
+      b.textContent = text;
+      b.style.cssText = `position:absolute;font:600 10px/1.5 system-ui,sans-serif;padding:0 5px;border-radius:999px;color:#fff;background:${bg};white-space:nowrap`;
+      layer.appendChild(b);
+      placed.push({ el, badge: b });
+    };
+    const flag = (el: Element, outline: string) => {
+      (el as HTMLElement).style.outline = outline;
+      (el as HTMLElement).style.outlineOffset = "2px";
+      flagged.push({ el, outline });
+    };
+
+    const scan = () => {
+      let contrastFails = 0;
+      let targetFails = 0;
+      let labelFails = 0;
+      // Contrast on direct-text elements.
+      for (const el of Array.from(root.querySelectorAll("*"))) {
+        const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim());
+        if (!hasText) continue;
+        const cs = getComputedStyle(el);
+        const fg = parseRgb(cs.color);
+        if (!fg) continue;
+        const [br, bg2, bb] = effectiveBg(el);
+        const l1 = luminance(fg[0], fg[1], fg[2]);
+        const l2 = luminance(br, bg2, bb);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        if (ratio < 4.5) {
+          contrastFails += 1;
+          if (contrastFails <= 40) badge(el, `${ratio.toFixed(1)}:1`, "#c81e1e");
+          flag(el, "2px solid #c81e1e");
+        }
+      }
+      // Targets + names + focus order.
+      const focusables = Array.from(
+        root.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      focusables.forEach((el, i) => {
+        if (i < 60) badge(el, `#${i + 1}`, "#1d4ed8");
+        const r = el.getBoundingClientRect();
+        if ((r.width > 0 && r.width < 24) || (r.height > 0 && r.height < 24)) {
+          targetFails += 1;
+          flag(el, "2px solid #d97706");
+        }
+        const named = (el.getAttribute("aria-label") || el.textContent || "").trim().length > 0;
+        if (!named) {
+          labelFails += 1;
+          flag(el, "2px solid #c81e1e");
+        }
+      });
+      setSummary({ contrast: contrastFails, targets: targetFails, labels: labelFails, focusable: focusables.length });
+    };
+    scan();
+
+    const reposition = () => {
+      for (const { el, badge: b } of placed) {
+        const r = el.getBoundingClientRect();
+        b.style.left = `${r.left}px`;
+        b.style.top = `${r.top - 18}px`;
+      }
+    };
+    reposition();
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(reposition);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      for (const { el } of flagged) (el as HTMLElement).style.outline = "";
+      layer.remove();
+    };
+  }, []);
+
+  if (dismissed) return null;
+  if (!summary) return null;
+  return (
+    <div className="fixed bottom-3 left-1/2 z-[10000] flex -translate-x-1/2 items-center gap-3 rounded-full border bg-black/85 px-4 py-1.5 text-xs text-white shadow-lg">
+      <span>
+        A11y: <b>{summary.contrast}</b> contrast · <b>{summary.targets}</b> targets · <b>{summary.labels}</b> unnamed ·{" "}
+        <b>{summary.focusable}</b> focusable
+      </span>
+      <button type="button" onClick={() => setDismissed(true)} aria-label="Dismiss accessibility overlay" className="rounded-full px-1.5 opacity-80 hover:opacity-100">
+        ✕
+      </button>
+    </div>
   );
 }
