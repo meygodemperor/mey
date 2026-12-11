@@ -21,14 +21,16 @@ import {
 
 export type MeySyncOpKind = "upsert" | "remove";
 
-export interface MeySyncOp {
+export interface MeySyncOp<TPayload = Record<string, unknown>> {
   id?: number;
   /** Mirror store name — the app's table alias, e.g. "seat-state". */
   store: string;
   op: MeySyncOpKind;
   rowId: string;
-  /** Full row for upserts; absent for removes. */
-  payload?: Record<string, unknown>;
+  /** Full row for upserts; absent for removes. Apps may type it via
+   *  `MeySyncOp<MyRow>` / `meyFlushOutbox<MyRow>` and read payload fields
+   *  without a cast in their push handler (round 15). */
+  payload?: TPayload;
   updatedAt: string;
   attempts: number;
   lastError: string | null;
@@ -45,15 +47,17 @@ export interface MeyFlushResult {
 const OUTBOX = "outbox";
 
 /** Append an op; coalesce with an older pending op for the same row. */
-export async function meyEnqueueOp(op: Omit<MeySyncOp, "id" | "attempts" | "lastError">): Promise<void> {
-  const pending = await meyDbAll<MeySyncOp>(OUTBOX);
+export async function meyEnqueueOp<TPayload = Record<string, unknown>>(
+  op: Omit<MeySyncOp<TPayload>, "id" | "attempts" | "lastError">,
+): Promise<void> {
+  const pending = await meyDbAll<MeySyncOp<TPayload>>(OUTBOX);
   const older = pending.find((p) => p.store === op.store && p.rowId === op.rowId);
   if (older?.id !== undefined) await meyDbDelete(OUTBOX, older.id);
-  await meyDbPut(OUTBOX, { ...op, attempts: 0, lastError: null });
+  await meyDbPut(OUTBOX, { ...op, attempts: 0, lastError: null } as Record<string, unknown>);
 }
 
-export async function meyPendingOps(): Promise<MeySyncOp[]> {
-  const ops = await meyDbAll<MeySyncOp>(OUTBOX);
+export async function meyPendingOps<TPayload = Record<string, unknown>>(): Promise<MeySyncOp<TPayload>[]> {
+  const ops = await meyDbAll<MeySyncOp<TPayload>>(OUTBOX);
   return ops.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
 }
 
@@ -76,10 +80,10 @@ export async function meyDbDelete(storeName: string, id: IDBValidKey): Promise<v
   await dbDelete(storeName, id);
   if (typeof id === "string") cacheRemove(storeName, id);
 }
-export interface MeyPushHandler {
+export interface MeyPushHandler<TPayload = Record<string, unknown>> {
   /** Stores this handler owns — foreign ops are left queued, never deleted. */
   stores: string[];
-  pushOp: (op: MeySyncOp) => Promise<void>;
+  pushOp: (op: MeySyncOp<TPayload>) => Promise<void>;
   pullStore?: (store: string) => Promise<Record<string, unknown>[]>;
 }
 
@@ -88,7 +92,9 @@ export interface MeyPushHandler {
  * op stays queued with its error until `MEY_MAX_ATTEMPTS`, then drops so one
  * poisoned row can't wedge the queue. Pull refreshes mirrors after pushing.
  */
-export async function meyFlushOutbox(handler: MeyPushHandler): Promise<MeyFlushResult> {
+export async function meyFlushOutbox<TPayload = Record<string, unknown>>(
+  handler: MeyPushHandler<TPayload>,
+): Promise<MeyFlushResult> {
   const result: MeyFlushResult = { pushed: 0, failed: 0, errors: [] };
   const owned = new Set(handler.stores);
   for (const op of await meyPendingOps()) {
@@ -96,7 +102,9 @@ export async function meyFlushOutbox(handler: MeyPushHandler): Promise<MeyFlushR
     // that was never sent.
     if (!owned.has(op.store)) continue;
     try {
-      await handler.pushOp(op);
+      // Outbox rows were enqueued with the caller's payload shape; the
+      // store is untyped (IndexedDB), so the cast is kit-internal only.
+      await handler.pushOp(op as unknown as MeySyncOp<TPayload>);
       if (op.id !== undefined) await meyDbDelete(OUTBOX, op.id);
       result.pushed += 1;
     } catch (err) {
@@ -309,7 +317,7 @@ export function createMeySyncedStore<Row extends { id: string; updated_at: strin
     },
     async write(row) {
       await dbPut(store, { ...row });
-      await meyEnqueueOp({
+      await meyEnqueueOp<Row>({
         store,
         op: "upsert",
         rowId: row.id,
