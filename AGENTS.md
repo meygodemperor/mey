@@ -74,6 +74,14 @@ Reuse `Mey*` as-is. Extend smallest-first: re-skin tokens → theme-pack voice �
 
 Local commits free at task boundaries, scoped `feat(meyavatar):`. Push only inside deploy. Branch `master`, no `pull`/`fetch` in normal work. See `@mey-git-gate` for squash, nudge, never-without-confirmation rules.
 
+## Dev servers — always background, never foreground
+
+Start dev servers via `node scripts/dev.mjs start <slug>` in a
+**background** shell (or detached) — never block a foreground shell
+waiting on them, and never poll in a loop. `dev.mjs start` spawns the
+server detached and returns; readiness is one status/port check later.
+One server at a time, ever; leave servers stopped at handoff.
+
 ## Verification — agent's discretion, feedback-first
 
 Scoped typecheck/tests only, cheap `check-routes` first, >60s to background. Never `pnpm -r`, never `build`, never Playwright, never `pkill`, never touch dev servers. See `@mey-verify-loop`.
