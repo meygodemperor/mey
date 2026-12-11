@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MeyButton, MeyEye, MeyEyeTag, MeyLabel, MeySkeleton, MeySkeletonText, type MeyGatewayElement } from "@meymatrix/ui";
+import { MeyButton, MeyEye, MeyEyeTag, MeyLabel, MeySkeleton, MeySkeletonText, MeyTextarea, type MeyGatewayElement } from "@meymatrix/ui";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import {
@@ -122,7 +122,7 @@ function MarkForm({
           <MeyLabel element="sun" htmlFor="transcend-note">
             Note
           </MeyLabel>
-          <textarea
+          <MeyTextarea
             id="transcend-note"
             value={note}
             onChange={(e) => {
@@ -132,7 +132,6 @@ function MarkForm({
             disabled={busy}
             rows={4}
             placeholder="What did this ask of you?"
-            className="w-full rounded border border-av-line bg-white p-3 text-[0.95rem] text-av-ink placeholder:text-av-ink-faint focus:outline-2 focus:outline-av-accent"
           />
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
