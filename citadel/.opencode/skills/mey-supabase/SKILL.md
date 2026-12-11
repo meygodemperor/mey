@@ -26,6 +26,14 @@ shared tables are `mey_*`. The only client pipe in app code is
   same commit.
 - Verify after applying: `list_tables` shows your prefixed tables with
   `rls_enabled: true`.
+- **Author split migration files first, in FK order** — core →
+  content → engine → RLS/seeds. Apply each file's exact contents via
+  `apply_migration` (in chunks if a file is large). Never write one
+  giant file, apply it inline, then slice it back into files — the
+  files are the source, authored before applying.
+- If a seed value must change after applying, patch the DB and the
+  migration file in the same step, and say so in your report — a DB-only
+  (or file-only) change is drift waiting for the next re-apply.
 
 ## RLS patterns
 
