@@ -14,7 +14,8 @@
     "build:chess": "pnpm --filter @meychess/app build",
     "build:matrix": "pnpm --filter @meymatrix/dev build",
     "deploy:mey": "bash scripts/deploy.sh",
-    "docs:check": "node scripts/check-routes.mjs"
+    "docs:check": "node scripts/check-routes.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "engines": {
     "node": ">=20"
