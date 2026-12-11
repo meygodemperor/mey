@@ -325,3 +325,44 @@ describe("round7 editor primitives", () => {
     expect(html).toContain("data-preview");
   });
 });
+
+import { MeyStatusDot } from "../src/feedback/MeyStatusDot";
+import { MeyModeProvider } from "../src/brand/MeyMode";
+
+describe("MeyStatusDot", () => {
+  it("renders tone + label, bare dot without children", () => {
+    const html = renderToStaticMarkup(<MeyStatusDot tone="success">Lit</MeyStatusDot>);
+    expect(html).toContain('data-tone="success"');
+    expect(html).toContain("Lit");
+    expect(renderToStaticMarkup(<MeyStatusDot />)).toContain('data-tone="muted"');
+  });
+});
+
+describe("MeyModeProvider hydration safety (round 8 regression)", () => {
+  it("first render stays canonical even when localStorage holds another mode", () => {
+    const g = globalThis as unknown as Record<string, unknown>;
+    const prevWindow = g.window;
+    const prevLS = g.localStorage;
+    g.window = g;
+    g.localStorage = {
+      getItem: (k: string) => (k === "meymatrix-mode-v1" ? "light" : null),
+      setItem: () => {},
+      removeItem: () => {},
+    };
+    try {
+      const html = renderToStaticMarkup(
+        <MeyProvider element="delta">
+          <MeyModeProvider defaultMode="dark">
+            <span>probe</span>
+          </MeyModeProvider>
+        </MeyProvider>,
+      );
+      // SSR/hydration render must match: canonical dark, stored light is
+      // applied only after mount (effect), never in the initializer.
+      expect(html).toContain('data-mode="dark"');
+    } finally {
+      g.window = prevWindow;
+      g.localStorage = prevLS;
+    }
+  });
+});

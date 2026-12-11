@@ -101,6 +101,7 @@ export const entries = {
   MeyMenu: { category: "workbench", css: "editor/mey-menu.css" },
   MeySettingRow: { category: "workbench", css: "editor/mey-setting-row.css" },
   MeyToasts: { category: "pattern", css: "feedback/mey-toast.css" },
+  MeyStatusDot: { category: "pattern", css: "feedback/mey-status-dot.css" },
   MeyTreeView: { category: "workbench", unresolved: true },
   MeyGraphCanvas: { category: "workbench", unresolved: true },
 
@@ -121,6 +122,7 @@ export const themes = {
   signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "src/themes/signal/theme.css", status: "stable" },
   way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
   geist: { label: "Geist", identity: "delta", modes: ["dark", "light"], extends: "base", css: "src/themes/geist/theme.css", status: "experimental" },
+  lantern: { label: "Lantern", identity: "halo", modes: ["dark", "light"], extends: "base", css: "src/themes/lantern/theme.css", status: "experimental" },
 };
 
 /**

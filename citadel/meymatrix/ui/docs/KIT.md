@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-78 components across the manifest. `unresolved` = no
+79 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -67,6 +67,7 @@ still override it.
 | MeySkeleton | pattern | stable | — | feedback/feedback.css |  |
 | MeySourceView | workbench | stable | — | — |  |
 | MeyStatusBar | workbench | stable | — | editor/mey-status-bar.css |  |
+| MeyStatusDot | pattern | stable | — | feedback/mey-status-dot.css |  |
 | MeyStepSection | control | stable | — | — |  |
 | MeyStepper | control | stable | — | — |  |
 | MeySwitch | control | stable | switch | controls/controls.css |  |
@@ -94,6 +95,7 @@ still override it.
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
+| lantern | Lantern | halo | dark, light | base | src/themes/lantern/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |

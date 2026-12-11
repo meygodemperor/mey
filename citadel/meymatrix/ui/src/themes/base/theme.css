@@ -89,6 +89,8 @@
       --mey-source-key: #0b6bcb;
       --mey-source-string: #1c7c33;
       --mey-source-literal: #a05a00;
+      --mey-source-type: #1f6f86;
+      --mey-source-fn: #795e26;
     }
   }
 }

@@ -185,11 +185,27 @@ const REQUIRED_PROPS = {
   MeyTextarea: 'aria-label="Field"',
 };
 
+function propsHint(name) {
+  if (REQUIRED_PROPS[name]) return ` ${REQUIRED_PROPS[name]}`;
+  const req = (PROPS[name]?.props ?? []).filter((p) => !p.optional);
+  if (!req.length) return "";
+  const hint = (p) => {
+    const t = String(p.type ?? "");
+    if (/\[\]|Array</.test(t)) return "={[]}";
+    if (t.includes("string")) return '="…"';
+    if (t.includes("number")) return "={0}";
+    if (t.includes("boolean")) return "={true}";
+    if (t.includes("=>")) return "={() => {}}";
+    return "={…}";
+  };
+  return req.map((p) => ` ${p.name}${p.name === "children" ? "" : hint(p)}`).join("");
+}
+
 function usageSnippet(name, entry, theme) {
   // One import voice: root barrel when the name is exported there, the
   // defined subpath otherwise (print/axial families, editor package...).
   const path = entry.pkg ? entry.pkg : ROOT_EXPORTS.has(name) ? "@meymatrix/ui" : importPathFor(entry);
-  const props = REQUIRED_PROPS[name] ? ` ${REQUIRED_PROPS[name]}` : "";
+  const props = propsHint(name);
   const jsx = `<${name}${props}>…</${name}>`;
   return {
     usage: `import { ${name} } from "${path}";\n\n${jsx}`,
@@ -219,10 +235,16 @@ function componentDetail(name, theme = "porcelain") {
     return { error: `unknown component ${name}`, known: [...Object.keys(entries), ...Object.keys(manifestExports ?? {})].sort() };
   }
   const path = importPathFor(entry);
+  const { category, subpath, css, status, unresolved, pkg } = entry;
   return {
     name,
     kind: "component",
-    ...entry,
+    category,
+    subpath: subpath ?? null,
+    css: css ?? null,
+    status: status ?? "stable",
+    ...(unresolved ? { unresolved: true } : {}),
+    ...(pkg ? { pkg } : {}),
     importPath: path,
     rootExported: ROOT_EXPORTS.has(name),
     props: PROPS[name]?.props ?? [],
@@ -264,16 +286,29 @@ function themeCssVarsFromText(text) {
   return out;
 }
 
+/** Base tokens split by the light-OS media block: root vars apply to both
+ * modes; the media block's source-palette overrides apply to light only.
+ * (themeCssVars alone lets the later media values overwrite root values
+ * for every mode — the bug that made dark source pairs read light.) */
+function baseVarsSplit() {
+  const text = readFileSync(join(uiRoot, "src/themes/base/theme.css"), "utf8");
+  const at = text.indexOf("@media (prefers-color-scheme: light)");
+  return {
+    root: themeCssVarsFromText(at >= 0 ? text.slice(0, at) : text),
+    lightSrc: at >= 0 ? themeCssVarsFromText(text.slice(at)) : {},
+  };
+}
+
 function themeDetail(id) {
   const t = themes[id];
   if (!t) return { error: `unknown theme ${id}`, known: Object.keys(themes).sort() };
-  const base = themeCssVars(join(uiRoot, "src/themes/base/theme.css"));
+  const { root: base, lightSrc } = baseVarsSplit();
   const { canonical, dark, light, scheme } = themeBlocks(id, join(uiRoot, t.css));
   const tokens = { ...base, ...canonical };
   let darkTokens = null;
   if (Object.keys(dark).length) darkTokens = { ...tokens, ...dark };
   else if (scheme.canonical === "dark") darkTokens = tokens;
-  const lightTokens = Object.keys(light).length ? { ...tokens, ...light } : null;
+  const lightTokens = { ...base, ...lightSrc, ...canonical, ...(Object.keys(light).length ? light : {}) };
   return { id, ...t, tokens, darkTokens, lightTokens, declared: { canonical, dark, light } };
 }
 
@@ -285,7 +320,9 @@ function validate(file) {
   const manifestKeys = Object.keys(entries).sort();
   const generated = genKeys().sort();
   if (JSON.stringify(manifestKeys) !== JSON.stringify(generated)) {
-    push("manifest entries and src/brand/keys.gen.ts disagree — run `pnpm --filter @meymatrix/ui gen`");
+    const onlyManifest = manifestKeys.filter((k) => !generated.includes(k));
+    const onlyGen = generated.filter((k) => !manifestKeys.includes(k));
+    push(`manifest entries and src/brand/keys.gen.ts disagree (only in manifest: ${onlyManifest.join(", ") || "—"}; only in keys.gen.ts: ${onlyGen.join(", ") || "—"}) — run pnpm --filter @meymatrix/ui gen`);
   }
   const baseCss = themeCssVars(join(uiRoot, "src/themes/base/theme.css"));
   for (const token of requiredTokens) {
@@ -519,6 +556,41 @@ function themeDraft(a = {}) {
   const inspireUrls = [...(a.inspire?.urls ?? []), ...(a.inspireUrls ?? [])].map(String);
   const inspireImages = [...(a.inspire?.images ?? []), ...(a.inspireImages ?? [])].map(String);
   const inspireHeader = [...inspireUrls.map((u) => `/* inspire: ${u} */`), ...inspireImages.map((f) => `/* inspire-ref: ${f} */`)].join("\n");
+  // Crib mode: clone an existing pack's structure + voice rules verbatim,
+  // substituting only the tokens the caller provided. (Round 8: agents
+  // hand-cloned packs from five cat-ed exemplars because the generic
+  // draft carried no voices.)
+  if (a.crib) {
+    const cribPack = themes[a.crib];
+    if (!cribPack) return { error: `unknown crib pack "${a.crib}" (known: ${Object.keys(themes).sort().join(", ")})` };
+    const cribCssPath = join(uiRoot, cribPack.css);
+    if (!existsSync(cribCssPath)) return { error: `crib pack css missing at ${cribPack.css}` };
+    let css = readFileSync(cribCssPath, "utf8");
+    const subs = {};
+    for (const [k, tok] of Object.entries(TOKEN_FOR)) if (a[k] !== undefined) subs[tok] = a[k];
+    for (const prefix of ["light", "dark"]) {
+      const picked = pickMode(prefix);
+      for (const [tok, val] of Object.entries(picked)) subs[tok] = val;
+    }
+    if (a.accent) subs["--mey-accent"] = a.accent;
+    if (a.ring) subs["--mey-ring"] = a.ring;
+    if (a.accent2) subs["--mey-accent2"] = a.accent2;
+    if (a.radiusMd) subs["--mey-radius-md"] = a.radiusMd;
+    for (const [tok, val] of Object.entries(subs)) {
+      css = css.replace(new RegExp(`(${tok.replace(/-/g, "\\-")}:\\s*)[^;]+;`, "g"), `$1${val};`);
+    }
+    const cribHeader = `/* crib: ${a.crib} — structure + voices cloned, tokens substituted (${Object.keys(subs).join(", ") || "none"}) */`;
+    const full = (inspireHeader ? inspireHeader + "\n" : "") + cribHeader + "\n" + css;
+    return {
+      id,
+      identity,
+      modes: cribPack.modes,
+      crib: a.crib,
+      ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
+      css: full.endsWith("\n") ? full : full + "\n",
+      note: "Crib clone: voices/structure from the crib pack verbatim — retune per-mode values by hand where the crib's modes differ from yours, then mey_new_theme + gen + mey_pack_check.",
+    };
+  }
   const warnings = [];
   for (const mode of modes) {
     const vals = valuesFor(mode);
@@ -750,10 +822,10 @@ function packCheck(id) {
   if (!t) return { error: `unknown theme ${id}`, known: Object.keys(themes).sort() };
   const cssPath = join(uiRoot, t.css);
   const cssText = existsSync(cssPath) ? readFileSync(cssPath, "utf8") : "";
-  const base = themeCssVars(join(uiRoot, "src/themes/base/theme.css"));
+  const { root: base, lightSrc } = baseVarsSplit();
   const { canonical, dark, light, scheme } = themeBlocks(id, cssPath);
   const resolvedFor = (mode) => {
-    let out = { ...base, ...canonical };
+    let out = mode === "light" ? { ...base, ...lightSrc, ...canonical } : { ...base, ...canonical };
     if (mode === "dark" && Object.keys(dark).length) out = { ...out, ...dark };
     if (mode === "light" && Object.keys(light).length) out = { ...out, ...light };
     return out;
@@ -764,7 +836,7 @@ function packCheck(id) {
     const vars = resolvedFor(mode);
     completeness[mode] = requiredTokens.filter((tok) => !(tok in vars));
     const fails = [];
-    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-highlight-ink", "--mey-highlight"]]) {
+    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-highlight-ink", "--mey-highlight"], ["--mey-source-plain", "--mey-bg"], ["--mey-source-key", "--mey-bg"], ["--mey-source-string", "--mey-bg"], ["--mey-source-type", "--mey-bg"], ["--mey-source-fn", "--mey-bg"]]) {
       const ratio = contrastRatio(vars[fgTok], vars[bgTok]);
       if (ratio !== null && ratio < 4.5) fails.push(`${fgTok} on ${bgTok} = ${ratio.toFixed(2)}:1`);
     }
@@ -789,6 +861,11 @@ function packCheck(id) {
     return m === "dark" ? !Object.keys(dark).length : !Object.keys(light).length;
   });
   const overrideWarnings = unlayeredOverrideWarnings(cssText);
+  const inspireRefs = [...cssText.matchAll(/\/\* inspire(-ref)?: ([^*]+) \*\//g)].map((m) => m[2].trim());
+  for (const ref of inspireRefs) {
+    if (/^https?:\/\//.test(ref)) continue;
+    if (!existsSync(join(citadelRoot, ref))) overrideWarnings.push(`inspire ref not found: ${ref} (drop the PNG under meymatrix/dev/public/inspire/${id}/ or fix the header)`);
+  }
   const ok =
     Object.values(completeness).every((l) => l.length === 0) &&
     Object.values(contrast).every((l) => l.length === 0);
@@ -801,8 +878,110 @@ function packCheck(id) {
     ...(modesMissingBlocks.length ? { modesMissingBlocks } : {}),
     voice,
     fonts: { loaded: [...packFamilies].filter((f) => loaded.has(f)), missing: missingFonts },
+    ...(inspireRefs.length ? { inspire: inspireRefs } : {}),
     ...(overrideWarnings.length ? { warnings: overrideWarnings } : {}),
     registration: { manifest: true, cssFile: existsSync(cssPath), packageExport: pkgExport },
+  };
+}
+
+
+function readSlice(path, from, to) {
+  try {
+    const lines = readFileSync(path, "utf8").split("\n");
+    return lines.slice(from, to).join("\n");
+  } catch {
+    return "(unreadable)";
+  }
+}
+
+/** One-call orientation bundles so a fresh agent stops cat-dumping the repo. */
+function kitContext(a = {}) {
+  const task = a.task ?? "element";
+  if (task === "element") {
+    const builtin = readSlice(join(uiRoot, "src/brand/builtin.ts"), 0, 400);
+    const deltaAt = builtin.indexOf("  delta: {");
+    return {
+      task,
+      checklist: readSlice(join(uiRoot, "docs/ELEMENT-CREATION.md"), 0, 60),
+      neighborEmblem: readSlice(join(uiRoot, "src/emblems/delta.ts"), 0, 12),
+      builtinNeighborExcerpt: deltaAt >= 0 ? builtin.slice(deltaAt, deltaAt + 700) : "(delta entry not found — search builtin.ts for generic() entries)",
+      note: "Canonical recent example: delta (git show f0717d2). Copy its shape across the six registration points, then run gen + typecheck; compiler errors guide the rest.",
+    };
+  }
+  if (task === "theme") {
+    const crib = a.crib && themes[a.crib] ? a.crib : "geist";
+    return {
+      task,
+      crib,
+      requiredTokens,
+      cribCss: readSlice(join(uiRoot, themes[crib].css), 0, 400),
+      packCheck: `mey_pack_check ${crib} shows the target shape (completeness, contrast, voice coverage)`,
+      note: "Draft with mey_theme_draft { crib } to clone structure+voices, then mey_new_theme, gen, builtin bag wiring (delta pattern in builtin.ts), and screenshot both modes on /showcase/theme-check?theme=<id>&mode=<mode>.",
+    };
+  }
+  if (task === "app") {
+    return {
+      task,
+      starter: starter(),
+      axialNavPattern: readSlice(join(citadelRoot, "meyavatar/src/components/AvatarNav.tsx"), 0, 90),
+      note: "Scaffold with scripts/new-app.mjs <slug> --theme <pack> from citadel root, pnpm install, then replace the template shell. Theme-check: /showcase/theme-check?theme=<pack>&mode=<mode>.",
+    };
+  }
+  if (task === "component") {
+    return {
+      task,
+      siblingExample: readSlice(join(uiRoot, "src/components/MeyPageHeader.tsx"), 0, 60),
+      siblingCss: readSlice(join(uiRoot, "src/components/mey-page-header.css"), 0, 40),
+      note: "Scaffold with mey_new_component, fill slots from L2, register in manifest, gen, add a render test (pattern: test/round4-kit.test.tsx) and a theme-check fixture. Callback-taking components must be client components.",
+    };
+  }
+  return { error: `unknown task "${task}" (known: element, theme, app, component)` };
+}
+
+function kitMap() {
+  const byCategory = {};
+  for (const [name, e] of Object.entries(entries)) {
+    (byCategory[e.category] ??= []).push(name);
+  }
+  let icons = [];
+  try {
+    const iconSrc = readFileSync(join(uiRoot, "src/icons/MeyIcon.tsx"), "utf8");
+    const m = iconSrc.match(/export type MeyIconName =([\s\S]*?);/);
+    icons = m ? [...m[1].matchAll(/"([a-zA-Z]+)"/g)].map((x) => x[1]) : [];
+  } catch { /* icons unreadable */ }
+  return {
+    componentsByCategory: Object.fromEntries(Object.entries(byCategory).map(([k, v]) => [k, v.sort()])),
+    themes: Object.entries(themes).map(([id, t]) => ({ id, identity: t.identity, modes: t.modes })),
+    elements: Object.entries(ELEMENT_ACCENTS).map(([id, accent]) => ({ id, accent })),
+    icons,
+    tools: TOOLS.map((t) => t.name),
+  };
+}
+
+/** Fetch reference sites and harvest machine-readable palette/type hints. */
+async function inspire(a = {}) {
+  const urls = [...(a.urls ?? [])].map(String).filter(Boolean).slice(0, 5);
+  if (!urls.length) return { error: "urls required (1-5 reference sites)" };
+  const results = [];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "follow" });
+      const html = (await res.text()).slice(0, 400_000);
+      const themeColor = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']+)["']/i)?.[1] ?? null;
+      const varDecls = [...html.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]{1,60});/gi)].slice(0, 24).map((m) => `${m[1]}: ${m[2].trim()}`);
+      const hexes = [...html.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toLowerCase());
+      const counts = {};
+      for (const h of hexes) counts[h] = (counts[h] ?? 0) + 1;
+      const topColors = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([value, n]) => ({ value, occurrences: n }));
+      const fonts = [...new Set([...html.matchAll(/font-family:\s*([^;]{1,80})/gi)].map((m) => m[1].trim()))].slice(0, 6);
+      results.push({ url, status: res.status, themeColor, topColors, fonts, cssVars: varDecls });
+    } catch (err) {
+      results.push({ url, error: String(err?.message ?? err) });
+    }
+  }
+  return {
+    results,
+    note: "Hints only — eyeball the real thing via screenshots (drop PNGs in meymatrix/dev/public/inspire/<pack>/) and draft tokens from evidence, then mey_theme_draft { inspire: { urls } }.",
   };
 }
 
@@ -811,12 +990,15 @@ const TOOLS = [
   { name: "mey_component", description: "One component's contract: extracted props (name/type/optional/JSDoc from src/brand/props.gen.json), token slots, import path (root barrel preferred), usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
   { name: "mey_themes", description: "List theme packs with identity, modes and extends.", inputSchema: { type: "object", properties: {} }, run: () => themeList() },
   { name: "mey_theme", description: "One theme pack resolved: metadata plus every declared token value.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => themeDetail(a.id) },
-  { name: "mey_pack_check", description: "Scored theme-pack report for the iterative theme loop: per-mode token completeness, WCAG contrast pairs, voice coverage per component surface, font loading, and registration state.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => packCheck(a.id) },
+  { name: "mey_pack_check", description: "Scored theme-pack report for the iterative theme loop: per-mode token completeness, WCAG contrast pairs, voice coverage per component surface, font loading, and registration state. Use after creating/editing a pack, before wiring an app.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => packCheck(a.id) },
+  { name: "mey_context", description: "Orientation bundle for a task shape (element | theme | app | component): checklist + neighbour sources + registration points in one call. Use FIRST on a fresh task instead of cat-dumping repo files.", inputSchema: { type: "object", properties: { task: { type: "string" }, crib: { type: "string" } }, required: ["task"] }, run: (a) => kitContext(a) },
+  { name: "mey_kit_map", description: "Whole-kit map in one call: components by category, themes, elements+accents, icon names, tool names. Use when orienting fresh or unsure what exists.", inputSchema: { type: "object", properties: {} }, run: () => kitMap() },
+  { name: "mey_inspire", description: "Fetch 1-5 reference sites and harvest palette/type hints (theme-color, frequent hexes, CSS vars, font stacks) for a theme draft. Pair with PNG screenshots in public/inspire/<pack>/.", inputSchema: { type: "object", properties: { urls: { type: "array", items: { type: "string" } } }, required: ["urls"] }, run: (a) => inspire(a) },
   { name: "mey_tokens", description: "The canonical L2 token schema (names, descriptions, wildcards, required set).", inputSchema: { type: "object", properties: {} }, run: () => ({ tokens: tokenSpecs, wildcards: wildcardSpecs, required: requiredTokens }) },
   { name: "mey_usage", description: "A paste-ready usage snippet for a component, optionally inside a MeyTheme scope.", inputSchema: { type: "object", properties: { name: { type: "string" }, theme: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name, a.theme ?? "porcelain") },
   { name: "mey_starter", description: "The canonical new-app starter set: globals.css contract, transpilePackages config, shell wrapper.", inputSchema: { type: "object", properties: {} }, run: () => starter() },
   { name: "mey_validate", description: "Contract checks: manifest/gen freshness, base completeness, theme token allowlist; optionally lint one file.", inputSchema: { type: "object", properties: { file: { type: "string" } } }, run: (a) => validate(a?.file) },
-  { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, lightBg: { type: "string" }, lightSurface: { type: "string" }, lightText: { type: "string" }, lightTextMuted: { type: "string" }, lightAccent: { type: "string" }, lightAccentInk: { type: "string" }, darkBg: { type: "string" }, darkSurface: { type: "string" }, darkSurfaceMuted: { type: "string" }, darkLine: { type: "string" }, darkText: { type: "string" }, darkTextMuted: { type: "string" }, darkAccent: { type: "string" }, darkAccent2: { type: "string" }, darkAccentInk: { type: "string" }, darkHighlight: { type: "string" }, darkDanger: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" }, inspire: { type: "object", description: "Reference inspiration: existing-site URLs and/or PNG screenshot paths (e.g. public/inspire/<id>/shot.png). Carried into the draft CSS header.", properties: { urls: { type: "array", items: { type: "string" } }, images: { type: "array", items: { type: "string" } } } }, inspireUrls: { type: "array", items: { type: "string" } }, inspireImages: { type: "array", items: { type: "string" } } }, required: ["id"] }, run: (a) => themeDraft(a) },
+  { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, lightBg: { type: "string" }, lightSurface: { type: "string" }, lightText: { type: "string" }, lightTextMuted: { type: "string" }, lightAccent: { type: "string" }, lightAccentInk: { type: "string" }, darkBg: { type: "string" }, darkSurface: { type: "string" }, darkSurfaceMuted: { type: "string" }, darkLine: { type: "string" }, darkText: { type: "string" }, darkTextMuted: { type: "string" }, darkAccent: { type: "string" }, darkAccent2: { type: "string" }, darkAccentInk: { type: "string" }, darkHighlight: { type: "string" }, darkDanger: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" }, crib: { type: "string", description: "Existing pack id to clone structure+voices from, substituting provided tokens." }, inspire: { type: "object", description: "Reference inspiration: existing-site URLs and/or PNG screenshot paths (e.g. public/inspire/<id>/shot.png). Carried into the draft CSS header.", properties: { urls: { type: "array", items: { type: "string" } }, images: { type: "array", items: { type: "string" } } } }, inspireUrls: { type: "array", items: { type: "string" } }, inspireImages: { type: "array", items: { type: "string" } } }, required: ["id"] }, run: (a) => themeDraft(a) },
   { name: "mey_new_theme", description: "WRITE: create src/themes/<id>/theme.css from approved draft CSS. Requires approval.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, css: { type: "string" } }, required: ["id", "css"] }, run: (a) => newTheme(a) },
   { name: "mey_new_component", description: "WRITE: scaffold a component (tsx + slot css + manifest entry + regenerate). Requires approval.", inputSchema: { type: "object", properties: { name: { type: "string" }, category: { type: "string" } }, required: ["name"] }, run: (a) => newComponent(a) },
 ];
@@ -851,8 +1033,8 @@ async function handle(msg) {
       const tool = TOOLS.find((t) => t.name === params?.name);
       if (!tool) return fail(-32602, `unknown tool ${params?.name}`);
       try {
-        await loadKit();
-        const data = tool.run(params?.arguments ?? {});
+        await loadKit(tool.name === "mey_validate");
+        const data = await tool.run(params?.arguments ?? {});
         reply({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
       } catch (err) {
         reply({ content: [{ type: "text", text: `error: ${err?.message ?? err}` }], isError: true });

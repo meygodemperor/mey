@@ -1,0 +1,36 @@
+@layer theme, base, components, utilities;
+
+/* MeyStatusDot — tone dot + optional label. Tones map to L2 status tokens. */
+.mey-statusdot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  font-size: 12px;
+  color: var(--mey-text-muted, #8b8b8b);
+  white-space: nowrap;
+}
+
+.mey-statusdot__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mey-statusdot-color, var(--mey-text-muted, #8b8b8b));
+}
+
+.mey-statusdot[data-tone="success"] {
+  --mey-statusdot-color: var(--mey-success, #3fb68b);
+}
+
+.mey-statusdot[data-tone="warning"] {
+  --mey-statusdot-color: var(--mey-warning, #f5a623);
+}
+
+.mey-statusdot[data-tone="danger"] {
+  --mey-statusdot-color: var(--mey-danger, #e04a4a);
+}
+
+.mey-statusdot[data-tone="info"] {
+  --mey-statusdot-color: var(--mey-info, #58a6ff);
+}

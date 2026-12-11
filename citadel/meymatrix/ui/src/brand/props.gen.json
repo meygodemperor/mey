@@ -3651,6 +3651,33 @@
         }
       ]
     },
+    "MeyStatusDot": {
+      "file": "src/feedback/MeyStatusDot.tsx",
+      "props": [
+        {
+          "name": "tone",
+          "optional": true,
+          "type": "MeyStatusTone",
+          "description": "Semantic tone, mapped to the L2 status tokens."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Visible label beside the dot (e.g"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyStepSection": {
       "file": "src/controls/MeyStepSection.tsx",
       "extends": [

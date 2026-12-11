@@ -29,6 +29,10 @@ interface McpResult {
   voice?: Record<string, string>;
   fonts?: { loaded: string[]; missing: string[] };
   inspire?: { urls: string[]; images: string[] };
+  tools?: string[];
+  icons?: string[];
+  checklist?: string;
+  neighborEmblem?: string;
   props?: Array<{ name: string; optional: boolean; type: string; description?: string }>;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
@@ -246,5 +250,39 @@ describe("mey_theme_draft inspire", () => {
     expect(res.inspire?.urls).toEqual(["https://example.com/ref"]);
     expect(res.css ?? "").toContain("/* inspire: https://example.com/ref */");
     expect(res.css ?? "").toContain("/* inspire-ref: public/inspire/inspirex/shot.png */");
+  });
+});
+
+describe("mey_pack_check editor surfaces", () => {
+  it("reports editor-family voice coverage (geist leaves pane/source default)", async () => {
+    const res = await call("mey_pack_check", { id: "geist" });
+    expect(res.voice?.pane).toBe("default");
+    expect(res.voice?.source).toBe("default");
+  });
+
+  it("lantern voices the editor surfaces it renders", async () => {
+    const res = await call("mey_pack_check", { id: "lantern" });
+    expect(res.ok).toBe(true);
+    expect(res.voice?.button).toBe("voiced");
+  });
+});
+
+describe("mey_context / mey_kit_map / crib draft", () => {
+  it("kit_map lists tools incl itself and icon names", async () => {
+    const res = await call("mey_kit_map", {});
+    expect(res.tools ?? []).toContain("mey_context");
+    expect(res.icons ?? []).toContain("search");
+  });
+
+  it("context element bundle carries checklist + neighbor emblem", async () => {
+    const res = await call("mey_context", { task: "element" });
+    expect(String(res.checklist ?? "")).toContain("ELEMENTS");
+    expect(String(res.neighborEmblem ?? "")).toContain("SHAPE_D");
+  });
+
+  it("crib draft clones structure with substituted tokens", async () => {
+    const res = await call("mey_theme_draft", { id: "cribx2", crib: "geist", accent: "#ff8800" });
+    expect(res.css ?? "").toContain("crib: geist");
+    expect(res.css ?? "").toContain("#ff8800");
   });
 });

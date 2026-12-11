@@ -283,6 +283,9 @@ export { MeyEmpty, type MeyEmptyProps, type MeyEmptyImplProps, MeyToasts,
   type MeyToastsProps,
   type MeyToastItem,
   type MeyToastTone,
+  MeyStatusDot,
+  type MeyStatusDotProps,
+  type MeyStatusTone,
 } from "./feedback";
 export {
   MeyCustomizeProvider,

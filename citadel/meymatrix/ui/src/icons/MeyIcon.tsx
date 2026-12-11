@@ -35,7 +35,21 @@ export type MeyIconName =
   | "layoutBottom"
   | "layoutRight"
   | "play"
-  | "dot";
+  | "dot"
+  | "sun"
+  | "moon"
+  | "sunrise"
+  | "sunset"
+  | "wind"
+  | "anchor"
+  | "flame"
+  | "droplet"
+  | "globe"
+  | "map"
+  | "calendar"
+  | "clock"
+  | "users"
+  | "lightbulb";
 
 const PATHS: Record<MeyIconName, ReactNode> = {
   files: (
@@ -161,6 +175,67 @@ const PATHS: Record<MeyIconName, ReactNode> = {
     </>
   ),
   dot: <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />,
+  sunrise: (
+    <>
+      <path d="M8.5 15.5a3.5 3.5 0 0 1 7 0" />
+      <path d="m9.5 9.5 2.5-2.5 2.5 2.5M4 18.5h16M6 21h12" />
+      <path d="M12 7V3.5" />
+    </>
+  ),
+  sunset: (
+    <>
+      <path d="M8.5 15.5a3.5 3.5 0 0 1 7 0" />
+      <path d="m9.5 10.5 2.5 2.5 2.5-2.5M4 18.5h16M6 21h12" />
+      <path d="M12 7V3.5" />
+    </>
+  ),
+  wind: <path d="M3 8h9a3 3 0 1 0-3-3M2 12h14a3 3 0 1 1-3 3M4 16h6a2.5 2.5 0 1 1-2.5 2.5" />,
+  anchor: (
+    <>
+      <circle cx="12" cy="5" r="2.2" />
+      <path d="M12 7.2V20M5 12H2a10 10 0 0 0 20 0h-3" />
+    </>
+  ),
+  flame: (
+    <path d="M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-3-2-5.5-3.6-7.2-.5 1.3-1.5 2.3-2.9 2.7.3-2.8-.8-5.6-3-7.5-.2 3-1.2 4.4-2.2 5.9C5.6 10.6 5.5 12.6 5.5 15A6.5 6.5 0 0 0 12 21.5Z" />
+  ),
+  droplet: <path d="M12 3.5s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11Z" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5Z" />
+    </>
+  ),
+  map: <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4ZM9 4v14M15 6v14" />,
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="16" rx="1.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3.5 2" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3 19.5c.8-3.2 3-4.8 6-4.8s5.2 1.6 6 4.8" />
+      <path d="M16 5.6a3.2 3.2 0 0 1 0 5.9M17.5 14.9c2 .7 3.2 2.1 3.8 4.6" opacity="0.75" />
+    </>
+  ),
+  lightbulb: (
+    <path d="M9.5 18.5h5M10.5 21h3M12 3a6 6 0 0 1 3.5 10.8c-.6.4-1 1-1 1.7h-5c0-.7-.4-1.3-1-1.7A6 6 0 0 1 12 3Z" />
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7" />
+    </>
+  ),
+  moon: <path d="M20 13.4A8.3 8.3 0 1 1 10.6 4a6.7 6.7 0 0 0 9.4 9.4Z" />,
 };
 
 /** Every icon name, for pickers/docs. */
