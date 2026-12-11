@@ -23,6 +23,20 @@ const root = join(here, "..");
 const args = process.argv.slice(2);
 const slugArg = args.find((a) => !a.startsWith("--"));
 const themeArg = args.includes("--theme") ? args[args.indexOf("--theme") + 1] : "porcelain";
+const { themes: PACKS } = await import(join(root, "meymatrix/ui/mey.manifest.mjs"));
+if (!PACKS[themeArg]) {
+  console.error(`✗ unknown theme "${themeArg}". Known: ${Object.keys(PACKS).sort().join(", ")}`);
+  process.exit(1);
+}
+/* The pack's canonical --mey-bg as a literal (status-bar / PWA colors). */
+function packBgLiteral() {
+  const css = readFileSync(join(root, "meymatrix/ui", PACKS[themeArg].css), "utf8");
+  const at = css.indexOf(`[data-mey-theme="${themeArg}"] {`);
+  if (at < 0) return null;
+  const m = css.slice(at).match(/--mey-bg:\s*(#[0-9a-fA-F]{3,8})/);
+  return m ? m[1] : null;
+}
+const PACK_BG = packBgLiteral();
 const dirArg = args.includes("--dir") ? args[args.indexOf("--dir") + 1] : undefined;
 
 if (!slugArg || !/^[a-z][a-z0-9-]*$/.test(slugArg)) {
@@ -31,6 +45,10 @@ if (!slugArg || !/^[a-z][a-z0-9-]*$/.test(slugArg)) {
 }
 
 const slug = slugArg.replace(/^mey/, "");
+if (!slug) {
+  console.error("usage: node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>]  (slug must name something after the Mey prefix)");
+  process.exit(1);
+}
 const pascal = slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const dir = dirArg ?? `mey${slug}`;
 const display = `Mey${pascal}`;
@@ -41,12 +59,30 @@ if (existsSync(dest)) {
   process.exit(1);
 }
 
-/* Allocate the next free odd port from every package.json dev script. */
+/* Allocate the next free odd port from workspace-member package.json dev
+ * scripts. Membership comes from pnpm-workspace.yaml globs (the single
+ * source) — scanning the whole tree would catch appliance ports (vite
+ * stage servers etc.) that live in a different range entirely. */
 let maxPort = 3111;
-for (const entry of readdirSync(root, { withFileTypes: true })) {
-  if (!entry.isDirectory() || entry.name === "node_modules" || entry.name === ".deploy" || entry.name.startsWith(".")) continue;
-  const candidates = [join(root, entry.name, "package.json"), join(root, entry.name, "app", "package.json")];
-  for (const pkgPath of candidates) {
+{
+  const members = [];
+  for (const line of readFileSync(join(root, "pnpm-workspace.yaml"), "utf8").split("\n")) {
+    const m = line.match(/^\s*-\s*["']?([^"']+)["']?\s*$/);
+    if (!m) continue;
+    const pat = m[1];
+    if (pat.endsWith("/*")) {
+      const base = join(root, pat.slice(0, -2));
+      if (existsSync(base)) {
+        for (const e of readdirSync(base, { withFileTypes: true })) {
+          if (e.isDirectory() && e.name !== "node_modules") members.push(join(base, e.name));
+        }
+      }
+    } else {
+      members.push(join(root, pat));
+    }
+  }
+  for (const dir of members) {
+    const pkgPath = join(dir, "package.json");
     if (!existsSync(pkgPath)) continue;
     const m = readFileSync(pkgPath, "utf8").match(/--port\s+(\d+)/g) ?? [];
     for (const hit of m) maxPort = Math.max(maxPort, Number(hit.match(/\d+/)[0]));
@@ -65,12 +101,18 @@ function replaceInFile(file) {
     .replaceAll("meytemplate", `mey${slug}`)
     .replaceAll("3113", String(port));
   if (file.endsWith("AppShell.tsx")) {
-    const identity = { porcelain: "sun", brutal: "fire", paper: "lightning", signal: "style", way: "way", neutral: "sun" }[themeArg] ?? "sun";
+    const packIdentity = PACKS[themeArg].identity;
+    const identity = packIdentity === "none" || packIdentity === "any" ? "sun" : packIdentity;
     s = s.replaceAll('element="sun"', `element="${identity}"`);
     if (themeArg !== "porcelain") s = s.replaceAll("porcelain", themeArg);
   }
-  if (themeArg !== "porcelain" && file.endsWith("globals.css")) {
-    s = s.replaceAll("porcelain", themeArg);
+  if (PACK_BG && (file.endsWith("layout.tsx") || file.endsWith("pwa.ts"))) {
+    s = s.replaceAll("#faf8f6", PACK_BG);
+  }
+  if (file.endsWith("globals.css")) {
+    if (themeArg !== "porcelain") s = s.replaceAll("porcelain", themeArg);
+    const ups = "../".repeat(dir.split("/").length + 2);
+    s = s.replace('@source "../../../meymatrix/ui/src"', `@source "${ups}meymatrix/ui/src"`);
   }
   if (file.endsWith("tsconfig.json")) {
     const depth = dir.split("/").length;
@@ -90,10 +132,7 @@ function replaceInFile(file) {
 const wsPath = join(root, "pnpm-workspace.yaml");
 const ws = readFileSync(wsPath, "utf8");
 if (!ws.includes(`"${dir}"`) && !ws.includes(`'${dir}'`)) {
-  const lines = ws.replace(/\s*$/, "\n").split("\n");
-  const indent = lines.some((l) => /^\s*-\s/.test(l)) ? "  " : "  ";
-  lines.push(`${indent}- "${dir}"`);
-  writeFileSync(wsPath, lines.filter((l) => l !== "").join("\n") + "\n");
+  writeFileSync(wsPath, ws.replace(/\s*$/, "\n") + `  - "${dir}"\n`);
 }
 
 /* Deploy registry row. */
@@ -108,10 +147,17 @@ const rootPkgPath = join(root, "package.json");
 const rootPkg = readFileSync(rootPkgPath, "utf8");
 const scriptKey = `dev:${slug}`;
 if (!rootPkg.includes(`"${scriptKey}"`)) {
-  const withScript = rootPkg.replace(
+  let withScript = rootPkg.replace(
     /("dev:matrix": "[^"]*",\n)/,
     `$1    "${scriptKey}": "pnpm --filter @mey${slug}/app dev",\n`,
   );
+  const buildKey = `build:${slug}`;
+  if (!rootPkg.includes(`"${buildKey}"`)) {
+    withScript = withScript.replace(
+      new RegExp(`("${scriptKey}": "[^"]*",\n)`),
+      `$1    "${buildKey}": "pnpm --filter @mey${slug}/app build",\n`,
+    );
+  }
   if (withScript === rootPkg) {
     console.warn(`! could not insert ${scriptKey} into package.json — add it by hand.`);
   } else {
