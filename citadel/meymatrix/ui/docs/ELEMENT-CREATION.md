@@ -22,6 +22,19 @@ geometry (eye surround, glyph, theme slot); a **wordmark-only** element
    - `VIEW_BOX`: reuse `"air"`'s frame string exactly so the eye renders
      at the shared size (`EMBLEM_EYE_WIDTH = 222`).
    - `TIGHT_VIEW_BOX`: bounding box of shape+eye for hero/crop use.
+   - **Arc guardrail (round 13, learned the expensive way):** circle
+     arcs must use **absolute** endpoints, and the endpoint distance
+     must equal the **diameter**. Relative endpoints (`a r r …`) whose
+     distance is not the diameter make the renderer auto-scale the radii
+     into an off-centre disc — that cost ~5 minutes and six
+     owner-rejected iterations. Correct circle path (origin-centred,
+     radius 126 — the `coin` surround):
+     `M -126 0 A 126 126 0 1 0 126 0 A 126 126 0 1 0 -126 0 Z`
+     Generate circles and rings with **`scripts/emblem-shapes.mjs`**
+     (`circlePath(r, sweep)`, `ringPath(rOuter, rInner)`, or the CLI
+     `node scripts/emblem-shapes.mjs circle 126`) instead of hand-writing
+     arcs in heredocs. `test/emblems.test.ts` enforces the geometry:
+     arc/line commands present and every coordinate inside VIEW_BOX.
    Then register in **`src/emblems/index.ts`** (import + `EMBLEMS` record).
 3. **`src/glyphs/paths.ts`** — `GLYPHS` record entry: stroke path in the
    1000-unit em square (baseline y=800, cap y=200). An empty string means

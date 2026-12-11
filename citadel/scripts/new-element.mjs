@@ -67,6 +67,13 @@ function edit(rel, old, next, count = 1) {
   writeFileSync(path, `/** ${id} emblem surround — TODO: hand-author in shared-frame coords
  * (eye spans x -111..111, y -59..59; reuse air VIEW_BOX exactly).
  * Winding: inner holes must reverse winding or use fill-rule evenodd.
+ * Arc guardrail (round 13): circle arcs MUST use ABSOLUTE endpoints a
+ * full diameter apart — e.g. "M -126 0 A 126 126 0 1 0 126 0 A 126 126
+ * 0 1 0 -126 0 Z". Relative endpoints whose distance is not the
+ * diameter make the renderer auto-scale the radii into an off-centre
+ * disc. Generate circles/rings with scripts/emblem-shapes.mjs
+ * (circlePath(r, sweep) / ringPath(rOuter, rInner)) instead of
+ * hand-writing arc commands.
  * Geometry only; the accent lives in elements.ts. */
 export const SHAPE_D = "M -150 -84 L 150 -84 L 150 84 L -150 84 Z M -118 -52 L -118 52 L 118 52 L 118 -52 Z M -70 104 L 160 104 L 160 126 L -70 126 Z" as const;
 export const VIEW_BOX = "-225.649 -304.682 451.298 609.363" as const;
