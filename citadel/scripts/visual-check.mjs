@@ -158,7 +158,7 @@ async function findChrome() {
   return null;
 }
 
-async function captureWithChrome(urls) {
+async function launchSession() {
   const chrome = await findChrome();
   if (!chrome) throw new Error("no chromium/chrome binary found (set CHROME_BIN)");
   const proc = spawn(chrome, ["--headless=new", "--disable-gpu", "--remote-debugging-port=0", "--no-first-run", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
@@ -174,27 +174,32 @@ async function captureWithChrome(urls) {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0;
   const pending = new Map();
-  const handlers = new Map();
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg.result); pending.delete(msg.id); }
-    const h = handlers.get(msg.method);
-    if (h) h(msg.params);
   };
   const call = (method, params = {}) => new Promise((resolve) => {
     id += 1;
     pending.set(id, resolve);
     ws.send(JSON.stringify({ id, method, params }));
   });
+  const { targetId } = await call("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await call("Target.attachToTarget", { targetId, flatten: true }).catch(() => ({ sessionId: null }));
+  const send = sessionId
+    ? (method, params = {}) => new Promise((resolve) => { id += 1; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params, sessionId })); })
+    : call;
+  await send("Page.enable");
+  await send("Runtime.enable");
+  return {
+    send,
+    async close() { try { ws.close(); } catch {} try { proc.kill("SIGTERM"); } catch {} },
+  };
+}
+
+async function captureWithChrome(urls) {
+  const { send, close } = await launchSession();
   const shots = new Map();
   try {
-    const { targetId } = await call("Target.createTarget", { url: "about:blank" });
-    const { sessionId } = await call("Target.attachToTarget", { targetId, flatten: true }).catch(() => ({ sessionId: null }));
-    const send = sessionId
-      ? (method, params = {}) => new Promise((resolve) => { id += 1; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params, sessionId })); })
-      : call;
-    await send("Page.enable");
-    await send("Runtime.enable");
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     for (const { url, section } of urls) {
       await send("Page.navigate", { url });
@@ -207,10 +212,42 @@ async function captureWithChrome(urls) {
       shots.set(url, Buffer.from(shot.data, "base64"));
     }
   } finally {
-    ws.close();
-    proc.kill("SIGTERM");
+    await close();
   }
   return shots;
+}
+
+/** 390px overflow probe: elements extending past the viewport (the
+ * Round 9 phone-PWA homepage shift defect class). */
+async function probeOverflow(urls) {
+  const { send, close } = await launchSession();
+  const results = [];
+  try {
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    for (const { url, label } of urls) {
+      await send("Page.navigate", { url });
+      await new Promise((r) => setTimeout(r, 3500));
+      const res = await send("Runtime.evaluate", {
+        expression: `(() => {
+          const vw = document.documentElement.clientWidth;
+          const offenders = [];
+          for (const el of document.querySelectorAll('*')) {
+            const r = el.getBoundingClientRect();
+            const over = r.right - vw;
+            if (over > 2 && r.width > 0) offenders.push({ over: Math.round(over), tag: el.tagName.toLowerCase(), cls: (el.className && String(el.className).slice(0, 60)) || '' });
+          }
+          offenders.sort((a, b) => b.over - a.over);
+          return { scrollW: document.documentElement.scrollWidth, clientW: vw, top: offenders.slice(0, 5) };
+        })()`,
+        returnByValue: true,
+      });
+      const value = res?.result?.value ?? {};
+      results.push({ label, ...value, overflow: (value.scrollW ?? 0) > (value.clientW ?? 0) + 1 });
+    }
+  } finally {
+    await close();
+  }
+  return results;
 }
 
 function packsFromManifest() {
@@ -273,6 +310,20 @@ if (args.includes("--selftest")) {
   if (Math.abs(d.changedPct - 25) > 0.01) process.exit(1);
   console.log("visual-check selftest PASS");
   process.exit(0);
+}
+
+if (args.includes("--overflow")) {
+  const packs = packsFromManifest();
+  const jobs = [];
+  for (const pack of packs) for (const mode of pack.modes) jobs.push({ label: `${pack.id}:${mode}`, url: `${BASE}/showcase/theme-check?theme=${pack.id}&mode=${mode}&shot=1` });
+  console.log(`overflow probe: ${jobs.length} pages at 390px`);
+  const results = await probeOverflow(jobs);
+  let bad = 0;
+  for (const r of results) {
+    console.log(`${r.overflow ? "✗" : "✓"} ${r.label} scrollW=${r.scrollW} clientW=${r.clientW}${r.top?.length ? " offenders: " + r.top.map((o) => `<${o.tag}> +${o.over}px`).join(", ") : ""}`);
+    if (r.overflow) bad += 1;
+  }
+  process.exit(bad ? 1 : 0);
 }
 
 const update = args.includes("--update");
