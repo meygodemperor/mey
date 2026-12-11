@@ -12,7 +12,7 @@ import { TopBar } from "./TopBar";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <MeyShell theme="terminal" main={false} skipLink={false} pwa={<MeyPwaMount />}>
+    <MeyShell theme="terminal" frame="app" main={false} skipLink={false} pwa={<MeyPwaMount />}>
       <div className="oc-app">
         <TopBar />
         <div className="oc-card">{children}</div>

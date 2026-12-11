@@ -85,6 +85,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyTodoPanel",
   "MeyToolCall",
   "MeyToolCallCard",
+  "MeyToolRun",
   "MeyTreeView",
   "MeyUnveilCountdown",
   "MeyUsageMeter",

@@ -30,7 +30,8 @@ function tsxFiles(dir: string): string[] {
 // 93 → 101 in loop round 10: MeyChatComposer, MeyToolCall, MeyDiffView,
 // MeyMarkdown, MeyQuestionCard, MeyTodoPanel, MeyUsageMeter,
 // MeyModelPicker — the OpenCode-replica chat set (all interactive/stateful).
-const CLIENT_FILE_BUDGET = 101;
+// 101 → 102 in round 11: MeyToolRun (aggregated tool-run summary).
+const CLIENT_FILE_BUDGET = 102;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

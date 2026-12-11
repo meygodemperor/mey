@@ -32,7 +32,7 @@
 }
 
 /* ---- MeyPrompt: OpenCode v2 frame (measured from the reference) ---- */
-html, body { height: 100%; }
+html, body { height: 100%; overscroll-behavior: none; }
 body {
   background: var(--mey-bg);
   color: var(--mey-text);
@@ -47,7 +47,7 @@ body {
   color: var(--mey-text);
 }
 .oc-topbar {
-  height: 38px; flex: none;
+  min-height: calc(38px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); height: auto; flex: none;
   display: flex; align-items: center; gap: 4px;
   padding: 0 10px;
   color: var(--mey-text-muted);
@@ -79,7 +79,7 @@ body {
 .oc-topbar__dot[data-live="true"] { background: var(--mey-success, #6bd586); }
 .oc-card {
   flex: 1; min-height: 0;
-  margin: 0 8px 8px;
+  margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
   background: var(--mey-surface);
   border: 1px solid var(--mey-line);
   border-radius: 12px;

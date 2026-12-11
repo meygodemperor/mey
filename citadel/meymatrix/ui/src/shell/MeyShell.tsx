@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { MeyProvider, resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme } from "../brand/registry";
@@ -36,6 +36,10 @@ export interface MeyShellProps {
   footer?: (api: MeyShellApi) => ReactNode;
   /** Extra CSS custom properties, merged last. */
   cssVars?: CSSProperties;
+  /** "app" locks the document into one dvh frame (no page scroll, no
+   * overscroll bounce — the MeyEditorShell contract for the general
+   * shell). "page" (default) is the classic scrolling document. */
+  frame?: "page" | "app";
   /** Wrap children in a semantic <main id="mey-main">. Default true. */
   main?: boolean;
   /** Render the skip-to-content link. Default true. */
@@ -150,6 +154,7 @@ function Frame({
   nav,
   footer,
   cssVars,
+  frame = "page",
   main = true,
   skipLink = true,
   pwa,
@@ -157,6 +162,19 @@ function Frame({
   children,
 }: FrameProps) {
   const { mode } = useMeyMode();
+  const appFrame = frame === "app";
+  useEffect(() => {
+    if (!appFrame) return;
+    const root = document.documentElement;
+    const prevRoot = root.style.overscrollBehavior;
+    const prevBody = document.body.style.overscrollBehavior;
+    root.style.overscrollBehavior = "none";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      root.style.overscrollBehavior = prevRoot;
+      document.body.style.overscrollBehavior = prevBody;
+    };
+  }, [appFrame]);
   const BackgroundOverride = useOverride ? getElementTheme(element).components?.MeyBackground : undefined;
   const ambient = BackgroundOverride ? <BackgroundOverride /> : (background ?? <MeyBackground element={element} />);
 
@@ -173,6 +191,7 @@ function Frame({
       data-mey-motion={motion}
       className={["relative min-h-screen", className].filter(Boolean).join(" ")}
       style={{
+        ...(appFrame ? { height: "100dvh", overflow: "hidden" } : {}),
         background: "var(--background)",
         ...themeVarsFor(element, mode),
         ...themeCssVars,

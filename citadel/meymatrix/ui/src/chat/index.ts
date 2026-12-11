@@ -10,6 +10,7 @@ export {
   type MeyChatComposerMenuItem,
 } from "./MeyChatComposer";
 export { MeyToolCall, type MeyToolCallProps, type MeyToolCallImplProps, type MeyToolCallStatus } from "./MeyToolCall";
+export { MeyToolRun, toolDisplayName, type MeyToolRunProps, type MeyToolRunImplProps, type MeyToolRunTool } from "./MeyToolRun";
 export { MeyDiffView, type MeyDiffViewProps, type MeyDiffViewImplProps } from "./MeyDiffView";
 export { MeyMarkdown, type MeyMarkdownProps, type MeyMarkdownImplProps } from "./MeyMarkdown";
 export {

@@ -1,4 +1,8 @@
 @import "tailwindcss";
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
 @import "@meymatrix/font/css";
 @import "@meymatrix/ui/theme";
 /* Base defaults every pack extends — without this import the --mey-space-*/

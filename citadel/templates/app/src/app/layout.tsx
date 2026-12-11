@@ -23,6 +23,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#faf8f6",
   colorScheme: "light",
+  // App-frame contract: cover the notch (safe-area insets apply) and
+  // resize content for the on-screen keyboard instead of overlaying it.
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

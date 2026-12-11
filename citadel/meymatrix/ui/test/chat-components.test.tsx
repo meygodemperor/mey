@@ -9,6 +9,7 @@ import {
   MeyQuestionCard,
   MeyTodoPanel,
   MeyToolCall,
+  MeyToolRun,
   MeyUsageMeter,
   formatCompactCount,
 } from "../src/chat";
@@ -140,5 +141,25 @@ describe("MeyModelPicker", () => {
     );
     expect(html).toContain("OpenCode Go");
     expect(html).toContain("Muse Ember 1.1 Free");
+  });
+});
+
+describe("MeyToolRun", () => {
+  it("aggregates the summary from the run's tools", () => {
+    const html = render(
+      <MeyToolRun tools={[
+        { name: "execute", brief: "pwd" },
+        { name: "execute", brief: "ls" },
+        { name: "read", brief: "a.ts" },
+      ]} />,
+    );
+    expect(html).toContain("Used 3 Execute, Read");
+  });
+
+  it("singularizes one-tool runs and renders nothing for empty runs", () => {
+    const one = render(<MeyToolRun tools={[{ name: "bash", brief: "ls" }]} />);
+    expect(one).toContain("Used 1 Shell");
+    const none = render(<MeyToolRun tools={[]} />);
+    expect(none).not.toContain("Used");
   });
 });

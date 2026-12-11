@@ -234,7 +234,7 @@
   .mey-chat-composer__card {
     position: relative; background: var(--mey-surface-muted);
     border: 1px solid var(--mey-line-strong, var(--mey-line));
-    border-radius: var(--mey-radius-md, 0.75rem); padding: 0.65rem 0.8rem 0.55rem;
+    border-radius: var(--mey-radius-md, 0.75rem); padding: 0.65rem 0.8rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
   }
   .mey-chat-composer__input {
     width: 100%; background: transparent; border: 0; outline: none; resize: none;
@@ -359,5 +359,22 @@
   .mey-model-picker__item:hover { background: var(--mey-highlight); }
   .mey-model-picker__item.is-selected { color: var(--mey-accent); font-weight: 600; }
   .mey-model-picker__empty { padding: 0.6rem; color: var(--mey-text-muted); font-size: 13px; }
+
+  /* Tool runs (MeyToolRun): aggregated "Used N tools" line */
+  .mey-tool-run__line {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 0; padding: 2px 0; cursor: pointer;
+    color: var(--mey-text-muted); font: inherit; font-size: 13px;
+  }
+  .mey-tool-run__line:hover { color: var(--mey-text); }
+  .mey-tool-run__chevron { font-size: 10px; }
+  .mey-tool-run__list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .mey-tool-run__item { display: flex; flex-direction: column; gap: 4px; }
+  .mey-tool-run__href { font-size: 12.5px; color: var(--mey-accent); text-decoration: none; padding-left: 2px; }
+  .mey-tool-run__href:hover { text-decoration: underline; }
+
+  @media (pointer: coarse) {
+    .mey-chat-composer__input { font-size: 16px; }
+  }
 
 }

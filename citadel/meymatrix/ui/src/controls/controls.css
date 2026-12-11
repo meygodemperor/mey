@@ -280,3 +280,15 @@
 .mey-kbd-seq { display: inline-flex; align-items: center; gap: 3px; }
 .mey-kbd-seq__part { display: inline-flex; align-items: center; gap: 3px; }
 .mey-kbd-seq__plus { color: var(--muted-foreground, #a3a3a3); font-size: 11px; }
+
+/* iOS Safari auto-zooms focused controls under 16px (and stays zoomed).
+ * On coarse pointers, text controls render at 16px so focus never zooms.
+ * Opt out per-control with .mey-control-dense (deliberately dense UIs). */
+@media (pointer: coarse) {
+  .mey-input:not(.mey-control-dense),
+  .mey-textarea:not(.mey-control-dense),
+  .mey-select__control:not(.mey-control-dense),
+  .mey-select select:not(.mey-control-dense) {
+    font-size: 16px;
+  }
+}

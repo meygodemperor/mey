@@ -3689,6 +3689,12 @@
           "description": "Extra CSS custom properties, merged last."
         },
         {
+          "name": "frame",
+          "optional": true,
+          "type": "\"page\" | \"app\"",
+          "description": "\"app\" locks the document into one dvh frame (no page scroll, no overscroll bounce — the MeyEditorShell contract for the general shell)"
+        },
+        {
           "name": "main",
           "optional": true,
           "type": "boolean",
@@ -4673,6 +4679,31 @@
           "optional": true,
           "type": "ReactNode",
           "description": "Expandable result payload, shown only when the row is opened."
+        }
+      ]
+    },
+    "MeyToolRun": {
+      "file": "src/chat/MeyToolRun.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "tools",
+          "optional": false,
+          "type": "MeyToolRunTool[]",
+          "description": "The run's tool calls, in order"
+        },
+        {
+          "name": "defaultOpen",
+          "optional": true,
+          "type": "boolean"
         }
       ]
     },

@@ -76,6 +76,7 @@ export const entries = {
   MeyComposer: { category: "pattern", css: "chat/chat.css" },
   MeyChatComposer: { category: "pattern", css: "chat/chat.css" },
   MeyToolCall: { category: "pattern", css: "chat/chat.css" },
+  MeyToolRun: { category: "pattern", css: "chat/chat.css" },
   MeyDiffView: { category: "pattern", css: "chat/chat.css" },
   MeyMarkdown: { category: "pattern", css: "chat/chat.css" },
   MeyQuestionCard: { category: "pattern", css: "chat/chat.css" },
