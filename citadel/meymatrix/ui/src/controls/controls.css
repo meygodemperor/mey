@@ -7,14 +7,50 @@
  * NOTE: keep this sheet unlayered. Wrapping kit CSS in `@layer` silently
  * drops every rule in this pipeline — utilities are overridden with inline
  * styles at the call site instead (see TranscendExercise amount input). */
+/* Slot contract (iteration 2): packs voice controls via --mey-control-*
+   slots instead of legacy vars or per-class overrides. Defaults below are
+   exactly the previous computed values, so unvoiced rendering is unchanged. */
+.mey-input, .mey-textarea, .mey-select {
+  --mey-control-bg: color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent);
+  --mey-control-ink: var(--foreground, #fafafa);
+  --mey-control-line: var(--input, var(--border, rgba(255, 255, 255, 0.15)));
+  --mey-control-ph: var(--muted-foreground, #a3a3a3);
+  --mey-control-ring: var(--color-accent);
+  --mey-control-radius: var(--radius-md, 0.375rem);
+}
+.mey-switch {
+  --mey-control-line: var(--input, var(--border, rgba(255, 255, 255, 0.15)));
+  --mey-control-ring: var(--color-accent);
+  --mey-switch-on: var(--color-accent);
+  --mey-switch-thumb: var(--background, #0a0a0a);
+  --mey-switch-thumb-on: var(--primary-foreground, var(--background, #0a0a0a));
+  --mey-control-ink: var(--foreground, #fafafa);
+}
+.mey-label { --mey-control-ink: var(--foreground, #fafafa); }
+.mey-tabs__list {
+  --mey-tabs-bg: var(--muted, #262626);
+  --mey-tabs-line: var(--border, rgba(255, 255, 255, 0.1));
+  --mey-tabs-ink: var(--muted-foreground, #a3a3a3);
+  --mey-tabs-ink-hover: var(--foreground, #fafafa);
+  --mey-tabs-active: var(--color-accent);
+  --mey-control-ring: var(--color-accent);
+  --mey-control-radius: var(--radius-md, 0.375rem);
+}
+.mey-tag { --mey-tag-outline-ink: var(--foreground, #fafafa); }
+.mey-tag--default {
+  --mey-tag-ink: var(--color-accent);
+  --mey-tag-line: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  --mey-tag-bg: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
 .mey-input {
   display: block;
   width: 100%;
   height: 2.25rem;
-  border: 1px solid var(--input, var(--border, rgba(255, 255, 255, 0.15)));
-  border-radius: var(--radius-md, 0.375rem);
-  background: color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent);
-  color: var(--foreground, #fafafa);
+  border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
+  border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
+  background: var(--mey-control-bg, color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent));
+  color: var(--mey-control-ink, var(--foreground, #fafafa));
   padding: 0 0.75rem;
   font-family: var(--font-body, system-ui, sans-serif);
   font-size: 0.875rem;
@@ -25,13 +61,13 @@
 }
 
 .mey-input::placeholder {
-  color: var(--muted-foreground, #a3a3a3);
+  color: var(--mey-control-ph, var(--muted-foreground, #a3a3a3));
 }
 
 .mey-input:focus-visible {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  border-color: var(--mey-control-ring, var(--color-accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
 }
 
 .mey-input:disabled {
@@ -46,7 +82,7 @@
 
 .mey-label {
   display: block;
-  color: var(--foreground, #fafafa);
+  color: var(--mey-control-ink, var(--foreground, #fafafa));
   font-family: var(--font-label, var(--font-heading, system-ui, sans-serif));
   font-size: 0.6875rem;
   font-weight: 600;
@@ -59,10 +95,10 @@
   display: block;
   width: 100%;
   min-height: 6.5rem;
-  border: 1px solid var(--input, var(--border, rgba(255, 255, 255, 0.15)));
-  border-radius: var(--radius-md, 0.375rem);
-  background: color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent);
-  color: var(--foreground, #fafafa);
+  border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
+  border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
+  background: var(--mey-control-bg, color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent));
+  color: var(--mey-control-ink, var(--foreground, #fafafa));
   padding: 0.625rem 0.75rem;
   font-family: var(--font-body, system-ui, sans-serif);
   font-size: 0.875rem;
@@ -74,13 +110,13 @@
 }
 
 .mey-textarea::placeholder {
-  color: var(--muted-foreground, #a3a3a3);
+  color: var(--mey-control-ph, var(--muted-foreground, #a3a3a3));
 }
 
 .mey-textarea:focus-visible {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  border-color: var(--mey-control-ring, var(--color-accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
 }
 
 .mey-textarea:disabled {
@@ -98,10 +134,10 @@
   appearance: none;
   width: 100%;
   height: 2.25rem;
-  border: 1px solid var(--input, var(--border, rgba(255, 255, 255, 0.15)));
-  border-radius: var(--radius-md, 0.375rem);
-  background: color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent);
-  color: var(--foreground, #fafafa);
+  border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
+  border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
+  background: var(--mey-control-bg, color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent));
+  color: var(--mey-control-ink, var(--foreground, #fafafa));
   padding: 0 2rem 0 0.75rem;
   font-family: var(--font-body, system-ui, sans-serif);
   font-size: 0.875rem;
@@ -114,8 +150,8 @@
 
 .mey-select__control:focus-visible {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  border-color: var(--mey-control-ring, var(--color-accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
 }
 
 .mey-select__control:disabled {
@@ -128,7 +164,7 @@
   top: 50%;
   right: 0.75rem;
   transform: translateY(-50%);
-  color: var(--muted-foreground, #a3a3a3);
+  color: var(--mey-control-ph, var(--muted-foreground, #a3a3a3));
   font-size: 0.6875rem;
   line-height: 1;
   pointer-events: none;
@@ -146,9 +182,9 @@
   align-items: center;
   width: 2.25rem;
   height: 1.25rem;
-  border: 1px solid var(--input, var(--border, rgba(255, 255, 255, 0.15)));
+  border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
   border-radius: 999px;
-  background: var(--input, var(--border, rgba(255, 255, 255, 0.15)));
+  background: var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
   padding: 2px;
   cursor: pointer;
   transition:
@@ -158,12 +194,12 @@
 
 .mey-switch:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 35%, transparent);
 }
 
 .mey-switch[data-state="checked"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--mey-switch-on, var(--color-accent));
+  border-color: var(--mey-switch-on, var(--color-accent));
 }
 
 .mey-switch:disabled {
@@ -176,18 +212,18 @@
   width: 1rem;
   height: 1rem;
   border-radius: 999px;
-  background: var(--background, #0a0a0a);
+  background: var(--mey-switch-thumb, var(--background, #0a0a0a));
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   transition: transform var(--mey-duration, 150ms) ease;
 }
 
 .mey-switch[data-state="checked"] .mey-switch__thumb {
-  background: var(--primary-foreground, var(--background, #0a0a0a));
+  background: var(--mey-switch-thumb-on, var(--primary-foreground, var(--background, #0a0a0a)));
   transform: translateX(1rem);
 }
 
 .mey-switch__label {
-  color: var(--foreground, #fafafa);
+  color: var(--mey-control-ink, var(--foreground, #fafafa));
   font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -198,17 +234,17 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  border: 1px solid var(--mey-tabs-line, var(--border, rgba(255, 255, 255, 0.1)));
   border-radius: var(--radius-lg, 0.5rem);
-  background: var(--muted, #262626);
+  background: var(--mey-tabs-bg, var(--muted, #262626));
 }
 
 .mey-tabs__trigger {
   appearance: none;
   border: 1px solid transparent;
-  border-radius: var(--radius-md, 0.375rem);
+  border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
   background: transparent;
-  color: var(--muted-foreground, #a3a3a3);
+  color: var(--mey-tabs-ink, var(--muted-foreground, #a3a3a3));
   padding: 0.375rem 0.75rem;
   font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
   font-size: 0.8125rem;
@@ -222,18 +258,18 @@
 }
 
 .mey-tabs__trigger:hover {
-  color: var(--foreground, #fafafa);
+  color: var(--mey-tabs-ink-hover, var(--foreground, #fafafa));
 }
 
 .mey-tabs__trigger:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 35%, transparent);
 }
 
 .mey-tabs__trigger[data-state="active"] {
-  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--background, #0a0a0a));
-  color: var(--color-accent);
+  border-color: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent);
+  background: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 14%, var(--background, #0a0a0a));
+  color: var(--mey-tabs-active, var(--color-accent));
 }
 
 .mey-tabs__content {
@@ -257,20 +293,20 @@
 }
 
 .mey-tag--default {
-  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
-  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
-  color: var(--color-accent);
+  border-color: var(--mey-tag-line, color-mix(in srgb, var(--mey-tag-ink, var(--color-accent)) 30%, transparent));
+  background: var(--mey-tag-bg, color-mix(in srgb, var(--mey-tag-ink, var(--color-accent)) 16%, transparent));
+  color: var(--mey-tag-ink, var(--color-accent));
 }
 
 .mey-tag--secondary {
-  background: var(--secondary, #262626);
-  color: var(--secondary-foreground, #fafafa);
+  background: var(--mey-tag-sec-bg, var(--secondary, #262626));
+  color: var(--mey-tag-sec-ink, var(--secondary-foreground, #fafafa));
 }
 
 .mey-tag--outline {
-  border-color: var(--border, rgba(255, 255, 255, 0.1));
+  border-color: var(--mey-tag-line-outline, var(--border, rgba(255, 255, 255, 0.1)));
   background: transparent;
-  color: var(--foreground, #fafafa);
+  color: var(--mey-tag-outline-ink, var(--foreground, #fafafa));
 }
 
 @media (prefers-reduced-motion: reduce) {
