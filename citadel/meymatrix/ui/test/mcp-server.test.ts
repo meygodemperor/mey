@@ -25,6 +25,9 @@ interface McpResult {
   usage?: string;
   themeUsage?: string;
   warnings?: string[];
+  completeness?: Record<string, string[]>;
+  voice?: Record<string, string>;
+  fonts?: { loaded: string[]; missing: string[] };
   props?: Array<{ name: string; optional: boolean; type: string; description?: string }>;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
@@ -213,5 +216,20 @@ describe("theme draft per-mode palettes", () => {
     expect(css).toContain("--mey-bg: #111111");
     expect(css).toContain("--mey-bg: #fafafa");
     expect(css).not.toContain("\n  bg:");
+  });
+});
+
+describe("mey_pack_check", () => {
+  it("scores geist complete with voiced button/card surfaces", async () => {
+    const res = await call("mey_pack_check", { id: "geist" });
+    expect(res.ok).toBe(true);
+    expect(res.completeness?.dark).toEqual([]);
+    expect(res.voice?.button).toBe("voiced");
+    expect(res.voice?.card).toBe("voiced");
+  });
+
+  it("flags fonts a pack names but the font package does not load", async () => {
+    const res = await call("mey_pack_check", { id: "paper" });
+    expect((res.fonts?.missing ?? []).join(" ")).toContain("Bricolage Grotesque");
   });
 });

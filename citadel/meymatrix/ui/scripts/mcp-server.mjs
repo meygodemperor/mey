@@ -596,43 +596,28 @@ function newComponent(a = {}) {
   if (entries[name]) return { error: `${name} is already in the manifest` };
   const category = a.category ?? "pattern";
   const kebabName = kebab(name);
-  const tsx = `"use client";
-
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import type { MeyElement } from "../elements";
-import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
-import { useMeyElementTheme } from "../brand/MeyMode";
+  const tsx = `import type { HTMLAttributes, ReactNode } from "react";
 import "./mey-${kebabName}.css";
 
 export interface ${name}Props extends HTMLAttributes<HTMLDivElement> {
-  /** Deprecated styling vocabulary — prefer a theme. Falls back to MeyProvider. */
-  element?: MeyElement;
   children?: ReactNode;
 }
 
-export interface ${name}ImplProps extends ${name}Props {
-  element: MeyElement;
-}
-
-/** ${name} — scaffolded by the MeyMatrix MCP. Define the slot contract in
- * mey-${kebabName}.css (slots re-derived from L2, never inherited). */
-export function ${name}({ element: elementProp, className, style, children, ...rest }: ${name}Props) {
-  const element = resolveMeyElement(elementProp, useMeyElement(), "${name}");
-  const theme = useMeyElementTheme(element);
+/** ${name} — scaffolded by the MeyMatrix MCP. Server-safe by default (add
+ * "use client" only when a hook or browser API arrives). The look lives in
+ * mey-${kebabName}.css slots re-derived from L2; identity is the ambient
+ * theme (a data-mey-theme ancestor), never an element prop. */
+export function ${name}({ className, style, children, ...rest }: ${name}Props) {
   return (
-    <div
-      className={className}
-      style={{ ...theme.vars, ...style } as CSSProperties}
-      data-mey-${kebabName}
-      data-element={element}
-      {...rest}
-    >
+    <div className={className} style={style} data-mey-${kebabName} {...rest}>
       {children}
     </div>
   );
 }
 `;
-  const css = `/* ${name} — slot contract (re-derived from L2 in @layer components):
+  const css = `@layer theme, base, components, utilities;
+
+/* ${name} — slot contract (re-derived from L2 in @layer components):
  *   --mey-${kebabName}-bg
  *   --mey-${kebabName}-ink
  */
@@ -693,11 +678,101 @@ export function ${name}({ element: elementProp, className, style, children, ...r
 
 /* ---------- MCP plumbing ---------- */
 
+function loadedFontFamilies() {
+  const loaded = new Set();
+  try {
+    const fontCss = readFileSync(join(citadelRoot, "meymatrix/font/css.css"), "utf8");
+    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs", "inter": "Inter" };
+    for (const m of fontCss.matchAll(/@fontsource\/([a-z0-9-]+)/g)) loaded.add(famName[m[1]] ?? m[1]);
+    for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
+  } catch { /* font package unreadable */ }
+  return loaded;
+}
+
+const VOICE_SURFACES = [
+  ["button", ["[data-mey-button]"]],
+  ["card", ["[data-mey-card]"]],
+  ["dialog", ["[data-mey-dialog]"]],
+  ["controls", ["--mey-control-", ".mey-input"]],
+  ["tabs", ["--mey-tabs", ".mey-tabs"]],
+  ["table", ["--mey-table", ".mey-table"]],
+  ["console", [".mey-console"]],
+  ["chat", [".mey-chat"]],
+  ["nav", ["[data-mey-nav]", ".mey-nav"]],
+];
+
+/**
+ * Scored pack report for the iterative theme loop: token completeness per
+ * mode, WCAG contrast pairs, which component surfaces the pack voices
+ * (vs silently inherits), font loading, and registration state.
+ */
+function packCheck(id) {
+  const t = themes[id];
+  if (!t) return { error: `unknown theme ${id}`, known: Object.keys(themes).sort() };
+  const cssPath = join(uiRoot, t.css);
+  const cssText = existsSync(cssPath) ? readFileSync(cssPath, "utf8") : "";
+  const base = themeCssVars(join(uiRoot, "src/themes/base/theme.css"));
+  const { canonical, dark, light, scheme } = themeBlocks(id, cssPath);
+  const resolvedFor = (mode) => {
+    let out = { ...base, ...canonical };
+    if (mode === "dark" && Object.keys(dark).length) out = { ...out, ...dark };
+    if (mode === "light" && Object.keys(light).length) out = { ...out, ...light };
+    return out;
+  };
+  const completeness = {};
+  const contrast = {};
+  for (const mode of t.modes) {
+    const vars = resolvedFor(mode);
+    completeness[mode] = requiredTokens.filter((tok) => !(tok in vars));
+    const fails = [];
+    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-highlight-ink", "--mey-highlight"]]) {
+      const ratio = contrastRatio(vars[fgTok], vars[bgTok]);
+      if (ratio !== null && ratio < 4.5) fails.push(`${fgTok} on ${bgTok} = ${ratio.toFixed(2)}:1`);
+    }
+    contrast[mode] = fails;
+  }
+  const voice = Object.fromEntries(
+    VOICE_SURFACES.map(([surface, markers]) => [surface, markers.some((m) => cssText.includes(m)) ? "voiced" : "default"]),
+  );
+  const packFamilies = new Set();
+  for (const decl of cssText.split(";")) {
+    if (!decl.includes("--mey-font-")) continue;
+    const q = decl.match(/"([^"]+)"/);
+    if (q) packFamilies.add(q[1]);
+  }
+  const loaded = loadedFontFamilies();
+  const missingFonts = [...packFamilies].filter((f) => !loaded.has(f));
+  let pkgExport = false;
+  try {
+    const pkg = JSON.parse(readFileSync(join(uiRoot, "package.json"), "utf8"));
+    pkgExport = Boolean(pkg.exports?.[`./themes/${id}`]);
+  } catch { /* unreadable package.json surfaces in validate */ }
+  const modesMissingBlocks = t.modes.filter((m) => {
+    if (m === scheme.canonical) return false;
+    return m === "dark" ? !Object.keys(dark).length : !Object.keys(light).length;
+  });
+  const ok =
+    Object.values(completeness).every((l) => l.length === 0) &&
+    Object.values(contrast).every((l) => l.length === 0);
+  return {
+    id,
+    ok,
+    modes: t.modes,
+    completeness,
+    contrast,
+    ...(modesMissingBlocks.length ? { modesMissingBlocks } : {}),
+    voice,
+    fonts: { loaded: [...packFamilies].filter((f) => loaded.has(f)), missing: missingFonts },
+    registration: { manifest: true, cssFile: existsSync(cssPath), packageExport: pkgExport },
+  };
+}
+
 const TOOLS = [
   { name: "mey_components", description: "List kit components (optionally by category) with import paths, slots and status.", inputSchema: { type: "object", properties: { category: { type: "string" } } }, run: (a) => componentList(a) },
   { name: "mey_component", description: "One component's contract: extracted props (name/type/optional/JSDoc from src/brand/props.gen.json), token slots, import path (root barrel preferred), usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
   { name: "mey_themes", description: "List theme packs with identity, modes and extends.", inputSchema: { type: "object", properties: {} }, run: () => themeList() },
   { name: "mey_theme", description: "One theme pack resolved: metadata plus every declared token value.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => themeDetail(a.id) },
+  { name: "mey_pack_check", description: "Scored theme-pack report for the iterative theme loop: per-mode token completeness, WCAG contrast pairs, voice coverage per component surface, font loading, and registration state.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => packCheck(a.id) },
   { name: "mey_tokens", description: "The canonical L2 token schema (names, descriptions, wildcards, required set).", inputSchema: { type: "object", properties: {} }, run: () => ({ tokens: tokenSpecs, wildcards: wildcardSpecs, required: requiredTokens }) },
   { name: "mey_usage", description: "A paste-ready usage snippet for a component, optionally inside a MeyTheme scope.", inputSchema: { type: "object", properties: { name: { type: "string" }, theme: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name, a.theme ?? "porcelain") },
   { name: "mey_starter", description: "The canonical new-app starter set: globals.css contract, transpilePackages config, shell wrapper.", inputSchema: { type: "object", properties: {} }, run: () => starter() },
