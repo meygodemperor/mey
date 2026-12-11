@@ -25,9 +25,11 @@ geometry (eye surround, glyph, theme slot); a **wordmark-only** element
    "not yet drawn" (see `style`).
 4. **`src/brand/builtin.ts`** — `ELEMENT_THEMES` record entry. Quick path:
    `generic("<id>", "<Label>", "<accent>", "<primaryForeground>")`.
-   A voiced element hand-authors its token bag instead (see the `sun`
-   entry). NOTE (theme-unification debt): a *pack* for this element still
-   needs its values mirrored here to render legacy-token components.
+   A voiced element should NOT hand-author its bag: once its pack exists,
+   run `pnpm gen` and spread the generated bag —
+   `...themedTokens(...).dark, ...PACK_LEGACY_TOKENS.<pack>.canonical`
+   (see `style`/`lightning` entries; hand bags remain only for
+   sun/fire whose packs predate generation and are pixel-pinned).
 5. **`src/gateway/elements.ts`** — seat the element in `GATEWAY_LAYOUT`
    or list it in `GATEWAY_SEATLESS` (explicitly seatless, like `style`).
 6. **Test pins** — counts/lists to update in the same commit:

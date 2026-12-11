@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { MeyCoreElement, MeyElement } from "../elements";
 import { themedTokens } from "./tokens";
+import { PACK_LEGACY_TOKENS } from "./packs.gen";
 import type { MeyElementTheme } from "./types";
 import { MeyAgencyCard } from "../components/agency/MeyAgencyCard";
 import { MeyAgencyNav } from "../components/agency/MeyAgencyNav";
@@ -117,22 +118,7 @@ const AVATAR_TOKENS = {
 /** KlipperKiller dark token layer — superhero stylist voice (purple / red / gold). */
 const STYLE_TOKENS = {
   ...themedTokens("#6610f2", "#ffffff").dark,
-  "--background": "#0A0513",
-  "--foreground": "#F4EFFF",
-  "--card": "#170D2B",
-  "--card-foreground": "#F4EFFF",
-  "--popover": "#170D2B",
-  "--popover-foreground": "#F4EFFF",
-  "--secondary": "#1E1236",
-  "--secondary-foreground": "#F4EFFF",
-  "--muted": "#1E1236",
-  "--muted-foreground": "#B7A7DB",
-  "--accent": "#271845",
-  "--accent-foreground": "#F4EFFF",
-  "--destructive": "#FF2D4B",
-  "--border": "#34215A",
-  "--input": "#4B3184",
-  "--ring": "#6610f2",
+  ...PACK_LEGACY_TOKENS.signal.canonical,
 } as CSSProperties;
 
 const STYLE_FONTS = {
@@ -150,50 +136,12 @@ const STYLE_FONTS = {
  */
 const LIGHTNING_PAPER_TOKENS = {
   ...themedTokens("#F9C440", "#0A0A0A").light,
-  "--background": "#F6F3EA",
-  "--foreground": "#0A0A0A",
-  "--card": "#FFFFFF",
-  "--card-foreground": "#0A0A0A",
-  "--popover": "#FFFFFF",
-  "--popover-foreground": "#0A0A0A",
-  "--primary": "#F9C440",
-  "--primary-foreground": "#0A0A0A",
-  "--secondary": "#EFE9D8",
-  "--secondary-foreground": "#0A0A0A",
-  "--muted": "#EFE9D8",
-  "--muted-foreground": "#6B6656",
-  "--accent": "#FFE9A3",
-  "--accent-foreground": "#0A0A0A",
-  "--destructive": "#C62828",
-  "--destructive-foreground": "#FFFFFF",
-  "--border": "#0A0A0A",
-  "--input": "#0A0A0A",
-  "--ring": "#0A0A0A",
-  "--radius": "0.75rem",
+  ...PACK_LEGACY_TOKENS.paper.canonical,
 } as CSSProperties;
 
 const LIGHTNING_INK_TOKENS = {
   ...themedTokens("#F9C440", "#0A0A0A").dark,
-  "--background": "#0A0A0A",
-  "--foreground": "#F6F3EA",
-  "--card": "#141414",
-  "--card-foreground": "#F6F3EA",
-  "--popover": "#141414",
-  "--popover-foreground": "#F6F3EA",
-  "--primary": "#F9C440",
-  "--primary-foreground": "#0A0A0A",
-  "--secondary": "#262626",
-  "--secondary-foreground": "#F6F3EA",
-  "--muted": "#262626",
-  "--muted-foreground": "#A3A3A3",
-  "--accent": "#262626",
-  "--accent-foreground": "#F6F3EA",
-  "--destructive": "#C62828",
-  "--destructive-foreground": "#FFFFFF",
-  "--border": "rgba(255, 255, 255, 0.12)",
-  "--input": "rgba(255, 255, 255, 0.18)",
-  "--ring": "#F9C440",
-  "--radius": "0.75rem",
+  ...PACK_LEGACY_TOKENS.paper.dark,
 } as CSSProperties;
 
 /** Host-loaded faces first (`--font-load-*` from next/font), literal fallbacks

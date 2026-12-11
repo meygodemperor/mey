@@ -66,7 +66,7 @@ describe("MeyShell", () => {
       </MeyShell>,
     );
     expect(html).toContain('data-element="lightning"');
-    expect(html).toContain("--background:#F6F3EA");
+    expect(html).toContain("--background:#f6f3ea");
     expect(html).toContain("color-scheme:light");
     expect(html).toContain("mey-lightning-stage");
   });

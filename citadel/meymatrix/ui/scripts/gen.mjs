@@ -8,6 +8,8 @@
  * Generates (deterministic, sorted, @generated header):
  *   - src/brand/keys.gen.ts   the component-key union (source of MeyComponentKey)
  *   - docs/KIT.md             the component table
+ *   - src/brand/packs.gen.ts    legacy token bags generated from theme-pack
+ *     CSS (the L2->legacy map below) — new packs need no hand-mirrored bag
  *   - src/brand/props.gen.json  per-component prop contracts extracted from
  *     the TSX interfaces (name/type/optional/JSDoc) — the MCP server's
  *     props layer. Hand-authoring this drifts; extracting it cannot.
@@ -142,10 +144,66 @@ for (const name of [...Object.keys(entries), ...Object.keys(manifestExports)].so
 }
 const propsJson = JSON.stringify({ generatedFrom: "mey.manifest.mjs + src/**/*.tsx Props interfaces", components: propsGen }, null, 2) + "\n";
 
+/* ---------- pack legacy bags (theme-pack CSS -> legacy tokens) ---------- */
+
+const LEGACY_FROM_L2 = [
+  ["--background", "--mey-bg"], ["--foreground", "--mey-text"], ["--card", "--mey-surface"],
+  ["--card-foreground", "--mey-text"], ["--popover", "--mey-overlay"], ["--popover-foreground", "--mey-text"],
+  ["--primary", "--mey-accent"], ["--primary-foreground", "--mey-accent-ink"],
+  ["--secondary", "--mey-surface-muted"], ["--secondary-foreground", "--mey-text"],
+  ["--muted", "--mey-surface-muted"], ["--muted-foreground", "--mey-text-muted"],
+  ["--accent", "--mey-highlight"], ["--accent-foreground", "--mey-highlight-ink"],
+  ["--destructive", "--mey-danger"], ["--border", "--mey-line"], ["--input", "--mey-line-strong"],
+  ["--ring", "--mey-ring"], ["--radius", "--mey-radius-md"],
+];
+function packBlockVars(cssText, selector) {
+  const at = cssText.indexOf(selector);
+  if (at < 0) return {};
+  const open = cssText.indexOf("{", at);
+  const close = cssText.indexOf("\n}", open);
+  if (open < 0 || close < 0) return {};
+  return Object.fromEntries(
+    [...cssText.slice(open, close).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+  );
+}
+function toLegacyBag(vars) {
+  const out = {};
+  for (const [legacy, l2] of LEGACY_FROM_L2) {
+    const v = vars[l2];
+    if (v !== undefined) out[legacy] = v.startsWith("#") ? v.toLowerCase() : v;
+  }
+  return out;
+}
+const packTokens = {};
+for (const [id, t] of Object.entries(themes)) {
+  if (id === "base") continue;
+  const cssPath = join(root, t.css);
+  let cssText = "";
+  try { cssText = readFileSync(cssPath, "utf8"); } catch { continue; }
+  const canonical = packBlockVars(cssText, `[data-mey-theme="${id}"] {`);
+  const dark = packBlockVars(cssText, `[data-mey-theme="${id}"][data-mey-mode="dark"]`);
+  const light = packBlockVars(cssText, `[data-mey-theme="${id}"][data-mey-mode="light"]`);
+  packTokens[id] = {
+    canonical: toLegacyBag(canonical),
+    ...(Object.keys(dark).length ? { dark: toLegacyBag(dark) } : {}),
+    ...(Object.keys(light).length ? { light: toLegacyBag(light) } : {}),
+  };
+}
+const packsGenTs = `${GENERATED}
+/** Legacy token bags generated from the theme-pack CSS (L2 -> legacy map in
+ * scripts/gen.mjs). Element themes spread these over themedTokens() bases,
+ * so a new pack needs NO hand-mirrored bag in builtin.ts. */
+export const PACK_LEGACY_TOKENS: Record<
+  string,
+  { canonical: Record<string, string>; dark?: Record<string, string>; light?: Record<string, string> }
+> = ${JSON.stringify(packTokens, null, 2)};
+`;
+
 const artifacts = [
   { path: join(root, "src/brand/keys.gen.ts"), content: keysGenTs },
   { path: join(root, "docs/KIT.md"), content: kitMd },
   { path: join(root, "src/brand/props.gen.json"), content: propsJson },
+  { path: join(root, "src/brand/packs.gen.ts"), content: packsGenTs },
 ];
 
 const check = process.argv.includes("--check");

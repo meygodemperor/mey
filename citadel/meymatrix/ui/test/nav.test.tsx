@@ -221,7 +221,7 @@ describe("MeyNav render", () => {
     );
     expect(html).toContain("--nav-surface:#0A0A0A");
     expect(html).toContain("--nav-font:");
-    expect(html).toContain("--background:#0A0A0A");
+    expect(html).toContain("--background:#0a0a0a");
   });
 
   it("keeps shape as a surface modifier", () => {

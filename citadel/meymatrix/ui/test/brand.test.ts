@@ -57,15 +57,15 @@ describe("element-brand registry", () => {
     const theme = getElementTheme("lightning");
     expect(theme.modes).toEqual(["light", "dark"]);
     expect(theme.tokensAlt).toBeDefined();
-    expect(token(theme.tokens, "--background")).toBe("#F6F3EA");
-    expect(token(theme.tokens, "--foreground")).toBe("#0A0A0A");
-    expect(token(theme.tokens, "--primary")).toBe("#F9C440");
-    expect(token(theme.tokens, "--accent")).toBe("#FFE9A3");
-    expect(token(theme.tokens, "--border")).toBe("#0A0A0A");
+    expect(token(theme.tokens, "--background")).toBe("#f6f3ea");
+    expect(token(theme.tokens, "--foreground")).toBe("#0a0a0a");
+    expect(token(theme.tokens, "--primary")).toBe("#f9c440");
+    expect(token(theme.tokens, "--accent")).toBe("#ffe9a3");
+    expect(token(theme.tokens, "--border")).toBe("#0a0a0a");
     expect(token(theme.tokens, "--radius")).toBe("0.75rem");
-    expect(token(theme.tokensAlt ?? {}, "--background")).toBe("#0A0A0A");
-    expect(token(theme.tokensAlt ?? {}, "--foreground")).toBe("#F6F3EA");
-    expect(token(theme.tokensAlt ?? {}, "--primary")).toBe("#F9C440");
+    expect(token(theme.tokensAlt ?? {}, "--background")).toBe("#0a0a0a");
+    expect(token(theme.tokensAlt ?? {}, "--foreground")).toBe("#f6f3ea");
+    expect(token(theme.tokensAlt ?? {}, "--primary")).toBe("#f9c440");
   });
 
   it("keeps lightning colour accent-only", () => {
@@ -78,8 +78,8 @@ describe("element-brand registry", () => {
   });
 
   it("resolves lightning by canonical position, not the literal mode name", () => {
-    expect(token(themeVarsFor("lightning", "light"), "--background")).toBe("#F6F3EA");
-    expect(token(themeVarsFor("lightning", "dark"), "--background")).toBe("#0A0A0A");
+    expect(token(themeVarsFor("lightning", "light"), "--background")).toBe("#f6f3ea");
+    expect(token(themeVarsFor("lightning", "dark"), "--background")).toBe("#0a0a0a");
     expect(token(themeVarsFor("lightning", "light"), "--color-accent")).toBe("#F9C440");
   });
 

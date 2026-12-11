@@ -31,6 +31,7 @@
   --mey-font-heading: var(--font-load-bricolage, "Bricolage Grotesque"), system-ui, sans-serif;
   --mey-font-body: var(--font-load-figtree, "Figtree"), system-ui, sans-serif;
   --mey-font-label: var(--font-load-mono, "IBM Plex Mono"), ui-monospace, monospace;
+  --mey-radius-md: 0.75rem;
 }
 
 [data-mey-theme="paper"][data-mey-mode="dark"] {
@@ -53,6 +54,7 @@
   --mey-highlight-ink: #f6f3ea;
   --mey-ring: #f9c440;
   --mey-danger: #c62828;
+  --mey-radius-md: 0.75rem;
 }
 
 /* Button voice — the ink keyline key, ported 1:1 from

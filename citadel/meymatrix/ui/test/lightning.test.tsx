@@ -41,7 +41,7 @@ describe("MeyLightningBackground", () => {
     expect(html).toContain('data-element="lightning"');
     expect(html).toContain('data-mey-background');
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("--background:#F6F3EA");
+    expect(html).toContain("--background:#f6f3ea");
     expect(html).toContain("background-size:24px 24px");
   });
 

@@ -78,7 +78,7 @@ describe("MeyButton + MeyCard render", () => {
     expect(button).toContain('data-element="lightning"');
     expect(button).not.toContain("mey-button--lightning");
     expect(button).toContain("mey-button--default");
-    expect(button).toContain("--primary:#F9C440");
+    expect(button).toContain("--primary:#f9c440");
     expect(button).toContain('data-element="lightning"');
 
     const outline = renderToStaticMarkup(
