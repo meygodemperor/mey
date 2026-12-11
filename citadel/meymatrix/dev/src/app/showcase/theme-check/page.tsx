@@ -158,9 +158,19 @@ const FALLBACK_PACKS: PackInfo[] = [
   { id: "lantern", modes: ["dark", "light"] },
 ];
 
+/** Stable per-fixture anchor: slug of the fixture name, so agents can link
+ *  `#<slug>` (e.g. `#meybutton-variants-sizes`) and screenshot one fixture
+ *  instead of scroll-hunting. Fixture names on this page are unique. */
+function fixtureSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function Fixture({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <figure className="flex flex-col gap-2">
+    <figure id={fixtureSlug(name)} className="flex scroll-mt-6 flex-col gap-2">
       <figcaption className="font-mono text-[11px] tracking-widest uppercase opacity-60">{name}</figcaption>
       <div className="rounded-lg border p-4">{children}</div>
     </figure>
