@@ -7,9 +7,16 @@ import { resolveMeyComponent } from "../brand/registry";
 import { useMeyElementTheme } from "../brand/MeyMode";
 import "./background.css";
 
+/** Composable ambient layers for the fallback stage (see background.css).
+ * "wash" is the stage's own base gradient and needs no layer div. */
+export type MeyBackgroundLayer = "rays" | "confetti" | "grid" | "contours" | "waves" | "blooms" | "grain";
+
 export interface MeyBackgroundProps {
   /** Element brand — selects the ambient implementation. Falls back to MeyProvider. */
   element?: MeyElement;
+  /** Extra composite layers stacked inside the stage (fallback only —
+   * element overrides may ignore this). Omit for today's single wash. */
+  layers?: MeyBackgroundLayer[];
   /** Fill the nearest positioned ancestor instead of the viewport. */
   contained?: boolean;
   className?: string;
@@ -35,7 +42,7 @@ export function MeyBackground(props: MeyBackgroundProps) {
   return <Impl {...props} element={element} />;
 }
 
-function MeyBackgroundFallback({ element, contained, className, style, children }: MeyBackgroundImplProps) {
+function MeyBackgroundFallback({ element, contained, layers, className, style, children }: MeyBackgroundImplProps) {
   const theme = useMeyElementTheme(element);
   return (
     <div
@@ -51,6 +58,9 @@ function MeyBackgroundFallback({ element, contained, className, style, children 
       data-element={element}
       aria-hidden="true"
     >
+      {layers?.map((layer) => (
+        <div key={layer} className={`mey-stage__layer mey-stage__layer--${layer}`} data-mey-layer={layer} />
+      ))}
       {children}
     </div>
   );

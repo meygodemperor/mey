@@ -105,6 +105,9 @@ export {
   MeyRailNav,
   type MeyRailNavProps,
   type MeyRailNavItem,
+  MeyDockNav,
+  type MeyDockNavProps,
+  type MeyDockNavItem,
 } from "./nav";
 export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
 export {
@@ -365,6 +368,7 @@ export {
   MeyCornerGlow,
   type MeyBackgroundProps,
   type MeyBackgroundImplProps,
+  type MeyBackgroundLayer,
 } from "./background";
 export {
   MeyWordmark,

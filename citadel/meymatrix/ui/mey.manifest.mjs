@@ -47,6 +47,7 @@ export const entries = {
 
   MeyNav: { category: "nav", subpath: "nav", css: "nav/nav.css" },
   MeyRailNav: { category: "nav", subpath: "nav", css: "nav/mey-rail-nav.css" },
+  MeyDockNav: { category: "nav", subpath: "nav", css: "nav/mey-dock-nav.css" },
   MeyAxialNav: { category: "nav", css: "nav/voices.css" },
   MeyShell: { category: "nav", subpath: "shell", unresolved: true },
 

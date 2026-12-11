@@ -9,6 +9,12 @@ export {
 } from "./MeyAxialNav";
 
 export {
+  MeyDockNav,
+  type MeyDockNavProps,
+  type MeyDockNavItem,
+} from "./MeyDockNav";
+
+export {
   MeyRailNav,
   type MeyRailNavProps,
   type MeyRailNavItem,

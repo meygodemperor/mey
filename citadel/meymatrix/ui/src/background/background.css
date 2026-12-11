@@ -124,3 +124,79 @@
 @media (prefers-reduced-motion:reduce){
   .corner-glow,.mey-veil i:nth-child(2),.mey-breath{animation:none}
 }
+
+/* Composite layers (MeyBackground `layers` prop). Each layer is a div
+ * stacked inside the stage; packs voice them via --mey-stage-* slots
+ * defaulting from --mey-accent/--mey-accent2. Reduced-motion safe. */
+.mey-stage__layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mey-stage__layer--rays {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 42%,
+    color-mix(in srgb, var(--mey-stage-ray, var(--mey-accent, #ff6b35)) 18%, transparent) 0deg 6deg,
+    transparent 6deg 12deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, black 0 52%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 42%, black 0 52%, transparent 78%);
+  animation: mey-stage-spin 72s linear infinite;
+  transform-origin: 50% 42%;
+}
+@keyframes mey-stage-spin {
+  to { transform: rotate(360deg); }
+}
+.mey-stage__layer--confetti {
+  background-image:
+    radial-gradient(circle, var(--mey-stage-confetti-a, #ef476f) 2px, transparent 2.6px),
+    radial-gradient(circle, var(--mey-stage-confetti-b, #ffd166) 2px, transparent 2.6px),
+    radial-gradient(circle, var(--mey-stage-confetti-c, #06d6a0) 1.6px, transparent 2.2px);
+  background-size: 90px 90px, 130px 130px, 70px 70px;
+  background-position: 0 0, 40px 60px, 20px 10px;
+  animation: mey-stage-drift 26s ease-in-out infinite alternate;
+}
+@keyframes mey-stage-drift {
+  from { background-position: 0 0, 40px 60px, 20px 10px; }
+  to { background-position: 0 44px, 40px 104px, 20px 54px; }
+}
+.mey-stage__layer--grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--mey-stage-grid, var(--mey-accent, #ff6b35)) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--mey-stage-grid, var(--mey-accent, #ff6b35)) 13%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.mey-stage__layer--contours {
+  background: repeating-radial-gradient(
+    circle at 78% 16%,
+    transparent 0 26px,
+    color-mix(in srgb, var(--mey-stage-contour, var(--mey-accent2, #2ec4b6)) 16%, transparent) 26px 27px
+  );
+}
+.mey-stage__layer--waves {
+  background: repeating-radial-gradient(
+    circle at 50% 118%,
+    transparent 0 34px,
+    color-mix(in srgb, var(--mey-stage-wave, var(--mey-accent2, #2ec4b6)) 20%, transparent) 34px 36px
+  );
+}
+.mey-stage__layer--blooms {
+  background:
+    radial-gradient(38rem 24rem at 12% -10%, color-mix(in srgb, var(--mey-stage-bloom-a, var(--mey-accent, #ff6b35)) 26%, transparent), transparent 65%),
+    radial-gradient(34rem 22rem at 88% 4%, color-mix(in srgb, var(--mey-stage-bloom-b, var(--mey-accent2, #2ec4b6)) 20%, transparent), transparent 65%);
+}
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .mey-stage__layer--rays,
+  .mey-stage__layer--grid,
+  .mey-stage__layer--contours,
+  .mey-stage__layer--waves,
+  .mey-stage__layer--blooms {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mey-stage__layer--rays,
+  .mey-stage__layer--confetti {
+    animation: none;
+  }
+}

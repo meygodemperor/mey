@@ -17,6 +17,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyDatePicker",
   "MeyDialog",
   "MeyDivider",
+  "MeyDockNav",
   "MeyEditableList",
   "MeyEditorShell",
   "MeyEmpty",

@@ -439,6 +439,12 @@
           "description": "Element brand — selects the ambient implementation"
         },
         {
+          "name": "layers",
+          "optional": true,
+          "type": "MeyBackgroundLayer[]",
+          "description": "Extra composite layers stacked inside the stage (fallback only — element overrides may ignore this)"
+        },
+        {
           "name": "contained",
           "optional": true,
           "type": "boolean",
@@ -661,6 +667,12 @@
           "optional": true,
           "type": "boolean",
           "description": "Adds hover affordance for clickable cards."
+        },
+        {
+          "name": "flow",
+          "optional": true,
+          "type": "boolean",
+          "description": "Animated conic-gradient flowing border (slots --mey-card-flow-a/-b)."
         },
         {
           "name": "children",
@@ -945,6 +957,44 @@
           "optional": true,
           "type": "string",
           "description": "Stroke color of the glyph mark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyDockNav": {
+      "file": "src/nav/MeyDockNav.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyDockNavItem[]"
+        },
+        {
+          "name": "activeHref",
+          "optional": true,
+          "type": "string",
+          "description": "Exact-match active href (aria-current=\"page\")."
+        },
+        {
+          "name": "isActive",
+          "optional": true,
+          "type": "(href: string) => boolean",
+          "description": "Custom active test — wins over `activeHref` (use for prefix matches)."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the nav landmark"
         },
         {
           "name": "className",

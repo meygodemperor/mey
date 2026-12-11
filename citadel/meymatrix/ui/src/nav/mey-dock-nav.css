@@ -1,0 +1,79 @@
+@layer theme, base, components, utilities;
+
+/* MeyDockNav — floating bottom dock. Slot contract (packs voice via these):
+ *   --mey-dock-bg/-ink/-line        surface, text, rim
+ *   --mey-dock-active-bg/-ink       current item
+ *   --mey-dock-radius               pill shape (default 999px)
+ * Clears the MeyCrucifix wallpaper taskbar via --mey-wallpaper-inset. */
+@layer components {
+  .mey-docknav {
+    --mey-dock-bg: color-mix(in srgb, var(--mey-surface, #ffffff) 86%, transparent);
+    --mey-dock-ink: var(--mey-text, #111111);
+    --mey-dock-line: var(--mey-line-strong, rgba(17, 17, 17, 0.35));
+    --mey-dock-active-bg: var(--mey-accent, #111111);
+    --mey-dock-active-ink: var(--mey-accent-ink, #ffffff);
+    --mey-dock-radius: 999px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(1rem + var(--mey-wallpaper-inset, 0px));
+    z-index: 40;
+    max-width: calc(100vw - 1.5rem);
+    background: var(--mey-dock-bg);
+    color: var(--mey-dock-ink);
+    border: 1.5px solid var(--mey-dock-line);
+    border-radius: var(--mey-dock-radius);
+    box-shadow: var(--mey-shadow, 0 12px 32px rgba(0, 0, 0, 0.25));
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    padding: 0.35rem;
+  }
+  .mey-docknav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mey-docknav__list::-webkit-scrollbar {
+    display: none;
+  }
+  .mey-docknav__link {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--mey-dock-radius);
+    color: inherit;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: background-color 160ms ease, color 160ms ease;
+    white-space: nowrap;
+  }
+  .mey-docknav__link:hover {
+    border-color: var(--mey-dock-line);
+  }
+  .mey-docknav__link[data-active] {
+    background: var(--mey-dock-active-bg);
+    color: var(--mey-dock-active-ink);
+    border-color: var(--mey-dock-line);
+  }
+  .mey-docknav__label {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+  @media (max-width: 480px) {
+    .mey-docknav__label {
+      display: none;
+    }
+    .mey-docknav__link {
+      padding: 0.5rem 0.65rem;
+    }
+  }
+}

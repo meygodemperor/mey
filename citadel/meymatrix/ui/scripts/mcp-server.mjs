@@ -464,6 +464,20 @@ function themeDraft(a = {}) {
   const overrides = Object.fromEntries(
     Object.entries(TOKEN_FOR).filter(([k]) => a[k] !== undefined).map(([k, t]) => [t, a[k]]),
   );
+  // Per-mode palettes: light*/dark* params win over the main params in
+  // their own block (dark-first packs previously needed hand-restructuring).
+  const MODE_SUFFIXES = ["Bg", "Surface", "SurfaceMuted", "Line", "LineStrong", "Shadow", "Text", "TextMuted", "AccentInk", "Highlight", "HighlightInk", "Danger"];
+  const pickMode = (prefix) => {
+    const out = {};
+    for (const suf of MODE_SUFFIXES) {
+      const param = prefix + suf;
+      const token = TOKEN_FOR[suf.charAt(0).toLowerCase() + suf.slice(1)];
+      if (a[param] !== undefined && token) out[token] = a[param];
+    }
+    if (a[prefix + "Accent"] !== undefined) out["--mey-accent"] = a[prefix + "Accent"];
+    if (a[prefix + "Accent2"] !== undefined) out["--mey-accent2"] = a[prefix + "Accent2"];
+    return out;
+  };
   const extra = (vals) => {
     const out = { ...vals };
     if (a.accent2) out["--mey-accent2"] = a.accent2;
@@ -473,12 +487,15 @@ function themeDraft(a = {}) {
     if (a.fontLabel) out["--mey-font-label"] = a.fontLabel;
     return out;
   };
+  const lightBlock = extra({ ...light, ...pickMode("light") });
+  const darkPick = pickMode("dark");
   const darkBlock = extra({
     ...dark,
     ...overrides,
-    "--mey-accent": a.accent ?? `var(--mey-element-accent, ${seed})`,
-    "--mey-ring": a.ring ?? a.accent ?? seed,
-    "--mey-accent2": v("accent2", a.accent ?? seed),
+    ...darkPick,
+    "--mey-accent": darkPick["--mey-accent"] ?? a.accent ?? `var(--mey-element-accent, ${seed})`,
+    "--mey-ring": a.ring ?? darkPick["--mey-accent"] ?? a.accent ?? seed,
+    "--mey-accent2": darkPick["--mey-accent2"] ?? v("accent2", a.accent ?? seed),
     "--mey-element-accent": seed,
     "--mey-radius-md": v("radiusMd", "0.625rem"),
     "--mey-font-heading": v("fontHeading", '"Inter", system-ui, sans-serif'),
@@ -490,7 +507,7 @@ function themeDraft(a = {}) {
   // on this); the other mode, if any, overrides via [data-mey-mode].
   const canonical = modes[0];
   const other = modes.find((mm) => mm !== canonical);
-  const valuesFor = (mode) => (mode === "dark" ? darkBlock : light);
+  const valuesFor = (mode) => (mode === "dark" ? darkBlock : lightBlock);
   const parts = [];
   if (!other) {
     const sel = canonical === "dark" ? `[data-mey-theme="${id}"][data-mey-mode="dark"]` : `[data-mey-theme="${id}"]`;
@@ -685,7 +702,7 @@ const TOOLS = [
   { name: "mey_usage", description: "A paste-ready usage snippet for a component, optionally inside a MeyTheme scope.", inputSchema: { type: "object", properties: { name: { type: "string" }, theme: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name, a.theme ?? "porcelain") },
   { name: "mey_starter", description: "The canonical new-app starter set: globals.css contract, transpilePackages config, shell wrapper.", inputSchema: { type: "object", properties: {} }, run: () => starter() },
   { name: "mey_validate", description: "Contract checks: manifest/gen freshness, base completeness, theme token allowlist; optionally lint one file.", inputSchema: { type: "object", properties: { file: { type: "string" } } }, run: (a) => validate(a?.file) },
-  { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" } }, required: ["id"] }, run: (a) => themeDraft(a) },
+  { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, lightBg: { type: "string" }, lightSurface: { type: "string" }, lightText: { type: "string" }, lightTextMuted: { type: "string" }, lightAccent: { type: "string" }, lightAccentInk: { type: "string" }, darkBg: { type: "string" }, darkSurface: { type: "string" }, darkSurfaceMuted: { type: "string" }, darkLine: { type: "string" }, darkText: { type: "string" }, darkTextMuted: { type: "string" }, darkAccent: { type: "string" }, darkAccent2: { type: "string" }, darkAccentInk: { type: "string" }, darkHighlight: { type: "string" }, darkDanger: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" } }, required: ["id"] }, run: (a) => themeDraft(a) },
   { name: "mey_new_theme", description: "WRITE: create src/themes/<id>/theme.css from approved draft CSS. Requires approval.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, css: { type: "string" } }, required: ["id", "css"] }, run: (a) => newTheme(a) },
   { name: "mey_new_component", description: "WRITE: scaffold a component (tsx + slot css + manifest entry + regenerate). Requires approval.", inputSchema: { type: "object", properties: { name: { type: "string" }, category: { type: "string" } }, required: ["name"] }, run: (a) => newComponent(a) },
 ];

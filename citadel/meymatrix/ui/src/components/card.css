@@ -4,6 +4,12 @@
  * and silently override component backgrounds. */
 @layer theme, base, components, utilities;
 
+@property --mey-card-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 /* MeyCard — the generic elemental frame, slotted (phase 2 pilot).
  *
  * The look lives here in CSS slots; the markup carries no color utilities.
@@ -42,5 +48,33 @@
 
   :where([data-mey-card][data-interactive="true"]:hover) {
     border-color: var(--mey-card-line-hover);
+  }
+}
+
+/* Flowing border (MeyCard `flow`): a conic gradient ring rotating behind
+ * the card's own fill. Slots --mey-card-flow-a/-b default from the pack
+ * accents; packs voice the colors, the kit owns the motion. */
+@layer components {
+  :where([data-mey-card][data-flow="true"]) {
+    --mey-card-flow-a: var(--mey-accent, #ef476f);
+    --mey-card-flow-b: var(--mey-accent2, #ffd166);
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--mey-card-bg), var(--mey-card-bg)) padding-box,
+      conic-gradient(
+        from var(--mey-card-angle),
+        var(--mey-card-flow-a),
+        var(--mey-card-flow-b),
+        var(--mey-card-flow-a)
+      ) border-box;
+    animation: mey-card-flow-spin 6s linear infinite;
+  }
+  @keyframes mey-card-flow-spin {
+    to { --mey-card-angle: 360deg; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-mey-card][data-flow="true"]) {
+      animation: none;
+    }
   }
 }

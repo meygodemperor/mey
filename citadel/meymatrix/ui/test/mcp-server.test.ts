@@ -198,3 +198,20 @@ describe("theme draft modes + contrast", () => {
     expect((res.warnings ?? []).join(" ")).toContain("Anton");
   });
 });
+
+describe("theme draft per-mode palettes", () => {
+  it("light*/dark* params land in their own blocks", async () => {
+    const res = await call("mey_theme_draft", {
+      id: "permode",
+      modes: ["dark", "light"],
+      bg: "#111111",
+      text: "#eeeeee",
+      lightBg: "#fafafa",
+      lightText: "#111111",
+    });
+    const css = res.css ?? "";
+    expect(css).toContain("--mey-bg: #111111");
+    expect(css).toContain("--mey-bg: #fafafa");
+    expect(css).not.toContain("\n  bg:");
+  });
+});

@@ -12,6 +12,8 @@ export interface MeyCardProps extends HTMLAttributes<HTMLDivElement> {
   element?: MeyElement;
   /** Adds hover affordance for clickable cards. */
   interactive?: boolean;
+  /** Animated conic-gradient flowing border (slots --mey-card-flow-a/-b). */
+  flow?: boolean;
   children: ReactNode;
 }
 
@@ -35,7 +37,7 @@ export function MeyCard(props: MeyCardProps) {
   return <Impl {...props} element={element} />;
 }
 
-function MeyCardImpl({ element, interactive, className, style, children, ...rest }: MeyCardImplProps) {
+function MeyCardImpl({ element, interactive, flow, className, style, children, ...rest }: MeyCardImplProps) {
   const theme = useMeyElementTheme(element);
   const classes = ["mey-card", `mey-card--${element}`, className].filter(Boolean).join(" ");
   const merged: CSSProperties = {
@@ -50,6 +52,7 @@ function MeyCardImpl({ element, interactive, className, style, children, ...rest
       data-mey-card
       data-element={element}
       data-interactive={interactive ? "true" : undefined}
+      data-flow={flow ? "true" : undefined}
       {...rest}
     >
       {children}
