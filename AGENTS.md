@@ -86,6 +86,16 @@ One server at a time, ever; leave servers stopped at handoff.
 
 Scoped typecheck/tests only, cheap `check-routes` first, >60s to background. Never `pnpm -r`, never `build`, never Playwright, never `pkill`, never touch dev servers. See `@mey-verify-loop`.
 
+## Screenshot testing — while designing new things, always
+
+Whenever an agent designs anything new — an element, a theme, a page,
+a component — it screenshots the work **while designing it**, not
+afterwards: browse-tool captures during the build, both modes where
+theming applies, desktop and 390px phone. If a capture looks wrong,
+fix it and capture again before moving on. This is permanent for
+every round and every session; a design that was never screenshot
+during its creation is not done, however green the typecheck is.
+
 ## Deploy — one project at a time
 
 `scripts/deploy.sh` + `scripts/projects.tsv`, per-project Vercel, clean tree required. Deploy only on user say-so. See `@mey-deploy-release` for the bundle deploy, the `pnpm@8.15.9` pin, Cloudflare CNAME.
