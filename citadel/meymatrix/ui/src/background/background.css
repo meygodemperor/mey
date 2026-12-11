@@ -134,6 +134,7 @@
   pointer-events: none;
 }
 .mey-stage__layer--rays {
+  --mey-stage-ray: var(--mey-accent, #ff6b35);
   background: repeating-conic-gradient(
     from 0deg at 50% 42%,
     color-mix(in srgb, var(--mey-stage-ray, var(--mey-accent, #ff6b35)) 18%, transparent) 0deg 6deg,
@@ -148,6 +149,9 @@
   to { transform: rotate(360deg); }
 }
 .mey-stage__layer--confetti {
+  --mey-stage-confetti-a: #ef476f;
+  --mey-stage-confetti-b: #ffd166;
+  --mey-stage-confetti-c: #06d6a0;
   background-image:
     radial-gradient(circle, var(--mey-stage-confetti-a, #ef476f) 2px, transparent 2.6px),
     radial-gradient(circle, var(--mey-stage-confetti-b, #ffd166) 2px, transparent 2.6px),
@@ -161,12 +165,14 @@
   to { background-position: 0 44px, 40px 104px, 20px 54px; }
 }
 .mey-stage__layer--grid {
+  --mey-stage-grid: var(--mey-accent, #ff6b35);
   background-image:
     linear-gradient(color-mix(in srgb, var(--mey-stage-grid, var(--mey-accent, #ff6b35)) 13%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, var(--mey-stage-grid, var(--mey-accent, #ff6b35)) 13%, transparent) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 .mey-stage__layer--contours {
+  --mey-stage-contour: var(--mey-accent2, #2ec4b6);
   background: repeating-radial-gradient(
     circle at 78% 16%,
     transparent 0 26px,
@@ -174,6 +180,7 @@
   );
 }
 .mey-stage__layer--waves {
+  --mey-stage-wave: var(--mey-accent2, #2ec4b6);
   background: repeating-radial-gradient(
     circle at 50% 118%,
     transparent 0 34px,
@@ -181,6 +188,8 @@
   );
 }
 .mey-stage__layer--blooms {
+  --mey-stage-bloom-a: var(--mey-accent, #ff6b35);
+  --mey-stage-bloom-b: var(--mey-accent2, #2ec4b6);
   background:
     radial-gradient(38rem 24rem at 12% -10%, color-mix(in srgb, var(--mey-stage-bloom-a, var(--mey-accent, #ff6b35)) 26%, transparent), transparent 65%),
     radial-gradient(34rem 22rem at 88% 4%, color-mix(in srgb, var(--mey-stage-bloom-b, var(--mey-accent2, #2ec4b6)) 20%, transparent), transparent 65%);
