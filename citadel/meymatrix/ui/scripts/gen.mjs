@@ -8,14 +8,18 @@
  * Generates (deterministic, sorted, @generated header):
  *   - src/brand/keys.gen.ts   the component-key union (source of MeyComponentKey)
  *   - docs/KIT.md             the component table
+ *   - src/brand/props.gen.json  per-component prop contracts extracted from
+ *     the TSX interfaces (name/type/optional/JSDoc) — the MCP server's
+ *     props layer. Hand-authoring this drifts; extracting it cannot.
  *
  * Deliberately NOT generated here (red-team M4): package.json exports — a
  * later phase diffs the manifest-derived map against it instead of
  * rewriting it; the root barrel — deferred until Phase 2 consolidation.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { entries, themes, exports as manifestExports } from "../mey.manifest.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -80,9 +84,68 @@ ${Object.keys(manifestExports)
   .join("\n")}
 `;
 
+/* ---------- props extraction (TS interfaces -> props.gen.json) ---------- */
+
+const srcRoot = join(root, "src");
+const propsIndex = new Map(); // "MeyButtonProps" -> { file, node }
+(function walkProps(dir) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) { walkProps(full); continue; }
+    if (!e.name.endsWith(".tsx")) continue;
+    const sf = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
+    sf.forEachChild((n) => {
+      if ((ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) && n.name.text.endsWith("Props")) {
+        if (!propsIndex.has(n.name.text)) propsIndex.set(n.name.text, { file: full, node: n });
+      }
+    });
+  }
+})(srcRoot);
+
+function jsDocFirstLine(node) {
+  const tags = ts.getJSDocCommentsAndTags(node);
+  for (const t of tags) {
+    if (ts.isJSDoc(t) && t.comment) {
+      const text = typeof t.comment === "string" ? t.comment : t.comment.map((c) => c.getText()).join(" ");
+      const first = text.replace(/\s+/g, " ").trim().split(". ")[0];
+      return first ? first.slice(0, 160) : undefined;
+    }
+  }
+  return undefined;
+}
+
+function extractProps(name) {
+  const hit = propsIndex.get(`${name}Props`);
+  if (!hit) return null;
+  const file = relative(root, hit.file);
+  if (!ts.isInterfaceDeclaration(hit.node)) {
+    return { file, typeAlias: hit.node.type.getText().replace(/\s+/g, " ").slice(0, 200), props: [] };
+  }
+  const ext = (hit.node.heritageClauses ?? []).flatMap((h) => h.types.map((t) => t.getText()));
+  const props = hit.node.members.filter(ts.isPropertySignature).map((m) => {
+    const rec = {
+      name: m.name.getText().replace(/^["']|["']$/g, ""),
+      optional: !!m.questionToken,
+      type: m.type ? m.type.getText().replace(/\s+/g, " ").slice(0, 160) : "unknown",
+    };
+    const doc = jsDocFirstLine(m);
+    if (doc) rec.description = doc;
+    return rec;
+  });
+  return { file, ...(ext.length ? { extends: ext } : {}), props };
+}
+
+const propsGen = {};
+for (const name of [...Object.keys(entries), ...Object.keys(manifestExports)].sort()) {
+  const rec = extractProps(name);
+  if (rec) propsGen[name] = rec;
+}
+const propsJson = JSON.stringify({ generatedFrom: "mey.manifest.mjs + src/**/*.tsx Props interfaces", components: propsGen }, null, 2) + "\n";
+
 const artifacts = [
   { path: join(root, "src/brand/keys.gen.ts"), content: keysGenTs },
   { path: join(root, "docs/KIT.md"), content: kitMd },
+  { path: join(root, "src/brand/props.gen.json"), content: propsJson },
 ];
 
 const check = process.argv.includes("--check");

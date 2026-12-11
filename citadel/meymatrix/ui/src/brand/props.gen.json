@@ -1,0 +1,3773 @@
+{
+  "generatedFrom": "mey.manifest.mjs + src/**/*.tsx Props interfaces",
+  "components": {
+    "MeyActionButton": {
+      "file": "src/components/MeyActionButton.tsx",
+      "extends": [
+        "Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"color\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Style voice — which brand override renders"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Accent source"
+        },
+        {
+          "name": "icon",
+          "optional": false,
+          "type": "MeyActionIcon",
+          "description": "Centered stroke mark."
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "type": "string",
+          "description": "Accessible name (icon-only button)."
+        },
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string",
+          "description": "Pill text — renders the extended icon + name pill instead of the circle."
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "description": "Link target — renders an anchor instead of a button (ignored when disabled)."
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "MeyActionSize",
+          "description": "Circle diameter"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties, applied after the element theme."
+        }
+      ]
+    },
+    "MeyAxial": {
+      "file": "src/axial/MeyAxial.tsx",
+      "props": [
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyAxialOrigin",
+          "description": "Which origin — sun or lightning center"
+        },
+        {
+          "name": "emblem",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static marks: no follow, no blink"
+        },
+        {
+          "name": "width",
+          "optional": true,
+          "type": "number",
+          "description": "Axial viewport width in px; eye size derives from it."
+        },
+        {
+          "name": "fluid",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the parent width instead of a fixed width."
+        },
+        {
+          "name": "tags",
+          "optional": true,
+          "type": "(element: MeyCoreElement) => { topTag?: ReactNode; bottomTag?: ReactNode; } | undefined",
+          "description": "Optional tag slots per seated element"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "onSeat",
+          "optional": true,
+          "type": "(element: MeyCoreElement) => void",
+          "description": "Called when a seat is picked"
+        }
+      ]
+    },
+    "MeyAxialCards": {
+      "file": "src/axial/MeyAxialCards.tsx",
+      "props": [
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyAxialOrigin",
+          "description": "Which seating — sun or lightning centre"
+        },
+        {
+          "name": "renderCard",
+          "optional": false,
+          "type": "(element: MeyCoreElement, slot: MeyAxialSlot) => ReactNode",
+          "description": "Render the card for a slot's element."
+        },
+        {
+          "name": "cardScale",
+          "optional": true,
+          "type": "number",
+          "description": "Card width as a fraction of the slot cell — kept under ~0.6 so cards clear each other on the axial rhythm."
+        },
+        {
+          "name": "width",
+          "optional": true,
+          "type": "number",
+          "description": "Axial viewport width in px."
+        },
+        {
+          "name": "fluid",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the parent width instead of a fixed width."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyAxialCarousel": {
+      "file": "src/carousel/MeyAxialCarousel.tsx",
+      "props": [
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyAxialCarouselOrigin",
+          "description": "Preset seating, or null for an explicit element list"
+        },
+        {
+          "name": "elements",
+          "optional": true,
+          "type": "MeyCoreElement[]",
+          "description": "Explicit eyes"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "number",
+          "description": "Controlled selection."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "number",
+          "description": "Uncontrolled initial selection"
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(index: number) => void"
+        },
+        {
+          "name": "tags",
+          "optional": true,
+          "type": "( element: MeyCoreElement, index: number, ) => { topTag?: ReactNode; bottomTag?: ReactNode } | undefined",
+          "description": "Optional tag slots per eye — keyed by element and index"
+        },
+        {
+          "name": "emblem",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static marks: no follow, no blink"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyAxialFloatingActionCarousel": {
+      "file": "src/carousel/MeyAxialFloatingActionCarousel.tsx",
+      "props": [
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyAxialCarouselOrigin",
+          "description": "Preset seating, or null for an explicit element list"
+        },
+        {
+          "name": "elements",
+          "optional": true,
+          "type": "MeyCoreElement[]",
+          "description": "Explicit eyes"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "number",
+          "description": "Controlled selected index — same index semantics as MeyAxialCarousel."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "number",
+          "description": "Uncontrolled initial selection"
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(index: number) => void"
+        },
+        {
+          "name": "emblem",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static marks: no follow, no blink"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible label/title for the floating button."
+        },
+        {
+          "name": "carouselLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible label for the carousel dialog."
+        },
+        {
+          "name": "open",
+          "optional": true,
+          "type": "boolean",
+          "description": "Controlled bubble visibility."
+        },
+        {
+          "name": "defaultOpen",
+          "optional": true,
+          "type": "boolean",
+          "description": "Uncontrolled initial bubble visibility."
+        },
+        {
+          "name": "onOpenChange",
+          "optional": true,
+          "type": "(open: boolean) => void"
+        },
+        {
+          "name": "inline",
+          "optional": true,
+          "type": "boolean",
+          "description": "In-flow mode for docs previews; fixed bottom-right by default."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyAxialNav": {
+      "file": "src/nav/MeyAxialNav.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the bar background + text font"
+        },
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyAxialOrigin",
+          "description": "Base seating"
+        },
+        {
+          "name": "order",
+          "optional": true,
+          "type": "MeyCoreElement[]",
+          "description": "Explicit base row, overriding `origin`'s"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "MeyElement | null",
+          "description": "Controlled selection (enthroned center)"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "MeyElement | null",
+          "description": "Uncontrolled initial selection."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(element: MeyElement) => void",
+          "description": "Selection callback."
+        },
+        {
+          "name": "hrefs",
+          "optional": true,
+          "type": "Partial<Record<MeyElement, string>>",
+          "description": "Link targets per element"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<Record<MeyElement, string>>",
+          "description": "Label overrides per element (flank text + center plate/aria)."
+        },
+        {
+          "name": "activeHref",
+          "optional": true,
+          "type": "string",
+          "description": "Exact-match active href."
+        },
+        {
+          "name": "isActive",
+          "optional": true,
+          "type": "(href: string) => boolean",
+          "description": "Custom active test — wins over `activeHref`"
+        },
+        {
+          "name": "emblem",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static marks: no follow, no blink."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible label."
+        },
+        {
+          "name": "rightSlot",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "End-of-row slot (e.g"
+        },
+        {
+          "name": "LinkComponent",
+          "optional": true,
+          "type": "ComponentType<MeyNavLinkProps>",
+          "description": "Framework link (e.g"
+        },
+        {
+          "name": "inline",
+          "optional": true,
+          "type": "boolean",
+          "description": "In-flow instead of fixed"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyBackground": {
+      "file": "src/background/MeyBackground.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — selects the ambient implementation"
+        },
+        {
+          "name": "contained",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the nearest positioned ancestor instead of the viewport."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyBugTicket": {
+      "file": "src/chat/MeyBugTicket.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDetailsElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "id",
+          "optional": true,
+          "type": "string",
+          "description": "Ticket id (bug-<uuid>) — the identity later updates fold into."
+        },
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Short bug summary."
+        },
+        {
+          "name": "details",
+          "optional": true,
+          "type": "string",
+          "description": "Longer description / steps."
+        },
+        {
+          "name": "status",
+          "optional": true,
+          "type": "MeyBugTicketStatus",
+          "description": "Completion state."
+        },
+        {
+          "name": "environment",
+          "optional": true,
+          "type": "MeyBugTicketEnvironment | null",
+          "description": "Where completion was verified: dev until deployed, production once live."
+        },
+        {
+          "name": "phase",
+          "optional": true,
+          "type": "string",
+          "description": "Free-form progress phase shown beside the status (filed, working…)."
+        },
+        {
+          "name": "note",
+          "optional": true,
+          "type": "string",
+          "description": "Latest update note from the agent."
+        },
+        {
+          "name": "history",
+          "optional": true,
+          "type": "MeyBugTicketHistoryEntry[]",
+          "description": "Update timeline, oldest first."
+        },
+        {
+          "name": "subagent",
+          "optional": true,
+          "type": "MeyBugTicketSubagent | null",
+          "description": "The subagent doing the fix (usually the laptop OpenCode)."
+        },
+        {
+          "name": "onDeploy",
+          "optional": true,
+          "type": "() => void",
+          "description": "Deploy-to-production action — render only when completed in dev."
+        },
+        {
+          "name": "onOpenSubagent",
+          "optional": true,
+          "type": "(sessionID: string) => void",
+          "description": "Open the subagent's own session (rendered when subagent.sessionID is set)."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyButton": {
+      "file": "src/components/MeyButton.tsx",
+      "extends": [
+        "ButtonHTMLAttributes<HTMLButtonElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Deprecated styling vocabulary — prefer `theme`"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "MeyButtonVariant"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "MeyButtonSize"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "description": "Render an anchor instead of a button when `href` is provided."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyCalendarPicker": {
+      "file": "src/components/MeyCalendarPicker.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — selects tokens/implementation"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string | null",
+          "description": "Selected day as ISO `yyyy-mm-dd`"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string | null",
+          "description": "Initial day (ISO) when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(iso: string) => void",
+          "description": "Fires with the picked day as ISO `yyyy-mm-dd`."
+        },
+        {
+          "name": "min",
+          "optional": true,
+          "type": "string",
+          "description": "Earliest selectable day (ISO)."
+        },
+        {
+          "name": "max",
+          "optional": true,
+          "type": "string",
+          "description": "Latest selectable day (ISO)."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible label for the group."
+        },
+        {
+          "name": "weekStart",
+          "optional": true,
+          "type": "0 | 1",
+          "description": "0 = Sunday, 1 = Monday"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyCard": {
+      "file": "src/components/MeyCard.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — selects tokens/implementation"
+        },
+        {
+          "name": "interactive",
+          "optional": true,
+          "type": "boolean",
+          "description": "Adds hover affordance for clickable cards."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyComposer": {
+      "file": "src/chat/MeyComposer.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "leading",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Leading slot (mic, attach…)."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "The input field itself (textarea/input supplied by the app)."
+        },
+        {
+          "name": "trailing",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Trailing slot (send, interrupt…)."
+        }
+      ]
+    },
+    "MeyConsole": {
+      "file": "src/editor/MeyConsole.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the strip"
+        },
+        {
+          "name": "rows",
+          "optional": false,
+          "type": "MeyConsoleRow[]"
+        },
+        {
+          "name": "counts",
+          "optional": true,
+          "type": "Partial<Record<MeyConsoleSeverity, number>>",
+          "description": "Counters shown in the strip header."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyCountdown": {
+      "file": "src/components/MeyCountdown.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose countdown voice to render"
+        },
+        {
+          "name": "target",
+          "optional": true,
+          "type": "number | Date"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Announced target, e.g"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "doneLabel",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyCryptoName": {
+      "file": "src/lockups/MeyCryptoName.tsx",
+      "props": [
+        {
+          "name": "crypto",
+          "optional": false,
+          "type": "string",
+          "description": "Full crypto name, e.g"
+        },
+        {
+          "name": "color",
+          "optional": false,
+          "type": "string",
+          "description": "Eye color for the suffix."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyCultName": {
+      "file": "src/lockups/MeyCultName.tsx",
+      "props": [
+        {
+          "name": "name",
+          "optional": false,
+          "type": "string",
+          "description": "Full cult name, e.g"
+        },
+        {
+          "name": "color",
+          "optional": false,
+          "type": "string",
+          "description": "Eye color for the suffix."
+        },
+        {
+          "name": "suffixFont",
+          "optional": true,
+          "type": "string",
+          "description": "Suffix face override"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyDatePicker": {
+      "file": "src/components/MeyDatePicker.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — selects tokens/implementation"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string | null",
+          "description": "Selected day as ISO `yyyy-mm-dd`"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(iso: string) => void"
+        },
+        {
+          "name": "min",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "max",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyDialog": {
+      "file": "src/components/MeyDialog.tsx",
+      "extends": [
+        "Omit<DialogHTMLAttributes<HTMLDialogElement>, \"children\" | \"open\" | \"title\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the frame"
+        },
+        {
+          "name": "open",
+          "optional": false,
+          "type": "boolean",
+          "description": "Controlled visibility."
+        },
+        {
+          "name": "onClose",
+          "optional": false,
+          "type": "() => void",
+          "description": "Fired on Escape, backdrop press, or programmatic close."
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "type": "string",
+          "description": "Accessible name (aria-label)."
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "MeyDialogSize",
+          "description": "Width preset"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra token overrides, applied after the element theme."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyDivider": {
+      "file": "src/components/MeyDivider.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose divider to render"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Stroke color of the glyph mark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyEditableList": {
+      "file": "src/components/MeyEditableList.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the controls"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "string[]"
+        },
+        {
+          "name": "onChange",
+          "optional": false,
+          "type": "(items: string[]) => void"
+        },
+        {
+          "name": "addLabel",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Add-button label"
+        },
+        {
+          "name": "addButton",
+          "optional": true,
+          "type": "\"text\" | \"action\"",
+          "description": "Add-button shape"
+        },
+        {
+          "name": "actionElement",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Element voicing the action add button"
+        },
+        {
+          "name": "removeElement",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Element voicing remove buttons"
+        },
+        {
+          "name": "rowSuffix",
+          "optional": true,
+          "type": "(item: string, index: number) => ReactNode",
+          "description": "Extra control per row, rendered between the text input and remove."
+        },
+        {
+          "name": "addSuffix",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Extra control in the add row, rendered between the input and add button."
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string",
+          "description": "Placeholder for the add input and new rows."
+        },
+        {
+          "name": "addPosition",
+          "optional": true,
+          "type": "\"top\" | \"bottom\"",
+          "description": "Where new items land (and where the add row sits)"
+        },
+        {
+          "name": "minItems",
+          "optional": true,
+          "type": "number",
+          "description": "Remove buttons disable at or below this count"
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra token overrides, applied after the element theme."
+        }
+      ]
+    },
+    "MeyEditorShell": {
+      "file": "src/editor/MeyEditorShell.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the app chrome"
+        },
+        {
+          "name": "statusbar",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Render a status/statusbar strip at the very bottom of the frame."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyEmpty": {
+      "file": "src/feedback/MeyEmpty.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent tints the empty state"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "icon",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Illustration / icon slot."
+        },
+        {
+          "name": "action",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Primary action slot."
+        },
+        {
+          "name": "block",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill a padded block"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Inline style — merged **after** `cssVars`."
+        }
+      ]
+    },
+    "MeyError": {
+      "file": "src/feedback/MeyError.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose voice frames the failure"
+        },
+        {
+          "name": "error",
+          "optional": true,
+          "type": "MeyActionEnvelope | Error | string | null",
+          "description": "Envelope, Error, or plain message."
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onRetry",
+          "optional": true,
+          "type": "() => void",
+          "description": "Retry handler — renders a \"Try again\" button when provided."
+        },
+        {
+          "name": "action",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Extra action(s)."
+        },
+        {
+          "name": "block",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill a padded block"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Inline style — merged **after** `cssVars`."
+        }
+      ]
+    },
+    "MeyEye": {
+      "file": "src/eye/MeyEye.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "The element to render"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number | MeyEyeSize",
+          "description": "Eye width in px — uniform across all thirteen geometry elements"
+        },
+        {
+          "name": "fluid",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the parent width instead of a fixed size."
+        },
+        {
+          "name": "emblem",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static mark: no follow, no blink, fixed pupil"
+        },
+        {
+          "name": "crop",
+          "optional": true,
+          "type": "boolean",
+          "description": "Crop to this element's own tight bounding box instead of the shared canvas — removes the maximum-canvas margin for hero / standalone use"
+        },
+        {
+          "name": "accent",
+          "optional": true,
+          "type": "string",
+          "description": "Surround fill override"
+        },
+        {
+          "name": "partFills",
+          "optional": true,
+          "type": "Record<string, string>",
+          "description": "Per-part fills for a multi-part surround, keyed by part name (e.g"
+        },
+        {
+          "name": "eyeFill",
+          "optional": true,
+          "type": "string",
+          "description": "Eye (sclera) fill"
+        },
+        {
+          "name": "glow",
+          "optional": true,
+          "type": "string | false",
+          "description": "Glow color for the surround (drop-shadow)"
+        },
+        {
+          "name": "topTag",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Optional tag box anchored over the eye's top rim"
+        },
+        {
+          "name": "bottomTag",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Optional tag box anchored over the eye's bottom rim."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyEyePicker": {
+      "file": "src/eye/MeyEyePicker.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"defaultValue\" | \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Style voice for the selected ring"
+        },
+        {
+          "name": "eyes",
+          "optional": false,
+          "type": "E[]",
+          "description": "Which eyes to offer, in order"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "E[]",
+          "description": "Controlled selection"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "E[]",
+          "description": "Uncontrolled initial selection."
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(next: E[]) => void",
+          "description": "Fires with the next selection."
+        },
+        {
+          "name": "single",
+          "optional": true,
+          "type": "boolean",
+          "description": "Single-select (radio) instead of multi-toggle"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number",
+          "description": "Eye width in px"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible group name."
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<Record<E, string>>",
+          "description": "Label overrides per eye (defaults to the element labels)."
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean",
+          "description": "Disable every eye."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties, applied after the element theme."
+        }
+      ]
+    },
+    "MeyEyeTag": {
+      "file": "src/eye/MeyEyeTag.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLSpanElement>, \"children\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose theme voices the box"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "MeyEyeTagVariant",
+          "description": "Skin preset"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "MeyEyeTagSize",
+          "description": "Type/padding preset"
+        },
+        {
+          "name": "rotate",
+          "optional": true,
+          "type": "number",
+          "description": "Rotation in degrees"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra token overrides, applied after the element theme."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "Text or custom content inside the box."
+        }
+      ]
+    },
+    "MeyFABSection": {
+      "file": "src/fabs/MeyFABSection.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"children\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Style voice for the rail"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyFABItem[]",
+          "description": "The page's actions, in order"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible group name"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "MeyActionSize",
+          "description": "Button size — circles and pill height alike"
+        },
+        {
+          "name": "compactSize",
+          "optional": true,
+          "type": "MeyActionSize",
+          "description": "Button size on mobile (icon circles)"
+        },
+        {
+          "name": "inline",
+          "optional": true,
+          "type": "boolean",
+          "description": "In-flow preview instead of fixed positioning (explorer)."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties, applied after the element theme."
+        }
+      ]
+    },
+    "MeyGateway": {
+      "file": "src/gateway/MeyGateway.tsx",
+      "props": [
+        {
+          "name": "emblem",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static marks: no follow, no blink"
+        },
+        {
+          "name": "glyph",
+          "optional": true,
+          "type": "boolean",
+          "description": "Render the hand-drawn glyphs instead of eyes — same seats."
+        },
+        {
+          "name": "width",
+          "optional": true,
+          "type": "number",
+          "description": "Gateway viewport width in px; eye size derives from it."
+        },
+        {
+          "name": "fluid",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the parent width instead of a fixed width."
+        },
+        {
+          "name": "tags",
+          "optional": true,
+          "type": "(element: MeyGatewayElement) => { topTag?: ReactNode; bottomTag?: ReactNode; } | undefined",
+          "description": "Optional tag slots per seat"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "onSeat",
+          "optional": true,
+          "type": "(element: MeyGatewayElement) => void",
+          "description": "Called when a seat is picked"
+        },
+        {
+          "name": "onSeatHold",
+          "optional": true,
+          "type": "(element: MeyGatewayElement) => void",
+          "description": "Called on long-press instead of `onSeat` — no dialog, direct action."
+        }
+      ]
+    },
+    "MeyGlyph": {
+      "file": "src/glyphs/MeyGlyph.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "The element to render"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number",
+          "description": "Glyph width in px — the em square scales uniformly."
+        },
+        {
+          "name": "fluid",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the parent width instead of a fixed size."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyGlyphCard": {
+      "file": "src/components/MeyGlyphCard.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose card voice to render"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Eye color — tints the border, label and friezes"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Mono eyebrow label, e.g"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyGlyphFrieze": {
+      "file": "src/components/MeyGlyphFrieze.tsx",
+      "props": [
+        {
+          "name": "repeat",
+          "optional": true,
+          "type": "number",
+          "description": "How many times to cycle the drawn element glyphs"
+        },
+        {
+          "name": "count",
+          "optional": true,
+          "type": "number",
+          "description": "Cap the total number of glyphs (takes precedence over repeat)."
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number",
+          "description": "Glyph width in px"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Stroke color (currentColor)."
+        },
+        {
+          "name": "random",
+          "optional": true,
+          "type": "boolean",
+          "description": "Draw a random run of glyphs instead of the fixed cycle (dividers)"
+        },
+        {
+          "name": "orientation",
+          "optional": true,
+          "type": "\"horizontal\" | \"vertical\"",
+          "description": "Strip direction"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyGraphCanvas": {
+      "file": "src/tree/MeyGraphCanvas.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the nodes"
+        },
+        {
+          "name": "nodes",
+          "optional": false,
+          "type": "MeyGraphNodeDef[]"
+        },
+        {
+          "name": "edges",
+          "optional": true,
+          "type": "MeyGraphEdgeDef[]"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string | null",
+          "description": "Controlled selection id."
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "transform",
+          "optional": true,
+          "type": "MeyViewportTransform",
+          "description": "Camera (controlled) — pan/zoom from the shared viewport."
+        },
+        {
+          "name": "onTransformChange",
+          "optional": true,
+          "type": "(t: MeyViewportTransform) => void"
+        },
+        {
+          "name": "defaultTransform",
+          "optional": true,
+          "type": "MeyViewportTransform"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyHeroWordmark": {
+      "file": "src/wordmark/MeyHeroWordmark.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "The element whose hero lockup to render"
+        },
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "description": "Override the enterprise name — passed through to MeyWordmark."
+        },
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "MeyMode",
+          "description": "Force a mode — passed through to MeyWordmark."
+        },
+        {
+          "name": "font",
+          "optional": true,
+          "type": "MeyWordmarkFont",
+          "description": "Font for the wordmark's mark (part 2)."
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Mark color — passed through to MeyWordmark."
+        },
+        {
+          "name": "chisel",
+          "optional": true,
+          "type": "number",
+          "description": "Chisel depth — passed through to MeyWordmark."
+        },
+        {
+          "name": "tag",
+          "optional": true,
+          "type": "ReactNode | null",
+          "description": "Tilted tag above the mark"
+        },
+        {
+          "name": "caption",
+          "optional": true,
+          "type": "ReactNode | null",
+          "description": "Sticker line under the mark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyInput": {
+      "file": "src/controls/MeyInput.tsx",
+      "extends": [
+        "InputHTMLAttributes<HTMLInputElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent frames the field"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
+    "MeyInspector": {
+      "file": "src/editor/MeyInspector.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the rail"
+        },
+        {
+          "name": "fields",
+          "optional": false,
+          "type": "MeyInspectorField[]",
+          "description": "Rows, rendered in order; a `group` starts a new section."
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Section heading shown above the first group."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyLabel": {
+      "file": "src/controls/MeyLabel.tsx",
+      "extends": [
+        "LabelHTMLAttributes<HTMLLabelElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose type voice the label uses"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
+    "MeyLandingHero": {
+      "file": "src/components/MeyLandingHero.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — selects tokens/implementation"
+        },
+        {
+          "name": "id",
+          "optional": true,
+          "type": "string",
+          "description": "Anchor id"
+        },
+        {
+          "name": "eye",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Sigil / eye (pass `fluid`)."
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Wordmark / lockup."
+        },
+        {
+          "name": "caption",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Tilted caption tag."
+        },
+        {
+          "name": "subtitle",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Supporting paragraph."
+        },
+        {
+          "name": "actions",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "CTA row."
+        },
+        {
+          "name": "trust",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Trust strip."
+        },
+        {
+          "name": "fit",
+          "optional": true,
+          "type": "boolean",
+          "description": "Measure and scale the stack so it always fits one viewport"
+        },
+        {
+          "name": "offset",
+          "optional": true,
+          "type": "string",
+          "description": "Height reserved for the sticky nav, e.g"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyLogo": {
+      "file": "src/lockups/MeyLogo.tsx",
+      "props": [
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "description": "When set, the lockup links out; otherwise it renders as a <span>."
+        },
+        {
+          "name": "tagline",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "product",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Product lockup — replaces the tagline line when set."
+        }
+      ]
+    },
+    "MeyMapLegend": {
+      "file": "src/map/MeyMapLegend.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose palette tints the dots."
+        },
+        {
+          "name": "points",
+          "optional": true,
+          "type": "MeyMapPoint[]"
+        },
+        {
+          "name": "zones",
+          "optional": true,
+          "type": "MeyMapZone[]"
+        },
+        {
+          "name": "activeId",
+          "optional": true,
+          "type": "string",
+          "description": "Highlighted row."
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void",
+          "description": "Click a row → focus that point/zone."
+        },
+        {
+          "name": "showDetail",
+          "optional": true,
+          "type": "boolean",
+          "description": "Show the point `detail` after the label"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyMessageBubble": {
+      "file": "src/chat/MeyMessageBubble.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "voice",
+          "optional": true,
+          "type": "\"user\" | \"assistant\"",
+          "description": "User plates take the accent fill; assistant plates take the card frame."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyMiniMandala": {
+      "file": "src/chat/MeyMiniMandala.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyMiniMandalaOrigin",
+          "description": "Seating origin: sun/lightning axial, or the way gateway."
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "description": "Optional caption above the mandala."
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyMiniMandalaItem[]",
+          "description": "Per-eye bottom tags."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyModeProvider": {
+      "file": "src/brand/MeyMode.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose supported modes clamp this scope"
+        },
+        {
+          "name": "defaultMode",
+          "optional": true,
+          "type": "MeyMode"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyNav": {
+      "file": "src/nav/MeyNav.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the bar background + text font"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyNavItem[]"
+        },
+        {
+          "name": "activeHref",
+          "optional": true,
+          "type": "string",
+          "description": "Exact-match active href."
+        },
+        {
+          "name": "isActive",
+          "optional": true,
+          "type": "(href: string) => boolean",
+          "description": "Custom active test — wins over `activeHref` (use for prefix matches)."
+        },
+        {
+          "name": "logo",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Logo lockup seated at the start of the rail."
+        },
+        {
+          "name": "rightSlot",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "End-of-rail slot (e.g"
+        },
+        {
+          "name": "LinkComponent",
+          "optional": true,
+          "type": "ComponentType<MeyNavLinkProps>",
+          "description": "Framework link (e.g"
+        },
+        {
+          "name": "sticky",
+          "optional": true,
+          "type": "boolean",
+          "description": "Pin to the top on scroll"
+        },
+        {
+          "name": "shape",
+          "optional": true,
+          "type": "MeyNavShape",
+          "description": "Outer header silhouette"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the <nav>."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "linkClassName",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "panelClassName",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyOutline": {
+      "file": "src/editor/MeyOutline.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the rail"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyOutlineItem[]",
+          "description": "Rows, nested."
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string | null",
+          "description": "Controlled selection id."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string | null",
+          "description": "Uncontrolled initial selection."
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "defaultExpanded",
+          "optional": true,
+          "type": "string[]",
+          "description": "Expand these ids on mount (controlled afterwards via expandOnSelect)."
+        },
+        {
+          "name": "expandOnSelect",
+          "optional": true,
+          "type": "boolean",
+          "description": "Selecting a row expands its children"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyPageChrome": {
+      "file": "src/shell/MeyPageChrome.tsx",
+      "props": [
+        {
+          "name": "fullBleed",
+          "optional": true,
+          "type": "boolean",
+          "description": "The page owns the viewport (gateway, auth): the persistent shell drops its nav-clearance padding via `:has()` — no remount, no second commit."
+        },
+        {
+          "name": "hideNav",
+          "optional": true,
+          "type": "boolean",
+          "description": "Hide the persistent nav rail (standalone pages)"
+        },
+        {
+          "name": "showFooter",
+          "optional": true,
+          "type": "boolean",
+          "description": "Reveal the persistent footer (landing only)"
+        },
+        {
+          "name": "fabs",
+          "optional": true,
+          "type": "boolean",
+          "description": "The page carries a FAB rail — the shell reserves its clearance."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyPane": {
+      "file": "src/editor/MeyPane.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the frame"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Pane title in the title bar"
+        },
+        {
+          "name": "defaultCollapsed",
+          "optional": true,
+          "type": "boolean",
+          "description": "Collapsed by default."
+        },
+        {
+          "name": "collapsed",
+          "optional": true,
+          "type": "boolean",
+          "description": "Collapsed state (controlled)."
+        },
+        {
+          "name": "onCollapsedChange",
+          "optional": true,
+          "type": "(collapsed: boolean) => void",
+          "description": "Collapse callback."
+        },
+        {
+          "name": "bare",
+          "optional": true,
+          "type": "boolean",
+          "description": "Hide the title bar (e.g"
+        },
+        {
+          "name": "scroll",
+          "optional": true,
+          "type": "boolean",
+          "description": "Content area is a scrolling region"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyPermissionCard": {
+      "file": "src/chat/MeyPermissionCard.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "type": "string",
+          "description": "What is being asked (\"Run shell command\", tool name…)."
+        },
+        {
+          "name": "detail",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Expandable detail payload."
+        },
+        {
+          "name": "onDecision",
+          "optional": true,
+          "type": "(decision: MeyPermissionDecision) => void",
+          "description": "Decision handler — once / always / reject."
+        }
+      ]
+    },
+    "MeyPrintDeck": {
+      "file": "src/print/MeyPrintDeck.tsx",
+      "props": [
+        {
+          "name": "cols",
+          "optional": false,
+          "type": "number",
+          "description": "Tile grid over the artwork."
+        },
+        {
+          "name": "rows",
+          "optional": false,
+          "type": "number"
+        },
+        {
+          "name": "artW",
+          "optional": false,
+          "type": "number",
+          "description": "Full artwork size, mm"
+        },
+        {
+          "name": "artH",
+          "optional": false,
+          "type": "number"
+        },
+        {
+          "name": "bleed",
+          "optional": true,
+          "type": "number",
+          "description": "Bleed band on ALL four sides of every tile, mm"
+        },
+        {
+          "name": "pageW",
+          "optional": true,
+          "type": "number",
+          "description": "Sheet size, mm"
+        },
+        {
+          "name": "pageH",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "stageW",
+          "optional": true,
+          "type": "number",
+          "description": "Stage size, mm"
+        },
+        {
+          "name": "stageH",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "rotateStage",
+          "optional": true,
+          "type": "boolean",
+          "description": "Rotate a landscape stage 90° into a portrait page"
+        },
+        {
+          "name": "trim",
+          "optional": true,
+          "type": "boolean",
+          "description": "Trim rectangle + corner ticks (never page-spanning)"
+        },
+        {
+          "name": "crop",
+          "optional": true,
+          "type": "number",
+          "description": "Corner tick overhang past each trim corner, mm"
+        },
+        {
+          "name": "bleedGuide",
+          "optional": true,
+          "type": "boolean",
+          "description": "Dashed bleed-boundary rect"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "boolean",
+          "description": "Tiny sheet labels (R1C1)"
+        },
+        {
+          "name": "midpoints",
+          "optional": true,
+          "type": "boolean",
+          "description": "Registration on edge midpoints as well as corners"
+        },
+        {
+          "name": "mark",
+          "optional": true,
+          "type": "MeyPrintMarkOptions",
+          "description": "Registration mark styling."
+        },
+        {
+          "name": "calBar",
+          "optional": true,
+          "type": "boolean | number",
+          "description": "Calibration bar (length mm) on the first sheet"
+        },
+        {
+          "name": "bw",
+          "optional": true,
+          "type": "boolean",
+          "description": "Black-and-white marker mode."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyProvider": {
+      "file": "src/provider/MeyProvider.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": false,
+          "type": "MeyElement",
+          "description": "App-wide default element for every Mey component in the tree."
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyQR": {
+      "file": "src/qr/MeyQR.tsx",
+      "props": [
+        {
+          "name": "url",
+          "optional": false,
+          "type": "string",
+          "description": "The payload to encode."
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number",
+          "description": "Rendered edge length in px (vector — always crisp)."
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Element for the default centre eye (falls back to MeyProvider)."
+        },
+        {
+          "name": "eye",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Override the centre eye entirely (e.g"
+        },
+        {
+          "name": "fg",
+          "optional": true,
+          "type": "string",
+          "description": "Module color."
+        },
+        {
+          "name": "bg",
+          "optional": true,
+          "type": "string | null",
+          "description": "Background fill"
+        },
+        {
+          "name": "plaque",
+          "optional": true,
+          "type": "string | null",
+          "description": "Centre plaque fill (behind the eye)"
+        },
+        {
+          "name": "eyeScale",
+          "optional": true,
+          "type": "number",
+          "description": "Uniform eye-scale multiplier"
+        },
+        {
+          "name": "sigilModules",
+          "optional": true,
+          "type": "number",
+          "description": "Centre keep-out side in modules (0 = no plaque/eye hole)."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "\"standard\" | \"styled\"",
+          "description": "Rounded (styled) vs"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "containerStyle",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Frame styles (the QR surface itself owns `style`)."
+        }
+      ]
+    },
+    "MeyReviewList": {
+      "file": "src/controls/MeyReviewList.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\">"
+      ],
+      "props": [
+        {
+          "name": "rows",
+          "optional": false,
+          "type": "MeyReviewRow[]"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Heading inside the box."
+        },
+        {
+          "name": "footer",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Footer slot — the commit button lands here."
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeySelect": {
+      "file": "src/controls/MeySelect.tsx",
+      "extends": [
+        "Omit<SelectHTMLAttributes<HTMLSelectElement>, \"className\" | \"style\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent frames the control"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string",
+          "description": "Wrapper class."
+        },
+        {
+          "name": "selectClassName",
+          "optional": true,
+          "type": "string",
+          "description": "The native `<select>` class."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Wrapper styles."
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the wrapper."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeySessionRow": {
+      "file": "src/chat/MeySessionRow.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onSelect\" | \"title\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Session title, one line."
+        },
+        {
+          "name": "meta",
+          "optional": true,
+          "type": "string",
+          "description": "Secondary line (relative time, directory…)."
+        },
+        {
+          "name": "active",
+          "optional": true,
+          "type": "boolean",
+          "description": "Active plates take the accent hard shadow."
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "() => void",
+          "description": "Select handler for the row body."
+        },
+        {
+          "name": "onDelete",
+          "optional": true,
+          "type": "() => void",
+          "description": "Delete handler — renders the armed-confirm delete affordance."
+        },
+        {
+          "name": "confirmDelete",
+          "optional": true,
+          "type": "boolean",
+          "description": "When set, the delete button asks once more before firing onDelete."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyShell": {
+      "file": "src/shell/MeyShell.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Deprecated styling vocabulary — prefer `theme`"
+        },
+        {
+          "name": "theme",
+          "optional": true,
+          "type": "string",
+          "description": "Theme pack id (e.g"
+        },
+        {
+          "name": "config",
+          "optional": true,
+          "type": "MeyCustomizeConfig",
+          "description": "App customization contract"
+        },
+        {
+          "name": "background",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Ambient background layer — used when the element declares no override."
+        },
+        {
+          "name": "nav",
+          "optional": true,
+          "type": "(api: MeyShellApi) => ReactNode",
+          "description": "Nav slot"
+        },
+        {
+          "name": "footer",
+          "optional": true,
+          "type": "(api: MeyShellApi) => ReactNode",
+          "description": "Footer slot"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties, merged last."
+        },
+        {
+          "name": "main",
+          "optional": true,
+          "type": "boolean",
+          "description": "Wrap children in a semantic <main id=\"mey-main\">"
+        },
+        {
+          "name": "skipLink",
+          "optional": true,
+          "type": "boolean",
+          "description": "Render the skip-to-content link"
+        },
+        {
+          "name": "pwa",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "PWA wiring node (e.g"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyShrineEyePicker": {
+      "file": "src/eye/MeyShrineEyePicker.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"defaultValue\" | \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Chrome voice for the card, tag and selected ring"
+        },
+        {
+          "name": "eyes",
+          "optional": false,
+          "type": "E[]",
+          "description": "Which eyes to offer, in order"
+        },
+        {
+          "name": "value",
+          "optional": false,
+          "type": "E",
+          "description": "The enthroned eye."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(next: E) => void",
+          "description": "Fires with the newly enthroned eye."
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number",
+          "description": "Enthroned eye width in px"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible group name."
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<Record<E, string>>",
+          "description": "Label overrides per eye (defaults to the element labels)."
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean",
+          "description": "Disable the trigger."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties, applied after the element theme."
+        }
+      ]
+    },
+    "MeySkeleton": {
+      "file": "src/feedback/MeySkeleton.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent tints the shimmer"
+        },
+        {
+          "name": "width",
+          "optional": true,
+          "type": "string | number",
+          "description": "Width (any CSS length)"
+        },
+        {
+          "name": "height",
+          "optional": true,
+          "type": "string | number",
+          "description": "Height (any CSS length)"
+        },
+        {
+          "name": "radius",
+          "optional": true,
+          "type": "string | number",
+          "description": "Corner radius override"
+        },
+        {
+          "name": "circle",
+          "optional": true,
+          "type": "boolean",
+          "description": "Render as a circle (ignores `radius`)."
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Inline style — merged **after** `cssVars`."
+        }
+      ]
+    },
+    "MeySkeletonText": {
+      "file": "src/feedback/MeySkeleton.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement"
+        },
+        {
+          "name": "lines",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "lastLineWidth",
+          "optional": true,
+          "type": "string",
+          "description": "Last line width, as a percentage."
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeySourceView": {
+      "file": "src/editor/MeySourceView.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the surface"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "The source text."
+        },
+        {
+          "name": "startLine",
+          "optional": true,
+          "type": "number",
+          "description": "Line-count gutter starts at 1."
+        },
+        {
+          "name": "language",
+          "optional": true,
+          "type": "\"yaml\" | \"json\" | \"text\"",
+          "description": "Language key for the token palette: \"yaml\" | \"json\" | \"text\""
+        },
+        {
+          "name": "fontSize",
+          "optional": true,
+          "type": "number",
+          "description": "Monospace font size in px"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyStepSection": {
+      "file": "src/controls/MeyStepSection.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\">"
+      ],
+      "props": [
+        {
+          "name": "icon",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "Small glyph for the section tag."
+        },
+        {
+          "name": "title",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "The section's name — rendered in the tag."
+        },
+        {
+          "name": "action",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Right-side control, usually the row's add button."
+        },
+        {
+          "name": "count",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Optional count chip text, shown after the title."
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyStepper": {
+      "file": "src/controls/MeyStepper.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "steps",
+          "optional": false,
+          "type": "MeyStepperStep[]"
+        },
+        {
+          "name": "value",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(value: string) => void"
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent voices the active step"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeySwitch": {
+      "file": "src/controls/MeySwitch.tsx",
+      "extends": [
+        "Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"onChange\" | \"className\" | \"style\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent fills the track when checked"
+        },
+        {
+          "name": "checked",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "defaultChecked",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "onCheckedChange",
+          "optional": true,
+          "type": "(checked: boolean) => void"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Optional visual label"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
+    "MeyTabLabel": {
+      "file": "src/controls/MeyTabs.tsx",
+      "props": [
+        {
+          "name": "value",
+          "optional": false,
+          "type": "string",
+          "description": "The tab's value — matches the surrounding trigger to detect active."
+        },
+        {
+          "name": "icon",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "Glyph shown at every size."
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "Words — desktop always, mobile only while active."
+        },
+        {
+          "name": "badge",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Count chip riding the icon — mobile, while inactive"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyTablet": {
+      "file": "src/components/MeyTablet.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose tablet voice to render"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Frieze color"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyTabs": {
+      "file": "src/controls/MeyTabs.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent marks the active tab"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(value: string) => void"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
+    "MeyTabsContent": {
+      "file": "src/controls/MeyTabs.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "value",
+          "optional": false,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyTabsTrigger": {
+      "file": "src/controls/MeyTabs.tsx",
+      "extends": [
+        "ButtonHTMLAttributes<HTMLButtonElement>"
+      ],
+      "props": [
+        {
+          "name": "value",
+          "optional": false,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyTag": {
+      "file": "src/controls/MeyTag.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLSpanElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent voices the tag"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "MeyTagVariant"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
+    "MeyTextarea": {
+      "file": "src/controls/MeyTextarea.tsx",
+      "extends": [
+        "Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, \"className\" | \"style\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose accent frames the field"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
+    "MeyTheme": {
+      "file": "src/brand/MeyTheme.tsx",
+      "props": [
+        {
+          "name": "theme",
+          "optional": true,
+          "type": "string",
+          "description": "Theme pack id (e.g"
+        },
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "MeyMode",
+          "description": "Force a mode; clamped to the pack's supported modes."
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Deprecated: explicit identity override"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyTitle": {
+      "file": "src/title/MeyTitle.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "The element whose enterprise title to render"
+        },
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "MeyMode",
+          "description": "Force a mode — the prefix ink only"
+        },
+        {
+          "name": "font",
+          "optional": true,
+          "type": "MeyTitleFont",
+          "description": "Font for the mark (part 2)"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Mark color — honored ONLY when the element has no accent of its own (e.g"
+        },
+        {
+          "name": "chisel",
+          "optional": true,
+          "type": "number",
+          "description": "Depth (em) of the mark's extruded \"chisel\" — the Twitch-style blocky 3D side"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyToolCallCard": {
+      "file": "src/chat/MeyToolCallCard.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDetailsElement>, \"title\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Tool or subagent name, already display-ready."
+        },
+        {
+          "name": "status",
+          "optional": true,
+          "type": "string",
+          "description": "Lifecycle state shown at the row end (running, completed, failed…)."
+        },
+        {
+          "name": "brief",
+          "optional": true,
+          "type": "string",
+          "description": "One-line brief in the row (task text, description) — ellipsised."
+        },
+        {
+          "name": "input",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Expandable input payload, shown only when the row is opened."
+        },
+        {
+          "name": "result",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Expandable result payload, shown only when the row is opened."
+        }
+      ]
+    },
+    "MeyTreeView": {
+      "file": "src/tree/MeyTreeView.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the rows"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyTreeViewItem[]"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "defaultExpanded",
+          "optional": true,
+          "type": "string[]"
+        },
+        {
+          "name": "expandOnSelect",
+          "optional": true,
+          "type": "boolean",
+          "description": "Selecting a row expands it"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyUnveilCountdown": {
+      "file": "src/meycult/MeyUnveilCountdown.tsx",
+      "props": [
+        {
+          "name": "homeHref",
+          "optional": true,
+          "type": "string",
+          "description": "Where the eye links"
+        },
+        {
+          "name": "enterHref",
+          "optional": true,
+          "type": "string",
+          "description": "Where \"enter\" CTAs point"
+        }
+      ]
+    },
+    "MeyVerdict": {
+      "file": "src/components/MeyVerdict.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — ambient voice"
+        },
+        {
+          "name": "yesElement",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Element voicing the yes mark"
+        },
+        {
+          "name": "noElement",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Element voicing the no mark"
+        },
+        {
+          "name": "value",
+          "optional": false,
+          "type": "MeyVerdictValue"
+        },
+        {
+          "name": "onChange",
+          "optional": false,
+          "type": "(value: MeyVerdictValue) => void"
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra token overrides, applied after the element theme."
+        }
+      ]
+    },
+    "MeyViewport": {
+      "file": "src/editor/MeyViewport.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the grid/glow"
+        },
+        {
+          "name": "transform",
+          "optional": true,
+          "type": "MeyViewportTransform",
+          "description": "Controlled camera"
+        },
+        {
+          "name": "defaultTransform",
+          "optional": true,
+          "type": "MeyViewportTransform",
+          "description": "Uncontrolled initial camera."
+        },
+        {
+          "name": "onTransformChange",
+          "optional": true,
+          "type": "(t: MeyViewportTransform) => void",
+          "description": "Camera callback — fires on every pan/zoom."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "World content laid out in world px."
+        },
+        {
+          "name": "dots",
+          "optional": true,
+          "type": "boolean",
+          "description": "Grid dots instead of lines"
+        },
+        {
+          "name": "controls",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fit-to-content control in the corner"
+        },
+        {
+          "name": "centerOnClick",
+          "optional": true,
+          "type": "boolean",
+          "description": "Double-click centres the camera"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyWordmark": {
+      "file": "src/wordmark/MeyWordmark.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "The element whose enterprise title to render"
+        },
+        {
+          "name": "name",
+          "optional": true,
+          "type": "string",
+          "description": "Override the mark (part 2)"
+        },
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "MeyMode",
+          "description": "Force a mode — the prefix ink only"
+        },
+        {
+          "name": "font",
+          "optional": true,
+          "type": "MeyWordmarkFont",
+          "description": "Font for the mark (part 2)"
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Mark color — honored ONLY when the element has no accent of its own (e.g"
+        },
+        {
+          "name": "chisel",
+          "optional": true,
+          "type": "number",
+          "description": "Depth (em) of the mark's extruded \"chisel\" — the Twitch-style blocky 3D side"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyWorkbench": {
+      "file": "src/editor/MeyWorkbench.tsx",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the frames"
+        },
+        {
+          "name": "left",
+          "optional": true,
+          "type": "MeyPaneProps",
+          "description": "Left rail: a pane (or undefined for none)."
+        },
+        {
+          "name": "right",
+          "optional": true,
+          "type": "MeyPaneProps",
+          "description": "Right rail: a pane (or undefined for none)."
+        },
+        {
+          "name": "bottom",
+          "optional": true,
+          "type": "MeyPaneProps",
+          "description": "Bottom bar: a pane (or undefined for none)."
+        },
+        {
+          "name": "center",
+          "optional": true,
+          "type": "MeyPaneProps",
+          "description": "Center stage pane (no title bar by default — the stage is bare)."
+        },
+        {
+          "name": "leftWidth",
+          "optional": true,
+          "type": "number",
+          "description": "Left rail width in px (drag-resized after)"
+        },
+        {
+          "name": "rightWidth",
+          "optional": true,
+          "type": "number",
+          "description": "Right rail width in px (drag-resized after)"
+        },
+        {
+          "name": "bottomHeight",
+          "optional": true,
+          "type": "number",
+          "description": "Bottom bar height in px (drag-resized after)"
+        },
+        {
+          "name": "layout",
+          "optional": true,
+          "type": "{ left?: number; right?: number; bottom?: number }",
+          "description": "Controlled rail sizes."
+        },
+        {
+          "name": "onLayoutChange",
+          "optional": true,
+          "type": "(l: { left?: number; right?: number; bottom?: number }) => void"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    }
+  }
+}

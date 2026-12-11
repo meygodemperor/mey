@@ -33,8 +33,9 @@ let requiredTokens = [];
 let ELEMENT_ACCENTS = {};
 let DECLARED_SLOTS = new Set();
 let ROOT_EXPORTS = new Set();
+let PROPS = {};
 let generatedFrom = null;
-const loadedMtimes = { manifest: 0, tokens: 0, elements: 0 };
+const loadedMtimes = { manifest: 0, tokens: 0, elements: 0, props: 0 };
 
 function mtimeOf(path) {
   try { return statSync(path).mtimeMs; } catch { return 0; }
@@ -44,8 +45,14 @@ async function loadKit(force = false) {
   const manifestPath = join(uiRoot, "mey.manifest.mjs");
   const tokensPath = join(uiRoot, "src/tokens.ts");
   const elementsPath = join(uiRoot, "src/elements.ts");
-  const m = { manifest: mtimeOf(manifestPath), tokens: mtimeOf(tokensPath), elements: mtimeOf(elementsPath) };
-  if (!force && m.manifest === loadedMtimes.manifest && m.tokens === loadedMtimes.tokens && m.elements === loadedMtimes.elements) return;
+  const propsPath = join(uiRoot, "src/brand/props.gen.json");
+  const m = { manifest: mtimeOf(manifestPath), tokens: mtimeOf(tokensPath), elements: mtimeOf(elementsPath), props: mtimeOf(propsPath) };
+  if (!force && m.manifest === loadedMtimes.manifest && m.tokens === loadedMtimes.tokens && m.elements === loadedMtimes.elements && m.props === loadedMtimes.props) return;
+  try {
+    PROPS = JSON.parse(readFileSync(propsPath, "utf8")).components ?? {};
+  } catch {
+    PROPS = {};
+  }
   const mod = await import(pathToFileURL(manifestPath).href + `?v=${m.manifest}`);
   entries = mod.entries ?? {};
   themes = mod.themes ?? {};
@@ -204,6 +211,7 @@ function componentDetail(name, theme = "porcelain") {
         importPath: other.subpath ? `@meymatrix/ui/${other.subpath}` : "@meymatrix/ui",
         subpath: other.subpath ?? null,
         css: other.css ?? null,
+        props: PROPS[name]?.props ?? [],
         slots: componentSlots(name, other),
         ...usageSnippet(name, other, theme),
       };
@@ -217,6 +225,8 @@ function componentDetail(name, theme = "porcelain") {
     ...entry,
     importPath: path,
     rootExported: ROOT_EXPORTS.has(name),
+    props: PROPS[name]?.props ?? [],
+    ...(PROPS[name]?.extends ? { propsExtends: PROPS[name].extends } : {}),
     slots: componentSlots(name, entry),
     ...usageSnippet(name, entry, theme),
   };
@@ -570,7 +580,7 @@ export function ${name}({ element: elementProp, className, style, children, ...r
 
 const TOOLS = [
   { name: "mey_components", description: "List kit components (optionally by category) with import paths, slots and status.", inputSchema: { type: "object", properties: { category: { type: "string" } } }, run: (a) => componentList(a) },
-  { name: "mey_component", description: "One component's contract: token slots, import path (root barrel preferred), rootExported flag, usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
+  { name: "mey_component", description: "One component's contract: extracted props (name/type/optional/JSDoc from src/brand/props.gen.json), token slots, import path (root barrel preferred), usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
   { name: "mey_themes", description: "List theme packs with identity, modes and extends.", inputSchema: { type: "object", properties: {} }, run: () => themeList() },
   { name: "mey_theme", description: "One theme pack resolved: metadata plus every declared token value.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => themeDetail(a.id) },
   { name: "mey_tokens", description: "The canonical L2 token schema (names, descriptions, wildcards, required set).", inputSchema: { type: "object", properties: {} }, run: () => ({ tokens: tokenSpecs, wildcards: wildcardSpecs, required: requiredTokens }) },

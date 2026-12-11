@@ -24,6 +24,7 @@ interface McpResult {
   css?: string;
   usage?: string;
   themeUsage?: string;
+  props?: Array<{ name: string; optional: boolean; type: string; description?: string }>;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
 }
@@ -142,5 +143,23 @@ describe("import voice (root preferred, subpath only when necessary)", () => {
     expect(badRes.issues?.join(" ")).toContain("prefer the root");
     const goodRes = await call("mey_validate", { file: good });
     expect(goodRes.issues ?? []).toEqual([]);
+  });
+});
+
+describe("mey_component props (extracted, never hand-written)", () => {
+  it("MeyButton contract includes variants, sizes, and href", async () => {
+    const res = await call("mey_component", { name: "MeyButton" });
+    const names = (res.props ?? []).map((p) => p.name);
+    expect(names).toContain("variant");
+    expect(names).toContain("size");
+    expect(names).toContain("href");
+    expect(names).toContain("children");
+  });
+
+  it("MeyDialog required props are marked required with docs", async () => {
+    const res = await call("mey_component", { name: "MeyDialog" });
+    const open = (res.props ?? []).find((p) => p.name === "open");
+    expect(open?.optional).toBe(false);
+    expect(open?.description).toContain("Controlled visibility");
   });
 });
