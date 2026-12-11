@@ -17,7 +17,9 @@
     left: 50%;
     transform: translateX(-50%);
     bottom: calc(1rem + var(--mey-wallpaper-inset, 0px));
-    z-index: 40;
+    /* Above the PWA install/update banner (z-66 in template mounts):
+     * primary navigation must never be occluded by a dismissible banner. */
+    z-index: 70;
     max-width: calc(100vw - 1.5rem);
     background: var(--mey-dock-bg);
     color: var(--mey-dock-ink);
