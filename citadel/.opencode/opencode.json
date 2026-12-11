@@ -4,13 +4,24 @@
     "servers": {
       "meymatrix": {
         "type": "local",
-        "command": ["node", "meymatrix/ui/scripts/mcp-server.mjs"],
-        "cwd": "."
+        "command": [
+          "node",
+          "/mey/citadel/meymatrix/ui/scripts/mcp-server.mjs"
+        ],
+        "cwd": "/mey/citadel"
       }
     }
   },
   "permissions": [
-    { "action": "meymatrix_*", "resource": "*", "effect": "allow" },
-    { "action": "meymatrix_mey_new_*", "resource": "*", "effect": "ask" }
+    {
+      "action": "meymatrix_*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "meymatrix_mey_new_*",
+      "resource": "*",
+      "effect": "ask"
+    }
   ]
 }

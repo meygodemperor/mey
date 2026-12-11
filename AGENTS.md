@@ -43,21 +43,21 @@ Magic defaults use 66 / 55 / 99 / 77 / 88 / 111 / 333. Never for ports, IDs, thr
 
 `/mey/citadel` is the single pnpm workspace and build root. Two layers, one-way: kit (`@meymatrix/*`) ← apps. Apps never import each other, kit never imports apps. See `@meykit-architecture` for `workspace:*`, `transpilePackages`, strict TS, RSC default, additive themes, `resolveMeyComponent`.
 
-Current kit: `@meymatrix/ui`, `font`, `pwa`, `supabase`, `auth`, `dev`. Do not import removed `@meygod/*` / `@meyvanguard/*`.
+Current kit: `@meymatrix/ui`, `font`, `pwa`, `supabase`, `auth`, `editor` (`dev` is the showcase app, not a library). Do not import removed `@meygod/*` / `@meyvanguard/*`.
 
 ## Supabase — one project, prefixed tables
 
-All apps share one Supabase project. Secrets in gitignored `.env.local`. Table prefixes: app-private `meyavatar_*`, shared `mey_*`. Migrations in `citadel/supabase/migrations/`. Only pipe is `@meymatrix/supabase`, only auth owner is `@meymatrix/auth`.
+All apps share one Supabase project. Secrets in gitignored `.env.local`. Table prefixes: app-private `meyavatar_*`, shared `mey_*`. Migrations in `citadel/supabase/migrations/`. Only pipe is `@meymatrix/supabase`, only auth owner is `@meymatrix/auth` (documented exception: single-operator appliances may use a server-side owner client, see meychess `owner.ts`).
 
 ## PWA - offline-first, always on
 
 IndexedDB is truth UI reads; Supabase converges. See `@mey-pwa-sync` for wiring, worker rules, push server/client split, MeyAvatar reference.
 
-Wallpaper mode (MeyCrucifix tray, desktop): the shell sets `--mey-wallpaper-inset: 66px` when the `MeyWallpaper` UA token is present — scroll pages clear it via content padding automatically. Any NEW fixed-bottom surface (FABs, banners, chat composers, sticky footers) MUST offset by `var(--mey-wallpaper-inset, 0px)` (FABs via `--mey-fab-clear-bottom`) or the taskbar will overlay it. Height-locked sections must subtract it from their `100dvh` budget.
+Wallpaper mode (MeyCrucifix tray, desktop): MeyAvatar's shell sets `--mey-wallpaper-inset: 66px` when the `MeyWallpaper` UA token is present — scroll pages clear it via content padding automatically. Any NEW fixed-bottom surface (FABs, banners, chat composers, sticky footers) MUST offset by `var(--mey-wallpaper-inset, 0px)` (FABs via `--mey-fab-clear-bottom`) or the taskbar will overlay it. Height-locked sections must subtract it from their `100dvh` budget.
 
 ## Components & brands — reuse first, extend by brand
 
-Reuse `Mey*` as-is. Extend via emblem smallest-first: re-skin tokens → re-style nav/background → re-build override. Register in config module, apps import `BRAND_CONFIG` and wrap in `<MeyShell>`. See `@meykit-architecture`.
+Reuse `Mey*` as-is. Extend smallest-first: re-skin tokens → theme-pack voice → allowlisted skin (rare). Apps bind by theme: wrap in `<MeyShell theme="<pack>">` (identity comes from theme metadata). The `meymatrix` MCP server (`tools.meymatrix.*`, configured in `citadel/.opencode/` + root `opencode.json`) answers component/theme/token questions live. See `@meykit-architecture`.
 
 ## Git — local is free, shared is gated
 
@@ -69,7 +69,7 @@ Scoped typecheck/tests only, cheap `check-routes` first, >60s to background. Nev
 
 ## Deploy — one project at a time
 
-`scripts/deploy.sh` + `scripts/projects.tsv`, per-project Vercel, clean tree required. Deploy only on user say-so. See `@mey-deploy-release` for Root Directory, `pnpm@10`, Cloudflare CNAME.
+`scripts/deploy.sh` + `scripts/projects.tsv`, per-project Vercel, clean tree required. Deploy only on user say-so. See `@mey-deploy-release` for the bundle deploy, the `pnpm@8.15.9` pin, Cloudflare CNAME.
 
 ## Agent workspace — `/mey/abyss/opencode`
 
