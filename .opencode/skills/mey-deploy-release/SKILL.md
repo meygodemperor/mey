@@ -21,3 +21,24 @@ Each Mey project deploys individually, never whole citadel.
 - `CLOUDFLARE_API_TOKEN` is an account-scoped `cfat_` token, saved in TWO homes: exported in `~/.zshrc` (every shell/session) and in `citadel/.env.local` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_MEYEMPIRE` (the `meyempire.com` zone id). **Read env first — NEVER ask the user for it; they must never have to paste it again.** Verify: `GET /client/v4/accounts/<account_id>/tokens/verify`. DNS add: `POST /client/v4/zones/<zone_id>/dns_records` with `{"type":"CNAME","name":"<sub>","content":"575df72efc9acc.vercel-dns-017.com","proxied":false}`. If the token ever fails, tell the user it needs rotating — do not request a new one in chat by default.
 - The closure bundling is generic (`citadel/scripts/closure.mjs` follows `workspace:*` deps): any workspace app deploys the same way. A new app needs only its projects.tsv row (next odd port + Vercel id) before first deploy.
 - Deploy only when user says so, never on agent decision. After deploy, report build clean as receipt.
+
+## First-deploy bootstrap (Round 9 lesson)
+
+A Vercel project created bare via API/CLI deploys an EMPTY static shell:
+framework and rootDirectory default to null. Before first deploy:
+
+1. Create/link the project with settings mirroring MeyAvatar:
+   framework = nextjs, rootDirectory = <app dir> (e.g. `meyember`).
+2. Add the `projects.tsv` row with the real project id (not the
+   TODO placeholder — deploy.sh refuses it), then deploy via
+   `scripts/deploy.sh`.
+3. Domains: `scripts/dns.sh <subdomain>` creates/repairs the
+   Cloudflare CNAME to Vercel (zone meyempire.com; subdomain must
+   start with "mey" — the gate enforces the spelling). Attach the
+   domain to the project and wait for HTTPS provisioning before
+   declaring done.
+
+Teardown of a loop app: delete tables (mey-supabase skill), remove
+the DNS record (Cloudflare API DELETE on the zone record — dns.sh is
+create/repair only), then `vercel project remove <name>` (pipe a
+single `printf 'y\n'` — a `yes` loop spins the prompt renderer).

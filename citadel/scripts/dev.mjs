@@ -112,6 +112,19 @@ if (!cmd || cmd === "status") {
   child.unref();
   writeFileSync(join(stateDir, `${arg}.pid`), String(child.pid));
   console.log(`started ${arg} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
+  if (process.argv.includes("--wait")) {
+    const deadline = Date.now() + 90_000;
+    let ready = false;
+    while (Date.now() < deadline) {
+      try {
+        const r = await fetch(`http://localhost:${target.port}/`, { signal: AbortSignal.timeout(3000) });
+        if (r.ok) { ready = true; break; }
+      } catch { /* not up yet */ }
+      await new Promise((res) => setTimeout(res, 2000));
+    }
+    console.log(ready ? `ready: http://localhost:${target.port}` : `timed out waiting for :${target.port} — see ${logPath}`);
+    if (!ready) process.exit(1);
+  }
   console.log(`stop with: node scripts/dev.mjs stop ${arg}`);
 } else if (cmd === "stop" || cmd === "stop-all") {
   const slugs = cmd === "stop-all" ? apps().map((a) => a.slug) : [arg];

@@ -1,0 +1,53 @@
+---
+name: mey-supabase
+description: Work with the shared Supabase project from Mey apps — MCP-first schema changes, RLS patterns for demo apps, seeding, and teardown. Use when an app needs tables, storage, or reads/writes against Supabase.
+metadata:
+  opencode/autoinvoke: false
+---
+
+# Mey Supabase workflow
+
+All apps share ONE Supabase project (see `@meykit-architecture`).
+App-private tables are prefixed `mey<app>_` (e.g. `meyember_tools`);
+shared tables are `mey_*`. The only client pipe in app code is
+`@meymatrix/supabase`; auth belongs to `@meymatrix/auth`.
+
+## Schema changes: MCP first, always
+
+- Use the Supabase MCP tools (search the catalog in execute):
+  `list_projects` → `list_tables` (verify before creating) →
+  `apply_migration` for DDL → `execute_sql` for seeds/verification.
+- **Direct Postgres connections fail on this machine (IPv6).** Do not
+  waste calls trying connection strings from .env.local — the MCP
+  path is the path (Round 9 lesson).
+- One migration per app feature; name it
+  `<timestamp>_mey<app>_<thing>.sql` under `supabase/migrations/` in
+  citadel AND apply the same SQL via MCP. Keep both in sync in the
+  same commit.
+- Verify after applying: `list_tables` shows your prefixed tables with
+  `rls_enabled: true`.
+
+## RLS patterns
+
+- Demo/front-end apps (no login seat): enable RLS + permissive anon
+  policies (`using (true)` for select/insert/update as needed) and say
+  so in the migration header. Integrity then rests on CHECK/UNIQUE
+  constraints — design for them (e.g. one vote per voter = unique
+  (proposal_id, voter_name) + upsert).
+- Real auth apps: policies keyed to `auth.uid()` per @postgres-rls.
+  Never ship permissive policies on tables holding real user data
+  without an explicit owner decision recorded in the migration.
+
+## Seeds
+
+- Idempotent SQL only (`on conflict do nothing` / delete-then-insert
+  scoped to your prefix). Timestamps relative to `now()` so seed data
+  never goes stale in listings.
+- Write-path verification script (curl REST with anon key) is a good
+  cheap gate before browser testing: insert → read back → clean up.
+
+## Teardown (loop apps)
+
+Drop in FK-safe order with CASCADE in one execute_sql, then re-list
+to verify zero `mey<app>_` tables remain. Record the drop in the
+round report; the migration file stays in git as history.

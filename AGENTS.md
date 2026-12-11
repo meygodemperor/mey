@@ -22,6 +22,7 @@ is stale — drive the server directly over stdio
 - Brand voice → `@mey-brand-law`
 - Workspace / kit boundary → `@meykit-architecture`
 - PWA offline / sync / push → `@mey-pwa-sync`
+- Supabase tables/RLS/seeds   → `citadel/.opencode/skills/mey-supabase`
 - Git gate → `@mey-git-gate`
 - Verify loop → `@mey-verify-loop`
 - Deploy release → `@mey-deploy-release`

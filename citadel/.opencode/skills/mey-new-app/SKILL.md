@@ -38,6 +38,12 @@ metadata:
    `@import "@meymatrix/ui/themes/<pack>"` in `globals.css`. For a bespoke
    look, use skill `mey-theme-design` first.
 
-5. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
+5. Client-safe formatters live in `src/lib/format.ts` — keep server
+   data modules out of client components (importing them drags
+   `next/headers` into the browser bundle). Never hand-roll grouped
+   numbers with `toLocaleString(locale)` — slim Node ICU throws on
+   named locales; use `formatNumber`.
+
+6. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
 
 Never copy an existing app as a starter — the template is the contract.
