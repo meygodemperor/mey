@@ -49,9 +49,17 @@ function edit(rel, old, next, count = 1) {
   const path = join(ui, "src/elements.ts");
   const s = readFileSync(path, "utf8");
   if (s.includes(`"${id}"`)) { console.error(`✗ element "${id}" already registered`); process.exit(1); }
-  const union = s.match(/(\n {2}\| "[a-z]+";)/);
-  if (!union) { console.error("✗ cannot locate MeyCoreElement union tail"); process.exit(1); }
-  let out = s.replace(union[1], `${union[1].replace(/;$/, "")}\n  | "${id}";`);
+  // Union tail: semicolon-optional (round 13 teardown left `| "ember"`
+  // unterminated, so a `";"`-requiring regex died here). Take the LAST
+  // member of the MeyCoreElement block whether or not it ends with `;`.
+  const typeStart = s.indexOf("export type MeyCoreElement");
+  const blockEnd = typeStart >= 0 ? s.indexOf("\n\n", typeStart) : -1;
+  if (typeStart < 0 || blockEnd < 0) { console.error("✗ cannot locate MeyCoreElement union tail"); process.exit(1); }
+  const block = s.slice(typeStart, blockEnd);
+  const members = [...block.matchAll(/\n {2}\| "[a-z][a-z0-9-]*";?/g)];
+  if (!members.length) { console.error("✗ cannot locate MeyCoreElement union tail"); process.exit(1); }
+  const tail = members[members.length - 1][0];
+  let out = s.slice(0, typeStart) + block.replace(tail, `${tail.replace(/;$/, "")}\n  | "${id}";`) + s.slice(blockEnd);
   const arrIdx = out.indexOf("export const ELEMENTS");
   const endIdx = out.indexOf("\n];", arrIdx);
   if (arrIdx < 0 || endIdx < 0) { console.error("✗ cannot locate ELEMENTS array end"); process.exit(1); }
@@ -82,11 +90,20 @@ export const TIGHT_VIEW_BOX = "-150 -90 300 180" as const;
   console.log(`✓ src/emblems/${id}.ts (skeleton — design the real surround)`);
 }
 
-// 3) emblems/index.ts — import + spec entry after the last spec line
-edit("src/emblems/index.ts",
-  /import \{ SHAPE_D as emberShape[^\n]*\n/.exec(readFileSync(join(ui, "src/emblems/index.ts"), "utf8"))?.[0] ?? "",
-  (readFileSync(join(ui, "src/emblems/index.ts"), "utf8").match(/import \{ SHAPE_D as emberShape[^\n]*\n/)?.[0] ?? "") +
-  `import { SHAPE_D as ${id}Shape, VIEW_BOX as ${id}Box, TIGHT_VIEW_BOX as ${id}Tight } from "./${id}";\n`);
+// 3) emblems/index.ts — import after the LAST `from "./<something>"`
+// emblem import line (never anchor on one element's hardcoded import —
+// round 14: emberShape anchoring went stale the moment quill landed
+// after it), then the spec entry after the last spec line.
+{
+  const path = join(ui, "src/emblems/index.ts");
+  const lines = readFileSync(path, "utf8").split("\n");
+  let lastIdx = -1;
+  lines.forEach((line, i) => { if (/from "\.\//.test(line)) lastIdx = i; });
+  if (lastIdx < 0) { console.error("✗ cannot locate emblem import lines in src/emblems/index.ts"); process.exit(1); }
+  lines.splice(lastIdx + 1, 0, `import { SHAPE_D as ${id}Shape, VIEW_BOX as ${id}Box, TIGHT_VIEW_BOX as ${id}Tight } from "./${id}";`);
+  writeFileSync(path, lines.join("\n"));
+  console.log("✓ src/emblems/index.ts (import)");
+}
 {
   const path = join(ui, "src/emblems/index.ts");
   const s = readFileSync(path, "utf8");
