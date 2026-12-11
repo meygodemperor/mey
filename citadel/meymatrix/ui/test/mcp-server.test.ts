@@ -23,6 +23,7 @@ interface McpResult {
   error?: string;
   css?: string;
   usage?: string;
+  themeUsage?: string;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
 }
@@ -114,5 +115,32 @@ describe("mey_usage", () => {
     const res = await call("mey_usage", { name: "MeyStepper" });
     expect(res.usage ?? "").toContain('value: "a"');
     expect(res.usage ?? "").toContain("icon:");
+  });
+});
+
+describe("import voice (root preferred, subpath only when necessary)", () => {
+  it("root-exported components snippet from the barrel", async () => {
+    const res = await call("mey_usage", { name: "MeyButton" });
+    expect(res.usage ?? "").toContain('from "@meymatrix/ui"');
+  });
+
+  it("subpath-only components snippet from their subpath, themed snippet stays valid", async () => {
+    const res = await call("mey_usage", { name: "MeyPrintDeck" });
+    expect(res.usage ?? "").toContain('from "@meymatrix/ui/print"');
+    expect(res.themeUsage ?? "").toContain('MeyPrintDeck } from "@meymatrix/ui/print"');
+    expect(res.themeUsage ?? "").toContain('MeyTheme } from "@meymatrix/ui"');
+  });
+
+  it("validator flags deep imports only for root-exported names", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mey-mcp-"));
+    const bad = join(dir, "bad.tsx");
+    writeFileSync(bad, `import { MeyButton } from "@meymatrix/ui/button";\n`);
+    const good = join(dir, "good.tsx");
+    writeFileSync(good, `import { MeyPrintDeck } from "@meymatrix/ui/print";\n`);
+    const badRes = await call("mey_validate", { file: bad });
+    expect(badRes.ok).toBe(false);
+    expect(badRes.issues?.join(" ")).toContain("prefer the root");
+    const goodRes = await call("mey_validate", { file: good });
+    expect(goodRes.issues ?? []).toEqual([]);
   });
 });

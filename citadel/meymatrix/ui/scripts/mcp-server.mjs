@@ -32,6 +32,7 @@ let wildcardSpecs = [];
 let requiredTokens = [];
 let ELEMENT_ACCENTS = {};
 let DECLARED_SLOTS = new Set();
+let ROOT_EXPORTS = new Set();
 let generatedFrom = null;
 const loadedMtimes = { manifest: 0, tokens: 0, elements: 0 };
 
@@ -78,6 +79,21 @@ async function loadKit(force = false) {
       }
     }
   })(join(uiRoot, "src"));
+
+  // Root-barrel export names, parsed from src/index.ts. This is what makes
+  // "root preferred, subpath only where the barrel does not export the name"
+  // checkable instead of vibes: snippets, list import paths, and the
+  // validator deep-import rule all derive from this one set.
+  ROOT_EXPORTS = new Set();
+  {
+    const barrel = readFileSync(join(uiRoot, "src/index.ts"), "utf8");
+    for (const mm of barrel.matchAll(/export\s*\{([^}]*)\}/g)) {
+      for (const part of mm[1].split(",")) {
+        const name = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]?.trim();
+        if (name) ROOT_EXPORTS.add(name);
+      }
+    }
+  }
 
   Object.assign(loadedMtimes, m);
   generatedFrom = new Date(m.manifest).toISOString();
@@ -130,6 +146,7 @@ const componentList = ({ category } = {}) => {
       category: e.category,
       status: e.status ?? "stable",
       importPath: importPathFor(e),
+      rootExported: ROOT_EXPORTS.has(name),
       subpath: e.subpath ?? null,
       css: e.css ?? null,
       unresolved: Boolean(e.unresolved),
@@ -162,12 +179,17 @@ const REQUIRED_PROPS = {
 };
 
 function usageSnippet(name, entry, theme) {
-  const path = importPathFor(entry);
+  // One import voice: root barrel when the name is exported there, the
+  // defined subpath otherwise (print/axial families, editor package...).
+  const path = entry.pkg ? entry.pkg : ROOT_EXPORTS.has(name) ? "@meymatrix/ui" : importPathFor(entry);
   const props = REQUIRED_PROPS[name] ? ` ${REQUIRED_PROPS[name]}` : "";
   const jsx = `<${name}${props}>…</${name}>`;
   return {
     usage: `import { ${name} } from "${path}";\n\n${jsx}`,
-    themeUsage: `import { ${name}, MeyTheme } from "@meymatrix/ui";\n\n<MeyTheme theme="${theme}">\n  ${jsx}\n</MeyTheme>`,
+    themeUsage:
+      path === "@meymatrix/ui"
+        ? `import { ${name}, MeyTheme } from "@meymatrix/ui";\n\n<MeyTheme theme="${theme}">\n  ${jsx}\n</MeyTheme>`
+        : `import { ${name} } from "${path}";\nimport { MeyTheme } from "@meymatrix/ui";\n\n<MeyTheme theme="${theme}">\n  ${jsx}\n</MeyTheme>`,
   };
 }
 
@@ -194,6 +216,7 @@ function componentDetail(name, theme = "porcelain") {
     kind: "component",
     ...entry,
     importPath: path,
+    rootExported: ROOT_EXPORTS.has(name),
     slots: componentSlots(name, entry),
     ...usageSnippet(name, entry, theme),
   };
@@ -282,8 +305,17 @@ function validate(file) {
         }
       }
       if (/["']--color-accent["']\s*:/.test(src)) push(`${file}: sets legacy --color-accent — write L2 (--mey-accent) instead`);
-      if (/@meymatrix\/ui\/[a-z-]+"/.test(src) && !/@meymatrix\/ui\/theme/.test(src)) {
-        push(`${file}: deep-imports a ui subpath — prefer the root "@meymatrix/ui" barrel`);
+      for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@meymatrix\/ui\/([a-z0-9/-]+)"/g)) {
+        const sub = m[2];
+        if (sub === "theme" || sub.startsWith("themes/")) continue;
+        const names = m[1]
+          .split(",")
+          .map((n) => n.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]?.trim())
+          .filter(Boolean);
+        const rootNames = names.filter((n) => ROOT_EXPORTS.has(n));
+        if (rootNames.length) {
+          push(`${file}: imports ${rootNames.join(", ")} from "@meymatrix/ui/${sub}" — prefer the root "@meymatrix/ui" barrel (subpaths only for names it does not export)`);
+        }
       }
     }
   }
@@ -538,7 +570,7 @@ export function ${name}({ element: elementProp, className, style, children, ...r
 
 const TOOLS = [
   { name: "mey_components", description: "List kit components (optionally by category) with import paths, slots and status.", inputSchema: { type: "object", properties: { category: { type: "string" } } }, run: (a) => componentList(a) },
-  { name: "mey_component", description: "One component's contract: props summary, token slots, data hooks, import path, usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
+  { name: "mey_component", description: "One component's contract: token slots, import path (root barrel preferred), rootExported flag, usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
   { name: "mey_themes", description: "List theme packs with identity, modes and extends.", inputSchema: { type: "object", properties: {} }, run: () => themeList() },
   { name: "mey_theme", description: "One theme pack resolved: metadata plus every declared token value.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => themeDetail(a.id) },
   { name: "mey_tokens", description: "The canonical L2 token schema (names, descriptions, wildcards, required set).", inputSchema: { type: "object", properties: {} }, run: () => ({ tokens: tokenSpecs, wildcards: wildcardSpecs, required: requiredTokens }) },
