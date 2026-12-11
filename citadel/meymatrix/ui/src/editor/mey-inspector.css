@@ -27,7 +27,7 @@
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--accent, #f9c440) 80%, transparent);
+  color: var(--muted-foreground, color-mix(in srgb, var(--accent, #f9c440) 80%, transparent));
 }
 
 .mey-inspector__rows {
