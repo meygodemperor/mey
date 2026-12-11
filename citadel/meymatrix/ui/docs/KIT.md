@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-61 components across the manifest. `unresolved` = no
+60 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -51,7 +51,6 @@ still override it.
 | MeySessionRow | pattern | stable | — | chat/chat.css |  |
 | MeyShell | nav | stable | shell | — | yes |
 | MeyShrineEyePicker | identity | stable | — | eye/mey-shrine-eye-picker.css |  |
-| MeyShrineNav | workbench | stable | — | — | yes |
 | MeySkeleton | pattern | stable | — | feedback/feedback.css |  |
 | MeySourceView | workbench | stable | — | — |  |
 | MeyStepSection | control | stable | — | — |  |
@@ -64,7 +63,7 @@ still override it.
 | MeyTitle | identity | stable | — | — |  |
 | MeyToolCallCard | pattern | stable | — | chat/chat.css |  |
 | MeyTreeView | workbench | stable | — | — | yes |
-| MeyUnveilCountdown | editor | stable | — | — | yes |
+| MeyUnveilCountdown | editor | stable | meycult | — | yes |
 | MeyVerdict | surface | stable | verdict | — |  |
 | MeyViewport | workbench | stable | — | — |  |
 | MeyWordmark | identity | stable | wordmark | wordmark/wordmark.css |  |
@@ -81,3 +80,34 @@ still override it.
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
 | signal | Signal | style | dark | base | src/themes/signal/theme.css | stable |
 | way | Way | way | dark | base | src/themes/way/theme.css | stable |
+
+## Other exports (non-slot surfaces)
+
+Providers, identity/geometry, print/axial families and tabs subcomponents.
+These are not MeyComponentKey slots; import from the root barrel (or the
+listed subpath).
+
+| Export | Kind | Import |
+|---|---|---|
+| MeyAxial | module | @meymatrix/ui/axial |
+| MeyAxialCards | module | @meymatrix/ui |
+| MeyAxialCarousel | module | @meymatrix/ui/carousel |
+| MeyAxialFloatingActionCarousel | module | @meymatrix/ui |
+| MeyCornerGlow | module | @meymatrix/ui |
+| MeyCustomizeProvider | provider | @meymatrix/ui |
+| MeyEye | identity | @meymatrix/ui |
+| MeyGateway | identity | @meymatrix/ui/gateway |
+| MeyGlyph | identity | @meymatrix/ui/glyph |
+| MeyGlyphFrieze | identity | @meymatrix/ui |
+| MeyMapLegend | module | @meymatrix/ui |
+| MeyModeProvider | provider | @meymatrix/ui |
+| MeyPageChrome | module | @meymatrix/ui |
+| MeyPrintDeck | module | @meymatrix/ui/print |
+| MeyPrintFitBadge | module | @meymatrix/ui |
+| MeyProvider | provider | @meymatrix/ui |
+| MeySkeletonText | module | @meymatrix/ui |
+| MeyTabLabel | module | @meymatrix/ui |
+| MeyTabsContent | module | @meymatrix/ui |
+| MeyTabsList | module | @meymatrix/ui |
+| MeyTabsTrigger | module | @meymatrix/ui |
+| MeyTheme | provider | @meymatrix/ui |

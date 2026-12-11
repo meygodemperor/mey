@@ -11,6 +11,7 @@ declare const entries: Record<
     subpath?: string;
     css?: string;
     unresolved?: boolean;
+    pkg?: string;
   }
 >;
 
@@ -20,3 +21,6 @@ declare const themes: Record<
 >;
 
 export { entries, themes };
+
+declare const exports: Record<string, { kind: string; subpath?: string; css?: string }>;
+export { exports };

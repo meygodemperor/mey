@@ -46,7 +46,6 @@ export const MEY_COMPONENT_KEYS = [
   "MeySessionRow",
   "MeyShell",
   "MeyShrineEyePicker",
-  "MeyShrineNav",
   "MeySkeleton",
   "MeySourceView",
   "MeyStepSection",

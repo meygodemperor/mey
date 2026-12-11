@@ -16,6 +16,7 @@
  * @property {string} [subpath]  package.json export subpath, when one exists
  * @property {string} [css]      co-located stylesheet, when one exists
  * @property {boolean} [unresolved]
+ * @property {string} [pkg]  owning package when not @meymatrix/ui itself
  */
 
 /** @type {Record<string, ManifestEntry>} */
@@ -84,10 +85,9 @@ export const entries = {
   MeyConsole: { category: "workbench" },
   MeyTreeView: { category: "workbench", unresolved: true },
   MeyGraphCanvas: { category: "workbench", unresolved: true },
-  MeyShrineNav: { category: "workbench", unresolved: true },
 
-  MeyUnveilCountdown: { category: "editor", unresolved: true },
-  MeyBlockNoteView: { category: "editor", unresolved: true },
+  MeyUnveilCountdown: { category: "editor", subpath: "meycult", unresolved: true },
+  MeyBlockNoteView: { category: "editor", pkg: "@meymatrix/editor", unresolved: true },
 };
 
 /** Theme packs (source of truth). `base` is the defaults layer; `neutral`
@@ -102,4 +102,37 @@ export const themes = {
   paper: { label: "Paper", identity: "lightning", modes: ["light", "dark"], extends: "base", css: "src/themes/paper/theme.css", status: "stable" },
   signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "src/themes/signal/theme.css", status: "stable" },
   way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
+};
+
+/**
+ * Non-slot public surfaces (identity/geometry, providers, subcomponents,
+ * print/axial families). These are NOT MeyComponentKey slots — they exist
+ * so tooling (MCP mey_components) can answer for the whole public API.
+ * `kind`: identity | provider | module. `subpath`: package export, when
+ * the surface has its own (@meymatrix/ui/<subpath>); absent = root barrel.
+ */
+/** @type {Record<string, { kind: string, subpath?: string, css?: string }>} */
+export const exports = {
+  MeyEye: { kind: "identity", css: "eye/eye.css" },
+  MeyGlyph: { kind: "identity", subpath: "glyph", css: "glyphs/glyph.css" },
+  MeyGateway: { kind: "identity", subpath: "gateway" },
+  MeyGlyphFrieze: { kind: "identity", css: "components/surfaces.css" },
+  MeyAxial: { kind: "module", subpath: "axial" },
+  MeyAxialCards: { kind: "module" },
+  MeyAxialCarousel: { kind: "module", subpath: "carousel" },
+  MeyAxialFloatingActionCarousel: { kind: "module" },
+  MeyPrintDeck: { kind: "module", subpath: "print", css: "print/print.css" },
+  MeyPrintFitBadge: { kind: "module" },
+  MeyMapLegend: { kind: "module" },
+  MeyPageChrome: { kind: "module" },
+  MeyCornerGlow: { kind: "module" },
+  MeySkeletonText: { kind: "module" },
+  MeyTabsList: { kind: "module" },
+  MeyTabsTrigger: { kind: "module" },
+  MeyTabsContent: { kind: "module" },
+  MeyTabLabel: { kind: "module" },
+  MeyProvider: { kind: "provider" },
+  MeyModeProvider: { kind: "provider" },
+  MeyTheme: { kind: "provider" },
+  MeyCustomizeProvider: { kind: "provider" },
 };

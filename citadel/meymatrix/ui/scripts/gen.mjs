@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { entries, themes } from "../mey.manifest.mjs";
+import { entries, themes, exports as manifestExports } from "../mey.manifest.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -60,6 +60,22 @@ ${Object.keys(themes)
   .map((id) => {
     const t = themes[id];
     return `| ${id} | ${t.label} | ${t.identity} | ${t.modes.join(", ")} | ${t.extends} | ${t.css} | ${t.status} |`;
+  })
+  .join("\n")}
+
+## Other exports (non-slot surfaces)
+
+Providers, identity/geometry, print/axial families and tabs subcomponents.
+These are not MeyComponentKey slots; import from the root barrel (or the
+listed subpath).
+
+| Export | Kind | Import |
+|---|---|---|
+${Object.keys(manifestExports)
+  .sort()
+  .map((name) => {
+    const e = manifestExports[name];
+    return `| ${name} | ${e.kind} | @meymatrix/ui${e.subpath ? "/" + e.subpath : ""} |`;
   })
   .join("\n")}
 `;
