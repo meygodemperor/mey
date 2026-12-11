@@ -41,6 +41,7 @@ import {
   MeyMessageBubble,
   MeyMinimap,
   MeyNav,
+  MeyOgCard,
   MeyOutline,
   MeyPageHeader,
   MeyPane,
@@ -80,6 +81,7 @@ import {
   MeyWorkbench,
 } from "@meymatrix/ui";
 import {
+  A11yOverlay,
   AxialDemo,
   DateDemo,
   DialogDemo,
@@ -105,6 +107,7 @@ import "@meymatrix/ui/themes/signal";
 import "@meymatrix/ui/themes/way";
 import "@meymatrix/ui/themes/geist";
 import "@meymatrix/ui/themes/lantern";
+import "@meymatrix/ui/themes/furnace";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",
@@ -202,9 +205,9 @@ function listInspireFiles(theme: string): string[] {
 export default async function ThemeCheckPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; mode?: string; ref?: string | string[]; shot?: string }>;
+  searchParams: Promise<{ theme?: string; mode?: string; ref?: string | string[]; shot?: string; a11y?: string }>;
 }) {
-  const { theme: themeParam, mode: modeParam, ref: refParam, shot } = await searchParams;
+  const { theme: themeParam, mode: modeParam, ref: refParam, shot, a11y } = await searchParams;
   const cleanShot = shot === "1";
   const initialRefs = refParam ? (Array.isArray(refParam) ? refParam : [refParam]) : [];
   const PACKS = packsFromManifest();
@@ -237,6 +240,13 @@ export default async function ThemeCheckPage({
             )),
           )}
         </nav>
+        <a
+          href={`/showcase/theme-check?theme=${pack.id}&mode=${mode}${a11y === "1" ? "" : "&a11y=1"}`}
+          className="mt-3 inline-block rounded-full border px-3 py-1 text-xs"
+          aria-pressed={a11y === "1"}
+        >
+          Accessibility overlay {a11y === "1" ? "on" : "off"}
+        </a>
         <nav aria-label="Sections" className="mt-3 flex flex-wrap gap-1.5 text-xs">
           {(["controls", "surfaces", "nav", "patterns", "workbench", "feedback"] as const).map((id) => (
             <a key={id} href={`#${id}`} className="rounded-full border px-3 py-1 capitalize">
@@ -250,6 +260,7 @@ export default async function ThemeCheckPage({
 
       <InspirePanel theme={pack.id} files={listInspireFiles(pack.id)} initialUrls={initialRefs} />
 
+      {a11y === "1" && <A11yOverlay />}
       <MeyTheme theme={pack.id} mode={mode}>
         <div className="flex flex-col gap-12">
           <Section title="Controls" id="controls">
@@ -764,6 +775,18 @@ export default async function ThemeCheckPage({
               <div className="relative h-[160px] overflow-hidden rounded-md border">
                 <MeyBackground layers={["aurora", "grid", "grain"]} contained />
                 <p className="absolute inset-0 grid place-items-center text-sm">Background layers fixture</p>
+              </div>
+            </Fixture>
+            <Fixture name="MeyOgCard (1200×630, scaled)">
+              <div className="h-[315px] w-[600px] max-w-full overflow-hidden rounded-md border">
+                <div style={{ width: 1200, height: 630, transform: "scale(0.5)", transformOrigin: "top left" }}>
+                  <MeyOgCard
+                    title="Fixture title"
+                    subtitle="Social card fixture — colors are explicit props (pull them from your pack)."
+                    eyebrow="MeyMatrix"
+                    element="sun"
+                  />
+                </div>
               </div>
             </Fixture>
             <Fixture name="MeyScrollbar (mount-gated)">

@@ -32,3 +32,5 @@ next-env.d.ts
 # Theme-check inspiration refs (local working material)
 meymatrix/dev/public/inspire/*/
 !meymatrix/dev/public/inspire/README.md
+
+.visual/
