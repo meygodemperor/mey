@@ -3,7 +3,8 @@
  * Faces every Mey voice may name: Rajdhani, Oswald, Space Grotesk,
  * Chakra Petch, the neutral grotesk (Inter 100–700 — the reference-grade
  * substitute packs name), JetBrains Mono (the code face packs name for
- * editor surfaces), plus vendored display faces below.
+ * editor surfaces), Unbounded + IBM Plex Mono (the vast display/mono
+ * pair), plus vendored display faces below.
  * Dev consumes this via `@import "@meymatrix/font/css"`.
  */
 @import "@fontsource/rajdhani/700.css";
@@ -31,6 +32,15 @@
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/700.css";
 @import "@fontsource/noto-sans-egyptian-hieroglyphs/400.css";
+@import "@fontsource/unbounded/400.css";
+@import "@fontsource/unbounded/500.css";
+@import "@fontsource/unbounded/600.css";
+@import "@fontsource/unbounded/700.css";
+@import "@fontsource/unbounded/800.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-mono/700.css";
 
 /* Permanent Marker — the MeyAvatar canon lockup voice ("Avatar"). Marker
  * ships a single 400 weight, so the mark runs at its native weight. */

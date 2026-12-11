@@ -33,6 +33,8 @@ export const MEY_FONTS = {
   asimovian: { label: "Asimovian", stack: '"Asimovian", "My Soul", "Chakra Petch", cursive' },
   egyptian: { label: "Egyptian Hieroglyphs", stack: '"Noto Sans Egyptian Hieroglyphs", serif' },
   mono: { label: "JetBrains Mono", stack: '"JetBrains Mono", ui-monospace, monospace' },
+  unbounded: { label: "Unbounded", stack: '"Unbounded", system-ui, sans-serif' },
+  ibmplexmono: { label: "IBM Plex Mono", stack: '"IBM Plex Mono", ui-monospace, monospace' },
 } as const satisfies Record<string, MeyFontFace>;
 
 export type MeyFontKey = keyof typeof MEY_FONTS;
