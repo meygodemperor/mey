@@ -46,6 +46,21 @@ shared tables are `mey_*`. The only client pipe in app code is
   Never ship permissive policies on tables holding real user data
   without an explicit owner decision recorded in the migration.
 
+## Commons photo seeds: pre-seed audit (before seeding ANY commons_url)
+
+- **Audit every `commons_query` before it enters a seed:** query Commons
+  with `gsrlimit=5`, assert the winners are `mime=image/*` and landscape
+  (width ≥ height) — portrait/square crops break fixed-ratio cards and
+  SVG/PDF files break `<img>` slots outright.
+- Batch it, don't hand-loop it: `node scripts/commons-candidates.mjs
+  --file seeds.json --out /tmp/opencode/commons-sheet.png` (seeds = JSON
+  `[{key, query}]`) applies exactly that api+filter and writes ONE
+  contact-sheet PNG to eyeball in a single image read. Pick from the
+  sheet, seed the winner's Commons URL.
+- Record the audit result next to the seed (which file, which query) —
+  an unaudited `commons_url` in a migration is a defect waiting for the
+  first broken render.
+
 ## Seeds
 
 - **FK-ordered seed checklist — parents before children, always:**
