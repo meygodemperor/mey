@@ -18,6 +18,7 @@ import { SHAPE_D as deltaShape, VIEW_BOX as deltaBox, TIGHT_VIEW_BOX as deltaTig
 import { SHAPE_D as haloShape, VIEW_BOX as haloBox, TIGHT_VIEW_BOX as haloTight } from "./halo";
 import { SHAPE_D as emberShape, VIEW_BOX as emberBox, TIGHT_VIEW_BOX as emberTight } from "./ember";
 import { SHAPE_D as quillShape, VIEW_BOX as quillBox, TIGHT_VIEW_BOX as quillTight } from "./quill";
+import { SHAPE_D as burstShape, VIEW_BOX as burstBox, TIGHT_VIEW_BOX as burstTight } from "./burst";
 
 /** A named piece of an element's surround, so a brand can colour it separately
  * (e.g. KlipperKiller's purple scissors + red comb). Geometry only — the fill
@@ -80,8 +81,8 @@ export const EMBLEMS: Record<MeyCoreElement, MeyEmblemSpec> = {
   wheel: spec("wheel", wheelShape, wheelBox, wheelTight),
   style: spec("style", styleShape, styleBox, styleTight, styleParts),
   delta: spec("delta", deltaShape, deltaBox, deltaTight),
-  halo: spec("halo", haloShape, haloBox, haloTight),  ember: spec("ember", emberShape, emberBox, emberTight),
-  quill: spec("quill", quillShape, quillBox, quillTight),
+  halo: spec("halo", haloShape, haloBox, haloTight),  ember: spec("ember", emberShape, emberBox, emberTight),  quill: spec("quill", quillShape, quillBox, quillTight),
+  burst: spec("burst", burstShape, burstBox, burstTight),
 };
 
 export function emblemSpec(element: MeyCoreElement): MeyEmblemSpec {

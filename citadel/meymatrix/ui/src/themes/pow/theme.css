@@ -1,0 +1,443 @@
+/* inspire: https://www.dc.com */
+/* inspire: https://www.marvel.com */
+/* inspire: https://docs.google.com/presentation/d/1J2Ma4O_n85C5vJXWLavtwoZHPjc682pXu8757scm7_0/edit */
+/* inspire-ref: meymatrix/dev/public/inspire/pow/dc-home.png */
+/* inspire-ref: meymatrix/dev/public/inspire/pow/marvel-home.png */
+/* inspire-ref: meymatrix/dev/public/inspire/pow/deck-slide1.png */
+/* inspire-ref: meymatrix/dev/public/inspire/pow/deck-slide3.png */
+/* inspire-ref: meymatrix/dev/public/inspire/pow/deck-slide5-phones.png */
+/* pow — the MeyHeroix comic voice: deep deck red ground (#B01A24),
+ * near-black plum ink panels (#140609), gold bursts (#F5A300), white
+ * halftone starbursts. Canonical mode is the deck's dark red; light
+ * mode is warm cream paper (#FFF8EC) with red ink and gold reserved
+ * for impact moments. Oswald heavy condensed caps, Inter body,
+ * JetBrains Mono labels. Comic geometry: pill CTAs, thick keylines,
+ * hard offset ink shadows — never soft generic chrome.
+ *
+ * Token blocks live in @layer mey.theme; voice rules below are
+ * unlayered (controls.css is unlayered). Control/label/tag surfaces
+ * are voiced through slot vars only (--mey-control-*, --mey-label-*,
+ * --mey-tag-*, --mey-switch-*) so pack_check warningCount stays 0. */
+@layer mey.theme {
+[data-mey-theme="pow"] {
+  color-scheme: dark;
+  --mey-bg: #b01a24;
+  --mey-surface: #140609;
+  --mey-surface-muted: #2a0b10;
+  --mey-overlay: #1e070b;
+  --mey-line: rgba(255, 248, 236, 0.28);
+  --mey-line-strong: rgba(255, 248, 236, 0.55);
+  --mey-shadow: 6px 6px 0 rgba(20, 6, 9, 0.85), 0 18px 48px rgba(20, 6, 9, 0.45);
+  --mey-text: #fff8ec;
+  --mey-text-muted: #ffcfc4;
+  --mey-text-contrast: #140609;
+  --mey-accent: #f5a300;
+  --mey-accent-ink: #140609;
+  --mey-accent2: #ffb300;
+  --mey-highlight: #ffe29a;
+  --mey-highlight-ink: #140609;
+  --mey-ring: #ffb300;
+  --mey-danger: #ff8a75;
+  --mey-success: #7fe0a3;
+  --mey-warning: #ffb300;
+  --mey-info: #ffd84d;
+  --mey-element-accent: #f5a300;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Oswald", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #140609 0%, #2a0b10 100%);
+  --mey-nav-line: rgba(245, 163, 0, 0.55);
+  --mey-nav-shadow: 0 10px 36px rgba(20, 6, 9, 0.55);
+  --mey-nav-plate-bg: #f5a300;
+  --mey-nav-plate-ink: #140609;
+  --mey-stage-grid: rgba(255, 248, 236, 0.10);
+  --mey-stage-ray: rgba(255, 179, 0, 0.16);
+  --mey-stage-aurora-a: rgba(245, 163, 0, 0.20);
+  --mey-stage-aurora-b: rgba(255, 248, 236, 0.10);
+  --mey-stage-aurora-c: rgba(255, 90, 60, 0.12);
+  --mey-stage-bloom-a: rgba(245, 163, 0, 0.18);
+  --mey-stage-bloom-b: rgba(255, 248, 236, 0.08);
+  --mey-source-key: #ffe29a;
+  --mey-source-string: #ffe29a;
+  --mey-source-literal: #ffcfc4;
+  --mey-source-comment: #c98a84;
+  --mey-source-plain: #fff8ec;
+  --mey-source-type: #fff8ec;
+  --mey-source-fn: #ffd84d;
+}
+
+[data-mey-theme="pow"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #fff8ec;
+  --mey-surface: #fffdf6;
+  --mey-surface-muted: #f7e8cc;
+  --mey-overlay: #fffdf6;
+  --mey-line: rgba(20, 6, 9, 0.20);
+  --mey-line-strong: rgba(176, 26, 36, 0.45);
+  --mey-shadow: 6px 6px 0 rgba(176, 26, 36, 0.85), 0 18px 48px rgba(176, 26, 36, 0.18);
+  --mey-text: #140609;
+  --mey-text-muted: #7a2e2a;
+  --mey-text-contrast: #fff8ec;
+  --mey-accent: #b01a24;
+  --mey-accent-ink: #fff8ec;
+  --mey-accent2: #f5a300;
+  --mey-highlight: #ffe9b8;
+  --mey-highlight-ink: #140609;
+  --mey-ring: #b01a24;
+  --mey-danger: #8f1220;
+  --mey-success: #146b3a;
+  --mey-warning: #8a5a00;
+  --mey-info: #8a5a00;
+  --mey-element-accent: #8a5a00;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Oswald", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #fff8ec 0%, #f7e8cc 100%);
+  --mey-nav-line: rgba(176, 26, 36, 0.40);
+  --mey-nav-shadow: 0 10px 30px rgba(176, 26, 36, 0.16);
+  --mey-nav-plate-bg: #b01a24;
+  --mey-nav-plate-ink: #fff8ec;
+  --mey-stage-grid: rgba(176, 26, 36, 0.08);
+  --mey-stage-ray: rgba(245, 163, 0, 0.18);
+  --mey-stage-aurora-a: rgba(245, 163, 0, 0.22);
+  --mey-stage-aurora-b: rgba(176, 26, 36, 0.08);
+  --mey-stage-aurora-c: rgba(255, 226, 154, 0.20);
+  --mey-stage-bloom-a: rgba(245, 163, 0, 0.20);
+  --mey-stage-bloom-b: rgba(176, 26, 36, 0.08);
+  --mey-source-key: #b01a24;
+  --mey-source-string: #8a5a00;
+  --mey-source-literal: #7a2e2a;
+  --mey-source-comment: #a06a5e;
+  --mey-source-plain: #140609;
+  --mey-source-type: #b01a24;
+  --mey-source-fn: #8a5a00;
+}
+}
+
+/* ---- voice: comic ink panels (unlayered, slot vars for controls) ---- */
+
+/* buttons: the deck's red/gold pill CTAs — heavy Oswald caps, thick
+ * ink keyline, hard offset shadow. Default is the gold burst in dark
+ * and the red pill in light (accent token carries the flip). */
+[data-mey-theme="pow"] [data-mey-button] {
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  --mey-button-radius: 999px;
+}
+[data-mey-theme="pow"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: var(--mey-accent2);
+  --mey-button-line: var(--mey-text-contrast);
+  border: 2px solid var(--mey-text);
+  box-shadow: 4px 4px 0 rgba(20, 6, 9, 0.9);
+}
+[data-mey-theme="pow"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-surface-muted);
+  --mey-button-line: var(--mey-text);
+  border: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="pow"] [data-mey-button][data-variant="outline"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 16%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+  border: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="pow"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+}
+[data-mey-theme="pow"] [data-mey-button][data-variant="destructive"] {
+  --mey-button-bg: var(--mey-danger);
+  --mey-button-ink: var(--mey-text-contrast);
+  --mey-button-line: var(--mey-danger);
+}
+[data-mey-theme="pow"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-accent2);
+}
+[data-mey-theme="pow"][data-mey-mode="light"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-accent);
+}
+[data-mey-theme="pow"][data-mey-mode="light"] [data-mey-button][data-variant="default"] {
+  border: 2px solid var(--mey-text);
+  box-shadow: 4px 4px 0 rgba(20, 6, 9, 0.9);
+}
+
+/* cards: floating ink panels on the red ground — thick cream keyline,
+ * hard ink offset shadow, gold edge when interactive. */
+[data-mey-theme="pow"] [data-mey-card] {
+  --mey-card-bg: var(--mey-surface);
+  --mey-card-ink: var(--mey-text);
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent2);
+  --mey-card-radius: 18px;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  border: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="pow"][data-mey-mode="light"] [data-mey-card] {
+  --mey-card-line-hover: var(--mey-accent);
+  border: 2px solid var(--mey-text);
+}
+[data-mey-theme="pow"] [data-mey-card][data-interactive="true"] {
+  box-shadow: 8px 8px 0 rgba(245, 163, 0, 0.9), var(--mey-shadow);
+}
+
+/* dialog: ink plate, thick cream keyline, gold hard shadow. */
+[data-mey-theme="pow"] [data-mey-dialog],
+[data-mey-theme="pow"] .mey-dialog {
+  background: var(--mey-overlay);
+  color: var(--mey-text);
+  border: 3px solid var(--mey-text);
+  border-radius: 18px;
+  box-shadow: 10px 10px 0 var(--mey-accent), var(--mey-shadow);
+}
+[data-mey-theme="pow"] .mey-dialog::backdrop {
+  background: color-mix(in srgb, var(--mey-bg) 70%, rgba(20, 6, 9, 0.6));
+}
+
+/* controls: ink wells on red / cream wells on paper, gold ring.
+ * Slot vars only — direct props here lose to unlayered controls.css. */
+[data-mey-theme="pow"] .mey-input,
+[data-mey-theme="pow"] .mey-textarea,
+[data-mey-theme="pow"] .mey-select .mey-select__control {
+  --mey-control-bg: var(--mey-surface);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-accent2);
+  --mey-control-radius: 999px;
+}
+[data-mey-theme="pow"] .mey-textarea {
+  --mey-control-radius: 18px;
+}
+[data-mey-theme="pow"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-switch-radius: 999px;
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-accent2);
+}
+
+/* tabs: ink rail, gold active plate, mono caps. */
+[data-mey-theme="pow"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface);
+  --mey-tabs-line: var(--mey-line-strong);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent2);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 26%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-accent2);
+  --mey-control-ring: var(--mey-accent2);
+  --mey-control-radius: 999px;
+}
+[data-mey-theme="pow"][data-mey-mode="light"] .mey-tabs {
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 12%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-accent);
+}
+[data-mey-theme="pow"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* tags: gold tag plates and ink plates — slot vars only. */
+[data-mey-theme="pow"] .mey-tag {
+  --mey-tag-radius: 999px;
+}
+[data-mey-theme="pow"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent2);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 20%, transparent);
+  --mey-tag-line: var(--mey-accent2);
+}
+[data-mey-theme="pow"][data-mey-mode="light"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-line: var(--mey-accent);
+}
+[data-mey-theme="pow"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="pow"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels: mono micro-caps read from the --mey-label-* slots. */
+[data-mey-theme="pow"] .mey-label {
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.16em;
+  --mey-label-text-transform: uppercase;
+}
+
+/* table: ink head plate, gold wash rows. */
+[data-mey-theme="pow"] .mey-table {
+  --mey-table-bg: var(--mey-surface);
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-accent2);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-table-radius: 18px;
+}
+
+/* console: ink well with gold keyline. */
+[data-mey-theme="pow"] .mey-console {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mey-accent) 22%, transparent);
+}
+[data-mey-theme="pow"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="pow"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+}
+
+/* chat: ink plates, gold user edge, hard shadow. */
+[data-mey-theme="pow"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 4px 4px 0 0 color-mix(in srgb, var(--mey-accent) 65%, transparent);
+}
+[data-mey-theme="pow"] .mey-chat-bubble {
+  border-radius: 14px;
+}
+
+/* nav bar: ink bar on red / cream bar on paper, Oswald caps. */
+[data-mey-theme="pow"] [data-mey-nav],
+[data-mey-theme="pow"] .mey-nav {
+  background: color-mix(in srgb, var(--mey-surface) 92%, transparent);
+  border-bottom: 2px solid var(--mey-nav-line);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* pane: recessed ink rail, gold plate title. */
+[data-mey-theme="pow"] .mey-pane__bar {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* source view: ink well, gold punctuation. */
+[data-mey-theme="pow"] .mey-source-view {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 14px;
+}
+
+/* tree: mono ledger on ink. */
+[data-mey-theme="pow"] .mey-tree-view {
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* activity bar: ink rail, gold active edge. */
+[data-mey-theme="pow"] .mey-activitybar {
+  background: var(--mey-surface);
+  color: var(--mey-text-muted);
+  border-right: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="pow"] .mey-activitybar__item[data-active] {
+  background: color-mix(in srgb, var(--mey-accent) 18%, var(--mey-surface));
+  color: var(--mey-accent2);
+}
+
+/* status bar: gold strip, ink type — the impact line. */
+[data-mey-theme="pow"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="pow"][data-mey-mode="light"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+}
+[data-mey-theme="pow"] .mey-statusbar__item:hover {
+  background: var(--mey-accent2);
+}
+
+/* editor tabs: ink rail under a gold top border. */
+[data-mey-theme="pow"] .mey-editortabs {
+  background: var(--mey-surface-muted);
+  border-bottom: 2px solid var(--mey-accent);
+}
+[data-mey-theme="pow"] .mey-editortabs__tab[data-active] {
+  background: var(--mey-surface);
+  color: var(--mey-accent2);
+}
+
+/* page header: heavy condensed display cut, tight tracking. */
+[data-mey-theme="pow"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* scrollbars: square gold-on-ink bars. */
+[data-mey-theme="pow"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-mey-theme="pow"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mey-accent) 60%, var(--mey-surface-muted));
+  border-radius: 0;
+}
+[data-mey-theme="pow"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+}
+
+/* halftone burst field (app opt-in): white dots fading over the red
+ * ground — the deck logo's dot burst, as a reusable plate. */
+[data-mey-theme="pow"] .pow-halftone {
+  background-image: radial-gradient(rgba(255, 248, 236, 0.35) 1.6px, transparent 1.7px);
+  background-size: 12px 12px;
+}
+[data-mey-theme="pow"][data-mey-mode="light"] .pow-halftone {
+  background-image: radial-gradient(rgba(176, 26, 36, 0.22) 1.6px, transparent 1.7px);
+}
+
+/* gold impact word (app opt-in) — deepens in light so it stays AA. */
+[data-mey-theme="pow"] .pow-gold {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 60%, #ffd84d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-mey-theme="pow"][data-mey-mode="light"] .pow-gold {
+  background: linear-gradient(90deg, #8a5a00, #b01a24 65%, #8a5a00);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

@@ -144,6 +144,7 @@ export const themes = {
   furnace: { label: "Furnace", identity: "ember", modes: ["dark", "light"], extends: "base", css: "src/themes/furnace/theme.css", status: "experimental" },
   terminal: { label: "Terminal", identity: "shadow", modes: ["dark", "light"], extends: "base", css: "src/themes/terminal/theme.css", status: "experimental" },
   study: { label: "Study", identity: "quill", modes: ["dark","light"], extends: "base", css: "src/themes/study/theme.css", status: "experimental" },
+  pow: { label: "Pow", identity: "burst", modes: ["dark","light"], extends: "base", css: "src/themes/pow/theme.css", status: "experimental" },
 };
 
 /**

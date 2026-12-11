@@ -109,6 +109,7 @@ import "@meymatrix/ui/themes/geist";
 import "@meymatrix/ui/themes/lantern";
 import "@meymatrix/ui/themes/furnace";
 import "@meymatrix/ui/themes/study";
+import "@meymatrix/ui/themes/pow";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",

@@ -118,6 +118,7 @@ still override it.
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
+| pow | Pow | burst | dark, light | base | src/themes/pow/theme.css | experimental |
 | signal | Signal | style | dark | base | src/themes/signal/theme.css | stable |
 | study | Study | quill | dark, light | base | src/themes/study/theme.css | experimental |
 | terminal | Terminal | shadow | dark, light | base | src/themes/terminal/theme.css | experimental |

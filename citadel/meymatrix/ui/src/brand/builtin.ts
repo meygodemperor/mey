@@ -342,6 +342,18 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     } as CSSProperties,
     nav: { background: "rgba(18,33,26,0.92)", backgroundDark: "rgba(18,33,26,0.92)", backgroundLight: "rgba(255,250,240,0.94)", font: '"Maname", Georgia, serif' },
   },
+  burst: {
+    element: "burst",
+    label: "Pow",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#f5a300", "#140609").dark, ...PACK_LEGACY_TOKENS.pow.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#f5a300", "#fff8ec").light, ...PACK_LEGACY_TOKENS.pow.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#f5a300",
+      "--color-accent2": "#ffb300",
+    } as CSSProperties,
+    nav: { background: "rgba(20,6,9,0.92)", backgroundDark: "rgba(20,6,9,0.92)", backgroundLight: "#fff8ec", font: "\"Oswald\", system-ui, sans-serif" },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

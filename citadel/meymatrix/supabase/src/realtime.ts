@@ -19,10 +19,14 @@ export function subscribeTableChanges(
     table: string;
     schema?: string;
     filter?: string;
+    /** Unique channel topic when several subscribers share one table
+     * (e.g. one reaction bar per deed). Defaults to `mey-<table>` —
+     * reusing a subscribed topic makes realtime-js throw on `.on()`. */
+    channelName?: string;
     onEvent: (change: TableChange) => void;
   },
 ): () => void {
-  const channel: RealtimeChannel = client.channel(`mey-${opts.table}`);
+  const channel: RealtimeChannel = client.channel(opts.channelName ?? `mey-${opts.table}`);
   channel.on(
     "postgres_changes",
     {
