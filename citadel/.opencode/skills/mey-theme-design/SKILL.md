@@ -16,6 +16,25 @@ A pack is **not** done when it validates — it's done when it has been
 looked at, in both modes, across the component matrix. One-pass drafting
 ships packs that silently render generic tokens (rounds 1–6 evidence).
 
+## Browse discipline — load FIRST, before any screenshot
+
+**Mandate (round 15):** before the first browse/screenshot call in a theme
+loop, load `mey-design-review`'s browse cheat-sheet (`.opencode/skills/
+mey-design-review/SKILL.md`, "Browse recipes") and work from it. Pinned
+rules from that sheet, restated because theme loops keep breaking them:
+
+- **Screenshot WITHOUT a `path` argument** — read the returned file path
+  directly. A `path` argument writes where nobody looks; never `cp`
+  screenshots around afterwards. (If a path is ever passed, it must be
+  relative — never absolute.)
+- **New tab per origin** — `allowedOrigins` only applies when `navigate`
+  opens the tab; reusing one tab across origins silently runs unreviewed.
+- **After any mode/viewport click, CONFIRM the state via eval/snapshot
+  BEFORE navigating or capturing.** Round 15 lost ~1.5m to dark "light"
+  captures from click-then-navigate races: the screenshot raced the mode
+  flip and faithfully recorded the wrong mode. Click → snapshot/eval
+  assert (e.g. `data-mey-mode`, a computed token) → navigate/capture.
+
 ## The loop
 
 1. **Read the brief — then gather Inspire.** Which app, which identity
@@ -61,7 +80,9 @@ ships packs that silently render generic tokens (rounds 1–6 evidence).
    `/showcase/theme-check?theme=<id>&mode=<mode>` — generic fixtures for
    EVERY kit component under your pack, with your Inspire references
    pinned at the top of the same page. Screenshot **both modes**,
-   section by section. Defect list: contrast at brightest crossing,
+   section by section (browse discipline above: path-less captures, new
+   tab per origin, confirm the flipped mode via eval/snapshot before
+   capturing; each fixture also has a `#<slug>` anchor on the page). Defect list: contrast at brightest crossing,
    unvoiced surfaces rendering generic, type/radius mismatches vs the
    brief. Adjust tokens/voices, re-check with `mey_pack_check`,
    re-screenshot. Two clean passes = done. (`/showcase/pack-preview`

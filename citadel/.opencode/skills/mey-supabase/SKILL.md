@@ -31,6 +31,14 @@ shared tables are `mey_*`. The only client pipe in app code is
   `apply_migration` (in chunks if a file is large). Never write one
   giant file, apply it inline, then slice it back into files — the
   files are the source, authored before applying.
+- **Seed files are ≤8 KB apply-units, split at authoring time (round 15
+  law):** size each seed/migration file to fit ONE `apply_migration`
+  call comfortably (≤8 KB), one file per apply chunk, named identically
+  in the DB (migration name) and in the repo (filename). Never author
+  one giant seed file, apply it inline in pieces, then slice it back
+  into files afterwards — the sliced-back files diverge from what was
+  applied. If a seed grows past 8 KB, split it into `…_part1.sql`,
+  `…_part2.sql` at authoring time and apply each file whole.
 - If a seed value must change after applying, patch the DB and the
   migration file in the same step, and say so in your report — a DB-only
   (or file-only) change is drift waiting for the next re-apply.
@@ -70,8 +78,9 @@ shared tables are `mey_*`. The only client pipe in app code is
   order dies on the first FK violation mid-file and leaves a
   half-seeded database.
 - **Read the migration file; `apply_migration` gets the file's exact
-  contents** (in chunks if needed) — never retype seed SQL from memory
-  into `execute_sql`. Retyped seeds diverge (round 12: VALUES-length
+  contents** (the file is a ≤8 KB apply-unit — see above; never one
+  giant file applied inline then sliced back) — never retype seed SQL
+  from memory into `execute_sql`. Retyped seeds diverge (round 12: VALUES-length
   mismatch) and the file stops being the single source.
 - Idempotent SQL only (`on conflict do nothing` / delete-then-insert
   scoped to your prefix). Timestamps relative to `now()` so seed data
