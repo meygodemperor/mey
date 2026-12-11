@@ -167,3 +167,13 @@ describe("mey_component props (extracted, never hand-written)", () => {
     expect(open?.description).toContain("Controlled visibility");
   });
 });
+
+describe("mey_component props from .ts type files", () => {
+  it("MeyMap contract is extracted from map/types.ts", async () => {
+    const res = await call("mey_component", { name: "MeyMap" });
+    const names = (res.props ?? []).map((p) => p.name);
+    expect(names).toContain("points");
+    expect(names).toContain("zones");
+    expect(names).toContain("basemap");
+  });
+});

@@ -29,7 +29,8 @@ export default function MeyPwaMount() {
         <div
           role="dialog"
           aria-label={`Install ${SITE.name}`}
-          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-current bg-white p-4 shadow-[4px_4px_0_#1a0b0b]"
+          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 p-4"
+          style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)", boxShadow: "var(--mey-shadow, 4px 4px 0 #1a0b0b)" }}
         >
           <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">Carry {SITE.name} in your pocket — install the app.</p>
           <MeyButton size="sm" onClick={() => void install()}>
@@ -44,7 +45,8 @@ export default function MeyPwaMount() {
         <div
           role="dialog"
           aria-label="Update available"
-          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-current bg-white p-4 shadow-[4px_4px_0_#1a0b0b]"
+          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 p-4"
+          style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)", boxShadow: "var(--mey-shadow, 4px 4px 0 #1a0b0b)" }}
         >
           <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">A fresher version awaits — reload to update.</p>
           <MeyButton size="sm" onClick={applyUpdate}>

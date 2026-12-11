@@ -1968,6 +1968,125 @@
         }
       ]
     },
+    "MeyMap": {
+      "file": "src/map/types.ts",
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element whose theme scopes the map"
+        },
+        {
+          "name": "basemap",
+          "optional": true,
+          "type": "MeyMapBasemap",
+          "description": "Pre-projected basemap"
+        },
+        {
+          "name": "points",
+          "optional": true,
+          "type": "MeyMapPoint[]"
+        },
+        {
+          "name": "zones",
+          "optional": true,
+          "type": "MeyMapZone[]"
+        },
+        {
+          "name": "interactive",
+          "optional": true,
+          "type": "boolean",
+          "description": "Enable drag / wheel / pinch / keyboard / controls"
+        },
+        {
+          "name": "initialZoom",
+          "optional": true,
+          "type": "number",
+          "description": "Initial camera width in metres"
+        },
+        {
+          "name": "minZoom",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "maxZoom",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "fit",
+          "optional": true,
+          "type": "\"venue\" | \"points\" | \"all\"",
+          "description": "What the initial camera frames"
+        },
+        {
+          "name": "height",
+          "optional": true,
+          "type": "number | string",
+          "description": "CSS height"
+        },
+        {
+          "name": "aspect",
+          "optional": true,
+          "type": "number",
+          "description": "Width:height ratio when `height` is unset"
+        },
+        {
+          "name": "padding",
+          "optional": true,
+          "type": "number",
+          "description": "Extra world metres around the fitted content"
+        },
+        {
+          "name": "activeId",
+          "optional": true,
+          "type": "string",
+          "description": "Highlight (and optionally drive the camera to) one point or zone."
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void",
+          "description": "Fired when a point/zone is activated."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "attribution",
+          "optional": true,
+          "type": "boolean",
+          "description": "Show the OSM attribution line"
+        },
+        {
+          "name": "poster",
+          "optional": true,
+          "type": "boolean",
+          "description": "Static render: no controls, no listeners"
+        },
+        {
+          "name": "footer",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Rendered under the map (buttons, links, legend)."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyMapLegend": {
       "file": "src/map/MeyMapLegend.tsx",
       "props": [

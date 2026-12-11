@@ -92,7 +92,7 @@ const propsIndex = new Map(); // "MeyButtonProps" -> { file, node }
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, e.name);
     if (e.isDirectory()) { walkProps(full); continue; }
-    if (!e.name.endsWith(".tsx")) continue;
+    if (!e.name.endsWith(".tsx") && !(e.name.endsWith(".ts") && !e.name.endsWith(".d.ts"))) continue;
     const sf = ts.createSourceFile(full, readFileSync(full, "utf8"), ts.ScriptTarget.Latest, true);
     sf.forEachChild((n) => {
       if ((ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) && n.name.text.endsWith("Props")) {
