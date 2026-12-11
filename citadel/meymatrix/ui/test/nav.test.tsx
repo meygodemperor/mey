@@ -274,3 +274,23 @@ describe("MeyNav render", () => {
     expect(() => renderToStaticMarkup(<MeyNav items={ITEMS} />)).toThrow();
   });
 });
+
+describe("MeyRailNav", () => {
+  it("renders glyph links with aria-current on the active href", async () => {
+    const { MeyRailNav } = await import("../src/nav/MeyRailNav");
+    const html = renderToStaticMarkup(
+      <MeyRailNav
+        brand={<span>LOGO</span>}
+        activeHref="/lines"
+        items={[
+          { label: "Atlas", href: "/", element: "sun" },
+          { label: "Lines", href: "/lines", element: "fire" },
+        ]}
+      />,
+    );
+    expect(html).toContain("data-mey-railnav");
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('href="/lines"');
+    expect(html).toContain("LOGO");
+  });
+});

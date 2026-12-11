@@ -102,6 +102,9 @@ export {
   axialNavCenter,
   type MeyAxialNavProps,
   type MeyNavLinkProps,
+  MeyRailNav,
+  type MeyRailNavProps,
+  type MeyRailNavItem,
 } from "./nav";
 export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
 export {

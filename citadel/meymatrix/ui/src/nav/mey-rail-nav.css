@@ -1,0 +1,79 @@
+@layer theme, base, components, utilities;
+
+/* MeyRailNav — fixed left rail. Slot contract (packs voice via these):
+ *   --mey-railnav-w            rail width (default 4.5rem)
+ *   --mey-railnav-bg/-ink/-line
+ *   --mey-railnav-active-bg/-ink
+ * Apps inset their content by the same width (e.g. paddingLeft on the
+ * shell main wrapper) — the shell itself does not know a rail exists. */
+@layer components {
+  .mey-railnav {
+    --mey-railnav-w: 4.5rem;
+    --mey-railnav-bg: var(--mey-surface, #ffffff);
+    --mey-railnav-ink: var(--mey-text, #111111);
+    --mey-railnav-line: var(--mey-line-strong, rgba(17, 17, 17, 0.35));
+    --mey-railnav-active-bg: var(--mey-accent, #111111);
+    --mey-railnav-active-ink: var(--mey-accent-ink, #ffffff);
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--mey-railnav-w);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 0.75rem 0.5rem;
+    background: var(--mey-railnav-bg);
+    color: var(--mey-railnav-ink);
+    border-right: 1.5px solid var(--mey-railnav-line);
+  }
+  .mey-railnav__brand {
+    display: grid;
+    justify-items: center;
+  }
+  .mey-railnav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .mey-railnav__link {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.25rem;
+    color: inherit;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+  }
+  .mey-railnav__link:hover {
+    border-color: var(--mey-railnav-line);
+  }
+  .mey-railnav__link[data-active] {
+    background: var(--mey-railnav-active-bg);
+    color: var(--mey-railnav-active-ink);
+    border-color: var(--mey-railnav-line);
+  }
+  .mey-railnav__label {
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .mey-railnav__footer {
+    margin-top: auto;
+    display: grid;
+    justify-items: center;
+  }
+  @media (max-width: 480px) {
+    .mey-railnav {
+      --mey-railnav-w: 3.75rem;
+    }
+    .mey-railnav__label {
+      display: none;
+    }
+  }
+}

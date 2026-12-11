@@ -2703,6 +2703,56 @@
         }
       ]
     },
+    "MeyRailNav": {
+      "file": "src/nav/MeyRailNav.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyRailNavItem[]"
+        },
+        {
+          "name": "activeHref",
+          "optional": true,
+          "type": "string",
+          "description": "Exact-match active href (aria-current=\"page\")."
+        },
+        {
+          "name": "isActive",
+          "optional": true,
+          "type": "(href: string) => boolean",
+          "description": "Custom active test — wins over `activeHref` (use for prefix matches)."
+        },
+        {
+          "name": "brand",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Brand lockup seated at the top of the rail (e.g"
+        },
+        {
+          "name": "footer",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Bottom-of-rail slot (mode toggle, help, avatar…)."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the nav landmark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyReviewList": {
       "file": "src/controls/MeyReviewList.tsx",
       "extends": [

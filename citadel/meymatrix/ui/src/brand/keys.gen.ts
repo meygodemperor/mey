@@ -40,6 +40,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyPane",
   "MeyPermissionCard",
   "MeyQR",
+  "MeyRailNav",
   "MeyReviewList",
   "MeyScrollbar",
   "MeySelect",

@@ -46,6 +46,7 @@ export const entries = {
   MeyCountdown: { category: "surface", subpath: "countdown", css: "components/countdown.css" },
 
   MeyNav: { category: "nav", subpath: "nav", css: "nav/nav.css" },
+  MeyRailNav: { category: "nav", subpath: "nav", css: "nav/mey-rail-nav.css" },
   MeyAxialNav: { category: "nav", css: "nav/voices.css" },
   MeyShell: { category: "nav", subpath: "shell", unresolved: true },
 
