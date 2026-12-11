@@ -477,6 +477,7 @@ export {
   type MeyWordmarkProps,
   type MeyWordmarkImplProps,
 } from "./wordmark";
+export { MeyInlineWordmark, type MeyInlineWordmarkProps } from "./wordmark";
 export {
   MeyHeroWordmark,
   type MeyHeroWordmarkProps,

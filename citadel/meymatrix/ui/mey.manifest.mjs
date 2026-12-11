@@ -59,6 +59,7 @@ export const entries = {
   MeyShell: { category: "nav", subpath: "shell", unresolved: true },
 
   MeyWordmark: { category: "identity", subpath: "wordmark", css: "wordmark/wordmark.css" },
+  MeyInlineWordmark: { category: "identity", css: "wordmark/wordmark.css" },
   MeyHeroWordmark: { category: "identity", css: "wordmark/hero-wordmark.css" },
   MeyTitle: { category: "identity" },
   MeyEyeTag: { category: "identity", css: "eye/eye-tag.css" },

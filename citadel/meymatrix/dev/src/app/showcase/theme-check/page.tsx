@@ -30,6 +30,7 @@ import {
   MeyGlyphFrieze,
   MeyHeroWordmark,
   MeyIcon,
+  MeyInlineWordmark,
   MeyInput,
   MeyInspector,
   MeyKbd,
@@ -467,6 +468,9 @@ export default async function ThemeCheckPage({
                 <MeyWordmark name="Fixture" />
                 <MeyHeroWordmark name="Fixture" />
                 <MeyTitle element="sun" />
+                <p>
+                  <MeyInlineWordmark text="Inline tokens: MeyVanguard and MeyAvatar rise in running copy." />
+                </p>
               </div>
             </Fixture>
             <Fixture name="MeyEye + MeyGlyph + MeyEyeTag">

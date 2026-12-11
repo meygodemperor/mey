@@ -1,4 +1,5 @@
 export { MeyWordmark, type MeyWordmarkProps, type MeyWordmarkImplProps } from "./MeyWordmark";
+export { MeyInlineWordmark, type MeyInlineWordmarkProps } from "./MeyInlineWordmark";
 export {
   MeyHeroWordmark,
   type MeyHeroWordmarkProps,

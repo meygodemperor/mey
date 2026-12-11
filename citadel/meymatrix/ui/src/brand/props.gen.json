@@ -2274,6 +2274,63 @@
         }
       ]
     },
+    "MeyInlineWordmark": {
+      "file": "src/wordmark/MeyInlineWordmark.tsx",
+      "props": [
+        {
+          "name": "text",
+          "optional": true,
+          "type": "string",
+          "description": "Copy to scan for `Mey<Word>` brand tokens"
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "String children are scanned like `text`; other nodes pass through."
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element voiced for every token — forwarded to MeyWordmark"
+        },
+        {
+          "name": "mode",
+          "optional": true,
+          "type": "MeyMode",
+          "description": "Force a mode for the prefix ink — passed through to MeyWordmark."
+        },
+        {
+          "name": "font",
+          "optional": true,
+          "type": "MeyWordmarkFont",
+          "description": "Font for each mark (part 2) — passed through to MeyWordmark."
+        },
+        {
+          "name": "color",
+          "optional": true,
+          "type": "string",
+          "description": "Mark color — passed through to MeyWordmark (accent still wins)."
+        },
+        {
+          "name": "chisel",
+          "optional": true,
+          "type": "number",
+          "description": "Chisel depth — passed through to MeyWordmark."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyInput": {
       "file": "src/controls/MeyInput.tsx",
       "extends": [
