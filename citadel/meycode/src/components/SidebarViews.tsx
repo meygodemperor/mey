@@ -4,12 +4,14 @@ import { useMemo, useState, type ReactNode } from "react";
 import {
   MeyButton,
   MeyEye,
+  MeyIcon,
   MeyInput,
   MeyOutline,
   MeyPane,
   MeySelect,
   MeyTextarea,
   MeyTreeView,
+  type MeyToastTone,
 } from "@meymatrix/ui";
 import {
   EXPLORER_TREE,
@@ -22,7 +24,6 @@ import {
   type TreeNode,
 } from "@/lib/workspace";
 import { FILE_CHIP_COLORS, FILE_CHIP_TEXT } from "@/lib/workspace";
-import { IconEllipsis, IconFolder, IconGear, IconPlus, IconSearch } from "./icons";
 
 /** 16px file-kind chip (TSX/TS/{}/MD/ENV) used in tree, tabs, outline. */
 export function FileChip({ kind }: { kind: FileKind }) {
@@ -43,6 +44,7 @@ interface SidebarProps {
   openTabs: string[];
   scmBadge: number;
   onScmBadgeChange: (n: number) => void;
+  onToast?: (message: string, tone?: MeyToastTone) => void;
 }
 
 function toTreeItems(nodes: TreeNode[]): { id: string; label: string; icon: ReactNode; children?: ReturnType<typeof toTreeItems> }[] {
@@ -52,7 +54,7 @@ function toTreeItems(nodes: TreeNode[]): { id: string; label: string; icon: Reac
     icon: node.fileId ? (
       <FileChip kind={fileById(node.fileId)?.kind ?? "text"} />
     ) : (
-      <IconFolder size={16} />
+      <MeyIcon name="folder" size={16} style={{ color: "#7d9cc4" }} />
     ),
     children: node.children ? toTreeItems(node.children) : undefined,
   }));
@@ -94,7 +96,7 @@ export function ExplorerView({ openFile, activeFileId, openTabs }: SidebarProps)
         defaultCollapsed={false}
         actions={
           <button type="button" aria-label="Open File…" title="Open File…" className="grid size-[22px] place-items-center rounded-[4px] text-[#8b8b8b] hover:bg-white/10 hover:text-white" onClick={() => openFile("src/components/CounterButton.tsx")}>
-            <IconPlus size={14} />
+            <MeyIcon name="plus" size={14} />
           </button>
         }
       >
@@ -114,7 +116,7 @@ export function ExplorerView({ openFile, activeFileId, openTabs }: SidebarProps)
               id === WELCOME_ID ? (
                 <MeyEye element="code" size={14} />
               ) : id === SETTINGS_ID ? (
-                <IconGear size={14} />
+                <MeyIcon name="gear" size={14} />
               ) : (
                 <FileChip kind={fileById(id)?.kind ?? "text"} />
               ),
@@ -403,12 +405,12 @@ export function ExtensionsView(_props: SidebarProps) {
         ))}
         {shown.length === 0 && (
           <li className="flex items-center gap-2 py-3 text-[12px] text-[#8b8b8b]">
-            <IconSearch size={14} /> No extensions match “{query}”.
+            <MeyIcon name="search" size={14} /> No extensions match “{query}”.
           </li>
         )}
       </ul>
       <p className="flex items-center gap-1.5 pt-1 text-[11px] text-[#8b8b8b]">
-        <IconPlus size={12} /> Marketplace results are sample data.
+        <MeyIcon name="plus" size={12} /> Marketplace results are sample data.
       </p>
     </div>
   );

@@ -1,19 +1,22 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
+  MeyBreadcrumb,
   MeyButton,
   MeyEditorTabs,
   MeyEye,
+  MeyIcon,
   MeyInput,
-  MeyLabel,
+  MeyKbdSequence,
+  MeyMinimap,
   MeySelect,
+  MeySettingRow,
   MeySourceView,
   MeySwitch,
 } from "@meymatrix/ui";
 import { SETTINGS_ID, WELCOME_ID, fileById } from "@/lib/workspace";
 import { FileChip } from "./SidebarViews";
-import { IconChevronRight, IconGear, IconSplit } from "./icons";
 
 interface EditorPaneProps {
   openTabs: string[];
@@ -32,48 +35,10 @@ function tabLabel(id: string): string {
 
 function tabIcon(id: string) {
   if (id === WELCOME_ID) return <MeyEye element="code" size={14} />;
-  if (id === SETTINGS_ID) return <IconGear size={14} />;
+  if (id === SETTINGS_ID) return <MeyIcon name="gear" size={14} />;
   const file = fileById(id);
   return file ? <FileChip kind={file.kind} /> : null;
 }
-
-/** Scaled line segments standing in for the editor minimap. */
-const Minimap = memo(function Minimap({ content }: { content: string }) {
-  const lines = content.split("\n");
-  return (
-    <div
-      aria-hidden="true"
-      data-meycode-minimap
-      className="relative hidden w-[74px] flex-none overflow-hidden border-l border-transparent px-1.5 py-[6px] lg:block"
-    >
-      <div className="flex h-full flex-col gap-[2px]">
-        {lines.map((line, i) => {
-          const trimmed = line.trimStart();
-          const indent = line.length - trimmed.length;
-          const width = Math.min(100, 12 + trimmed.length * 1.55);
-          const color = trimmed.startsWith("//") || trimmed.startsWith("#")
-            ? "#6a9955"
-            : trimmed.startsWith("import") || trimmed.startsWith("export")
-              ? "#569cd6"
-              : /^[A-Z]/.test(trimmed)
-                ? "#4ec9b0"
-                : trimmed.includes('"') || trimmed.includes("`")
-                  ? "#ce9178"
-                  : "#5a5a5a";
-          return (
-            <div key={i} className="flex flex-1 items-center" style={{ paddingLeft: `${indent * 2}px` }}>
-              <span
-                className="block h-[2px] rounded-[1px]"
-                style={{ width: `${width}%`, background: color, opacity: trimmed ? 0.6 : 0 }}
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div className="absolute top-[6px] right-0 left-0 h-[18%] border-y border-white/10 bg-white/[0.04]" />
-    </div>
-  );
-});
 
 const SHORTCUTS: [string, string][] = [
   ["Show All Commands", "Ctrl+Shift+P"],
@@ -104,13 +69,8 @@ function WelcomeView({ onOpenPalette }: { onOpenPalette: () => void }) {
               >
                 {label}
               </button>
-              <span className="flex items-center gap-1 text-[#8b8b8b]">
-                {keys.split("+").map((k, i) => (
-                  <span key={i} className="flex items-center gap-1">
-                    {i > 0 && <span aria-hidden="true">+</span>}
-                    <kbd className="rounded-[3px] border border-[#3c3c3c] bg-[#2d2d2d] px-1.5 py-px text-[11px] text-[#cccccc]">{k}</kbd>
-                  </span>
-                ))}
+              <span className="text-[#8b8b8b]">
+                <MeyKbdSequence keys={keys} />
               </span>
             </li>
           ))}
@@ -145,28 +105,16 @@ function SettingsView() {
         <MeyInput aria-label="Search settings" placeholder="Search settings" className="mb-5" />
         <ul className="divide-y divide-[#2b2b2b]">
           {SETTING_ROWS.map((row) => (
-            <li key={row.id} className="flex items-start justify-between gap-6 py-3">
-              <div>
-                <MeyLabel htmlFor={`setting-${row.id}`} className="text-[13px] text-[#cccccc]" style={{ textTransform: "none", letterSpacing: 0 }}>
-                  {row.label}
-                </MeyLabel>
-                <p className="mt-0.5 text-[12px] text-[#8b8b8b]">{row.detail}</p>
-              </div>
+            <MeySettingRow key={row.id} label={row.label} description={row.detail}>
               <MeySwitch
                 id={`setting-${row.id}`}
                 aria-label={row.label}
                 checked={switches[row.id]}
                 onCheckedChange={(v) => setSwitches((s) => ({ ...s, [row.id]: v }))}
               />
-            </li>
+            </MeySettingRow>
           ))}
-          <li className="flex items-center justify-between gap-6 py-3">
-            <div>
-              <MeyLabel htmlFor="setting-fontsize" className="text-[13px] text-[#cccccc]" style={{ textTransform: "none", letterSpacing: 0 }}>
-                Editor: Font Size
-              </MeyLabel>
-              <p className="mt-0.5 text-[12px] text-[#8b8b8b]">Controls the font size in pixels.</p>
-            </div>
+          <MeySettingRow label="Editor: Font Size" description="Controls the font size in pixels.">
             <MeySelect
               id="setting-fontsize"
               aria-label="Editor font size"
@@ -179,7 +127,7 @@ function SettingsView() {
               <option value="14">14</option>
               <option value="16">16</option>
             </MeySelect>
-          </li>
+          </MeySettingRow>
         </ul>
         <div className="mt-5 border-t border-[#2b2b2b] pt-4">
           <p className="mb-2 text-[11px] tracking-wide text-[#8b8b8b] uppercase">settings.json</p>
@@ -221,6 +169,13 @@ export function EditorPane({
     return symbol ? [...parts, symbol] : parts;
   }, [activeId, file]);
 
+  const [activeLine, setActiveLine] = useState<number | undefined>(undefined);
+  const lineCount = file ? file.content.split("\n").length : 1;
+  const viewport = {
+    start: Math.max(0, ((activeLine ?? 1) - 1) / lineCount - 0.12),
+    end: Math.min(1, Math.max(0, ((activeLine ?? 1) - 1) / lineCount - 0.12) + 0.35),
+  };
+
   return (
     <div className="flex h-full min-w-0 flex-col bg-[#1e1e1e]">
       <div className="flex items-stretch">
@@ -238,28 +193,18 @@ export function EditorPane({
         />
         <div className="flex items-center border-b border-[#2b2b2b] bg-[#252526] px-1.5">
           <MeyButton variant="ghost" size="sm" aria-label="Split Editor Right" title="Split Editor Right (Ctrl+\\)" className="!px-1 text-[#8b8b8b]">
-            <IconSplit size={15} />
+            <MeyIcon name="split" size={15} />
           </MeyButton>
         </div>
       </div>
 
-      <nav aria-label="Breadcrumbs" className="flex h-[22px] flex-none items-center gap-0.5 overflow-hidden px-3 text-[12.5px] text-[#8b8b8b] select-none">
-        {breadcrumb.map((part, i) => (
-          <span key={i} className="flex items-center gap-0.5">
-            {i > 0 && <IconChevronRight size={12} />}
-            <span
-              className={
-                i === breadcrumb.length - 1
-                  ? "flex items-center gap-1.5 text-[#cccccc]"
-                  : "rounded-[3px] px-1 py-px hover:bg-white/5 hover:text-[#cccccc]"
-              }
-            >
-              {i === breadcrumb.length - 1 && file ? <FileChip kind={file.kind} /> : null}
-              {part}
-            </span>
-          </span>
-        ))}
-      </nav>
+      <MeyBreadcrumb
+        items={breadcrumb.map((part, i) => ({
+          id: `${activeId}:${i}`,
+          label: part,
+          icon: i === breadcrumb.length - 1 && file ? <FileChip kind={file.kind} /> : undefined,
+        }))}
+      />
 
       <div className="flex min-h-0 flex-1">
         <div className="min-w-0 flex-1">
@@ -275,10 +220,19 @@ export function EditorPane({
               fontSize={13}
               label={file.name}
               className="h-full"
+              activeLine={activeLine}
+              onLineActivate={(n) => setActiveLine(n)}
             />
           )}
         </div>
-        {file && <Minimap content={file.content} />}
+        {file && (
+          <MeyMinimap
+            content={file.content}
+            viewport={viewport}
+            onSeek={(ratio) => setActiveLine(Math.min(lineCount, Math.floor(ratio * lineCount) + 1))}
+            className="hidden lg:block"
+          />
+        )}
       </div>
     </div>
   );

@@ -3,8 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   MeyActivityBar,
+  MeyIcon,
+  MeyMenu,
   MeyStatusBar,
+  MeyStatusBarItem,
+  MeyToasts,
   MeyWorkbench,
+  type MeyToastItem,
+  type MeyToastTone,
 } from "@meymatrix/ui";
 import { SETTINGS_ID, WELCOME_ID, fileById } from "@/lib/workspace";
 import { TitleBar } from "./TitleBar";
@@ -18,22 +24,6 @@ import {
 import { EditorPane } from "./EditorPane";
 import { Panel, type PanelTab } from "./Panel";
 import { CommandPalette } from "./CommandPalette";
-import {
-  IconAccount,
-  IconEllipsis,
-  IconBell,
-  IconBranch,
-  IconCheck,
-  IconError,
-  IconExtensions,
-  IconFiles,
-  IconGear,
-  IconRun,
-  IconSearch,
-  IconSourceControl,
-  IconSync,
-  IconWarn,
-} from "./icons";
 
 type ViewId = "explorer" | "search" | "scm" | "debug" | "extensions";
 
@@ -59,6 +49,12 @@ export function Workbench() {
   const [panelTab, setPanelTab] = useState<PanelTab>("problems");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [scmBadge, setScmBadge] = useState(4);
+  const [toasts, setToasts] = useState<MeyToastItem[]>([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pushToast = useCallback((message: string, tone?: MeyToastTone) => {
+    const id = `t${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { id, message, tone }]);
+  }, []);
 
   const [openTabs, setOpenTabs] = useState<string[]>([WELCOME_ID, "src/App.tsx", "src/lib/api.ts"]);
   const [activeId, setActiveId] = useState<string>("src/App.tsx");
@@ -138,6 +134,7 @@ export function Workbench() {
     openTabs,
     scmBadge,
     onScmBadgeChange: setScmBadge,
+    onToast: pushToast,
   };
 
   const activeFile = fileById(activeId);
@@ -159,11 +156,11 @@ export function Workbench() {
           value={view}
           onChange={selectView}
           items={[
-            { id: "explorer", label: "Explorer (Ctrl+Shift+E)", icon: <IconFiles /> },
-            { id: "search", label: "Search (Ctrl+Shift+F)", icon: <IconSearch /> },
-            { id: "scm", label: "Source Control (Ctrl+Shift+G)", icon: <IconSourceControl />, badge: scmBadge > 0 ? scmBadge : undefined },
-            { id: "debug", label: "Run and Debug (Ctrl+Shift+D)", icon: <IconRun /> },
-            { id: "extensions", label: "Extensions (Ctrl+Shift+X)", icon: <IconExtensions /> },
+            { id: "explorer", label: "Explorer (Ctrl+Shift+E)", icon: <MeyIcon name="files" size={24} /> },
+            { id: "search", label: "Search (Ctrl+Shift+F)", icon: <MeyIcon name="search" size={24} /> },
+            { id: "scm", label: "Source Control (Ctrl+Shift+G)", icon: <MeyIcon name="sourceControl" size={24} />, badge: scmBadge > 0 ? scmBadge : undefined },
+            { id: "debug", label: "Run and Debug (Ctrl+Shift+D)", icon: <MeyIcon name="run" size={24} /> },
+            { id: "extensions", label: "Extensions (Ctrl+Shift+X)", icon: <MeyIcon name="extensions" size={24} /> },
           ]}
           footer={
             <>
@@ -173,7 +170,7 @@ export function Workbench() {
                 title="Accounts"
                 className="grid size-12 place-items-center text-[#8b8b8b] opacity-70 hover:text-white hover:opacity-100"
               >
-                <IconAccount size={24} />
+                <MeyIcon name="account" size={24} />
               </button>
               <button
                 type="button"
@@ -182,7 +179,7 @@ export function Workbench() {
                 onClick={() => openSpecial(SETTINGS_ID)}
                 className="grid size-12 place-items-center text-[#8b8b8b] opacity-70 hover:text-white hover:opacity-100"
               >
-                <IconGear size={24} />
+                <MeyIcon name="gear" size={24} />
               </button>
             </>
           }
@@ -197,14 +194,37 @@ export function Workbench() {
               ? {
                   title: VIEW_LABELS[view],
                   actions: (
-                    <button
-                      type="button"
-                      aria-label="Views and More Actions…"
-                      title="Views and More Actions…"
-                      className="grid size-[22px] place-items-center rounded-[4px] text-[#8b8b8b] hover:bg-white/10 hover:text-white"
-                    >
-                      <IconEllipsis size={16} />
-                    </button>
+                    <span className="relative inline-flex">
+                      <button
+                        type="button"
+                        aria-label="Views and More Actions…"
+                        title="Views and More Actions…"
+                        aria-expanded={menuOpen}
+                        className="grid size-[22px] place-items-center rounded-[4px] text-[#8b8b8b] hover:bg-white/10 hover:text-white"
+                        onClick={() => setMenuOpen((v) => !v)}
+                      >
+                        <MeyIcon name="ellipsis" size={16} />
+                      </button>
+                      {menuOpen && (
+                        <MeyMenu
+                          className="top-full right-0 mt-1"
+                          label="Views and More Actions"
+                          items={[
+                            { id: "refresh", label: "Refresh Explorer", icon: <MeyIcon name="sync" size={14} /> },
+                            { id: "find", label: "Find in Files…", hint: "Ctrl+Shift+F", icon: <MeyIcon name="search" size={14} /> },
+                            { id: "sep", separator: true },
+                            { id: "collapse", label: "Collapse Folders in Explorer", icon: <MeyIcon name="folder" size={14} /> },
+                          ]}
+                          onSelect={(id) => {
+                            if (id === "find") {
+                              setView("search");
+                              setSidebarVisible(true);
+                            }
+                          }}
+                          onClose={() => setMenuOpen(false)}
+                        />
+                      )}
+                    </span>
                   ),
                   children: renderView(view, sidebarProps),
                 }
@@ -246,52 +266,50 @@ export function Workbench() {
       <MeyStatusBar
         left={
           <>
-            <span className="mey-statusbar__item" title="Open Remote Window">&gt;&lt;</span>
-            <button type="button" className="mey-statusbar__item" title="meymatrix-site (Git) — main*, checkout branch">
-              <IconBranch /> main*
-            </button>
-            <button type="button" className="mey-statusbar__item" title="Sync Changes" onClick={() => setScmBadge(0)}>
-              <IconSync />
-            </button>
-            <button
-              type="button"
-              className="mey-statusbar__item"
+            <MeyStatusBarItem title="Open Remote Window">&gt;&lt;</MeyStatusBarItem>
+            <MeyStatusBarItem icon={<MeyIcon name="branch" size={14} />} title="meymatrix-site (Git) — main*, checkout branch">
+              main*
+            </MeyStatusBarItem>
+            <MeyStatusBarItem icon={<MeyIcon name="sync" size={14} />} title="Sync Changes" onClick={() => setScmBadge(0)} />
+            <MeyStatusBarItem
               title="Problems: 1 error, 2 warnings"
               onClick={() => {
                 setPanelTab("problems");
                 setPanelVisible(true);
               }}
             >
-              <IconError /> 1 <IconWarn /> 2
-            </button>
+              <MeyIcon name="error" size={13} /> 1 <MeyIcon name="warn" size={13} /> 2
+            </MeyStatusBarItem>
           </>
         }
         right={
           <>
-            <span className="mey-statusbar__item">{activeFile ? `Ln ${lineCount}, Col 1` : ""}</span>
-            <span className="mey-statusbar__item">Spaces: 2</span>
-            <span className="mey-statusbar__item">UTF-8</span>
-            <span className="mey-statusbar__item">LF</span>
-            <button type="button" className="mey-statusbar__item" title="Select Language Mode">
+            <MeyStatusBarItem>{activeFile ? `Ln ${lineCount}, Col 1` : ""}</MeyStatusBarItem>
+            <MeyStatusBarItem>Spaces: 2</MeyStatusBarItem>
+            <MeyStatusBarItem>UTF-8</MeyStatusBarItem>
+            <MeyStatusBarItem>LF</MeyStatusBarItem>
+            <MeyStatusBarItem title="Select Language Mode">
               {activeFile?.languageLabel ?? "Plain Text"}
-            </button>
-            <span className="mey-statusbar__item" title="Formatter: Ready">
-              <IconCheck size={12} /> Prettier
-            </span>
-            <button
-              type="button"
-              className="mey-statusbar__item"
+            </MeyStatusBarItem>
+            <MeyStatusBarItem icon={<MeyIcon name="check" size={12} />} title="Formatter: Ready">
+              Prettier
+            </MeyStatusBarItem>
+            <MeyStatusBarItem
+              icon={<MeyIcon name="bell" size={14} />}
               aria-label="Notifications"
               title="Notifications"
               onClick={() => {
                 setPanelTab("output");
                 setPanelVisible(true);
               }}
-            >
-              <IconBell />
-            </button>
+            />
           </>
         }
+      />
+
+      <MeyToasts
+        items={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
 
       {paletteOpen && (
