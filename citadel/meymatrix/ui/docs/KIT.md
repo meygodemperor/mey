@@ -93,7 +93,6 @@ still override it.
 |---|---|---|---|---|---|---|
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
-| darkplus | Darkplus | code | dark, light | base | src/themes/darkplus/theme.css | experimental |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |

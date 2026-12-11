@@ -62,7 +62,6 @@
     "./table": "./src/components/MeyTable.tsx",
     "./themes/geist": "./src/themes/geist/theme.css",
     "./page-header": "./src/components/MeyPageHeader.tsx",
-    "./themes/darkplus": "./src/themes/darkplus/theme.css",
     "./icon": "./src/icons/index.ts"
   },
   "main": "./src/index.ts",

@@ -23,7 +23,6 @@ import "@meymatrix/ui/themes/paper";
 import "@meymatrix/ui/themes/signal";
 import "@meymatrix/ui/themes/way";
 import "@meymatrix/ui/themes/geist";
-import "@meymatrix/ui/themes/darkplus";
 
 export const metadata: Metadata = {
   title: "Pack preview matrix",
@@ -45,7 +44,6 @@ const PACKS: { id: string; modes: ("dark" | "light")[] }[] = [
   { id: "signal", modes: ["dark"] },
   { id: "way", modes: ["dark"] },
   { id: "geist", modes: ["dark", "light"] },
-  { id: "darkplus", modes: ["dark", "light"] },
 ];
 
 const SAMPLE_CODE = `import { useState } from "react";

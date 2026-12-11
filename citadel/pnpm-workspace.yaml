@@ -4,4 +4,3 @@ packages:
   - "meymatrix/*"
   - "meychess/app"
   - "meydelta"
-  - "meycode"

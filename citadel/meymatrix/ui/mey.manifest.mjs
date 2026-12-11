@@ -121,7 +121,6 @@ export const themes = {
   signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "src/themes/signal/theme.css", status: "stable" },
   way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
   geist: { label: "Geist", identity: "delta", modes: ["dark", "light"], extends: "base", css: "src/themes/geist/theme.css", status: "experimental" },
-  darkplus: { label: "Darkplus", identity: "code", modes: ["dark", "light"], extends: "base", css: "src/themes/darkplus/theme.css", status: "experimental" },
 };
 
 /**

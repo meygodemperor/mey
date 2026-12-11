@@ -234,29 +234,3 @@ describe("mey_pack_check", () => {
   });
 });
 
-describe("mey_pack_check darkplus", () => {
-  it("scores darkplus ok in both modes with no phantom font misses", async () => {
-    const res = await call("mey_pack_check", { id: "darkplus" });
-    expect(res.ok).toBe(true);
-    expect(res.completeness?.dark).toEqual([]);
-    expect(res.completeness?.light).toEqual([]);
-    expect(res.fonts?.missing ?? []).not.toContain("darkplus");
-    expect(res.voice?.button).toBe("voiced");
-    expect(res.voice?.console).toBe("voiced");
-  });
-});
-
-describe("mey_pack_check editor surfaces", () => {
-  it("reports editor-family voice coverage (geist leaves pane/source default)", async () => {
-    const res = await call("mey_pack_check", { id: "geist" });
-    expect(res.voice?.pane).toBe("default");
-    expect(res.voice?.source).toBe("default");
-  });
-
-  it("darkplus voices the editor surfaces it renders", async () => {
-    const res = await call("mey_pack_check", { id: "darkplus" });
-    expect(res.voice?.pane).toBe("voiced");
-    expect(res.voice?.source).toBe("voiced");
-    expect(res.voice?.tree).toBe("voiced");
-  });
-});
