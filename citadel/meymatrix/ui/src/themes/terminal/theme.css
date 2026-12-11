@@ -1,0 +1,398 @@
+/* inspire: https://94ef75741b38c214.opdej5eh6cvi.opentunnel.xyz/ */
+/* terminal — the MeyPrompt shell voice: OpenCode v2's near-black register
+ * (ground #080808, inset card #101010, hairline white lines, cobalt
+ * #1456f7 accent, Inter UI type, mono micro-labels). Canonical dark;
+ * the light block mirrors on #fafafa. Soft 12px geometry — cards and
+ * composer are rounded plates, never pills. Structure+voices cribbed
+ * from furnace; every token re-measured from the reference UI.
+ *
+ * Token blocks live in @layer mey.theme (lantern precedent); voice
+ * rules below the layer are unlayered porcelain-style, because
+ * controls.css is deliberately unlayered and layered voices would
+ * silently lose. */
+@layer mey.theme {
+[data-mey-theme="terminal"] {
+  color-scheme: dark;
+  --mey-bg: #080808;
+  --mey-surface: #101010;
+  --mey-surface-muted: #161616;
+  --mey-overlay: #161616;
+  --mey-line: rgba(255, 255, 255, 0.10);
+  --mey-line-strong: rgba(255, 255, 255, 0.20);
+  --mey-shadow: 0 18px 48px rgba(0, 0, 0, 0.62);
+  --mey-text: #ffffff;
+  --mey-text-muted: #a3a3a3;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #1456f7;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #7aa5ff;
+  --mey-highlight: #262626;
+  --mey-highlight-ink: #ffffff;
+  --mey-ring: #1456f7;
+  --mey-danger: #f17471;
+  --mey-success: #6bd586;
+  --mey-warning: #f2cf76;
+  --mey-info: #7aa5ff;
+  --mey-element-accent: #1456f7;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Inter", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Inter", system-ui, sans-serif;
+  --mey-font-hero: "Inter", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #141414 0%, #0a0a0a 100%);
+  --mey-nav-line: rgba(255, 255, 255, 0.16);
+  --mey-nav-shadow: 0 10px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(20, 86, 247, 0.10);
+  --mey-stage-grid: rgba(255, 255, 255, 0.05);
+  --mey-stage-ray: rgba(20, 86, 247, 0.08);
+  --mey-stage-aurora-a: rgba(20, 86, 247, 0.16);
+  --mey-stage-aurora-b: rgba(122, 165, 255, 0.10);
+  --mey-stage-aurora-c: rgba(122, 165, 255, 0.06);
+  --mey-stage-bloom-a: rgba(20, 86, 247, 0.14);
+  --mey-stage-bloom-b: rgba(122, 165, 255, 0.08);
+  --mey-source-key: #7aa5ff;
+  --mey-source-string: #7aa5ff;
+  --mey-source-literal: #f2cf76;
+  --mey-source-comment: #8a8a8a;
+  --mey-source-plain: #ffffff;
+  --mey-source-type: #7aa5ff;
+  --mey-source-fn: #7aa5ff;
+}
+
+[data-mey-theme="terminal"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #fafafa;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #f0f0f0;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(0, 0, 0, 0.10);
+  --mey-line-strong: rgba(0, 0, 0, 0.20);
+  --mey-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --mey-text: #171717;
+  --mey-text-muted: #6f6f6f;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #1456f7;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #2f6bff;
+  --mey-highlight: #ececec;
+  --mey-highlight-ink: #171717;
+  --mey-ring: #1456f7;
+  --mey-danger: #d92d20;
+  --mey-success: #178a50;
+  --mey-warning: #8a6d00;
+  --mey-info: #1456f7;
+  --mey-element-accent: #1456f7;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Inter", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Inter", system-ui, sans-serif;
+  --mey-font-hero: "Inter", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+  --mey-nav-line: rgba(0, 0, 0, 0.14);
+  --mey-nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --mey-stage-grid: rgba(0, 0, 0, 0.06);
+  --mey-stage-ray: rgba(20, 86, 247, 0.08);
+  --mey-stage-aurora-a: rgba(20, 86, 247, 0.12);
+  --mey-stage-aurora-b: rgba(20, 86, 247, 0.10);
+  --mey-stage-aurora-c: rgba(20, 86, 247, 0.06);
+  --mey-stage-bloom-a: rgba(194, 65, 12, 0.12);
+  --mey-stage-bloom-b: rgba(20, 86, 247, 0.08);
+  --mey-source-key: #1456f7;
+  --mey-source-string: #0f6b3a;
+  --mey-source-literal: #8a6d00;
+  --mey-source-comment: #8a8a8a;
+  --mey-source-plain: #171717;
+  --mey-source-type: #1456f7;
+  --mey-source-fn: #1456f7;
+}
+}
+
+/* ---- voice: terminal plates (unlayered, porcelain-style) ---- */
+
+/* buttons: Inter semibold labels, rounded plates, cobalt edge on the
+ * primary actions — the terminal mouth rim. */
+[data-mey-theme="terminal"] [data-mey-button] {
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-radius: 2px;
+  --mey-button-radius: 2px;
+}
+[data-mey-theme="terminal"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mey-accent) 55%, transparent), 0 0 22px color-mix(in srgb, var(--mey-accent) 38%, transparent);
+}
+[data-mey-theme="terminal"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="terminal"] [data-mey-button][data-variant="outline"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="terminal"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+[data-mey-theme="terminal"] [data-mey-button][data-variant="destructive"] {
+  --mey-button-bg: var(--mey-danger);
+  --mey-button-ink: var(--mey-text-contrast);
+  --mey-button-line: var(--mey-danger);
+}
+[data-mey-theme="terminal"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-accent);
+}
+
+/* cards: iron plates with a hard offset shadow and an ember edge on
+ * hover/interactive — square corners, no pill softness. */
+[data-mey-theme="terminal"] [data-mey-card] {
+  --mey-card-bg: var(--mey-surface);
+  --mey-card-ink: var(--mey-text);
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 2px;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  border-radius: 2px;
+}
+[data-mey-theme="terminal"] [data-mey-card][data-interactive="true"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mey-accent) 34%, transparent), var(--mey-shadow);
+}
+
+/* dialog: riveted steel plate — heavy keyline, hard offset shadow,
+ * ember-tinted backdrop shadow. */
+[data-mey-theme="terminal"] [data-mey-dialog],
+[data-mey-theme="terminal"] .mey-dialog {
+  background: var(--mey-overlay);
+  color: var(--mey-text);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 2px;
+  box-shadow: 10px 10px 0 color-mix(in srgb, var(--mey-accent) 42%, #000000), var(--mey-shadow);
+}
+[data-mey-theme="terminal"] .mey-dialog::backdrop {
+  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
+}
+
+/* controls: rounded wells, hairline line, cobalt ring on focus. */
+[data-mey-theme="terminal"] .mey-input,
+[data-mey-theme="terminal"] .mey-textarea,
+[data-mey-theme="terminal"] .mey-select .mey-select__control {
+  --mey-control-bg: var(--mey-surface);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 2px;
+  border-radius: 2px;
+}
+[data-mey-theme="terminal"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  border-radius: 2px;
+}
+
+/* tabs: recessed rail, lit ember active tab, mono caps. */
+[data-mey-theme="terminal"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 2px;
+}
+[data-mey-theme="terminal"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+/* tags: stamped plates, square. */
+[data-mey-theme="terminal"] .mey-tag {
+  border-radius: 2px;
+}
+[data-mey-theme="terminal"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 45%, transparent);
+}
+[data-mey-theme="terminal"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="terminal"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels: mono stencil micro-caps everywhere. */
+[data-mey-theme="terminal"] .mey-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mey-control-ink, var(--mey-text-muted));
+}
+
+/* table: ledger paper rules, ember row wash, square corners. */
+[data-mey-theme="terminal"] .mey-table {
+  --mey-table-bg: var(--mey-surface);
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+  --mey-table-radius: 2px;
+  border-radius: 2px;
+}
+
+/* console: the terminal log strip — iron well, mono rows, severity
+ * colours ride the mode tokens. */
+[data-mey-theme="terminal"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mey-accent) 18%, transparent);
+}
+[data-mey-theme="terminal"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="terminal"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: square plates, hard iron shadows, ember user voice. */
+[data-mey-theme="terminal"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 4px 4px 0 0 color-mix(in srgb, var(--mey-accent) 55%, transparent);
+}
+[data-mey-theme="terminal"] .mey-chat-bubble {
+  border-radius: 2px;
+}
+
+/* nav bar: dark bar under the element entry's own voice —
+ * the pack re-asserts the ground + keyline so unvoiced mounts match. */
+[data-mey-theme="terminal"] [data-mey-nav],
+[data-mey-theme="terminal"] .mey-nav {
+  background: color-mix(in srgb, var(--mey-bg) 90%, transparent);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "Inter", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* pane: recessed header rail, mono plate title. */
+[data-mey-theme="terminal"] .mey-pane__bar {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* source view: dark well with cobalt syntax punctuation. */
+[data-mey-theme="terminal"] .mey-source-view {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 2px;
+}
+
+/* tree: mono ledger, ember wash on the active row. */
+[data-mey-theme="terminal"] .mey-tree-view {
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* activity bar: iron rail, ember active edge (direct props — the kit
+ * consumes these vars only via fallbacks, so declaring them is not
+ * allowlisted; the rail voicing rides the same values directly). */
+[data-mey-theme="terminal"] .mey-activitybar {
+  background: var(--mey-surface);
+  color: var(--mey-text-muted);
+  border-right: 1px solid var(--mey-line-strong);
+}
+[data-mey-theme="terminal"] .mey-activitybar__item[data-active] {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  color: var(--mey-accent);
+}
+
+/* status bar: the terminal strip — accent ground, burnt ink. */
+[data-mey-theme="terminal"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="terminal"] .mey-statusbar__item:hover {
+  background: color-mix(in srgb, var(--mey-accent) 82%, var(--mey-accent2));
+}
+
+/* editor tabs: plate tabs under an ember top border. */
+[data-mey-theme="terminal"] .mey-editortabs {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-accent);
+}
+[data-mey-theme="terminal"] .mey-editortabs__tab[data-active] {
+  background: var(--mey-surface);
+  color: var(--mey-accent);
+}
+
+/* page header: bigger stencilled display cut. */
+[data-mey-theme="terminal"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.5rem, 6vw, 4rem);
+}
+
+/* scrollbars: thin square ember bars on kit surfaces. */
+[data-mey-theme="terminal"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-mey-theme="terminal"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mey-accent) 55%, var(--mey-surface-muted));
+  border-radius: 0;
+}
+[data-mey-theme="terminal"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+}
+
+/* lit display word (app opt-in, lantern-gradient precedent) — the
+ * light register keeps the gradient AA on paper. */
+[data-mey-theme="terminal"] .terminal-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 55%, #ff8a3d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-mey-theme="terminal"][data-mey-mode="light"] .terminal-gradient {
+  background: linear-gradient(90deg, #2f6bff, #1456f7 55%, #2f6bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
