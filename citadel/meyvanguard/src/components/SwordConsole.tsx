@@ -25,9 +25,10 @@ export default function SwordConsole({ data }: { data: SwordData }) {
     const sb = getBrowserClient();
     const unsubscribe = subscribeTableChanges(sb, {
       table: "meyvanguard_notifications",
-      filter: `recipient_hero_id=eq.${data.heroId}`,
       channelName: `meyvanguard-sword-${data.heroId}-${channelSuffix}`,
-      onEvent: () => router.refresh(),
+      onEvent: (change) => {
+        if (change.record.recipient_hero_id === data.heroId) router.refresh();
+      },
     });
     return unsubscribe;
   }, [data.heroId, router, channelSuffix]);

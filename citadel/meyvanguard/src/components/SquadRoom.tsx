@@ -27,9 +27,10 @@ export default function SquadRoom({ data }: { data: SquadDetailData }) {
     const sb = getBrowserClient();
     const unsubscribe = subscribeTableChanges(sb, {
       table: "meyvanguard_squad_posts",
-      filter: `squad_id=eq.${squad.id}`,
       channelName: `meyvanguard-squad-${squad.id}-${channelSuffix}`,
-      onEvent: () => router.refresh(),
+      onEvent: (change) => {
+        if (change.record.squad_id === squad.id) router.refresh();
+      },
     });
     return unsubscribe;
   }, [squad.id, data.isMember, router, channelSuffix]);

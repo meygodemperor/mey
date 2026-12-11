@@ -53,9 +53,10 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
     const sb = getBrowserClient();
     const unsubscribe = subscribeTableChanges(sb, {
       table: "meyvanguard_issue_posts",
-      filter: `issue_id=eq.${issue.id}`,
       channelName: `meyvanguard-debate-${issue.id}-${channelSuffix}`,
-      onEvent: () => router.refresh(),
+      onEvent: (change) => {
+        if (change.record.issue_id === issue.id) router.refresh();
+      },
     });
     return unsubscribe;
   }, [issue?.id, data.signedIn, router, channelSuffix]);
