@@ -404,8 +404,17 @@ function themeDraft(a = {}) {
     "--mey-danger": "#e04a4a",
   };
   // Caller overrides win over mode defaults for whichever block they land in.
-  const pick = (vals, keys) => Object.fromEntries(keys.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]));
-  const overrides = pick(light, ["bg", "surface", "surfaceMuted", "line", "lineStrong", "shadow", "text", "textMuted", "accentInk", "highlight", "highlightInk", "danger"]);
+  // Map caller parameter names to token names — spreading the raw picked
+  // params would emit invalid `bg: ...` lines and leave dark defaults live.
+  const TOKEN_FOR = {
+    bg: "--mey-bg", surface: "--mey-surface", surfaceMuted: "--mey-surface-muted",
+    line: "--mey-line", lineStrong: "--mey-line-strong", shadow: "--mey-shadow",
+    text: "--mey-text", textMuted: "--mey-text-muted", accentInk: "--mey-accent-ink",
+    highlight: "--mey-highlight", highlightInk: "--mey-highlight-ink", danger: "--mey-danger",
+  };
+  const overrides = Object.fromEntries(
+    Object.entries(TOKEN_FOR).filter(([k]) => a[k] !== undefined).map(([k, t]) => [t, a[k]]),
+  );
   const extra = (vals) => {
     const out = { ...vals };
     if (a.accent2) out["--mey-accent2"] = a.accent2;

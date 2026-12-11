@@ -90,11 +90,15 @@ describe("mey_validate", () => {
 
 describe("mey_theme_draft", () => {
   it("dark-only drafts fill every required token and accept the way identity", async () => {
-    const res = await call("mey_theme_draft", { id: "nightx", identity: "way", modes: ["dark"], accent: "#ff0066" });
+    const res = await call("mey_theme_draft", { id: "nightx", identity: "way", modes: ["dark"], accent: "#ff0066", bg: "#123456" });
     expect(res.error).toBeUndefined();
     for (const token of ["--mey-accent:", "--mey-ring:", "--mey-radius-md:", "--mey-font-heading:", "--mey-font-body:", "--mey-bg:"]) {
       expect(res.css ?? "").toContain(token);
     }
+    // Caller values must land on the token, not leak as invalid `bg:` lines
+    // while the generic dark default survives (loop-test round 1 catch).
+    expect(res.css ?? "").toContain("--mey-bg: #123456");
+    expect(res.css ?? "").not.toContain("\n  bg:");
   });
 
   it("rejects unknown modes", async () => {
