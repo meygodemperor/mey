@@ -24,6 +24,7 @@ interface McpResult {
   css?: string;
   usage?: string;
   themeUsage?: string;
+  warnings?: string[];
   props?: Array<{ name: string; optional: boolean; type: string; description?: string }>;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
@@ -175,5 +176,25 @@ describe("mey_component props from .ts type files", () => {
     expect(names).toContain("points");
     expect(names).toContain("zones");
     expect(names).toContain("basemap");
+  });
+});
+
+describe("theme draft modes + contrast", () => {
+  it("dark-first modes put dark values in the canonical block", async () => {
+    const res = await call("mey_theme_draft", { id: "darkfirst", modes: ["dark", "light"], bg: "#123456", text: "#f0f0f0" });
+    const css = res.css ?? "";
+    expect(css.split("\n")[1]).toContain("color-scheme: dark");
+    expect(css).toContain("--mey-bg: #123456");
+    expect(css).toContain('[data-mey-mode="light"]');
+  });
+
+  it("warns when a text/background pair fails WCAG AA", async () => {
+    const res = await call("mey_theme_draft", { id: "lowcontrast", modes: ["light"], bg: "#ffffff", text: "#eeeeee" });
+    expect((res.warnings ?? []).join(" ")).toContain("WCAG AA");
+  });
+
+  it("whole-kit validation warns about pack fonts the font package does not load", async () => {
+    const res = await call("mey_validate", {});
+    expect((res.warnings ?? []).join(" ")).toContain("Anton");
   });
 });

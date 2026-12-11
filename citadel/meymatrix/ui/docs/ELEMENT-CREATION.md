@@ -1,0 +1,41 @@
+# Adding a new Mey element — the checklist
+
+Written from loop-test round 1 (creating `comet` from scratch took ~2
+minutes, compiler-guided, across six files). A **core** element has full
+geometry (eye surround, glyph, theme slot); a **wordmark-only** element
+(like `way`) needs only step 1.
+
+## Core element checklist
+
+1. **`src/elements.ts`** — add the id to `MeyCoreElement` and an
+   `ELEMENTS` entry `{ id, label, accent }` (accent is hand-authored hex,
+   surveyed from the artwork).
+2. **`src/emblems/<id>.ts`** — hand-author (existing files are generated
+   from `assets/uni`; no artwork source exists for a brand-new element,
+   so write the file by hand, mirroring a neighbour):
+   - `SHAPE_D`: surround path in shared-frame coordinates (origin-centred,
+     eye spans x −111…111, y −59…59; shapes range roughly ±160).
+     The eye is drawn on top — design what peeks out around it.
+   - `VIEW_BOX`: reuse `"air"`'s frame string exactly so the eye renders
+     at the shared size (`EMBLEM_EYE_WIDTH = 222`).
+   - `TIGHT_VIEW_BOX`: bounding box of shape+eye for hero/crop use.
+   Then register in **`src/emblems/index.ts`** (import + `EMBLEMS` record).
+3. **`src/glyphs/paths.ts`** — `GLYPHS` record entry: stroke path in the
+   1000-unit em square (baseline y=800, cap y=200). An empty string means
+   "not yet drawn" (see `style`).
+4. **`src/brand/builtin.ts`** — `ELEMENT_THEMES` record entry. Quick path:
+   `generic("<id>", "<Label>", "<accent>", "<primaryForeground>")`.
+   A voiced element hand-authors its token bag instead (see the `sun`
+   entry). NOTE (theme-unification debt): a *pack* for this element still
+   needs its values mirrored here to render legacy-token components.
+5. **`src/gateway/elements.ts`** — seat the element in `GATEWAY_LAYOUT`
+   or list it in `GATEWAY_SEATLESS` (explicitly seatless, like `style`).
+6. **Test pins** — counts/lists to update in the same commit:
+   `test/elements.test.ts` (length + expected ids), `test/brand.test.ts`
+   (registered count), `test/gateway.test.ts` (seatless), and
+   `test/glyph.test.tsx` (drawn list, if you draw the glyph).
+
+Then: `pnpm --filter @meymatrix/ui typecheck && pnpm --filter @meymatrix/ui test`.
+The compiler enforces steps 2–4 record completeness; the tests enforce
+1/5/6. If a step surprises you, that is a kit friction worth logging in
+the round report.

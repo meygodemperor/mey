@@ -281,6 +281,7 @@ function validate(file) {
   const issueSet = new Set();
   const issues = [];
   const push = (msg) => { if (!issueSet.has(msg)) { issueSet.add(msg); issues.push(msg); } };
+  const warnings = [];
   const manifestKeys = Object.keys(entries).sort();
   const generated = genKeys().sort();
   if (JSON.stringify(manifestKeys) !== JSON.stringify(generated)) {
@@ -329,7 +330,36 @@ function validate(file) {
       }
     }
   }
-  return { ok: issues.length === 0, issues, generatedFrom };
+  // Registration completeness: every manifest theme must be importable.
+  try {
+    const pkg = JSON.parse(readFileSync(join(uiRoot, "package.json"), "utf8"));
+    for (const id of Object.keys(themes)) {
+      if (!pkg.exports?.[`./themes/${id}`]) push(`theme ${id} has no "./themes/${id}" package export — apps cannot import it`);
+    }
+  } catch { /* package.json unreadable — gen/test layers will surface it */ }
+  // Font-load warnings: pack font families nobody loads fall back silently.
+  try {
+    const fontCss = readFileSync(join(citadelRoot, "meymatrix/font/css.css"), "utf8");
+    const loaded = new Set();
+    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs" };
+    for (const m of fontCss.matchAll(/@fontsource\/([a-z0-9-]+)/g)) loaded.add(famName[m[1]] ?? m[1]);
+    for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
+    for (const [id, t] of Object.entries(themes)) {
+      const cssPath = join(uiRoot, t.css);
+      if (!existsSync(cssPath)) continue;
+      const src = readFileSync(cssPath, "utf8");
+      const fams = new Set();
+      for (const decl of src.split(";")) {
+        if (!decl.includes("--mey-font-")) continue;
+        const q = decl.match(/"([^"]+)"/);
+        if (q) fams.add(q[1]);
+      }
+      for (const fam of fams) {
+        if (!loaded.has(fam)) warnings.push(`theme ${id} names font "${fam}" but @meymatrix/font/css does not load it — silent fallback`);
+      }
+    }
+  } catch { /* font package unreadable — warning only */ }
+  return { ok: issues.length === 0, issues, ...(warnings.length ? { warnings } : {}), generatedFrom };
 }
 
 const starter = () => {
@@ -344,6 +374,25 @@ const starter = () => {
     note: "Copy these verbatim, then swap the theme pack in both globals.css and AppShell. The @source path is depth-relative: ../../../meymatrix/ui/src assumes the app sits at citadel/<app>/src/app (depth 1); adjust for citadel/<dir>/app layouts.",
   };
 };
+
+function hexRgb(v) {
+  if (typeof v !== "string") return null;
+  const m = v.trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+}
+function contrastRatio(a, b) {
+  const lum = (rgb) => {
+    const f = (c) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  };
+  const [x, y] = [a, b].map((v) => { const rgb = hexRgb(v); return rgb ? lum(rgb) : null; });
+  if (x === null || y === null) return null;
+  const [hi, lo] = x > y ? [x, y] : [y, x];
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 function themeDraft(a = {}) {
   const id = a.id ?? "draft";
@@ -436,13 +485,28 @@ function themeDraft(a = {}) {
     "--mey-font-body": v("fontBody", '"Inter", system-ui, sans-serif'),
     "--mey-font-label": v("fontLabel", v("fontHeading", '"Inter", system-ui, sans-serif')),
   });
+  // Canonical = modes[0]. Its values go in the plain [data-mey-theme] block
+  // under its own color-scheme (dark-first packs like neutral/vapor depend
+  // on this); the other mode, if any, overrides via [data-mey-mode].
+  const canonical = modes[0];
+  const other = modes.find((mm) => mm !== canonical);
+  const valuesFor = (mode) => (mode === "dark" ? darkBlock : light);
   const parts = [];
-  if (modes.includes("dark") && !modes.includes("light")) {
-    parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", darkBlock));
+  if (!other) {
+    const sel = canonical === "dark" ? `[data-mey-theme="${id}"][data-mey-mode="dark"]` : `[data-mey-theme="${id}"]`;
+    parts.push(block(sel, canonical, valuesFor(canonical)));
   } else {
-    parts.push(block(`[data-mey-theme="${id}"]`, modes[0], light));
-    if (modes.includes("dark")) {
-      parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", darkBlock));
+    parts.push(block(`[data-mey-theme="${id}"]`, canonical, valuesFor(canonical)));
+    parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="${other}"]`, other, valuesFor(other)));
+  }
+  const warnings = [];
+  for (const mode of modes) {
+    const vals = valuesFor(mode);
+    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"]]) {
+      const ratio = contrastRatio(vals[fgTok], vals[bgTok]);
+      if (ratio !== null && ratio < 4.5) {
+        warnings.push(`${mode} mode: ${fgTok} on ${bgTok} is ${ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1)`);
+      }
     }
   }
   return {
@@ -450,6 +514,7 @@ function themeDraft(a = {}) {
     identity,
     modes,
     css: parts.join("\n\n") + "\n",
+    ...(warnings.length ? { warnings } : {}),
     note: "Draft only. Review, then mey_new_theme to write it, add a manifest themes entry, and run pnpm gen.",
   };
 }
@@ -470,11 +535,35 @@ function newTheme(a = {}) {
   if (badTokens.length) return { error: `css declares unknown tokens: ${badTokens.join(", ")} (schema: src/tokens.ts)` };
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, a.css);
+  const written = [`src/themes/${id}/theme.css`];
+  const label = a.label ?? id.charAt(0).toUpperCase() + id.slice(1);
+  const modes = (a.modes?.length ? a.modes : ["light"]).map((mm) => `"${mm}"`).join(", ");
+  try {
+    const manifestPath = join(uiRoot, "mey.manifest.mjs");
+    const manifest = readFileSync(manifestPath, "utf8");
+    if (!manifest.includes(`"${id}": { label:`) && !new RegExp(`^  ${id}: \\{`, "m").test(manifest)) {
+      const themesAt = manifest.indexOf("export const themes = {");
+      const closeAt = manifest.indexOf("\n};", themesAt);
+      if (themesAt < 0 || closeAt < 0) throw new Error("could not locate the themes object in mey.manifest.mjs");
+      const entry = `  ${id}: { label: "${label}", identity: "${a.identity ?? "none"}", modes: [${modes}], extends: "base", css: "src/themes/${id}/theme.css", status: "experimental" },\n`;
+      writeFileSync(manifestPath, manifest.slice(0, closeAt + 1) + entry + manifest.slice(closeAt + 1));
+      written.push("mey.manifest.mjs (themes entry)");
+    }
+  } catch (err) {
+    return { written, registrationError: `manifest: ${err.message}`, next: [`add a "${id}" entry to the themes object in mey.manifest.mjs by hand`] };
+  }
+  try {
+    const pkgPath = join(uiRoot, "package.json");
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+    pkg.exports[`./themes/${id}`] = `./src/themes/${id}/theme.css`;
+    writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+    written.push("package.json (./themes/" + id + " export)");
+  } catch (err) {
+    return { written, registrationError: `package.json: ${err.message}`, next: [`add "./themes/${id}" to ui package.json exports by hand`] };
+  }
   return {
-    written: `src/themes/${id}/theme.css`,
+    written,
     next: [
-      `add a "${id}" entry to the themes object in mey.manifest.mjs: { label, identity: "${a.identity ?? "?"}", modes: [${(a.modes ?? []).map((m) => `"${m}"`).join(", ")}], extends: "base", css: "src/themes/${id}/theme.css", status: "experimental" }`,
-      `add "./themes/${id}": "./src/themes/${id}/theme.css" to ui package.json exports`,
       "run: pnpm --filter @meymatrix/ui gen",
       "import it in the app: @import \"@meymatrix/ui/themes/" + id + "\" and bind theme=\"" + id + "\" on MeyShell",
     ],
