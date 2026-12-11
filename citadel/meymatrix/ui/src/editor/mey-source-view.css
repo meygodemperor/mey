@@ -45,6 +45,14 @@
   white-space: pre;
 }
 
+.mey-source-view__line[data-active] {
+  background: var(--mey-source-active-bg, color-mix(in srgb, var(--foreground, #f4f1ea) 7%, transparent));
+}
+
+.mey-source-view__lineno[data-active] {
+  color: var(--foreground, #f4f1ea);
+}
+
 /* Token palette — driven by --mey-source-* slots (base defaults in
  * themes/base; packs voice per mode). Fallbacks mirror the base values
  * so an unpacked surface still renders editor-standard colors. */

@@ -11,7 +11,7 @@
  * resolveMeyComponent yet (kept for theme override compatibility).
  *
  * @typedef {Object} ManifestEntry
- * @property {"control"|"surface"|"nav"|"identity"|"ambient"|"pattern"|"workbench"|"editor"} category
+ * @property {"control"|"surface"|"nav"|"identity"|"ambient"|"pattern"|"workbench"|"editor"|"icon"} category
  * @property {"stable"|"experimental"} [status]
  * @property {string} [subpath]  package.json export subpath, when one exists
  * @property {string} [css]      co-located stylesheet, when one exists
@@ -21,6 +21,9 @@
 
 /** @type {Record<string, ManifestEntry>} */
 export const entries = {
+  MeyIcon: { category: "icon", subpath: "icon" },
+  MeyKbd: { category: "control", css: "controls/controls.css" },
+  MeyKbdSequence: { category: "control", css: "controls/controls.css" },
   MeyButton: { category: "control", subpath: "button", css: "components/mey-button.css" },
   MeyActionButton: { category: "control", subpath: "action-button", css: "components/mey-action-button.css" },
   MeyInput: { category: "control", subpath: "input", css: "controls/controls.css" },

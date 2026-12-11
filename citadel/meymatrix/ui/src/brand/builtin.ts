@@ -271,7 +271,7 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     tokensAlt: { ...themedTokens("#007fd4", "#ffffff").light, ...PACK_LEGACY_TOKENS.darkplus.light } as CSSProperties,
     extras: {
       "--color-accent": "#007fd4",
-      "--font-mono": 'ui-monospace, "Cascadia Mono", Consolas, monospace',
+      "--font-mono": '"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace',
     } as CSSProperties,
     nav: { background: "#181818", font: '"Inter", system-ui, sans-serif' },
   },

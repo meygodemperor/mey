@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { cn } from "../cn";
 import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
@@ -20,6 +20,10 @@ export interface MeySourceViewProps {
   language?: "yaml" | "json" | "bash" | "text" | "tsx" | "ts";
   /** Monospace font size in px. Default 12.5. */
   fontSize?: number;
+  /** Highlighted line (1-based; initial value — clicks move it). */
+  activeLine?: number;
+  /** Fires when a line is clicked/activated. */
+  onLineActivate?: (line: number) => void;
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -162,6 +166,8 @@ export function MeySourceViewImpl({
   startLine = 1,
   language = "yaml",
   fontSize = 12.5,
+  activeLine: activeLineProp,
+  onLineActivate,
   label = "Source",
   className,
   style,
@@ -169,6 +175,12 @@ export function MeySourceViewImpl({
   const { mode } = useMeyMode();
   const theme = themeVarsFor(element, mode);
   const lines = useMemo(() => value.split("\n"), [value]);
+  const [innerActive, setInnerActive] = useState<number | null>(activeLineProp ?? null);
+  const activeLine = activeLineProp ?? innerActive;
+  const activate = (line: number) => {
+    if (activeLineProp === undefined) setInnerActive(line);
+    onLineActivate?.(line);
+  };
   return (
     <div
       data-mey-source-view
@@ -182,7 +194,7 @@ export function MeySourceViewImpl({
     >
       <div className="mey-source-view__gutter" aria-hidden="true">
         {lines.map((_, i) => (
-          <div key={i} className="mey-source-view__lineno">
+          <div key={i} className="mey-source-view__lineno" data-active={startLine + i === activeLine || undefined}>
             {startLine + i}
           </div>
         ))}
@@ -190,7 +202,12 @@ export function MeySourceViewImpl({
       <pre className="mey-source-view__code">
         <code>
           {lines.map((line, i) => (
-            <div key={i} className="mey-source-view__line">
+            <div
+              key={i}
+              className="mey-source-view__line"
+              data-active={startLine + i === activeLine || undefined}
+              onClick={() => activate(startLine + i)}
+            >
               {line.length === 0 ? (
                 <span className="tok-plain">&nbsp;</span>
               ) : (

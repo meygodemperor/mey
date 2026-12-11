@@ -78,4 +78,37 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.mey-tree-view__badge {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mey-tree-view__actions {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+}
+
+.mey-tree-view__badge + .mey-tree-view__actions,
+.mey-tree-view__actions + .mey-tree-view__badge {
+  margin-left: 0;
+}
+
+.mey-tree-view__item:hover .mey-tree-view__actions,
+.mey-tree-view__item:focus-visible .mey-tree-view__actions {
+  opacity: 1;
+}
+
+/* Indent guides on nested levels (chevron column at 8px + 6px). */
+.mey-tree-view__list .mey-tree-view__list {
+  margin-left: 14px;
+  border-left: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 9%, transparent);
+}
 }

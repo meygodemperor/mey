@@ -399,6 +399,9 @@ importers:
       '@fontsource/inter':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/jetbrains-mono':
+        specifier: ^5.3.0
+        version: 5.3.1
       '@fontsource/noto-sans-egyptian-hieroglyphs':
         specifier: ^5.3.0
         version: 5.3.0
@@ -754,6 +757,10 @@ packages:
 
   /@fontsource/inter@5.3.1:
     resolution: {integrity: sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==}
+    dev: false
+
+  /@fontsource/jetbrains-mono@5.3.1:
+    resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
     dev: false
 
   /@fontsource/noto-sans-egyptian-hieroglyphs@5.3.0:

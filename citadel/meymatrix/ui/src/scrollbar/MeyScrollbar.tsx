@@ -1,21 +1,12 @@
-"use client";
-
-import { useEffect } from "react";
 import "./scrollbar.css";
 
 /**
- * MeyScrollbar — mount once in the app shell. Sets `data-mey-scrollbar`
- * on <html>; the stylesheet only applies under that attribute, so merely
- * importing the root barrel does not restyle every scrollbar in the app
- * (loop round 7: editor surfaces need native-thin bars).
+ * MeyScrollbar — mount once in the app shell. Renders a hidden marker;
+ * the stylesheet only applies while the marker exists
+ * (`html:has([data-mey-scrollbar-marker])`), so merely importing the
+ * root barrel does not restyle every scrollbar in the app, and there is
+ * no post-hydration flash (the marker server-renders with the shell).
  */
-export function MeyScrollbar(): null {
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.meyScrollbar = "";
-    return () => {
-      delete root.dataset.meyScrollbar;
-    };
-  }, []);
-  return null;
+export function MeyScrollbar() {
+  return <span data-mey-scrollbar-marker hidden aria-hidden="true" />;
 }

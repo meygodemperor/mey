@@ -115,6 +115,7 @@ export {
   type MeyActivityBarItem,
 } from "./nav";
 export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
+export { MeyIcon, MEY_ICON_NAMES, type MeyIconProps, type MeyIconName } from "./icons";
 export {
   MeyEyeTag,
   type MeyEyeTagVariant,
@@ -221,7 +222,9 @@ export {
   type MeyConsoleRow,
   type MeyConsoleSeverity,
   MeyStatusBar,
+  MeyStatusBarItem,
   type MeyStatusBarProps,
+  type MeyStatusBarItemProps,
   MeyEditorTabs,
   type MeyEditorTabsProps,
   type MeyEditorTab,
@@ -360,6 +363,7 @@ export {
   type MeyTabLabelProps,
 } from "./controls";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./controls";
+export { MeyKbd, MeyKbdSequence, type MeyKbdSequenceProps } from "./controls";
 export { MeyStepper, type MeyStepperProps, type MeyStepperStep } from "./controls";
 export { MeyStepSection, type MeyStepSectionProps } from "./controls";
 export { MeyReviewList, type MeyReviewListProps, type MeyReviewRow } from "./controls";

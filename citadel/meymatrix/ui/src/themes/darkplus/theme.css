@@ -33,7 +33,7 @@
   --mey-font-label: "Inter", system-ui, sans-serif;
   --mey-font-logo: "Inter", system-ui, sans-serif;
   --mey-font-hero: "Inter", system-ui, sans-serif;
-  --mey-font-mono: ui-monospace, Cascadia Mono, Consolas, monospace;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, Cascadia Mono, Consolas, monospace;
   --mey-source-key: #569cd6;
   --mey-source-string: #ce9178;
   --mey-source-literal: #b5cea8;
@@ -72,7 +72,7 @@
   --mey-font-label: "Inter", system-ui, sans-serif;
   --mey-font-logo: "Inter", system-ui, sans-serif;
   --mey-font-hero: "Inter", system-ui, sans-serif;
-  --mey-font-mono: ui-monospace, Cascadia Mono, Consolas, monospace;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, Cascadia Mono, Consolas, monospace;
   --mey-source-key: #0000ff;
   --mey-source-string: #a31515;
   --mey-source-literal: #098658;

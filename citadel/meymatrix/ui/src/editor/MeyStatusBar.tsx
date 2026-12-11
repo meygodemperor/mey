@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import "./mey-status-bar.css";
 
 export interface MeyStatusBarProps {
@@ -37,5 +37,35 @@ export function MeyStatusBar({
       <div className="mey-statusbar__group">{left}</div>
       <div className="mey-statusbar__group mey-statusbar__group--right">{right}</div>
     </div>
+  );
+}
+
+export interface MeyStatusBarItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+  /** Leading icon node. */
+  icon?: ReactNode;
+  children?: ReactNode;
+}
+
+/**
+ * MeyStatusBarItem — one status-bar entry (icon + text, hover wash).
+ * Renders a <button> when onClick is given, else a <span>.
+ */
+export function MeyStatusBarItem({ icon, children, ...rest }: MeyStatusBarItemProps) {
+  const { onClick } = rest;
+  const cls = "mey-statusbar__item";
+  if (onClick) {
+    return (
+      <button type="button" className={cls} {...rest}>
+        {icon}
+        {children}
+      </button>
+    );
+  }
+  const { type: _type, ...spanRest } = rest;
+  return (
+    <span className={cls} {...spanRest}>
+      {icon}
+      {children}
+    </span>
   );
 }

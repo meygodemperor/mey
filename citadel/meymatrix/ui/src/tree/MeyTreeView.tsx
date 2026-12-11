@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { cn } from "../cn";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
@@ -11,6 +11,11 @@ export interface MeyTreeViewItem {
   id: string;
   label: string;
   icon?: ReactNode;
+  /** Right-aligned trailing decoration (git status letter, count…). */
+  badge?: ReactNode;
+  /** Hover-revealed row actions. Rendered inside the row as a span —
+   * give action controls their own onClick + stopPropagation. */
+  actions?: ReactNode;
   /** Child items — the tree nests. */
   children?: MeyTreeViewItem[];
 }
@@ -76,6 +81,7 @@ export function MeyTreeViewImpl({
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value ?? inner;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(defaultExpanded));
+  const rootRef = useRef<HTMLElement | null>(null);
 
   const select = (id: string) => {
     if (value === undefined) setInner(id);
@@ -95,14 +101,16 @@ export function MeyTreeViewImpl({
   const onRowKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, id: string) => {
     const all = collectIds(items);
     const idx = all.indexOf(id);
+    const focusRow = (id: string) =>
+      rootRef.current?.querySelector<HTMLButtonElement>(`[data-tree-row="${CSS.escape(id)}"]`)?.focus();
     if (e.key === "ArrowDown" && idx < all.length - 1) {
       e.preventDefault();
       select(all[idx + 1]);
-      document.querySelector<HTMLButtonElement>(`[data-tree-row="${all[idx + 1]}"]`)?.focus();
+      focusRow(all[idx + 1]);
     } else if (e.key === "ArrowUp" && idx > 0) {
       e.preventDefault();
       select(all[idx - 1]);
-      document.querySelector<HTMLButtonElement>(`[data-tree-row="${all[idx - 1]}"]`)?.focus();
+      focusRow(all[idx - 1]);
     } else if (e.key === "ArrowRight" && hasKids(items, id) && !expanded.has(id)) {
       e.preventDefault();
       toggleExpand(id);
@@ -146,6 +154,10 @@ export function MeyTreeViewImpl({
               )}
               {item.icon != null && <span className="mey-tree-view__icon">{item.icon}</span>}
               <span className="mey-tree-view__label">{item.label}</span>
+              {item.actions != null && (
+                <span className="mey-tree-view__actions">{item.actions}</span>
+              )}
+              {item.badge != null && <span className="mey-tree-view__badge">{item.badge}</span>}
             </button>
           </div>
           {kids && isOpen && <ul className="mey-tree-view__list">{renderRows(item.children!, depth + 1)}</ul>}
@@ -155,6 +167,7 @@ export function MeyTreeViewImpl({
 
   return (
     <nav
+      ref={rootRef}
       data-mey-tree-view
       data-element={element}
       aria-label={label}

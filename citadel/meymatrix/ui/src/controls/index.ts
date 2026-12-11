@@ -15,6 +15,7 @@ export {
   type MeyTabsContentProps,
   type MeyTabLabelProps,
 } from "./MeyTabs";
+export { MeyKbd, MeyKbdSequence, type MeyKbdSequenceProps } from "./MeyKbd";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./MeyTag";
 export { MeyStepper, type MeyStepperProps, type MeyStepperStep } from "./MeyStepper";
 export { MeyStepSection, type MeyStepSectionProps } from "./MeyStepSection";

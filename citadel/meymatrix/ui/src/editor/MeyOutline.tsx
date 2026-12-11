@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../cn";
 import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
@@ -86,6 +86,7 @@ export function MeyOutlineImpl({
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value ?? inner;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(defaultExpanded));
+  const rootRef = useRef<HTMLElement | null>(null);
 
   const select = (id: string) => {
     if (value === undefined) setInner(id);
@@ -105,14 +106,16 @@ export function MeyOutlineImpl({
   const onRowKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, id: string) => {
     const all = collectIds(items);
     const idx = all.indexOf(id);
+    const focusRow = (id: string) =>
+      rootRef.current?.querySelector<HTMLButtonElement>(`[data-outline-row="${CSS.escape(id)}"]`)?.focus();
     if (e.key === "ArrowDown" && idx < all.length - 1) {
       e.preventDefault();
       select(all[idx + 1]);
-      document.querySelector<HTMLButtonElement>(`[data-outline-row="${all[idx + 1]}"]`)?.focus();
+      focusRow(all[idx + 1]);
     } else if (e.key === "ArrowUp" && idx > 0) {
       e.preventDefault();
       select(all[idx - 1]);
-      document.querySelector<HTMLButtonElement>(`[data-outline-row="${all[idx - 1]}"]`)?.focus();
+      focusRow(all[idx - 1]);
     } else if (e.key === "ArrowRight" && hasChild(items, id) && !expanded.has(id)) {
       e.preventDefault();
       toggleExpand(id);
@@ -164,6 +167,7 @@ export function MeyOutlineImpl({
 
   return (
     <nav
+      ref={rootRef}
       data-mey-outline
       data-element={element}
       aria-label={label}

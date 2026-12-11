@@ -682,7 +682,7 @@ function loadedFontFamilies() {
   const loaded = new Set();
   try {
     const fontCss = readFileSync(join(citadelRoot, "meymatrix/font/css.css"), "utf8");
-    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs", "inter": "Inter" };
+    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs", "inter": "Inter", "jetbrains-mono": "JetBrains Mono" };
     for (const m of fontCss.matchAll(/@fontsource\/([a-z0-9-]+)/g)) loaded.add(famName[m[1]] ?? m[1]);
     for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
   } catch { /* font package unreadable */ }

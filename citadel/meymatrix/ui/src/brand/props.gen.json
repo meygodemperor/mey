@@ -1936,6 +1936,38 @@
         }
       ]
     },
+    "MeyIcon": {
+      "file": "src/icons/MeyIcon.tsx",
+      "props": [
+        {
+          "name": "name",
+          "optional": false,
+          "type": "MeyIconName"
+        },
+        {
+          "name": "size",
+          "optional": true,
+          "type": "number",
+          "description": "Box size in px"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible label — when set, the icon is announced (role=\"img\")."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyInput": {
       "file": "src/controls/MeyInput.tsx",
       "extends": [
@@ -1991,6 +2023,20 @@
           "name": "style",
           "optional": true,
           "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyKbdSequence": {
+      "file": "src/controls/MeyKbd.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLSpanElement>"
+      ],
+      "props": [
+        {
+          "name": "keys",
+          "optional": false,
+          "type": "string",
+          "description": "Key names joined with \"+\" visual separators, e.g"
         }
       ]
     },
@@ -2633,6 +2679,12 @@
           "optional": true,
           "type": "ReactNode",
           "description": "Right-aligned actions in the title bar (… menus, + buttons)."
+        },
+        {
+          "name": "fill",
+          "optional": true,
+          "type": "boolean",
+          "description": "Fill the parent box (height: 100%)"
         },
         {
           "name": "scroll",
@@ -3350,6 +3402,18 @@
           "optional": true,
           "type": "number",
           "description": "Monospace font size in px"
+        },
+        {
+          "name": "activeLine",
+          "optional": true,
+          "type": "number",
+          "description": "Highlighted line (1-based; initial value — clicks move it)."
+        },
+        {
+          "name": "onLineActivate",
+          "optional": true,
+          "type": "(line: number) => void",
+          "description": "Fires when a line is clicked/activated."
         },
         {
           "name": "label",

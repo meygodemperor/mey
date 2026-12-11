@@ -28,6 +28,9 @@ export interface MeyPaneProps {
   bare?: boolean;
   /** Right-aligned actions in the title bar (… menus, + buttons). */
   actions?: ReactNode;
+  /** Fill the parent box (height: 100%). Workbench slots fill by default
+   * via CSS scoping; standalone panes pass `fill` explicitly. */
+  fill?: boolean;
   /** Content area is a scrolling region. Default true. */
   scroll?: boolean;
   className?: string;
@@ -60,6 +63,7 @@ export function MeyPaneImpl({
   onCollapsedChange,
   bare = false,
   actions,
+  fill = false,
   scroll = true,
   className,
   style,
@@ -81,7 +85,7 @@ export function MeyPaneImpl({
       data-element={element}
       data-collapsed={collapsed || undefined}
       className={cn("mey-pane", className)}
-      style={{ ...theme, ...style }}
+      style={{ ...theme, ...(fill ? { height: "100%" } as CSSProperties : {}), ...style }}
     >
       {!bare && (
         <header className="mey-pane__bar">
