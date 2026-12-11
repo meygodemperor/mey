@@ -13,6 +13,12 @@
   display: none;
 }
 
+/* Nav bar surface slots (pack-voiced): line + shadow sit on the bar
+ * itself; branded variants below may still override. */
+.mey-axial-nav > nav {
+  border: 1px solid var(--mey-nav-line, transparent);
+}
+
 /* Shared label typography — every voice (so branded voices keep their type). */
 .mey-axial-nav .mey-nav-label {
   font-size: 11px;
@@ -41,8 +47,8 @@
     --mey-nav-plate-accent: var(--mey-accent, var(--color-accent, var(--foreground)));
     padding: 0.1em 0.5em;
     white-space: nowrap;
-    color: var(--mey-nav-plate-accent);
-    background: color-mix(in srgb, var(--mey-nav-plate-accent) 12%, var(--background, #0e0a03));
+    color: var(--mey-nav-plate-ink, var(--mey-nav-plate-accent));
+    background: var(--mey-nav-plate-bg, color-mix(in srgb, var(--mey-nav-plate-accent) 12%, var(--background, #0e0a03)));
     border: 2px solid var(--mey-nav-plate-accent);
     border-radius: 3px;
     box-shadow: 3px 3px 0 color-mix(in srgb, var(--mey-nav-plate-accent) 40%, transparent);

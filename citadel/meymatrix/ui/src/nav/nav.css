@@ -8,7 +8,9 @@
   position: relative;
   z-index: 50;
   width: 100%;
-  background: var(--nav-surface, var(--background));
+  background: var(--mey-nav-bg, var(--nav-surface, var(--background)));
+  border-bottom: 1px solid var(--mey-nav-line, transparent);
+  box-shadow: var(--mey-nav-shadow, none);
   color: var(--foreground);
   font-family: var(--nav-font, var(--font-body, system-ui, sans-serif));
   backdrop-filter: blur(12px);
@@ -150,7 +152,7 @@
   gap: 0.25rem;
   border-top: 1px solid var(--border);
   padding: 0.75rem 1rem;
-  background: var(--nav-surface, var(--background));
+  background: var(--mey-nav-bg, var(--nav-surface, var(--background)));
 }
 
 .mey-nav__panel[hidden] {

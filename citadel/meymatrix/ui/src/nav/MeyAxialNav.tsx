@@ -167,7 +167,10 @@ export function MeyAxialNavImpl({
     mode === "light"
       ? (theme.nav.backgroundLight ?? theme.nav.background)
       : (theme.nav.backgroundDark ?? theme.nav.background);
-  const navStyle: CSSProperties = { background: navBg };
+  const navStyle: CSSProperties = {
+    background: `var(--mey-nav-bg, ${navBg})`,
+    boxShadow: "var(--mey-nav-shadow, none)",
+  };
 
   const Link = LinkComponent;
 

@@ -47,6 +47,9 @@
   --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
   --mey-font-hero: "Oswald", system-ui, sans-serif;
   --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #1d150e 0%, #0d0a08 100%);
+  --mey-nav-line: rgba(255, 122, 40, 0.35);
+  --mey-nav-shadow: 0 10px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 122, 40, 0.12);
   --mey-stage-grid: rgba(255, 120, 60, 0.08);
   --mey-stage-ray: rgba(255, 140, 70, 0.10);
   --mey-stage-aurora-a: rgba(255, 90, 31, 0.16);
@@ -93,6 +96,9 @@
   --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
   --mey-font-hero: "Oswald", system-ui, sans-serif;
   --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #16324e 0%, #0f2740 100%);
+  --mey-nav-line: rgba(20, 48, 86, 0.4);
+  --mey-nav-shadow: 0 10px 30px rgba(15, 39, 64, 0.35);
   --mey-stage-grid: rgba(20, 48, 86, 0.10);
   --mey-stage-ray: rgba(173, 58, 8, 0.08);
   --mey-stage-aurora-a: rgba(173, 58, 8, 0.12);

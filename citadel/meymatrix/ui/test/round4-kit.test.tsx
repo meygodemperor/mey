@@ -391,3 +391,29 @@ describe("defineAppMap", () => {
     expect(map.elementForPath("/nowhere")).toBeNull();
   });
 });
+
+import { MeyOgCard } from "../src/brand/og";
+
+describe("MeyOgCard", () => {
+  it("renders title, eyebrow and emblem svg at card size", () => {
+    const html = renderToStaticMarkup(<MeyOgCard title="Fixture launch" eyebrow="MeyMatrix" element="sun" />);
+    expect(html).toContain("Fixture launch");
+    expect(html).toContain("MeyMatrix");
+    expect(html).toContain("<svg");
+    expect(html).toContain("width:100%");
+  });
+});
+
+import { MeyAxialNav } from "../src/nav/MeyAxialNav";
+
+describe("nav surface slots", () => {
+  it("axial bar consumes --mey-nav-bg with element fallback + shadow var", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyAxialNav origin="sun" />
+      </MeyProvider>,
+    );
+    expect(html).toContain("--mey-nav-bg");
+    expect(html).toContain("--mey-nav-shadow");
+  });
+});

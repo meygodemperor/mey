@@ -36,6 +36,11 @@ const surfaces: MeyTokenSpec[] = [
   { name: "--mey-line", description: "Hairline borders and dividers." },
   { name: "--mey-line-strong", description: "Emphasized borders (inputs, keylines)." },
   { name: "--mey-shadow", description: "Default elevation shadow." },
+  { name: "--mey-nav-bg", description: "Nav bar surface (gradient-capable). Falls back to the element's nav.background when unset." },
+  { name: "--mey-nav-line", description: "Nav bar hairline/border color. Transparent when unset." },
+  { name: "--mey-nav-shadow", description: "Nav bar elevation shadow. None when unset." },
+  { name: "--mey-nav-plate-bg", description: "Axial nav label plate background override." },
+  { name: "--mey-nav-plate-ink", description: "Axial nav label plate ink override (defaults to the plate accent)." },
 ];
 
 /** Ink tokens. */

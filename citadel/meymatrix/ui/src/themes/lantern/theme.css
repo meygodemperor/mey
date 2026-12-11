@@ -37,6 +37,9 @@
   --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
   --mey-font-hero: "Oswald", system-ui, sans-serif;
   --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #1b2c49 0%, #0e1a30 100%);
+  --mey-nav-line: rgba(151, 187, 227, 0.28);
+  --mey-nav-shadow: 0 12px 40px rgba(1, 4, 12, 0.5);
 }
 
 [data-mey-theme="lantern"][data-mey-mode="light"] {
@@ -69,6 +72,9 @@
   --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
   --mey-font-hero: "Oswald", system-ui, sans-serif;
   --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #fbf7ec 0%, #f1e7d0 100%);
+  --mey-nav-line: rgba(120, 92, 40, 0.35);
+  --mey-nav-shadow: 0 10px 30px rgba(90, 70, 30, 0.18);
 }
 }
 

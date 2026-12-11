@@ -18,7 +18,7 @@ follow L2 tokens, so it recolors but keeps the generic voice.
 | Table | `.mey-table` (MeyTable) | `--mey-table-bg/-ink/-line/-line-strong/-head-bg/-head-ink/-row-hover/-radius` |
 | Console | `.mey-console` rows/badges | severity via `--mey-danger/-warning/-info` |
 | Chat | `.mey-chat-bubble--user/--assistant`, `[data-mey-chat]` | `--mey-chat-*` (chat.css) |
-| Nav | `[data-mey-nav]` | bar voice lives in the *element* entry (`nav.background/font` in builtin.ts), not pack CSS — packs influence it only via tokens |
+| Nav | `[data-mey-nav]`, axial bar `> nav` | bar surface slots `--mey-nav-bg` (gradient-capable) / `--mey-nav-line` / `--mey-nav-shadow` / `--mey-nav-plate-bg` / `--mey-nav-plate-ink` (pack-voiced, element `nav.background` fallback); font still from element entry |
 | ActivityBar | `.mey-activitybar__item[data-active] .mey-activitybar__icon` | `--mey-activitybar-w/-bg/-ink/-ink-active/-active-bg/-badge-bg/-badge-ink` |
 | StatusBar | `.mey-statusbar` | `--mey-statusbar-h/-bg/-ink/-hover-bg` |
 | EditorTabs | `.mey-editortabs__tab[data-active]` | `--mey-editortabs-h/-bg/-active-bg/-ink/-ink-active/-line/-active-border` |
