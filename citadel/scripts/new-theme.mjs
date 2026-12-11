@@ -8,7 +8,7 @@
  *   node scripts/new-theme.mjs <id> --identity <element> [--label <Label>]
  *        [--accent <#rrggbb>] [--accent2 <#rrggbb>]
  *        [--ink-dark <#rrggbb>] [--ink-light <#rrggbb>]
- *        [--nav-dark <css>] [--nav-light <css>]
+ *        [--nav-dark <css>] [--nav-light <css>] [--nav-font <css>]
  *        [--font-heading <key>] [--font-body <key>] [--font-label <key>]
  *        [--font-logo <key>] [--font-mono <key>]
  *
@@ -31,7 +31,7 @@ const opt = (name, fallback) => {
 const identity = opt("--identity");
 const label = opt("--label", id ? id.charAt(0).toUpperCase() + id.slice(1) : "");
 if (!id || !/^[a-z][a-z0-9-]*$/.test(id) || !identity) {
-  console.error("usage: node scripts/new-theme.mjs <id> --identity <element> [--label <Label>] [--accent <#hex>] [--accent2 <#hex>] [--ink-dark <#hex>] [--ink-light <#hex>] [--nav-dark <css>] [--nav-light <css>] [--font-heading <key>] [--font-body <key>] [--font-label <key>] [--font-logo <key>] [--font-mono <key>]");
+  console.error("usage: node scripts/new-theme.mjs <id> --identity <element> [--label <Label>] [--accent <#hex>] [--accent2 <#hex>] [--ink-dark <#hex>] [--ink-light <#hex>] [--nav-dark <css>] [--nav-light <css>] [--nav-font <css>] [--font-heading <key>] [--font-body <key>] [--font-label <key>] [--font-logo <key>] [--font-mono <key>]");
   process.exit(1);
 }
 const cssPath = join(ui, `src/themes/${id}/theme.css`);
@@ -53,12 +53,54 @@ const inkDark = opt("--ink-dark", "#ffffff");
 const inkLight = opt("--ink-light", "#ffffff");
 const navDark = opt("--nav-dark");
 const navLight = opt("--nav-light");
+
+// Round 14: validate --font-* BEFORE writing anything (manifest/package/
+// builtin were already edited by the time the old check ran). Keys are
+// MeyFontKeys (fonts.ts MEY_FONTS); the key's primary family must be a
+// face @meymatrix/font/css actually vendored/loads, or the pack silently
+// falls back. Fail listing the vendored set.
+const FONT_ROLES = [
+  ["--font-heading", "heading"],
+  ["--font-body", "body"],
+  ["--font-label", "label"],
+  ["--font-logo", "logo"],
+  ["--font-mono", "mono"],
+];
+const FONT_STACKS = (() => {
+  const src = readFileSync(join(ui, "src/brand/fonts.ts"), "utf8");
+  const out = {};
+  for (const m of src.matchAll(/^\s{2}([a-z]+): \{ label: "[^"]+", stack: '([^']+)' \}/gm)) out[m[1]] = m[2];
+  return out;
+})();
+const VENDORED_FONTS = (() => {
+  const loaded = new Set();
+  const famName = { "chakra-petch": "Chakra Petch", oswald: "Oswald", "space-grotesk": "Space Grotesk", rajdhani: "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs", inter: "Inter", "jetbrains-mono": "JetBrains Mono" };
+  const fontCss = readFileSync(join(root, "meymatrix/font/css.css"), "utf8");
+  for (const m of fontCss.matchAll(/@fontsource\/([a-z0-9-]+)/g)) {
+    loaded.add(famName[m[1]] ?? m[1].split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" "));
+  }
+  for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
+  return loaded;
+})();
+const chosenFonts = FONT_ROLES.map(([flag, role]) => [role, opt(flag)]).filter(([, v]) => v !== undefined);
+for (const [role, key] of chosenFonts) {
+  const stack = FONT_STACKS[key];
+  if (!stack) { console.error(`✗ --font-${role} "${key}" is not a MeyFontKey (known: ${Object.keys(FONT_STACKS).join(", ")})`); process.exit(1); }
+  const family = stack.match(/"([^"]+)"/)?.[1] ?? stack;
+  if (![...VENDORED_FONTS].some((f) => f.toLowerCase() === family.toLowerCase())) {
+    console.error(`✗ --font-${role} "${key}" names "${family}", which @meymatrix/font/css does not vend/load — silent fallback.\n  Vendored/loaded families: ${[...VENDORED_FONTS].sort().join(", ")}\n  (Host-load the face in the app and wire it via extras instead of ELEMENT_FONTS.)`);
+    process.exit(1);
+  }
+}
+// Nav font: --nav-font wins; else derive from --font-heading's stack
+// (read from MEY_FONTS above); else the previous system default.
+const navFont = opt("--nav-font") ?? (opt("--font-heading") && FONT_STACKS[opt("--font-heading")] ? FONT_STACKS[opt("--font-heading")] : "system-ui, sans-serif");
 const navEntry = () => {
-  if (!navDark && !navLight) return `nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },`;
+  if (!navDark && !navLight) return `nav: { background: "rgba(10, 10, 10, 0.92)", font: ${JSON.stringify(navFont)} },`;
   const parts = [`background: "${navDark ?? "rgba(10, 10, 10, 0.92)"}"`];
   if (navDark) parts.push(`backgroundDark: "${navDark}"`);
   if (navLight) parts.push(`backgroundLight: "${navLight}"`);
-  parts.push(`font: "system-ui, sans-serif"`);
+  parts.push(`font: ${JSON.stringify(navFont)}`);
   return `nav: { ${parts.join(", ")} },`;
 };
 
@@ -156,21 +198,11 @@ const navEntry = () => {
 // new-element adds GENERIC_FONTS for a new element — replace it when the
 // caller names real faces). Values are MeyFontKey names from fonts.ts.
 {
-  const FONT_ROLES = [
-    ["--font-heading", "heading"],
-    ["--font-body", "body"],
-    ["--font-label", "label"],
-    ["--font-logo", "logo"],
-    ["--font-mono", "mono"],
-  ];
-  const chosen = FONT_ROLES.map(([flag, role]) => [role, opt(flag)]).filter(([, v]) => v !== undefined);
+  // FONT_ROLES/chosenFonts + vendored validation ran before any writes (above).
+  const chosen = chosenFonts;
   if (chosen.length) {
     const path = join(ui, "src/brand/fonts.ts");
     const s = readFileSync(path, "utf8");
-    const known = new Set(s.match(/MEY_FONTS = \{([\s\S]*?)\n\}/)?.[1].match(/^\s{2}([a-z]+): \{/gm)?.map((l) => l.trim().split(":")[0]) ?? []);
-    for (const [role, key] of chosen) {
-      if (known.size && !known.has(key)) { console.error(`✗ --font-${role} "${key}" is not a MeyFontKey (known: ${[...known].join(", ")})`); process.exit(1); }
-    }
     const entry = `  ${identity}: { ${chosen.map(([role, key]) => `${role}: "${key}"`).join(", ")} },`;
     const lineRe = new RegExp(`^  ${identity}: .*,$`, "m");
     if (lineRe.test(s)) {
