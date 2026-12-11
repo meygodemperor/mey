@@ -239,6 +239,25 @@ describe("theme draft per-mode palettes", () => {
   });
 });
 
+describe("theme draft light-bg canonical assert (round 15)", () => {
+  it("warns when lightBg lands nowhere: dark-only crib has no light block", async () => {
+    const res = await call("mey_theme_draft", { id: "cribdarkonly", crib: "brutal", lightBg: "#f2ead9" });
+    expect(res.canonicalMode).toBe("dark");
+    expect((res.warnings ?? []).join(" ")).toContain("did not land in the light block");
+    expect((res.warnings ?? []).join(" ")).toContain("#f2ead9");
+  });
+
+  it("warns when lightBg is passed to a single-mode (dark) draft", async () => {
+    const res = await call("mey_theme_draft", { id: "darkdraftx", modes: ["dark"], lightBg: "#f2ead9", bg: "#101010" });
+    expect((res.warnings ?? []).join(" ")).toContain("did not land in the light block");
+  });
+
+  it("does not warn when lightBg lands in the light block (geist crib)", async () => {
+    const res = await call("mey_theme_draft", { id: "criblightok", crib: "geist", lightBg: "#fafafa" });
+    expect((res.warnings ?? []).join(" ")).not.toContain("did not land in the light block");
+  });
+});
+
 describe("mey_pack_check", () => {
   it("scores geist complete with voiced button/card surfaces", async () => {
     const res = await call("mey_pack_check", { id: "geist" });

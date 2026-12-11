@@ -455,6 +455,36 @@ function themeDraft(a = {}) {
     `${selector} {\n  color-scheme: ${scheme};\n${Object.entries(vals)
       .map(([k, val]) => `  ${k}: ${val};`)
       .join("\n")}\n}`;
+  // Round 15: after substitution, assert a requested light bg actually
+  // landed in the LIGHT block. Crib substitution can voice it into the
+  // canonical block instead, and single-mode drafts have no light block
+  // at all — both failed silently (light values checked against dark CSS).
+  const expectedLightBg = () => {
+    if (a.lightBg !== undefined) return a.lightBg;
+    if (a.modes?.length && modes[0] === "light" && a.bg !== undefined) return a.bg;
+    return undefined;
+  };
+  const lightBlockBg = (cssText, canonMode) => {
+    const re = new RegExp(`\\[data-mey-theme="${id}"\\](\\[data-mey-mode="([a-z]+)"\\])?\\s*\\{`, "g");
+    let m;
+    let found;
+    while ((m = re.exec(cssText)) !== null) {
+      const mode = m[2] ?? canonMode;
+      if (mode !== "light") continue;
+      const end = cssText.indexOf("\n}", m.index);
+      const seg = end === -1 ? cssText.slice(m.index) : cssText.slice(m.index, end);
+      const bg = seg.match(/--mey-bg:\s*([^;]+);/)?.[1]?.trim();
+      if (bg !== undefined) found = bg;
+    }
+    return found;
+  };
+  const lightBgWarning = (cssText, canonMode) => {
+    const expected = expectedLightBg();
+    if (expected === undefined) return null;
+    const actual = lightBlockBg(cssText, canonMode);
+    if (actual !== undefined && actual.toLowerCase() === String(expected).trim().toLowerCase()) return null;
+    return `light bg "${expected}" did not land in the light block (found ${actual ? `"${actual}"` : "no light block"}) — check modes/canonicalMode ("${canonMode}"): the value was likely voiced into the canonical block or dropped with a single-mode draft`;
+  };
   const light = {
     "--mey-bg": v("bg", "#faf8f6"),
     "--mey-surface": v("surface", "#ffffff"),
@@ -659,6 +689,8 @@ function themeDraft(a = {}) {
         if (ratio !== null && ratio < 4.5) cribWarnings.push(`${mode} mode: ${fgTok} on ${bgTok} is ${ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1) — pack_check will fail this pair`);
       }
     }
+    const lbw = lightBgWarning(css, cribCanonical);
+    if (lbw) cribWarnings.push(lbw);
     const cribHeader = `/* crib: ${a.crib} — structure + voices cloned, tokens substituted per mode (${Object.keys(subs).join(", ") || "none"}) */`;
     const full = (inspireHeader ? inspireHeader + "\n" : "") + cribHeader + "\n" + css;
     return {
@@ -683,6 +715,8 @@ function themeDraft(a = {}) {
       }
     }
   }
+  const lbw = lightBgWarning(parts.join("\n"), canonical);
+  if (lbw) warnings.push(lbw);
   return {
     id,
     identity,
