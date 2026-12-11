@@ -72,6 +72,7 @@ export {
 } from "./components";
 export { MeyCard, type MeyCardProps } from "./components";
 export { MeyTable, type MeyTableProps, type MeyTableColumn } from "./components/MeyTable";
+export { MeyPageHeader, type MeyPageHeaderProps } from "./components/MeyPageHeader";
 export {
   MeyMessageBubble,
   type MeyMessageBubbleProps,

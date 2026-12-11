@@ -1,4 +1,4 @@
-import { MeyButton, MeyCard, MeyTable } from "@meymatrix/ui";
+import { MeyButton, MeyCard, MeyPageHeader, MeyTable } from "@meymatrix/ui";
 import { PRICING_ROWS } from "@/lib/content";
 
 const PLANS = [
@@ -19,12 +19,11 @@ const PLANS = [
 export default function PricingPage() {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-14">
-      <header className="grid justify-items-center gap-4 text-center">
-        <h1 className="font-heading text-5xl font-bold tracking-tight sm:text-6xl">Pricing</h1>
-        <p className="max-w-xl opacity-70">
-          Start free. Scale when you ship. Pay for active CPU — never for waiting on a model response.
-        </p>
-      </header>
+      <MeyPageHeader
+        className="justify-items-center text-center [&_.mey-page-header__text]:justify-items-center"
+        title="Pricing"
+        description="Start free. Scale when you ship. Pay for active CPU — never for waiting on a model response."
+      />
 
       <section aria-label="Plans" className="grid gap-5 sm:grid-cols-3">
         {PLANS.map((p) => (

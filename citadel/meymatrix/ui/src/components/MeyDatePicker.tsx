@@ -19,6 +19,8 @@ export interface MeyDatePickerProps {
   max?: string;
   placeholder?: string;
   label?: string;
+  /** id for the trigger button — wire a visible <MeyLabel htmlFor> to it. */
+  id?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -60,6 +62,7 @@ export function MeyDatePickerImpl({
   max,
   placeholder = "Pick a date",
   label = "Date",
+  id,
   className,
   style,
 }: MeyDatePickerImplProps) {
@@ -100,6 +103,7 @@ export function MeyDatePickerImpl({
       style={{ ...themeVarsFor(element, mode), ...style }}
     >
       <button
+        id={id}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="dialog"

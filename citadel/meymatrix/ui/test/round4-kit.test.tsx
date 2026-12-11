@@ -114,3 +114,17 @@ describe("MeySourceView bash", () => {
     expect(html).toContain('data-language="bash"');
   });
 });
+
+import { MeyPageHeader } from "../src/components/MeyPageHeader";
+
+describe("MeyPageHeader", () => {
+  it("renders kicker, title, description, and actions", () => {
+    const html = renderToStaticMarkup(
+      <MeyPageHeader kicker="Docs" title="Deploy in three moves" description={<p>Start here.</p>} actions={<span>CTA</span>} />,
+    );
+    expect(html).toContain("data-mey-page-header");
+    expect(html).toContain("Deploy in three moves");
+    expect(html).toContain("Start here.");
+    expect(html).toContain("CTA");
+  });
+});

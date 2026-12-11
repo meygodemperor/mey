@@ -1,0 +1,52 @@
+@layer theme, base, components, utilities;
+
+/* MeyPageHeader — kicker/title/description/actions block.
+ * Slots: --mey-pageheader-title-size, --mey-pageheader-gap. */
+@layer components {
+  .mey-page-header {
+    --mey-pageheader-gap: 0.75rem;
+    --mey-pageheader-title-size: clamp(2rem, 5vw, 3.25rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--mey-pageheader-gap) 1.5rem;
+  }
+  .mey-page-header__text {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .mey-page-header__kicker {
+    margin: 0;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mey-accent, var(--primary, #0070f3));
+  }
+  .mey-page-header__title {
+    margin: 0;
+    font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
+    font-size: var(--mey-pageheader-title-size);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--mey-text, var(--foreground, #ededed));
+  }
+  .mey-page-header__description {
+    max-width: 42rem;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+    line-height: 1.55;
+  }
+  .mey-page-header__description p {
+    margin: 0;
+  }
+  .mey-page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}

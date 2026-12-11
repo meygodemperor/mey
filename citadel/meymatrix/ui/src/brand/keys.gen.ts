@@ -38,6 +38,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyMiniMandala",
   "MeyNav",
   "MeyOutline",
+  "MeyPageHeader",
   "MeyPane",
   "MeyPermissionCard",
   "MeyQR",

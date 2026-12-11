@@ -731,7 +731,7 @@
           "name": "counts",
           "optional": true,
           "type": "Partial<Record<MeyConsoleSeverity, number>>",
-          "description": "Counters shown in the strip header."
+          "description": "Counters shown in the strip header"
         },
         {
           "name": "label",
@@ -881,6 +881,12 @@
           "name": "label",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "id",
+          "optional": true,
+          "type": "string",
+          "description": "id for the trigger button — wire a visible <MeyLabel htmlFor> to it."
         },
         {
           "name": "className",
@@ -2448,6 +2454,44 @@
         }
       ]
     },
+    "MeyPageHeader": {
+      "file": "src/components/MeyPageHeader.tsx",
+      "props": [
+        {
+          "name": "kicker",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Small letterspaced eyebrow above the title (the \"kicker\")."
+        },
+        {
+          "name": "title",
+          "optional": false,
+          "type": "ReactNode"
+        },
+        {
+          "name": "description",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Supporting line under the title."
+        },
+        {
+          "name": "actions",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Right-aligned actions (buttons, tabs, search…)."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyPane": {
       "file": "src/editor/MeyPane.tsx",
       "props": [
@@ -3195,8 +3239,8 @@
         {
           "name": "language",
           "optional": true,
-          "type": "\"yaml\" | \"json\" | \"text\"",
-          "description": "Language key for the token palette: \"yaml\" | \"json\" | \"text\""
+          "type": "\"yaml\" | \"json\" | \"bash\" | \"text\"",
+          "description": "Language key for the token palette: \"yaml\" | \"json\" | \"bash\" | \"text\""
         },
         {
           "name": "fontSize",

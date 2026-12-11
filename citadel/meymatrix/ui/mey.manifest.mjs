@@ -38,6 +38,7 @@ export const entries = {
 
   MeyCard: { category: "surface", subpath: "card", css: "components/card.css" },
   MeyTable: { category: "surface", subpath: "table", css: "components/mey-table.css" },
+  MeyPageHeader: { category: "pattern", subpath: "page-header", css: "components/mey-page-header.css" },
   MeyTablet: { category: "surface", subpath: "tablet", css: "components/surfaces.css" },
   MeyGlyphCard: { category: "surface", subpath: "glyph-card", css: "components/surfaces.css" },
   MeyDialog: { category: "surface", subpath: "dialog", css: "components/mey-dialog.css" },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MeyButton, MeyConsole, MeyTabs, MeyTabsContent, MeyTabsList, MeyTabsTrigger } from "@meymatrix/ui";
+import { MeyButton, MeyConsole, MeyPageHeader, MeyTabs, MeyTabsContent, MeyTabsList, MeyTabsTrigger } from "@meymatrix/ui";
 import { BUILD_LOGS, DEPLOYMENTS } from "@/lib/content";
 
 const DOT: Record<string, string> = { ready: "#50e3c2", building: "#f5a623", error: "#ee0000" };
@@ -12,13 +12,11 @@ export default function DeploymentsPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-14">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs tracking-[0.2em] uppercase" style={{ color: "var(--mey-accent)" }}>Projects / storefront-web</p>
-          <h1 className="mt-2 font-heading text-5xl font-bold tracking-tight">Deployments</h1>
-        </div>
-        <MeyButton>New deployment</MeyButton>
-      </header>
+      <MeyPageHeader
+        kicker="Projects / storefront-web"
+        title="Deployments"
+        actions={<MeyButton>New deployment</MeyButton>}
+      />
 
       <MeyTabs value={tab} onValueChange={setTab}>
         <MeyTabsList aria-label="Deployment environment">
