@@ -100,6 +100,14 @@ false-positive family (labels take fonts from `--mey-font-label`).
 - New element + pack together: follow `meymatrix/ui/docs/ELEMENT-CREATION.md`
   and prefer the generated token bag (`PACK_LEGACY_TOKENS`) over a
   hand-mirrored one.
+- `mey_theme_draft` returns token blocks only — voices are hand-copied
+  from a neighbour pack (lantern/study); always `JSON.stringify` MCP
+  returns before inspecting; the draft's canonical mode may mismatch
+  your request — check which block is canonical before trusting light
+  values. (Round 14: drafts now report `canonicalMode`; non-crib drafts
+  honour `modes[0]` as canonical, crib drafts voice main palette params
+  into your requested `modes[0]` block but the plain block stays
+  crib-canonical — the draft warns when those differ.)
 
 ## Round 11 additions
 

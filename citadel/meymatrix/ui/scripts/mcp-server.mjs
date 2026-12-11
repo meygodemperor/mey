@@ -575,11 +575,14 @@ function themeDraft(a = {}) {
     // Per-block substitution (round 11 fix): the old flat map let the
     // last mode processed overwrite every block, and the crib's
     // [data-mey-theme] selector was never renamed to the new pack.
-    // Main (unprefixed) palette params voice the crib's CANONICAL block
-    // only (round 13: they were copied into every block, clobbering the
-    // other mode's values with dark values). Accent/radius/fonts are
-    // global unless a per-mode param (lightAccent, darkBg, …) overrides
-    // them in that mode's block.
+    // Main (unprefixed) palette params voice ONE block only (round 13:
+    // they were copied into every block, clobbering the other mode's
+    // values). Round 14: that target is the caller's modes[0] when modes
+    // were passed, else the crib's canonical block — the plain
+    // [data-mey-theme] block stays structurally crib-canonical either
+    // way (returned as canonicalMode, with a warning on mismatch).
+    // Accent/radius/fonts are global unless a per-mode param
+    // (lightAccent, darkBg, …) overrides them in that mode's block.
     const paletteSubs = {};
     for (const [k, tok] of Object.entries(TOKEN_FOR)) if (a[k] !== undefined) paletteSubs[tok] = a[k];
     const globalSubs = {};
@@ -591,9 +594,10 @@ function themeDraft(a = {}) {
     if (a.fontLabel) globalSubs["--mey-font-label"] = a.fontLabel;
     const modeSubs = { light: pickMode("light"), dark: pickMode("dark") };
     const cribCanonical = cribPack.modes[0];
+    const paletteTarget = a.modes?.length ? modes[0] : cribCanonical;
     const subsForMode = (mode) => {
       const modeSub = modeSubs[mode] ?? {};
-      const subs = { ...(mode === cribCanonical ? paletteSubs : {}), ...globalSubs, ...modeSub };
+      const subs = { ...(mode === paletteTarget ? paletteSubs : {}), ...globalSubs, ...modeSub };
       // Derive ring + element-accent from the block's effective accent
       // instead of leaking the crib's hexes (round 13).
       const effAccent = modeSub["--mey-accent"] ?? a.accent;
@@ -645,6 +649,9 @@ function themeDraft(a = {}) {
     );
     const subs = { ...paletteSubs, ...globalSubs, ...modeSubs.light, ...modeSubs.dark };
     const cribWarnings = [];
+    if (paletteTarget !== cribCanonical) {
+      cribWarnings.push(`requested modes[0] "${paletteTarget}" differs from crib "${a.crib}" canonical "${cribCanonical}" — main palette params voiced the ${paletteTarget} block; the plain [data-mey-theme] block stays ${cribCanonical}-canonical and returned modes are the crib's — check which block is canonical before trusting light values`);
+    }
     for (const mode of Object.keys(blockTokens)) {
       const vals = blockTokens[mode];
       for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-source-fn", "--mey-bg"], ["--mey-source-string", "--mey-bg"]]) {
@@ -658,6 +665,7 @@ function themeDraft(a = {}) {
       id,
       identity,
       modes: cribPack.modes,
+      canonicalMode: cribCanonical,
       crib: a.crib,
       ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
       css: full.endsWith("\n") ? full : full + "\n",
@@ -679,6 +687,7 @@ function themeDraft(a = {}) {
     id,
     identity,
     modes,
+    canonicalMode: canonical,
     ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
     css: (inspireHeader ? inspireHeader + "\n" : "") + parts.join("\n\n") + "\n",
     ...(warnings.length ? { warnings } : {}),

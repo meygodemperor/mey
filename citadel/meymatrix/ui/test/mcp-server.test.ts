@@ -26,6 +26,7 @@ interface McpResult {
   themeUsage?: string;
   warnings?: string[];
   warningCount?: number;
+  canonicalMode?: string;
   completeness?: Record<string, string[]>;
   voice?: Record<string, string>;
   fonts?: { loaded: string[]; missing: string[] };
@@ -199,6 +200,17 @@ describe("theme draft modes + contrast", () => {
     expect(css).toContain('[data-mey-mode="light"]');
   });
 
+  it("light-first modes put light values in the canonical block (round 14)", async () => {
+    const res = await call("mey_theme_draft", { id: "lightfirst", modes: ["light", "dark"], bg: "#fafafa", text: "#111111" });
+    const css = res.css ?? "";
+    expect(res.canonicalMode).toBe("light");
+    const canonIdx = css.indexOf('[data-mey-theme="lightfirst"] {');
+    const canonBlock = css.slice(canonIdx, css.indexOf("\n}", canonIdx));
+    expect(canonBlock).toContain("color-scheme: light");
+    expect(canonBlock).toContain("--mey-bg: #fafafa");
+    expect(css).toContain('[data-mey-mode="dark"]');
+  });
+
   it("warns when a text/background pair fails WCAG AA", async () => {
     const res = await call("mey_theme_draft", { id: "lowcontrast", modes: ["light"], bg: "#ffffff", text: "#eeeeee" });
     expect((res.warnings ?? []).join(" ")).toContain("WCAG AA");
@@ -335,6 +347,29 @@ describe("mey_context / mey_kit_map / crib draft", () => {
     expect(css).not.toContain(".geist-");
     expect(css).not.toContain("/* geist");
     expect(css).toContain("crib: geist");
+  });
+
+  it("crib draft honours requested modes[0] for main palette params, warns on canonical mismatch (round 14)", async () => {
+    // geist is dark-canonical; requesting light-first must voice the
+    // main bg/text params into the LIGHT block, not the dark plain block.
+    const res = await call("mey_theme_draft", {
+      id: "cribx14",
+      crib: "geist",
+      modes: ["light", "dark"],
+      bg: "#fafafa",
+      text: "#111111",
+    });
+    const css = res.css ?? "";
+    expect(res.canonicalMode).toBe("dark");
+    expect((res.warnings ?? []).join(" ")).toContain("canonical");
+    const lightIdx = css.indexOf('[data-mey-theme="cribx14"][data-mey-mode="light"]');
+    expect(lightIdx).toBeGreaterThanOrEqual(0);
+    const lightBlock = css.slice(lightIdx, css.indexOf("\n}", lightIdx));
+    expect(lightBlock).toContain("--mey-bg: #fafafa");
+    expect(lightBlock).toContain("--mey-text: #111111");
+    const canonIdx = css.indexOf('[data-mey-theme="cribx14"] {');
+    const canonBlock = css.slice(canonIdx, css.indexOf("\n}", canonIdx));
+    expect(canonBlock).not.toContain("#fafafa");
   });
 });
 
