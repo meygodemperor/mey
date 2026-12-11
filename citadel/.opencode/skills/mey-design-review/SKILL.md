@@ -32,6 +32,19 @@ owner's call.
   dots distinguishable, copy numbers consistent with data.
 - One interaction per surface type (tab switch, form submit, vote).
 
+## Browse recipes (round 13)
+
+- `eval` returns `{value}` — unwrap `.value` before asserting on it;
+  the raw envelope string-matching nothing is the classic false-negative.
+- Open a new tab per origin: `allowedOrigins` only applies when
+  `navigate` opens the tab, so a second origin in a reused tab silently
+  runs unreviewed.
+- Screenshot without `path` (the tool stores it; a `path` argument
+  writes where nobody looks).
+- When a selector matches duplicated header/footer controls, scope it
+  or use `>> nth=0` — strict-mode selector errors on nav + dock twins
+  are ambient, not defects.
+
 ## Nav checks (when the app uses MeyAxialNav/MeyNav)
 
 - Every eye/link present, hrefs correct, labels page-named.

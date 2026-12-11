@@ -40,6 +40,16 @@ shared tables are `mey_*`. The only client pipe in app code is
 
 ## Seeds
 
+- **FK-ordered seed checklist — parents before children, always:**
+  write the insert list in dependency order and say the order out loud
+  before running (e.g. merchants → payments → payouts →
+  payout_payments → ledger / attempts / disputes…). A child-first
+  order dies on the first FK violation mid-file and leaves a
+  half-seeded database.
+- **Read the migration file; `apply_migration` gets the file's exact
+  contents** (in chunks if needed) — never retype seed SQL from memory
+  into `execute_sql`. Retyped seeds diverge (round 12: VALUES-length
+  mismatch) and the file stops being the single source.
 - Idempotent SQL only (`on conflict do nothing` / delete-then-insert
   scoped to your prefix). Timestamps relative to `now()` so seed data
   never goes stale in listings.

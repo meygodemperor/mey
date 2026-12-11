@@ -16,6 +16,7 @@ Typecheck is the agent's call, not a ritual.
 - `citadel/scripts/brand-guard.sh <paths you touched>` — cheap Mey-name check on changed files, run with the final verification batch. Full-repo audit mode lists pre-existing findings in other apps: report-only, never mass-rename — the naming law is additive.
 - Anything past ~60s goes to background shell, never block conversation. Typecheck always in background.
 - Verify only parts changed: `pnpm --filter <pkg> typecheck`, `pnpm --filter <pkg> test`
+- Test runs are grep-first: first run is `pnpm --filter <pkg> test 2>&1 | grep -E "FAIL|Test Files|Tests "` — never `tail` alone (round 13: `tail` hid a vitest FAIL line and a red suite shipped as green). `tail` only after the grep summary is clean.
 - Run once at end after all edits, batched. Never after each step.
 - Deploy-bound work skips local typecheck — Vercel build type-checks, deploy is the gate. Confirm build clean after.
 

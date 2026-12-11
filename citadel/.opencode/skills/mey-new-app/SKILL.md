@@ -60,7 +60,15 @@ metadata:
    like this by default; agents hand-rolling bars with a plate
    under every item is the drift to avoid.
 
-8. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
+8. **Mode switcher testids (round 13):** the template ships no
+   ModeSwitcher — when an app adds one, every mode button carries
+   `data-testid={`mode-${value}`}` (`mode-light`, `mode-dark`) so
+   browse/design-review can flip modes deterministically instead of
+   guessing at duplicated header/footer controls. Do not restructure
+   an existing app's switcher to add them; new switchers get them at
+   birth.
+
+9. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
    The template declares `@supabase/supabase-js` — if typecheck says
    TS2307 for it, `pnpm install` was skipped, not a template gap.
 
