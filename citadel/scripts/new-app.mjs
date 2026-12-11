@@ -14,6 +14,7 @@
  * Does NOT run pnpm install — do that next, then `pnpm dev:<slug>`.
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -301,6 +302,40 @@ if (appmap) {
     "",
   ].join("\n").replaceAll("__THEME__", themeArg);
   writeFileSync(join(dest, "src/components/AppShell.tsx"), shell);
+}
+
+/* Emblem icons: extract the bound element's geometry + pack ground color
+ * into src/lib/emblem-data.json, then generate favicon/PWA icons from it
+ * (templates/app/scripts/gen-icons.mjs — SVG always, PNGs via Chromium
+ * when available). Round 9 owner finding: shipped icons were generic
+ * template art and no favicon was linked at all. */
+{
+  const identityRaw = PACKS[themeArg].identity;
+  const identity = identityRaw === "none" || identityRaw === "any" ? "sun" : identityRaw;
+  const read = (rel) => readFileSync(join(root, "meymatrix/ui", rel), "utf8");
+  const grab = (text, re) => text.match(re)?.[1] ?? null;
+  const emblemText = read(`src/emblems/${identity}.ts`);
+  const eyeText = read("src/emblems/eye.ts");
+  const elementsText = read("src/elements.ts");
+  const pupilM = eyeText.match(/PUPIL\s*=\s*\{\s*cx:\s*([\d.-]+),\s*cy:\s*([\d.-]+),\s*r:\s*([\d.-]+)/);
+  const emblemData = {
+    shape: grab(emblemText, /SHAPE_D\s*=\s*"([^"]+)"/),
+    tightViewBox: grab(emblemText, /TIGHT_VIEW_BOX\s*=\s*"([^"]+)"/),
+    eye: grab(eyeText, /EYE_D\s*=\s*"([^"]+)"/),
+    pupil: pupilM ? { cx: Number(pupilM[1]), cy: Number(pupilM[2]), r: Number(pupilM[3]) } : { cx: 0, cy: 0, r: 49 },
+    accent: grab(elementsText, new RegExp(`id: "${identity}"[^}]*accent: "(#[0-9a-fA-F]{6})"`)) ?? "#ff4400",
+    bg: PACK_BG ?? "#0a1428",
+  };
+  if (emblemData.shape && emblemData.eye && emblemData.tightViewBox) {
+    writeFileSync(join(dest, "src/lib/emblem-data.json"), JSON.stringify(emblemData, null, 2) + "\n");
+    try {
+      execFileSync(process.execPath, ["scripts/gen-icons.mjs"], { cwd: dest, stdio: "inherit", timeout: 120000 });
+    } catch (e) {
+      console.warn(`! icon generation skipped (${e.message}) — run node scripts/gen-icons.mjs in ${dir} later.`);
+    }
+  } else {
+    console.warn(`! emblem geometry not found for "${identity}" — favicon/PWA icons left as shipped.`);
+  }
 }
 
 /* Workspace membership. */
