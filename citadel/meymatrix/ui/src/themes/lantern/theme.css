@@ -1,0 +1,187 @@
+/* lantern — the MeyHalo signal-watch voice: deep midnight blues with one
+ * warm amber signal light; the light block is the pale dawn register
+ * (warm paper, deep-blue ink, burnt amber). Canonical mode is dark.
+ * Oswald display caps + Inter body + JetBrains Mono station labels.
+ *
+ * Token blocks live in @layer mey.theme (geist precedent); voice rules
+ * below the layer are unlayered porcelain-style, because controls.css
+ * is deliberately unlayered and layered voices would silently lose. */
+@layer mey.theme {
+[data-mey-theme="lantern"] {
+  color-scheme: dark;
+  --mey-bg: #071120;
+  --mey-surface: #0c1c31;
+  --mey-surface-muted: #122740;
+  --mey-overlay: #0e2138;
+  --mey-line: rgba(151, 187, 227, 0.16);
+  --mey-line-strong: rgba(151, 187, 227, 0.34);
+  --mey-shadow: 0 18px 48px rgba(1, 4, 12, 0.55);
+  --mey-text: #e9f1fa;
+  --mey-text-muted: #a5bad2;
+  --mey-text-contrast: #231300;
+  --mey-accent: #ffa92e;
+  --mey-accent-ink: #231300;
+  --mey-accent2: #ffd38a;
+  --mey-highlight: #142a45;
+  --mey-highlight-ink: #e9f1fa;
+  --mey-ring: #ffa92e;
+  --mey-danger: #ff9d8a;
+  --mey-success: #3ecf8e;
+  --mey-warning: #ffa92e;
+  --mey-info: #7db8f5;
+  --mey-element-accent: #ffa92e;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-mey-theme="lantern"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f6efe3;
+  --mey-surface: #fffdf7;
+  --mey-surface-muted: #efe3cf;
+  --mey-overlay: #fffdf7;
+  --mey-line: rgba(122, 92, 40, 0.2);
+  --mey-line-strong: rgba(122, 92, 40, 0.42);
+  --mey-shadow: 0 18px 48px rgba(90, 64, 20, 0.18);
+  --mey-text: #1d2c42;
+  --mey-text-muted: #55677d;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #9a5200;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #c77700;
+  --mey-highlight: #f3e3c2;
+  --mey-highlight-ink: #3a2a12;
+  --mey-ring: #9a5200;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a5200;
+  --mey-info: #1d5fb8;
+  --mey-element-accent: #ffa92e;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+}
+
+/* ---- voice: the lit signal lamp (unlayered, porcelain-style) ---- */
+[data-mey-theme="lantern"] [data-mey-button] {
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  --mey-button-radius: 0.75rem;
+}
+[data-mey-theme="lantern"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 82%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="lantern"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="lantern"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="lantern"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+/* cards: midnight plates, amber hairline on hover, soft lantern radius */
+[data-mey-theme="lantern"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.75rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+/* controls: lamp-glass wells with an amber ring on focus — the kit sheet
+ * is unlayered, so these slot vars ride a theme-scoped selector. */
+[data-mey-theme="lantern"] .mey-input,
+[data-mey-theme="lantern"] .mey-textarea,
+[data-mey-theme="lantern"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.5rem;
+}
+
+/* tabs: recessed rail, lit amber active tab (kit defaults read the bright
+ * identity accent, which fails on pale dawn surfaces) */
+[data-mey-theme="lantern"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.5rem;
+}
+[data-mey-theme="lantern"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* tags: same accent discipline as tabs */
+[data-mey-theme="lantern"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="lantern"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="lantern"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels read as stencilled station plates */
+[data-mey-theme="lantern"] .mey-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* table: lantern radius, amber row wash */
+[data-mey-theme="lantern"] .mey-table {
+  --mey-table-radius: 0.75rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* page header: slightly larger display cut */
+[data-mey-theme="lantern"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+/* lit display word (app opt-in, geist-gradient precedent) */
+[data-mey-theme="lantern"] .lantern-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 55%, #ff7a1a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

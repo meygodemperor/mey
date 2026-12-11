@@ -110,7 +110,11 @@ export function MeyNavImpl({
 
   const barStyle: CSSProperties = {
     ...themeVarsFor(element, mode),
-    ...({ "--nav-font": theme.nav.font, "--nav-surface": theme.nav.background } as CSSProperties),
+    ...({
+      "--nav-font": theme.nav.font,
+      "--nav-surface":
+        mode === "light" ? (theme.nav.backgroundLight ?? theme.nav.background) : (theme.nav.backgroundDark ?? theme.nav.background),
+    } as CSSProperties),
   };
 
   const itemActive = (href: string) =>

@@ -35,13 +35,17 @@
    * MeyAgency (fire) always red, regardless of which seat is selected.
    * Branded voices (agency, avatar) re-skin below and are excluded here. */
   .mey-axial-nav:not(.mey-axial-nav--fire):not(.mey-axial-nav--sun) .mey-nav-label {
+    /* Mode-aware accent: --mey-accent tracks the ambient mode's primary,
+     * so dual-mode bars keep AA label plates in light mode too (the static
+     * --color-accent seed can wash out on dawn surfaces). */
+    --mey-nav-plate-accent: var(--mey-accent, var(--color-accent, var(--foreground)));
     padding: 0.1em 0.5em;
     white-space: nowrap;
-    color: var(--color-accent, var(--foreground));
-    background: color-mix(in srgb, var(--color-accent, var(--foreground)) 12%, var(--background, #0e0a03));
-    border: 2px solid var(--color-accent, var(--foreground));
+    color: var(--mey-nav-plate-accent);
+    background: color-mix(in srgb, var(--mey-nav-plate-accent) 12%, var(--background, #0e0a03));
+    border: 2px solid var(--mey-nav-plate-accent);
     border-radius: 3px;
-    box-shadow: 3px 3px 0 color-mix(in srgb, var(--color-accent, var(--foreground)) 40%, transparent);
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--mey-nav-plate-accent) 40%, transparent);
   }
 }
 

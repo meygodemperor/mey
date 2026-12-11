@@ -9,8 +9,13 @@ import type { MeyMode } from "./types";
 
 const STORAGE_KEY = "meymatrix-mode-v1";
 
-/** Stored mode wins on first render — lazy so even dual-mode elements never
- * flash the canonical default. SSR stays default (no localStorage). */
+/** Read the persisted mode, clamped. Called ONLY from the mount effect:
+ * reading it in the state initializer made the first client render
+ * diverge from SSR whenever the stored mode differed from canonical,
+ * hydration then bailed to the server (canonical) state and the stored
+ * mode was lost on every fresh load. The initializer stays canonical so
+ * server and hydration renders match; the mount effect flips to the
+ * stored mode right after. */
 function readStoredMode(clamp: (m: MeyMode) => MeyMode, fallback: MeyMode): MeyMode {
   try {
     if (typeof window === "undefined" || typeof localStorage === "undefined") return fallback;
@@ -53,7 +58,7 @@ export function MeyModeProvider({ element: elementProp, defaultMode, children }:
   const element = elementProp ?? useMeyElement();
   const supported = element ? getElementTheme(element).modes : (["dark", "light"] as MeyMode[]);
   const clamp = (m: MeyMode): MeyMode => (supported.includes(m) ? m : supported[0]);
-  const [mode, setModeState] = useState<MeyMode>(() => readStoredMode(clamp, clamp(defaultMode ?? supported[0])));
+  const [mode, setModeState] = useState<MeyMode>(() => clamp(defaultMode ?? supported[0]));
 
   useEffect(() => {
     setModeState((prev) => {

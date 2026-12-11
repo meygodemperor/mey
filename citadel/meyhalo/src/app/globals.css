@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — midnight blues, amber signal light, dawn light mode. */
+@import "@meymatrix/ui/themes/lantern";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* Pre-paint lantern values (canonical dark). MeyShell writes the live
+ * token set at runtime — these only cover first paint and overscroll. */
+:root {
+  color-scheme: dark;
+  --background: #071120;
+  --foreground: #e9f1fa;
+  --card: #0c1c31;
+  --card-foreground: #e9f1fa;
+  --popover: #0e2138;
+  --popover-foreground: #e9f1fa;
+  --primary: #ffa92e;
+  --primary-foreground: #231300;
+  --secondary: #122740;
+  --secondary-foreground: #e9f1fa;
+  --muted: #122740;
+  --muted-foreground: #a5bad2;
+  --accent: #142a45;
+  --accent-foreground: #e9f1fa;
+  --destructive: #ff9d8a;
+  --destructive-foreground: #231300;
+  --border: rgba(151, 187, 227, 0.16);
+  --input: rgba(151, 187, 227, 0.34);
+  --ring: #ffa92e;
+  --radius: 0.75rem;
+}
+
+html {
+  background: #071120;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #071120;
+  color: var(--mey-text, #e9f1fa);
+  font-family: var(--mey-font-body, var(--font-body));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Mode-aware page ground: areas outside the shell scope (overscroll,
+ * first paint, a late-painting stage) take the dawn paper in light mode
+ * instead of falling back to the base theme's near-black :root. The mode
+ * wrapper MeyModeProvider renders carries data-mode. */
+:root:has([data-mode="light"]) {
+  background: #f6efe3;
+}
+:root:has([data-mode="light"]) body {
+  background: #f6efe3;
+}
+
+::selection {
+  background: var(--mey-accent, #ffa92e);
+  color: var(--mey-accent-ink, #231300);
+}
+
+/* Axial nav clearance — the fixed eye row sits top-centre on sm+ and as a
+ * bottom dock on mobile (MeyAxialNav posture, MeyAvatar precedent).
+ * Full-bleed/hide-nav pages (offline) own the viewport and drop both. */
+[data-halo-content] {
+  /* overflow-x lives here, not on body — body must never become a scroll
+   * container (window scrolling is the one true scroller). */
+  overflow-x: clip;
+  padding-bottom: 7.5rem;
+}
+@media (min-width: 640px) {
+  [data-halo-content] {
+    padding-top: 8.5rem;
+    padding-bottom: 0;
+  }
+}
+[data-mey-shell]:has([data-hide-nav]) [data-halo-content],
+[data-mey-shell]:has([data-full-bleed]) [data-halo-content] {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* MeyPageChrome contract — standalone pages drop the axial nav. */
+[data-mey-shell]:has([data-hide-nav]) [data-mey-axial-nav],
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* App flourish: a lit-lamp glow behind hero eyes (token-driven, both modes). */
+.halo-aura {
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--mey-accent) 26%, transparent), transparent 72%);
+}
+
+/* Station status dots pulse only when lit (reduced motion respected). */
+@keyframes halo-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.halo-lit-dot {
+  animation: halo-pulse 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo-lit-dot {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

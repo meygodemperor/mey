@@ -4,7 +4,10 @@
  * the accent/ink tokens through MeyEyeTag's self-scoped vars. */
 
 .mey-eye-tag {
-  --mey-eye-tag-accent: var(--color-accent, var(--foreground, #fafafa));
+  /* Mode-aware accent first: --color-accent is the static identity seed,
+   * --mey-accent tracks the ambient mode's primary (dual-mode elements
+   * declare a darker light-mode accent that stays legible on dawn). */
+  --mey-eye-tag-accent: var(--mey-accent, var(--color-accent, var(--foreground, #fafafa)));
   --mey-eye-tag-ink: var(--card, #1a0b0b);
   --mey-eye-tag-shadow-color: color-mix(in srgb, var(--mey-eye-tag-accent) 40%, transparent);
 

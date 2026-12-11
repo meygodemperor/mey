@@ -263,6 +263,28 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     extras: { "--color-accent": "#0070f3", "--color-accent2": "#ffffff" } as CSSProperties,
     nav: { background: "rgba(0, 0, 0, 0.9)", font: '"Space Grotesk"' },
   },
+  halo: {
+    element: "halo",
+    label: "Halo",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#ffa92e", "#231300").dark, ...PACK_LEGACY_TOKENS.lantern.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#ffa92e", "#ffffff").light, ...PACK_LEGACY_TOKENS.lantern.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#ffa92e",
+      "--color-accent2": "#ffd38a",
+      "--font-heading": '"Oswald", system-ui, sans-serif',
+      "--font-body": '"Inter", system-ui, sans-serif',
+      "--font-logo": '"Chakra Petch", system-ui, sans-serif',
+      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
+      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
+    } as CSSProperties,
+    nav: {
+      background: "rgba(7, 17, 32, 0.9)",
+      backgroundDark: "rgba(7, 17, 32, 0.9)",
+      backgroundLight: "rgba(246, 239, 227, 0.92)",
+      font: '"Oswald", sans-serif',
+    },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

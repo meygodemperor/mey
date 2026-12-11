@@ -18,6 +18,11 @@ export type MeyElementComponents = {
  * Everything else about the nav is generic. */
 export interface MeyElementNav {
   background: string;
+  /** Per-mode bar surfaces. When set, navs pick by ambient mode; absent
+   * entries fall back to `background` (dual-mode elements whose bar must
+   * flip with the mode declare both). */
+  backgroundDark?: string;
+  backgroundLight?: string;
   font: string;
 }
 

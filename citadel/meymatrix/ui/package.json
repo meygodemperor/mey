@@ -61,6 +61,7 @@
     "./themes/way": "./src/themes/way/theme.css",
     "./table": "./src/components/MeyTable.tsx",
     "./themes/geist": "./src/themes/geist/theme.css",
+    "./themes/lantern": "./src/themes/lantern/theme.css",
     "./page-header": "./src/components/MeyPageHeader.tsx",
     "./icon": "./src/icons/index.ts"
   },

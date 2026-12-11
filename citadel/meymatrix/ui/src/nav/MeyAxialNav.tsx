@@ -163,7 +163,11 @@ export function MeyAxialNavImpl({
     ...({ "--nav-font": getElementFont(element, "label") } as CSSProperties),
     ...style,
   };
-  const navStyle: CSSProperties = { background: theme.nav.background };
+  const navBg =
+    mode === "light"
+      ? (theme.nav.backgroundLight ?? theme.nav.background)
+      : (theme.nav.backgroundDark ?? theme.nav.background);
+  const navStyle: CSSProperties = { background: navBg };
 
   const Link = LinkComponent;
 

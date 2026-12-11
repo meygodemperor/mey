@@ -4,3 +4,4 @@ packages:
   - "meymatrix/*"
   - "meychess/app"
   - "meydelta"
+  - "meyhalo"
