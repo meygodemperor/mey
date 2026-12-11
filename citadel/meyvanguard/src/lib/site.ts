@@ -36,7 +36,7 @@ export const SEATS: Record<string, VanguardSeat> = {
   sun: { element: "sun", label: "Hero", href: "/hero", direction: "Sun", anchor: "#hero" },
   earth: { element: "earth", label: "Agency", href: "/agency", direction: "Earth", anchor: "#agency" },
   sky: { element: "sky", label: "Council", href: "/council", direction: "Sky", anchor: "#council" },
-  abyss: { element: "abyss", label: "Sword", href: "/", direction: "Abyss", anchor: "#sword" },
+  abyss: { element: "abyss", label: "Sword", href: "/sword", direction: "Abyss", anchor: "#sword" },
   water: { element: "water", label: "Alliance", href: "/alliance", direction: "Water", anchor: "#alliance" },
   air: { element: "air", label: "Call", href: "/call", direction: "Air", anchor: "#call" },
   fire: { element: "fire", label: "Academy", href: "/academy", direction: "Fire", anchor: "#academy" },
@@ -71,6 +71,6 @@ export function seatForPath(pathname: string): VanguardSeat {
 /** Is this href the open page? The sword holds home, /sword and the
  *  founding documents; every other seat prefix-matches its page. */
 export function isSeatActive(href: string, pathname: string): boolean {
-  if (href === "/") return pathname === "/" || pathname.startsWith("/sword") || pathname === "/constitution" || pathname === "/roadmap";
+  if (href === "/sword") return pathname === "/" || pathname.startsWith("/sword") || pathname === "/constitution" || pathname === "/roadmap";
   return pathname === href || pathname.startsWith(`${href}/`);
 }

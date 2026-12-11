@@ -12,12 +12,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/council" },
 };
 
-/** The council seat — real issues, persisted votes + delegations with derived tallies. */
-export default async function Page() {
+/** The council seat — full liquid democracy: Clause 32 quorums, SQL
+ *  tallies incl. delegated weight, debate, delegations, decisions. */
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ issue?: string }>;
+}) {
+  const { issue } = await searchParams;
   const data = await getCouncilData();
   return (
     <>
-      <CouncilSection data={data} />
+      <CouncilSection data={data} selectedSlug={issue} />
       <DirectionTail spec={spec} />
     </>
   );

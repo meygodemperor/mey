@@ -40,7 +40,7 @@ export default async function LoginPage({
                     <span key={s.slug} className="font-mono">{s.email}</span>
                   )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " and ", el] : [el]), [])}{" "}
                   — password <span className="font-mono">{DEMO_PASSWORD}</span>, or use the
-                  one-tap demo buttons. Browsing is public; acting needs a seat.
+                  one-tap demo buttons. The manifesto is public; the seven seats need a seat.
                 </p>
               </div>
               <Suspense>

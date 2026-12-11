@@ -7,7 +7,7 @@ import {
   HeroSection,
   SwordSection,
 } from "@/components/LandingSections";
-import { getAcademyData, getAgencyData, getCallData, getCouncilData } from "@/lib/server-data";
+import { getAcademyData, getAgencyData, getAllianceData, getCallData, getCouncilData } from "@/lib/server-data";
 
 /**
  * The landing — the Sword page at home: hero, then the machine
@@ -17,9 +17,10 @@ import { getAcademyData, getAgencyData, getCallData, getCouncilData } from "@/li
  * academy modules + progress).
  */
 export default async function HomePage() {
-  const [agency, council, call, academy] = await Promise.all([
+  const [agency, council, alliance, call, academy] = await Promise.all([
     getAgencyData(),
     getCouncilData(),
+    getAllianceData(),
     getCallData(),
     getAcademyData(),
   ]);
@@ -29,7 +30,7 @@ export default async function HomePage() {
       <SwordSection />
       <AgencySection data={agency} />
       <CouncilSection data={council} />
-      <AllianceSection />
+      <AllianceSection data={alliance} />
       <CallSection squads={call.squads} signedIn={call.signedIn} />
       <AcademySection data={academy} />
     </>

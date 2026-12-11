@@ -13,8 +13,8 @@ import {
   type ServiceStatus,
 } from "@/lib/landing";
 import { SEAT_LIST } from "@/lib/site";
-import type { AcademyData, AgencyData, CouncilData, SquadLine } from "@/lib/board-types";
-import { AdvanceButton, BackButton } from "./ReportActions";
+import type { AcademyData, AgencyData, AllianceData, CouncilData, SquadLine } from "@/lib/board-types";
+import { BackButton, ReportBackButton, TransitionButton } from "./ReportActions";
 import AcademyBoard from "./AcademyBoard";
 import AllianceDiagram from "./AllianceDiagram";
 import CallBoard from "./CallBoard";
@@ -157,9 +157,16 @@ const STATUS_STYLE: Record<ServiceStatus, CSSProperties> = {
 };
 
 const REPORT_STATUS_STYLE: Record<string, CSSProperties> = {
-  open: { background: "rgba(255, 210, 61, 0.16)", color: "#ffd23d" },
-  "in progress": { background: "rgba(77, 216, 255, 0.16)", color: "#4dd8ff" },
-  fixed: { background: "rgba(46, 224, 106, 0.16)", color: "#2ee06a" },
+  reported: { background: "rgba(255, 210, 61, 0.16)", color: "#ffd23d" },
+  triaged: { background: "rgba(255, 138, 181, 0.16)", color: "#ff8ab5" },
+  "in-progress": { background: "rgba(77, 216, 255, 0.16)", color: "#4dd8ff" },
+  resolved: { background: "rgba(46, 224, 106, 0.16)", color: "#2ee06a" },
+};
+const REPORT_STATUS_LABEL: Record<string, string> = {
+  reported: "Reported",
+  triaged: "Triaged",
+  "in-progress": "In progress",
+  resolved: "Resolved",
 };
 const OUTLINE_PILL: CSSProperties = { border: "1px solid var(--mey-line-strong)", color: "var(--mey-text-muted)" };
 
@@ -290,14 +297,25 @@ export function AgencySection({ data }: { data: AgencyData }) {
             <div key={r.id} className="flex items-start justify-between gap-3 py-3 text-sm" style={{ borderTop: "1px solid var(--mey-line)" }}>
               <span className="min-w-0">
                 <span className="font-semibold" style={{ color: "var(--dir-accent)" }}>{r.serviceName}: </span>
-                <span style={muted}>{r.detail}</span>
+                <span style={muted}>{r.detail}</span>{" "}
+                {r.photoUrl && (
+                  <a href={r.photoUrl} target="_blank" rel="noreferrer" className="font-mono text-[10px] underline underline-offset-4" style={muted}>
+                    photo
+                  </a>
+                )}
+                {r.lastActorName && (
+                  <span className="font-mono text-[10px]" style={muted}> · moved by {r.lastActorName}</span>
+                )}
               </span>
-              <span className="flex shrink-0 items-center gap-2">
+              <span className="flex shrink-0 flex-wrap items-center gap-2">
                 <span className="font-mono text-[11px]" style={muted}>{r.whenLabel}</span>
                 <span className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold" style={REPORT_STATUS_STYLE[r.status] ?? OUTLINE_PILL}>
-                  {r.status}
+                  {REPORT_STATUS_LABEL[r.status] ?? r.status}
                 </span>
-                {r.canAdvance && r.status !== "fixed" && <AdvanceButton reportId={r.id} status={r.status} />}
+                <ReportBackButton reportId={r.id} backs={r.backs} mine={r.myBack} signedIn={data.signedIn} />
+                {data.signedIn && (r.canAdvance || r.canReopen) && (
+                  <TransitionButton reportId={r.id} status={r.status} canReopen={r.canReopen} />
+                )}
               </span>
             </div>
           ))}
@@ -311,7 +329,7 @@ export function AgencySection({ data }: { data: AgencyData }) {
 }
 
 /* ---- the council ---- */
-export function CouncilSection({ data }: { data: CouncilData }) {
+export function CouncilSection({ data, selectedSlug }: { data: CouncilData; selectedSlug?: string }) {
   return (
     <section id="council" className="vg-section" style={dirVars("sky")}>
       <DirectionHeader
@@ -337,7 +355,7 @@ export function CouncilSection({ data }: { data: CouncilData }) {
         ))}
       </div>
       <div className="mx-auto mt-4 w-full max-w-4xl">
-        <CouncilDemo data={data} />
+        <CouncilDemo data={data} selectedSlug={selectedSlug} />
       </div>
       <div className="mx-auto mt-6 grid w-full max-w-4xl gap-4 text-left text-sm leading-relaxed sm:grid-cols-2" style={muted}>
         <p>
@@ -355,8 +373,9 @@ export function CouncilSection({ data }: { data: CouncilData }) {
 }
 
 /* ---- the alliance ---- */
-export function AllianceSection() {
-  const linked = ALLIANCE_NODES.filter((n) => n.id !== "private").length;
+export function AllianceSection({ data }: { data?: AllianceData }) {
+  const linked = data ? data.nodes.filter((n) => n.kind !== "private").length : ALLIANCE_NODES.filter((n) => n.id !== "private").length;
+  const routes = data ? data.edges.length : ALLIANCE_EDGES.length;
   return (
     <section id="alliance" className="vg-section" style={dirVars("water")}>
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-10 md:flex-row-reverse md:items-center md:gap-14">
@@ -386,21 +405,62 @@ export function AllianceSection() {
                 Routes
               </p>
               <p className="mt-1 font-mono text-base font-bold" style={{ color: "var(--dir-accent)" }}>
-                {ALLIANCE_EDGES.length}
+                {routes}
               </p>
             </div>
           </div>
         </div>
         <MeyCard className="w-full flex-1 p-6">
-          <AllianceDiagram />
+          <AllianceDiagram data={data} />
         </MeyCard>
       </div>
+      {data && (
+        <div className="mx-auto mt-6 grid w-full max-w-5xl gap-4">
+          <MeyCard className="p-6 text-left">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em]" style={muted}>
+              Agency directory · derived counts
+            </p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {data.agencies.map((a) => (
+                <li key={a.id} className="border-t pt-2 text-sm" style={{ borderColor: "var(--mey-line)" }}>
+                  <span className="font-semibold" style={ink}>{a.name}</span>{" "}
+                  <span className="rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase" style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text-muted)" }}>
+                    {a.kind === "private" ? "Private Agency" : "Ward Agency"}{a.status === "applicant" ? " · applicant" : ""}
+                  </span>
+                  <span className="block text-xs" style={muted}>
+                    {a.wardName ? `${a.wardName} · ` : ""}{a.members} heroes · {a.acts} verified acts
+                    {a.founderName ? ` · founded by ${a.founderName}` : ""}
+                    {a.alliances.length ? ` · ${a.alliances.join(", ")}` : ""}
+                  </span>
+                  {a.purpose && <span className="block text-xs" style={muted}>{a.purpose}</span>}
+                </li>
+              ))}
+            </ul>
+          </MeyCard>
+          {data.campaigns.length > 0 && (
+            <MeyCard className="p-6 text-left">
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em]" style={muted}>
+                Shared campaigns · pooled acts
+              </p>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {data.campaigns.map((c) => (
+                  <li key={c.id} className="border-t pt-2 text-sm" style={{ borderColor: "var(--mey-line)" }}>
+                    <span className="font-semibold" style={ink}>{c.title}</span>{" "}
+                    <span className="font-mono text-[11px]" style={{ color: "var(--dir-accent)" }}>{c.pooledActs} pooled acts</span>
+                    <span className="block text-xs" style={muted}>{c.scope}{c.hostName ? ` · hosted by ${c.hostName}` : ""} — {c.purpose}</span>
+                  </li>
+                ))}
+              </ul>
+            </MeyCard>
+          )}
+        </div>
+      )}
     </section>
   );
 }
 
 /* ---- the call ---- */
-export function CallSection({ squads, signedIn }: { squads: SquadLine[]; signedIn: boolean }) {
+export function CallSection({ squads, signedIn }: { squads: SquadLine[]; signedIn: boolean; full?: boolean }) {
   return (
     <section id="call" className="vg-section" style={dirVars("air")}>
       <DirectionHeader
@@ -426,7 +486,7 @@ export function CallSection({ squads, signedIn }: { squads: SquadLine[]; signedI
 }
 
 /* ---- the academy ---- */
-export function AcademySection({ data }: { data: AcademyData }) {
+export function AcademySection({ data, initialModuleN }: { data: AcademyData; initialModuleN?: string }) {
   return (
     <section id="academy" className="vg-section" style={dirVars("fire")}>
       <DirectionHeader
@@ -436,7 +496,7 @@ export function AcademySection({ data }: { data: AcademyData }) {
         intro="Short lessons that turn a recruit into an organizer. Finish one, unlock the next — this is where the forging happens."
       />
       <div className="mx-auto w-full max-w-4xl">
-        <AcademyBoard data={data} />
+        <AcademyBoard data={data} initialModuleN={initialModuleN} />
       </div>
     </section>
   );

@@ -12,12 +12,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/academy" },
 };
 
-/** The academy seat — six modules, sequential unlocks, persisted progress. */
-export default async function Page() {
+/** The academy seat — a working course player: steps, server-graded
+ *  quizzes, sequential unlocks, spaced revisits, certificates. */
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ module?: string; review?: string }>;
+}) {
+  const { module: moduleParam, review } = await searchParams;
   const data = await getAcademyData();
+  const initialModuleN = moduleParam ?? (review === "due" ? data.reviewsDue[0]?.n : undefined);
   return (
     <>
-      <AcademySection data={data} />
+      <AcademySection data={data} initialModuleN={initialModuleN} />
       <DirectionTail spec={spec} />
     </>
   );

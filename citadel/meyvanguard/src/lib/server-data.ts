@@ -1,16 +1,27 @@
 import { createServerSupabaseClient } from "@meymatrix/supabase/server";
-import { heroByUserId } from "./session";
-import type { AcademyData, AcademyModuleLine, AgencyData, CouncilData, CouncilHero, ReportLine, SquadLine, ServiceLine } from "./board-types";
+import { heroByUserId, sessionHero, type SessionHero } from "./session";
+import { rankFromPoints, RANK_TITLES, CORPS } from "./rank";
+import { avatarUrl, reportPhotoUrl, certificateUrl } from "./storage";
+import type {
+  AcademyData, AcademyModuleLine, ActLine, AgencyData, AllianceData, BadgeLine,
+  CallData, CouncilData, CouncilIssue, EventLine, HeroCardData, HeroConsoleData,
+  OfficeLine, PoolHero, PostLine, ReportLine, ReportStatus, ServiceLine, SquadDetailData,
+  SquadLine, SwordData, VoteChoice, WardDetailData, WardLine,
+} from "./board-types";
 
 export { AI_PROXIES } from "./board-types";
-export type { AcademyData, AcademyModuleLine, AgencyData, CouncilData, CouncilHero, CouncilIssue, ReportLine, ServiceLine, SquadLine } from "./board-types";
+export type {
+  AcademyData, AcademyModuleLine, AgencyData, AllianceData, CouncilData, CouncilHero,
+  CouncilIssue, EventLine, HeroCardData, HeroConsoleData, PostLine, ReportLine,
+  ServiceLine, SquadDetailData, SquadLine, SwordData, WardDetailData, WardLine,
+} from "./board-types";
 
 /**
- * Board reads — every number on the boards derives from Supabase rows
- * at request time (tallies, signup counts, back counts, progress
- * states). Signed-out viewers read the public board; the Academy
- * sample state comes from the seeded demo hero nomsa-d when nobody
- * is signed in (real rows, one-tap seat to act).
+ * Board reads — every number derives from Supabase rows at request
+ * time (ledger points → rank, SQL tally incl. delegated weight,
+ * signup counts, ward aggregates, notifications). Signed-out landing
+ * reads show seeded rows; the seven seat pages sit behind the proxy
+ * gate and always resolve a real hero.
  */
 
 function ago(iso: string): string {
@@ -23,184 +34,1002 @@ function ago(iso: string): string {
   return days === 1 ? "1d ago" : `${days}d ago`;
 }
 
-async function viewerHeroId(): Promise<{ heroId: string | null; rank: string | null }> {
+type Sb = Awaited<ReturnType<typeof createServerSupabaseClient>>;
+
+async function viewerHero(): Promise<SessionHero | null> {
   const sb = await createServerSupabaseClient();
   const { data } = await sb.auth.getUser();
-  if (!data.user) return { heroId: null, rank: null };
-  const hero = await heroByUserId(data.user.id);
-  return { heroId: hero?.heroId ?? null, rank: hero?.rank ?? null };
+  if (!data.user) return null;
+  return heroByUserId(data.user.id);
 }
 
-export async function getAgencyData(): Promise<AgencyData> {
-  const sb = await createServerSupabaseClient();
-  const { heroId, rank } = await viewerHeroId();
-  const [wardRes, servicesRes, backsRes, reportsRes] = await Promise.all([
-    sb.from("meyvanguard_wards").select("*").eq("slug", "bellville").maybeSingle(),
-    sb.from("meyvanguard_services").select("*").order("sort_order"),
-    sb.from("meyvanguard_report_backs").select("service_id, hero_id"),
-    sb
-      .from("meyvanguard_reports")
-      .select("id, detail, status, created_at, hero_id, meyvanguard_services(name), meyvanguard_heroes(name)")
-      .order("created_at", { ascending: false })
-      .limit(12),
+interface DerivedMaps {
+  points: Map<string, number>;
+  verifiedActs: Map<string, number>;
+  endorsementsReceived: Map<string, number>;
+}
+
+/** Ledger-derived standing per hero — rank inputs, never stored truth. */
+async function derivedMaps(sb: Sb): Promise<DerivedMaps> {
+  const [ledgerRes, actsRes, endorseRes] = await Promise.all([
+    sb.from("meyvanguard_points_ledger").select("hero_id, points"),
+    sb.from("meyvanguard_actions").select("id, hero_id, status"),
+    sb.from("meyvanguard_action_endorsements").select("action_id"),
   ]);
-  const ward = wardRes.data;
-  const backRows = backsRes.data ?? [];
-  const backCount = new Map<string, number>();
-  for (const b of backRows) backCount.set(b.service_id, (backCount.get(b.service_id) ?? 0) + 1);
-  const myBacks = new Set(backRows.filter((b) => b.hero_id === heroId).map((b) => b.service_id));
+  const points = new Map<string, number>();
+  for (const l of ledgerRes.data ?? []) points.set(l.hero_id, (points.get(l.hero_id) ?? 0) + l.points);
+  const ownerByAction = new Map<string, string>();
+  const verifiedActs = new Map<string, number>();
+  for (const a of actsRes.data ?? []) {
+    ownerByAction.set(a.id, a.hero_id);
+    if (a.status === "verified") verifiedActs.set(a.hero_id, (verifiedActs.get(a.hero_id) ?? 0) + 1);
+  }
+  const endorsementsReceived = new Map<string, number>();
+  for (const e of endorseRes.data ?? []) {
+    const owner = ownerByAction.get(e.action_id);
+    if (owner) endorsementsReceived.set(owner, (endorsementsReceived.get(owner) ?? 0) + 1);
+  }
+  return { points, verifiedActs, endorsementsReceived };
+}
+
+function rankOf(maps: DerivedMaps, heroId: string): string {
+  return rankFromPoints(maps.points.get(heroId) ?? 0);
+}
+
+async function wardLines(sb: Sb): Promise<WardLine[]> {
+  const [wardsRes, heroesRes, actsRes, reportsRes] = await Promise.all([
+    sb.from("meyvanguard_wards").select("*").order("sort_order"),
+    sb.from("meyvanguard_heroes").select("ward_id"),
+    sb.from("meyvanguard_actions").select("ward_id, status, created_at").eq("status", "verified"),
+    sb.from("meyvanguard_reports").select("ward_id, status"),
+  ]);
+  const heroesPerWard = new Map<string, number>();
+  for (const h of heroesRes.data ?? []) {
+    if (h.ward_id) heroesPerWard.set(h.ward_id, (heroesPerWard.get(h.ward_id) ?? 0) + 1);
+  }
+  const actsPerWard = new Map<string, number>();
+  const recent = new Map<string, number>();
+  const prior = new Map<string, number>();
+  const now = Date.now();
+  const d30 = 30 * 24 * 3600 * 1000;
+  for (const a of actsRes.data ?? []) {
+    if (!a.ward_id) continue;
+    actsPerWard.set(a.ward_id, (actsPerWard.get(a.ward_id) ?? 0) + 1);
+    const t = new Date(a.created_at).getTime();
+    if (now - t <= d30) recent.set(a.ward_id, (recent.get(a.ward_id) ?? 0) + 1);
+    else if (now - t <= 2 * d30) prior.set(a.ward_id, (prior.get(a.ward_id) ?? 0) + 1);
+  }
+  const openPerWard = new Map<string, number>();
+  for (const r of reportsRes.data ?? []) {
+    if (r.status !== "resolved") openPerWard.set(r.ward_id, (openPerWard.get(r.ward_id) ?? 0) + 1);
+  }
+  return (wardsRes.data ?? []).map((w) => {
+    const rec = recent.get(w.id) ?? 0;
+    const pri = prior.get(w.id) ?? 0;
+    const trend = pri === 0 ? (rec > 0 ? `+${rec}` : "—") : `${rec >= pri ? "+" : ""}${Math.round(((rec - pri) / pri) * 100)}%`;
+    return {
+      id: w.id,
+      slug: w.slug,
+      name: w.name,
+      region: w.region,
+      heroes: heroesPerWard.get(w.id) ?? 0,
+      acts: actsPerWard.get(w.id) ?? 0,
+      trend,
+      openReports: openPerWard.get(w.id) ?? 0,
+    };
+  });
+}
+
+async function eventLines(sb: Sb, heroId: string | null, wardId?: string): Promise<EventLine[]> {
+  let q = sb
+    .from("meyvanguard_events")
+    .select("id, title, place, starts_at, ward_id, host_hero_id, meyvanguard_wards(slug, name), meyvanguard_heroes(name)")
+    .gte("starts_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString())
+    .order("starts_at")
+    .limit(24);
+  if (wardId) q = q.eq("ward_id", wardId);
+  const [eventsRes, rsvpsRes] = await Promise.all([
+    q,
+    sb.from("meyvanguard_event_rsvps").select("event_id, hero_id"),
+  ]);
+  const count = new Map<string, number>();
+  const mineSet = new Set<string>();
+  for (const r of rsvpsRes.data ?? []) {
+    count.set(r.event_id, (count.get(r.event_id) ?? 0) + 1);
+    if (r.hero_id === heroId) mineSet.add(r.event_id);
+  }
+  return (eventsRes.data ?? []).map((e) => {
+    const ward = (e as unknown as { meyvanguard_wards?: { slug: string; name: string } | { slug: string; name: string }[] | null }).meyvanguard_wards;
+    const w = Array.isArray(ward) ? ward[0] : ward;
+    const host = (e as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+    const hostName = (Array.isArray(host) ? host[0] : host)?.name ?? "A hero";
+    return {
+      id: e.id,
+      wardSlug: w?.slug ?? "",
+      wardName: w?.name ?? "",
+      title: e.title,
+      place: e.place,
+      startsAt: e.starts_at,
+      hostName,
+      rsvps: count.get(e.id) ?? 0,
+      mine: mineSet.has(e.id),
+      isHost: e.host_hero_id === heroId,
+    };
+  });
+}
+
+const REPORT_SELECT =
+  "id, detail, status, created_at, hero_id, service_id, ward_id, photo_path, meyvanguard_services(name), reporter:meyvanguard_heroes!hero_id(name), actor:meyvanguard_heroes!last_actor_hero_id(name), meyvanguard_wards(slug, name)";
+
+function reportRows(
+  rows: Record<string, unknown>[] | null,
+  opts: { heroId: string | null; backCounts: Map<string, number>; myBacks: Set<string> },
+): ReportLine[] {
+  return (rows ?? []).map((r) => {
+    const svc = (r.meyvanguard_services as { name: string } | { name: string }[] | null) ?? null;
+    const svcName = (Array.isArray(svc) ? svc[0] : svc)?.name ?? "General";
+    const ward = (r.meyvanguard_wards as { slug: string; name: string } | { slug: string; name: string }[] | null) ?? null;
+    const w = Array.isArray(ward) ? ward[0] : ward;
+    const reporter = (r.reporter as { name: string } | { name: string }[] | null) ?? null;
+    const actor = (r.actor as { name: string } | { name: string }[] | null) ?? null;
+    const status = String(r.status);
+    const mine = r.hero_id === opts.heroId;
+    return {
+      id: String(r.id),
+      serviceId: (r.service_id as string | null) ?? null,
+      serviceName: svcName,
+      wardSlug: w?.slug ?? "",
+      wardName: w?.name ?? "",
+      detail: String(r.detail),
+      status: status as ReportStatus,
+      whenLabel: ago(String(r.created_at)),
+      reporterName: (Array.isArray(reporter) ? reporter[0] : reporter)?.name ?? "A hero",
+      mine,
+      canAdvance: !!opts.heroId && status !== "resolved",
+      canReopen: mine && status === "resolved",
+      backs: opts.backCounts.get(String(r.id)) ?? 0,
+      myBack: opts.myBacks.has(String(r.id)),
+      photoUrl: reportPhotoUrl(r.photo_path as string | null),
+      lastActorName: (Array.isArray(actor) ? actor[0] : actor)?.name ?? null,
+    };
+  });
+}
+
+export async function getAgencyData(
+  opts: { wardSlug?: string; status?: string } = {},
+): Promise<AgencyData> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const heroId = viewer?.heroId ?? null;
+  const wards = await wardLines(sb);
+  const wardSlug = opts.wardSlug ?? "bellville";
+  const ward = wards.find((w) => w.slug === wardSlug) ?? wards[0];
+  const [servicesRes, allServicesRes, backsRes, reportsRes, events] = await Promise.all([
+    sb.from("meyvanguard_services").select("*").eq("ward_id", ward.id).order("sort_order"),
+    sb.from("meyvanguard_services").select("*, meyvanguard_wards(slug)").order("sort_order"),
+    sb.from("meyvanguard_report_backs").select("service_id, report_id, hero_id"),
+    (() => {
+      let q = sb.from("meyvanguard_reports").select(REPORT_SELECT).eq("ward_id", ward.id)
+        .order("created_at", { ascending: false }).limit(24);
+      if (opts.status && opts.status !== "all") q = q.eq("status", opts.status);
+      return q;
+    })(),
+    eventLines(sb, heroId),
+  ]);
+  const svcBacks = new Map<string, number>();
+  const repBacks = new Map<string, number>();
+  const mySvcBacks = new Set<string>();
+  const myRepBacks = new Set<string>();
+  for (const b of backsRes.data ?? []) {
+    if (b.service_id) {
+      svcBacks.set(b.service_id, (svcBacks.get(b.service_id) ?? 0) + 1);
+      if (b.hero_id === heroId) mySvcBacks.add(b.service_id);
+    }
+    if (b.report_id) {
+      repBacks.set(b.report_id, (repBacks.get(b.report_id) ?? 0) + 1);
+      if (b.hero_id === heroId) myRepBacks.add(b.report_id);
+    }
+  }
   const services: ServiceLine[] = (servicesRes.data ?? []).map((s) => ({
     id: s.id,
     name: s.name,
     status: s.status,
     whenLabel: s.when_label,
-    backs: backCount.get(s.id) ?? 0,
-    mine: myBacks.has(s.id),
+    backs: svcBacks.get(s.id) ?? 0,
+    mine: mySvcBacks.has(s.id),
+    wardId: s.ward_id,
+    wardSlug: ward.slug,
   }));
-  const canAdvanceRank = rank === "S" || rank === "A";
-  const reports: ReportLine[] = (reportsRes.data ?? []).map((r) => {
-    const svcRaw = (r as unknown as { meyvanguard_services?: { name: string } | { name: string }[] | null }).meyvanguard_services;
-    const svc = Array.isArray(svcRaw) ? svcRaw[0] : svcRaw;
+  const reports = reportRows((reportsRes.data ?? []) as Record<string, unknown>[], {
+    heroId, backCounts: repBacks, myBacks: myRepBacks,
+  });
+  const allServices: ServiceLine[] = (allServicesRes.data ?? []).map((s) => {
+    const w = (s as unknown as { meyvanguard_wards?: { slug: string } | { slug: string }[] | null }).meyvanguard_wards;
     return {
-      id: r.id,
-      serviceName: svc?.name ?? "General",
-      detail: r.detail,
-      status: r.status,
-      whenLabel: ago(r.created_at),
-      canAdvance: !!heroId && (r.hero_id === heroId || canAdvanceRank),
+      id: s.id, name: s.name, status: s.status, whenLabel: s.when_label,
+      backs: svcBacks.get(s.id) ?? 0, mine: mySvcBacks.has(s.id),
+      wardId: s.ward_id, wardSlug: (Array.isArray(w) ? w[0] : w)?.slug ?? "",
     };
   });
   return {
-    ward: {
-      name: ward?.name ?? "Bellville",
-      place: ward?.region ?? "Ward · Cape Town Metro",
-      heroes: ward?.heroes_count ?? 0,
-      acts: ward?.acts_count ?? 0,
-      trend: ward?.trend ?? "",
-    },
+    ward: { name: ward.name, place: ward.region, heroes: ward.heroes, acts: ward.acts, trend: ward.trend },
+    wardSlug: ward.slug,
     services,
+    allServices,
     reports,
+    signedIn: !!heroId,
+    wards,
+    events,
+    statusFilter: opts.status ?? "all",
+  };
+}
+
+export async function getWardDetail(slug: string): Promise<WardDetailData | null> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const heroId = viewer?.heroId ?? null;
+  const wards = await wardLines(sb);
+  const ward = wards.find((w) => w.slug === slug);
+  if (!ward) return null;
+  const maps = await derivedMaps(sb);
+  const [membersRes, servicesRes, reportsRes, officesRes, events, backsRes] = await Promise.all([
+    sb.from("meyvanguard_heroes").select("id, slug, name, handle, corps").eq("ward_id", ward.id).order("name"),
+    sb.from("meyvanguard_services").select("*").eq("ward_id", ward.id).order("sort_order"),
+    sb.from("meyvanguard_reports").select(REPORT_SELECT).eq("ward_id", ward.id).order("created_at", { ascending: false }).limit(24),
+    sb.from("meyvanguard_offices").select("office, agency_name, note, meyvanguard_heroes!hero_id(slug, name, ward_id)"),
+    eventLines(sb, heroId, ward.id),
+    sb.from("meyvanguard_report_backs").select("service_id, report_id, hero_id"),
+  ]);
+  const repBacks = new Map<string, number>();
+  const myRepBacks = new Set<string>();
+  const svcBacks = new Map<string, number>();
+  const mySvcBacks = new Set<string>();
+  for (const b of backsRes.data ?? []) {
+    if (b.report_id) { repBacks.set(b.report_id, (repBacks.get(b.report_id) ?? 0) + 1); if (b.hero_id === heroId) myRepBacks.add(b.report_id); }
+    if (b.service_id) { svcBacks.set(b.service_id, (svcBacks.get(b.service_id) ?? 0) + 1); if (b.hero_id === heroId) mySvcBacks.add(b.service_id); }
+  }
+  const officers = (officesRes.data ?? []).flatMap((o) => {
+    const h = (o as unknown as { meyvanguard_heroes?: { slug: string; name: string; ward_id: string } | null }).meyvanguard_heroes;
+    if (!h) return [];
+    if (o.agency_name !== ward.name && h.ward_id !== ward.id) return [];
+    return [{ heroName: h.name, heroSlug: h.slug, office: o.office, agencyName: o.agency_name, note: o.note }];
+  });
+  return {
+    ward,
+    members: (membersRes.data ?? []).map((m) => ({
+      slug: m.slug, name: m.name, handle: m.handle, rank: rankOf(maps, m.id), corps: m.corps,
+    })),
+    officers,
+    services: (servicesRes.data ?? []).map((s) => ({
+      id: s.id, name: s.name, status: s.status, whenLabel: s.when_label,
+      backs: svcBacks.get(s.id) ?? 0, mine: mySvcBacks.has(s.id), wardId: s.ward_id, wardSlug: ward.slug,
+    })),
+    reports: reportRows((reportsRes.data ?? []) as Record<string, unknown>[], { heroId, backCounts: repBacks, myBacks: myRepBacks }),
+    events,
     signedIn: !!heroId,
   };
 }
 
 export async function getCouncilData(): Promise<CouncilData> {
   const sb = await createServerSupabaseClient();
-  const { heroId } = await viewerHeroId();
-  const [issuesRes, votesRes, heroesRes, delegationRes] = await Promise.all([
+  const viewer = await viewerHero();
+  const heroId = viewer?.heroId ?? null;
+  const maps = await derivedMaps(sb);
+  const [issuesRes, votesRes, heroesRes, delegationsRes, decisionsRes, postsRes, proxiesRes, positionsRes] = await Promise.all([
     sb.from("meyvanguard_issues").select("*").order("sort_order"),
     sb.from("meyvanguard_votes").select("hero_id, issue_id, choice"),
-    sb.from("meyvanguard_heroes").select("id, name, handle, town, rank").order("name"),
+    sb.from("meyvanguard_heroes").select("id, name, handle, town").order("name"),
     heroId
-      ? sb
-          .from("meyvanguard_delegations")
-          .select("*")
-          .eq("hero_id", heroId)
-          .is("revoked_at", null)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
+      ? sb.from("meyvanguard_delegations").select("*").eq("hero_id", heroId).is("revoked_at", null).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    sb.from("meyvanguard_decisions").select("outcome, for_weight, against_weight, abstain_weight, participants, turnout_weight, quorum_met, vetoed_by, reason, decided_at, meyvanguard_issues(slug, title), meyvanguard_heroes(name)").order("decided_at", { ascending: false }),
+    sb.from("meyvanguard_issue_posts").select("id, issue_id, hero_id, body, created_at, meyvanguard_heroes(name)").order("created_at", { ascending: true }).limit(200),
+    sb.from("meyvanguard_ai_proxies").select("*").order("slug"),
+    sb.from("meyvanguard_proxy_positions").select("*"),
   ]);
-  const tallies = new Map<string, { for: number; against: number }>();
-  const mine = new Map<string, "for" | "against">();
-  for (const v of votesRes.data ?? []) {
-    const t = tallies.get(v.issue_id) ?? { for: 0, against: 0 };
-    if (v.choice === "for") t.for += 1;
-    else t.against += 1;
-    tallies.set(v.issue_id, t);
-    if (v.hero_id === heroId) mine.set(v.issue_id, v.choice as "for" | "against");
+  const issuesRaw = issuesRes.data ?? [];
+  const tallies = await Promise.all(
+    issuesRaw.map((i) => sb.rpc("meyvanguard_issue_tally", { p_issue_id: i.id })),
+  );
+  const mine = new Map<string, VoteChoice>();
+  for (const v of votesRes.data ?? []) if (v.hero_id === heroId) mine.set(v.issue_id, v.choice as VoteChoice);
+  const myWeights = new Map<string, number>();
+  if (heroId) {
+    const [wc, wp] = await Promise.all([
+      sb.rpc("meyvanguard_weight", { p_hero: heroId, p_realm: "community" }),
+      sb.rpc("meyvanguard_weight", { p_hero: heroId, p_realm: "party" }),
+    ]);
+    myWeights.set("community", Number(wc.data ?? 1));
+    myWeights.set("party", Number(wp.data ?? 1));
   }
-  const d = delegationRes.data as
-    | { mode: string; delegate_hero_id: string | null; ai_proxy: string | null; topic: string }
-    | null;
-  return {
-    issues: (issuesRes.data ?? []).map((i) => ({
+  const heroName = new Map<string, string>((heroesRes.data ?? []).map((h) => [h.id, h.name]));
+  const issues: CouncilIssue[] = issuesRaw.map((i, idx) => {
+    const t = (tallies[idx]?.data?.[0] ?? {}) as Record<string, number>;
+    const participants = Number(t.participants ?? 0);
+    const turnout = Number(t.turnout_w ?? 0);
+    return {
+      id: i.id,
       slug: i.slug,
       title: i.title,
       body: i.body,
       topic: i.topic,
-      for: tallies.get(i.id)?.for ?? 0,
-      against: tallies.get(i.id)?.against ?? 0,
+      status: i.status as CouncilIssue["status"],
+      realm: i.realm as CouncilIssue["realm"],
+      constitutional: !!i.constitutional,
+      quorumParticipants: i.quorum_participants,
+      quorumWeight: i.quorum_weight,
+      closesAt: i.closes_at,
+      proposerName: i.proposer_hero_id ? (heroName.get(i.proposer_hero_id) ?? "A hero") : "The roll",
+      proposerId: i.proposer_hero_id,
+      forWeight: Number(t.for_w ?? 0),
+      againstWeight: Number(t.against_w ?? 0),
+      abstainWeight: Number(t.abstain_w ?? 0),
+      participants,
+      turnoutWeight: turnout,
+      delegatedWeight: Number(t.delegated_w ?? 0),
+      directCount: Number(t.direct_count ?? 0),
+      quorumMet: participants >= i.quorum_participants && turnout >= i.quorum_weight,
+      for: Number(t.for_w ?? 0),
+      against: Number(t.against_w ?? 0),
       myChoice: mine.get(i.id) ?? null,
+      myWeight: myWeights.get(i.realm) ?? null,
+    };
+  });
+  const myDelegations = ((delegationsRes.data ?? []) as Record<string, unknown>[]).map((d) => ({
+    id: String(d.id),
+    mode: String(d.mode),
+    delegateHeroId: (d.delegate_hero_id as string | null) ?? null,
+    delegateName: d.delegate_hero_id ? (heroName.get(String(d.delegate_hero_id)) ?? null) : null,
+    aiProxy: (d.ai_proxy as string | null) ?? null,
+    topic: String(d.topic),
+  }));
+  const postsByIssue: Record<string, PostLine[]> = {};
+  for (const p of postsRes.data ?? []) {
+    const h = (p as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+    const name = (Array.isArray(h) ? h[0] : h)?.name ?? "A hero";
+    (postsByIssue[p.issue_id] ??= []).push({ id: p.id, heroId: p.hero_id, heroName: name, body: p.body, createdAt: p.created_at });
+  }
+  const positions = new Map<string, Record<string, VoteChoice>>();
+  for (const pp of positionsRes.data ?? []) {
+    const m = positions.get(pp.proxy_slug) ?? {};
+    m[pp.issue_id] = pp.choice as VoteChoice;
+    positions.set(pp.proxy_slug, m);
+  }
+  const decisions = (decisionsRes.data ?? []).map((d) => {
+    const iss = (d as unknown as { meyvanguard_issues?: { slug: string; title: string } | { slug: string; title: string }[] | null }).meyvanguard_issues;
+    const i = Array.isArray(iss) ? iss[0] : iss;
+    const veto = (d as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+    return {
+      issueSlug: i?.slug ?? "",
+      issueTitle: i?.title ?? "Issue",
+      outcome: d.outcome,
+      forWeight: d.for_weight,
+      againstWeight: d.against_weight,
+      abstainWeight: d.abstain_weight,
+      participants: d.participants,
+      turnoutWeight: d.turnout_weight,
+      quorumMet: d.quorum_met,
+      vetoedByName: (Array.isArray(veto) ? veto[0] : veto)?.name ?? null,
+      reason: d.reason,
+      decidedAt: d.decided_at,
+    };
+  });
+  const topics = Array.from(new Set(["general", ...issues.map((i) => i.topic)]));
+  return {
+    issues,
+    heroes: (heroesRes.data ?? []).map((h) => ({
+      id: h.id, name: h.name, handle: h.handle, town: h.town, rank: rankOf(maps, h.id),
     })),
-    heroes: (heroesRes.data ?? []) as CouncilHero[],
-    myDelegation: d
-      ? { mode: d.mode, delegateHeroId: d.delegate_hero_id, aiProxy: d.ai_proxy, topic: d.topic }
-      : null,
+    myDelegation: myDelegations[0] ?? null,
+    myDelegations,
     myHeroId: heroId,
     signedIn: !!heroId,
+    isCustodian: !!viewer?.isCustodian,
+    decisions,
+    postsByIssue,
+    proxies: (proxiesRes.data ?? []).map((p) => ({
+      slug: p.slug, label: p.label, description: p.description, positions: positions.get(p.slug) ?? {},
+    })),
+    topics,
   };
 }
 
-export async function getCallData(): Promise<{ squads: SquadLine[]; signedIn: boolean }> {
+export async function getCallData(filter: { ward?: string; corps?: string; q?: string } = {}): Promise<CallData> {
   const sb = await createServerSupabaseClient();
-  const { heroId } = await viewerHeroId();
-  const [squadsRes, signupsRes] = await Promise.all([
-    sb
-      .from("meyvanguard_squads")
-      .select("id, name, looking_for, leader:meyvanguard_heroes!leader_id(name, handle, town, rank)")
-      .order("sort_order"),
+  const viewer = await viewerHero();
+  const heroId = viewer?.heroId ?? null;
+  const maps = await derivedMaps(sb);
+  const [squadsRes, signupsRes, heroesRes, wardRows] = await Promise.all([
+    sb.from("meyvanguard_squads").select("id, name, purpose, looking_for, ward_id, corps, target_size, leader_id, archived_at, meyvanguard_wards(slug, name)").is("archived_at", null).order("sort_order"),
     sb.from("meyvanguard_squad_signups").select("squad_id, hero_id"),
+    sb.from("meyvanguard_heroes").select("id, slug, name, handle, town, looking_for, corps, open_to_squad, meyvanguard_wards(name)").eq("open_to_squad", true).order("name"),
+    wardLines(sb),
   ]);
   const counts = new Map<string, number>();
   const mineSet = new Set<string>();
+  const signupHeroes = new Map<string, Set<string>>();
   for (const s of signupsRes.data ?? []) {
     counts.set(s.squad_id, (counts.get(s.squad_id) ?? 0) + 1);
     if (s.hero_id === heroId) mineSet.add(s.squad_id);
+    const set = signupHeroes.get(s.squad_id) ?? new Set<string>();
+    set.add(s.hero_id);
+    signupHeroes.set(s.squad_id, set);
   }
+  const heroById = new Map<string, { name: string; handle: string; town: string }>();
   const squads: SquadLine[] = (squadsRes.data ?? []).map((s) => {
-    const leader = (s as unknown as { leader?: { name: string; handle: string; town: string; rank: string } | null }).leader;
+    const ward = (s as unknown as { meyvanguard_wards?: { slug: string; name: string } | { slug: string; name: string }[] | null }).meyvanguard_wards;
+    const w = Array.isArray(ward) ? ward[0] : ward;
+    const leaderId = s.leader_id as string | null;
+    const signups = counts.get(s.id) ?? 0;
+    const captainSignedUp = leaderId ? (signupHeroes.get(s.id)?.has(leaderId) ?? false) : false;
+    const members = signups + (leaderId && !captainSignedUp ? 1 : 0);
     return {
       id: s.id,
       name: s.name,
+      purpose: s.purpose || s.looking_for,
       lookingFor: s.looking_for,
-      leaderName: leader?.name ?? "A hero",
-      leaderHandle: leader?.handle ?? "",
-      leaderTown: leader?.town ?? "",
-      leaderRank: leader?.rank ?? "C",
-      signups: counts.get(s.id) ?? 0,
+      wardId: s.ward_id,
+      wardName: w?.name ?? "",
+      wardSlug: w?.slug ?? "",
+      corps: s.corps,
+      targetSize: s.target_size,
+      members,
+      openSlots: Math.max(0, s.target_size - members),
+      leaderId,
+      leaderName: "",
+      leaderHandle: "",
+      leaderTown: "",
+      leaderRank: leaderId ? rankOf(maps, leaderId) : "C",
+      signups,
       mine: mineSet.has(s.id),
+      isCaptain: leaderId === heroId,
+      archived: false,
     };
   });
-  return { squads, signedIn: !!heroId };
+  // Leader display names from the heroes roll (one pass, no N+1).
+  const { data: leaders } = await sb.from("meyvanguard_heroes").select("id, name, handle, town").in("id", squads.map((s) => s.leaderId).filter(Boolean) as string[]);
+  for (const l of leaders ?? []) heroById.set(l.id, l);
+  for (const s of squads) {
+    const l = s.leaderId ? heroById.get(s.leaderId) : undefined;
+    s.leaderName = l?.name ?? "A hero";
+    s.leaderHandle = l?.handle ?? "";
+    s.leaderTown = l?.town ?? "";
+  }
+  const q = (filter.q ?? "").trim().toLowerCase();
+  const filtered = squads.filter((s) => {
+    if (filter.ward && s.wardSlug !== filter.ward) return false;
+    if (filter.corps && s.corps !== filter.corps) return false;
+    if (q && !`${s.name} ${s.purpose} ${s.lookingFor} ${s.leaderName}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const pool: PoolHero[] = (heroesRes.data ?? []).map((h) => {
+    const ward = (h as unknown as { meyvanguard_wards?: { name: string } | { name: string }[] | null }).meyvanguard_wards;
+    return {
+      id: h.id, slug: h.slug, name: h.name, handle: h.handle, town: h.town,
+      rank: rankOf(maps, h.id), lookingFor: h.looking_for,
+      wardName: (Array.isArray(ward) ? ward[0] : ward)?.name ?? h.town,
+      corps: h.corps,
+    };
+  });
+  return {
+    squads: filtered,
+    signedIn: !!heroId,
+    wards: wardRows,
+    pool,
+    corpsList: [...CORPS],
+    filter: { ward: filter.ward ?? "", corps: filter.corps ?? "", q: filter.q ?? "" },
+  };
+}
+
+export async function getSquadDetail(id: string): Promise<SquadDetailData | null> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const heroId = viewer?.heroId ?? null;
+  const maps = await derivedMaps(sb);
+  const { data: squad } = await sb
+    .from("meyvanguard_squads")
+    .select("*, meyvanguard_wards(slug, name)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!squad) return null;
+  const [signupsRes, postsRes] = await Promise.all([
+    sb.from("meyvanguard_squad_signups").select("hero_id, meyvanguard_heroes(name, handle)").eq("squad_id", id),
+    sb.from("meyvanguard_squad_posts").select("id, hero_id, body, created_at, meyvanguard_heroes(name)").eq("squad_id", id).order("created_at", { ascending: true }).limit(100),
+  ]);
+  const ward = (squad as unknown as { meyvanguard_wards?: { slug: string; name: string } | { slug: string; name: string }[] | null }).meyvanguard_wards;
+  const w = Array.isArray(ward) ? ward[0] : ward;
+  const leaderId = squad.leader_id as string | null;
+  const members: SquadDetailData["members"] = [];
+  const { data: leader } = leaderId
+    ? await sb.from("meyvanguard_heroes").select("id, name, handle").eq("id", leaderId).maybeSingle()
+    : { data: null };
+  if (leader) members.push({ heroId: leader.id, name: leader.name, handle: leader.handle, rank: rankOf(maps, leader.id), isCaptain: true });
+  let isMember = leaderId === heroId;
+  for (const s of signupsRes.data ?? []) {
+    if (s.hero_id === heroId) isMember = true;
+    if (leaderId && s.hero_id === leaderId) continue; // captain already listed once
+    const h = (s as unknown as { meyvanguard_heroes?: { name: string; handle: string } | { name: string; handle: string }[] | null }).meyvanguard_heroes;
+    const hh = Array.isArray(h) ? h[0] : h;
+    members.push({ heroId: s.hero_id, name: hh?.name ?? "A hero", handle: hh?.handle ?? "", rank: rankOf(maps, s.hero_id), isCaptain: false });
+  }
+  const signups = (signupsRes.data ?? []).length;
+  const captainSignedUp = leaderId ? (signupsRes.data ?? []).some((s) => s.hero_id === leaderId) : false;
+  const memberCount = signups + (leaderId && !captainSignedUp ? 1 : 0);
+  const line: SquadLine = {
+    id: squad.id, name: squad.name, purpose: squad.purpose || squad.looking_for,
+    lookingFor: squad.looking_for, wardId: squad.ward_id, wardName: w?.name ?? "", wardSlug: w?.slug ?? "",
+    corps: squad.corps, targetSize: squad.target_size, members: memberCount,
+    openSlots: Math.max(0, squad.target_size - memberCount),
+    leaderId, leaderName: leader?.name ?? "A hero", leaderHandle: leader?.handle ?? "", leaderTown: "",
+    leaderRank: leaderId ? rankOf(maps, leaderId) : "C", signups,
+    mine: (signupsRes.data ?? []).some((s) => s.hero_id === heroId),
+    isCaptain: leaderId === heroId, archived: !!squad.archived_at,
+  };
+  return {
+    squad: line,
+    members,
+    posts: (postsRes.data ?? []).map((p) => {
+      const h = (p as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+      return { id: p.id, heroId: p.hero_id, heroName: (Array.isArray(h) ? h[0] : h)?.name ?? "A hero", body: p.body, createdAt: p.created_at };
+    }),
+    isMember,
+    signedIn: !!heroId,
+    myHeroId: heroId,
+  };
 }
 
 export async function getAcademyData(): Promise<AcademyData> {
   const sb = await createServerSupabaseClient();
-  const { heroId } = await viewerHeroId();
-  let subjectId = heroId;
+  const viewer = await viewerHero();
+  let subjectId = viewer?.heroId ?? null;
+  let subjectIsMentor = !!viewer?.isMentor;
   if (!subjectId) {
-    const { data } = await sb.from("meyvanguard_heroes").select("id").eq("slug", "nomsa-d").maybeSingle();
+    const { data } = await sb.from("meyvanguard_heroes").select("id, name, is_mentor").eq("slug", "nomsa-d").maybeSingle();
     subjectId = data?.id ?? null;
+    subjectIsMentor = !!data?.is_mentor;
   }
-  const [modulesRes, progressRes] = await Promise.all([
+  const [modulesRes, progressRes, stepsRes, questionsRes, certsRes, subjectRes] = await Promise.all([
     sb.from("meyvanguard_modules").select("*").order("sort_order"),
     subjectId
       ? sb.from("meyvanguard_module_progress").select("*").eq("hero_id", subjectId)
-      : Promise.resolve({ data: [] as { module_id: string; started_at: string; completed_at: string | null }[] }),
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    sb.from("meyvanguard_module_steps").select("id, module_id, sort_order, title, body").order("sort_order"),
+    sb.from("meyvanguard_quiz_questions").select("id, module_id, sort_order, prompt, choices").order("sort_order"),
+    subjectId
+      ? sb.from("meyvanguard_certificates").select("*").eq("hero_id", subjectId).order("issued_at", { ascending: false })
+      : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    subjectId
+      ? sb.from("meyvanguard_heroes").select("name").eq("id", subjectId).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
-  const byModule = new Map<string, { completed: boolean; started: boolean }>();
-  for (const p of progressRes.data ?? []) {
-    byModule.set(p.module_id, { completed: !!p.completed_at, started: true });
+  const stepsByModule = new Map<string, typeof stepsRes.data>();
+  for (const s of stepsRes.data ?? []) {
+    const arr = stepsByModule.get(s.module_id) ?? [];
+    arr.push(s);
+    stepsByModule.set(s.module_id, arr);
   }
+  const questionsByModule = new Map<string, typeof questionsRes.data>();
+  for (const q of questionsRes.data ?? []) {
+    const arr = questionsByModule.get(q.module_id) ?? [];
+    arr.push(q);
+    questionsByModule.set(q.module_id, arr);
+  }
+  const byModule = new Map<string, Record<string, unknown>>();
+  for (const p of (progressRes.data ?? []) as Record<string, unknown>[]) byModule.set(String(p.module_id), p);
+  const now = Date.now();
   let previousDone = true;
+  const reviewsDue: AcademyData["reviewsDue"] = [];
+  let completedCount = 0;
   const modules: AcademyModuleLine[] = (modulesRes.data ?? []).map((m) => {
     const prog = byModule.get(m.id);
-    const locked = !previousDone;
-    const state = prog?.completed ? "done" : locked ? "locked" : prog?.started ? "active" : "todo";
+    const steps = (stepsByModule.get(m.id) ?? []).map((s) => ({
+      sortOrder: s.sort_order, title: s.title, body: s.body,
+      viewed: ((prog?.viewed_steps as number[] | undefined) ?? []).includes(s.sort_order),
+    }));
+    const viewedCount = steps.filter((s) => s.viewed).length;
+    const completed = !!prog?.completed_at;
+    if (completed) completedCount += 1;
+    const locked = !previousDone && !completed;
+    const state = completed ? "done" : locked ? "locked" : prog ? "active" : "todo";
+    const nextReviewAt = (prog?.next_review_at as string | null) ?? null;
+    const reviewDue = completed && !!nextReviewAt && new Date(nextReviewAt).getTime() <= now;
+    if (reviewDue) reviewsDue.push({ n: m.n, title: m.title, moduleId: m.id });
     const line: AcademyModuleLine = {
-      id: m.id,
-      n: m.n,
-      title: m.title,
-      minutes: m.minutes,
-      body: m.body,
-      unlock: m.unlock,
+      id: m.id, n: m.n, title: m.title, minutes: m.minutes, body: m.body, unlock: m.unlock,
       state: state as AcademyModuleLine["state"],
-      pct: prog?.completed ? 100 : prog?.started ? 55 : 0,
+      pct: completed ? 100 : steps.length ? Math.round((viewedCount / steps.length) * 100) : 0,
+      steps,
+      viewedCount,
+      totalSteps: steps.length,
+      questions: (questionsByModule.get(m.id) ?? []).map((q) => ({
+        id: q.id, sortOrder: q.sort_order, prompt: q.prompt, choices: q.choices as string[],
+      })),
+      quizBest: Number(prog?.quiz_best ?? 0),
+      quizAttempts: Number(prog?.quiz_attempts ?? 0),
+      nextReviewAt,
+      reviewDue,
+      reviewStage: Number(prog?.review_stage ?? 0),
     };
-    previousDone = !!prog?.completed;
+    previousDone = completed;
     return line;
   });
-  return { modules, signedIn: !!heroId };
+  let mentorPanel: AcademyData["mentorPanel"] = null;
+  if (subjectIsMentor) {
+    const { data: recent } = await sb
+      .from("meyvanguard_module_progress")
+      .select("completed_at, quiz_best, quiz_attempts, meyvanguard_heroes(name), meyvanguard_modules(title)")
+      .or("completed_at.not.is.null,quiz_attempts.gt.0")
+      .order("last_quiz_at", { ascending: false, nullsFirst: false })
+      .limit(40);
+    mentorPanel = [];
+    for (const r of recent ?? []) {
+      const h = (r as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+      const mod = (r as unknown as { meyvanguard_modules?: { title: string } | { title: string }[] | null }).meyvanguard_modules;
+      const heroName = (Array.isArray(h) ? h[0] : h)?.name ?? "A hero";
+      const title = (Array.isArray(mod) ? mod[0] : mod)?.title ?? "Module";
+      if (r.completed_at) mentorPanel.push({ heroName, moduleTitle: title, kind: "completed", whenLabel: ago(r.completed_at) });
+      else if (r.quiz_attempts > 0 && r.quiz_best < 70) mentorPanel.push({ heroName, moduleTitle: title, kind: `quiz ${r.quiz_best}% — needs a hand`, whenLabel: "in progress" });
+      if (mentorPanel.length >= 8) break;
+    }
+  }
+  const total = modules.length || 1;
+  return {
+    modules,
+    signedIn: !!viewer,
+    certificates: (certsRes.data ?? []).map((c) => ({
+      code: c.code, track: c.track, fileUrl: certificateUrl(c.file_path), issuedAt: c.issued_at,
+    })),
+    reviewsDue,
+    subjectName: subjectRes.data?.name ?? null,
+    isMentor: subjectIsMentor,
+    mentorPanel,
+    trackPct: Math.round((completedCount / total) * 100),
+  };
 }
+
+export async function getAllianceData(): Promise<AllianceData> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const [agenciesRes, linksRes, alliancesRes, membersRes, campaignsRes, heroesRes, actsRes] = await Promise.all([
+    sb.from("meyvanguard_agencies").select("*").neq("status", "archived").order("created_at"),
+    sb.from("meyvanguard_agency_links").select("agency_a_id, agency_b_id"),
+    sb.from("meyvanguard_alliances").select("*").order("created_at"),
+    sb.from("meyvanguard_alliance_members").select("alliance_id, agency_id, status"),
+    sb.from("meyvanguard_campaigns").select("*, meyvanguard_alliances(name), meyvanguard_agencies(name), meyvanguard_heroes!host_hero_id(name)").order("created_at", { ascending: false }),
+    sb.from("meyvanguard_heroes").select("ward_id"),
+    sb.from("meyvanguard_actions").select("ward_id, campaign_id, status"),
+  ]);
+  const slugById = new Map<string, string>((agenciesRes.data ?? []).map((a) => [a.id, a.slug]));
+  const heroesPerWard = new Map<string, number>();
+  for (const h of heroesRes.data ?? []) if (h.ward_id) heroesPerWard.set(h.ward_id, (heroesPerWard.get(h.ward_id) ?? 0) + 1);
+  const actsPerWard = new Map<string, number>();
+  const actsPerCampaign = new Map<string, number>();
+  for (const a of actsRes.data ?? []) {
+    if (a.status !== "verified") continue;
+    if (a.ward_id) actsPerWard.set(a.ward_id, (actsPerWard.get(a.ward_id) ?? 0) + 1);
+    if (a.campaign_id) actsPerCampaign.set(a.campaign_id, (actsPerCampaign.get(a.campaign_id) ?? 0) + 1);
+  }
+  const allianceName = new Map<string, string>((alliancesRes.data ?? []).map((a) => [a.id, a.name]));
+  const memberCount = new Map<string, number>();
+  const alliancesOf = new Map<string, string[]>();
+  for (const m of membersRes.data ?? []) {
+    if (m.status === "member") memberCount.set(m.alliance_id, (memberCount.get(m.alliance_id) ?? 0) + 1);
+    const name = allianceName.get(m.alliance_id);
+    if (name) alliancesOf.set(m.agency_id, [...(alliancesOf.get(m.agency_id) ?? []), name]);
+  }
+  const founderById = new Map<string, string>();
+  const founderIds = (agenciesRes.data ?? []).map((a) => a.founder_hero_id).filter(Boolean) as string[];
+  if (founderIds.length) {
+    const { data } = await sb.from("meyvanguard_heroes").select("id, name").in("id", founderIds);
+    for (const h of data ?? []) founderById.set(h.id, h.name);
+  }
+  const wardNameById = new Map<string, string>();
+  const { data: wardRows } = await sb.from("meyvanguard_wards").select("id, name");
+  for (const w of wardRows ?? []) wardNameById.set(w.id, w.name);
+  return {
+    nodes: (agenciesRes.data ?? []).map((a) => ({
+      id: a.id, slug: a.slug, label: a.name, x: a.x, y: a.y, kind: a.kind, status: a.status,
+    })),
+    edges: ((linksRes.data ?? []).flatMap((l) => {
+      const a = slugById.get(l.agency_a_id);
+      const b = slugById.get(l.agency_b_id);
+      return a && b ? [[a, b] as [string, string]] : [];
+    })),
+    agencies: (agenciesRes.data ?? []).map((a) => ({
+      id: a.id, slug: a.slug, name: a.name, kind: a.kind, status: a.status, purpose: a.purpose,
+      wardName: a.ward_id ? (wardNameById.get(a.ward_id) ?? null) : null,
+      members: a.ward_id ? (heroesPerWard.get(a.ward_id) ?? 0) : 0,
+      acts: a.ward_id ? (actsPerWard.get(a.ward_id) ?? 0) : 0,
+      founderName: a.founder_hero_id ? (founderById.get(a.founder_hero_id) ?? null) : null,
+      alliances: alliancesOf.get(a.id) ?? [],
+    })),
+    alliances: (alliancesRes.data ?? []).map((a) => ({
+      id: a.id, slug: a.slug, name: a.name, purpose: a.purpose, members: memberCount.get(a.id) ?? 0,
+    })),
+    campaigns: (campaignsRes.data ?? []).map((c) => {
+      const al = (c as unknown as { meyvanguard_alliances?: { name: string } | { name: string }[] | null }).meyvanguard_alliances;
+      const ag = (c as unknown as { meyvanguard_agencies?: { name: string } | { name: string }[] | null }).meyvanguard_agencies;
+      const host = (c as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+      const scope = (Array.isArray(al) ? al[0] : al)?.name ?? (Array.isArray(ag) ? ag[0] : ag)?.name ?? "Ward";
+      return {
+        id: c.id, title: c.title, purpose: c.purpose, scope,
+        pooledActs: actsPerCampaign.get(c.id) ?? 0,
+        hostName: (Array.isArray(host) ? host[0] : host)?.name ?? null,
+      };
+    }),
+    signedIn: !!viewer,
+    myHeroId: viewer?.heroId ?? null,
+  };
+}
+
+async function actLines(sb: Sb, heroIdFilter: string | null, viewerId: string | null): Promise<ActLine[]> {
+  let q = sb
+    .from("meyvanguard_actions")
+    .select("id, hero_id, title, kind, detail, tags, points, status, quorum, created_at, ward_id, campaign_id, meyvanguard_heroes(slug, name), meyvanguard_wards(name), meyvanguard_campaigns(title)")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (heroIdFilter) q = q.eq("hero_id", heroIdFilter);
+  const [actsRes, endorseRes] = await Promise.all([
+    q,
+    sb.from("meyvanguard_action_endorsements").select("action_id, hero_id"),
+  ]);
+  const counts = new Map<string, number>();
+  const mine = new Set<string>();
+  for (const e of endorseRes.data ?? []) {
+    counts.set(e.action_id, (counts.get(e.action_id) ?? 0) + 1);
+    if (e.hero_id === viewerId) mine.add(e.action_id);
+  }
+  return (actsRes.data ?? []).map((a) => {
+    const h = (a as unknown as { meyvanguard_heroes?: { slug: string; name: string } | { slug: string; name: string }[] | null }).meyvanguard_heroes;
+    const hh = Array.isArray(h) ? h[0] : h;
+    const w = (a as unknown as { meyvanguard_wards?: { name: string } | { name: string }[] | null }).meyvanguard_wards;
+    const c = (a as unknown as { meyvanguard_campaigns?: { title: string } | { title: string }[] | null }).meyvanguard_campaigns;
+    return {
+      id: a.id, title: a.title, kind: a.kind, detail: a.detail, tags: a.tags ?? [],
+      points: a.points, status: a.status, quorum: a.quorum,
+      endorsements: counts.get(a.id) ?? 0,
+      mine: a.hero_id === viewerId,
+      myEndorsement: mine.has(a.id),
+      heroId: a.hero_id, heroName: hh?.name ?? "A hero", wardName: (Array.isArray(w) ? w[0] : w)?.name ?? "",
+      heroSlug: hh?.slug ?? "", createdLabel: ago(a.created_at),
+      campaignTitle: (Array.isArray(c) ? c[0] : c)?.title ?? null,
+    };
+  });
+}
+
+export async function getHeroCard(slug: string): Promise<HeroCardData | null> {
+  const sb = await createServerSupabaseClient();
+  const maps = await derivedMaps(sb);
+  const { data: hero } = await sb
+    .from("meyvanguard_heroes")
+    .select("*, meyvanguard_wards(slug, name)")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (!hero) return null;
+  const [badgesRes, heroBadgesRes, officesRes, acts] = await Promise.all([
+    sb.from("meyvanguard_badges").select("*").order("sort_order"),
+    sb.from("meyvanguard_hero_badges").select("*").eq("hero_id", hero.id),
+    sb.from("meyvanguard_offices").select("*").eq("hero_id", hero.id).order("started_on", { ascending: false }),
+    actLines(sb, hero.id, null),
+  ]);
+  const earned = new Map<string, string>();
+  for (const hb of heroBadgesRes.data ?? []) earned.set(hb.badge_id, hb.awarded_at);
+  const ward = (hero as unknown as { meyvanguard_wards?: { slug: string; name: string } | { slug: string; name: string }[] | null }).meyvanguard_wards;
+  const w = Array.isArray(ward) ? ward[0] : ward;
+  const points = maps.points.get(hero.id) ?? 0;
+  const rank = rankFromPoints(points);
+  return {
+    id: hero.id, slug: hero.slug, name: hero.name, displayName: hero.display_name || hero.name,
+    handle: hero.handle, town: hero.town, skill: hero.skill, lookingFor: hero.looking_for,
+    wardName: w?.name ?? hero.town, wardSlug: w?.slug ?? null, corps: hero.corps,
+    avatarUrl: avatarUrl(hero.avatar_path),
+    points,
+    verifiedActs: maps.verifiedActs.get(hero.id) ?? 0,
+    endorsementsReceived: maps.endorsementsReceived.get(hero.id) ?? 0,
+    rank, rankTitle: RANK_TITLES[rank] ?? "Recruit",
+    badges: (badgesRes.data ?? []).map((b) => ({
+      slug: b.slug, label: b.label, description: b.description,
+      awardedAt: earned.get(b.id) ?? null, earned: earned.has(b.id),
+    })),
+    offices: (officesRes.data ?? []).map((o): OfficeLine => ({
+      office: o.office, agencyName: o.agency_name, startedOn: o.started_on, endedOn: o.ended_on, note: o.note,
+    })),
+    acts,
+    isCustodian: !!hero.is_custodian, isMentor: !!hero.is_mentor,
+    openToSquad: !!hero.open_to_squad,
+    memberSince: hero.created_at,
+  };
+}
+
+export async function getHeroConsole(): Promise<HeroConsoleData | null> {
+  const hero = await sessionHero();
+  if (!hero) return null;
+  const sb = await createServerSupabaseClient();
+  const maps = await derivedMaps(sb);
+  // Rebuild card with viewer-relative endorsement state.
+  const card = await getHeroCardById(sb, hero, maps);
+  const wards = await wardLines(sb);
+  const pending = (await actLines(sb, null, hero.heroId)).filter((a) => a.status === "pending");
+  return { card, userId: hero.userId, wards, pendingActs: pending, signedIn: true };
+}
+
+async function getHeroCardById(sb: Sb, hero: SessionHero, maps: DerivedMaps): Promise<HeroCardData> {
+  const { data: row } = await sb
+    .from("meyvanguard_heroes")
+    .select("*, meyvanguard_wards(slug, name)")
+    .eq("id", hero.heroId)
+    .maybeSingle();
+  const base = row ?? ({} as Record<string, never>);
+  const [badgesRes, heroBadgesRes, officesRes, acts] = await Promise.all([
+    sb.from("meyvanguard_badges").select("*").order("sort_order"),
+    sb.from("meyvanguard_hero_badges").select("*").eq("hero_id", hero.heroId),
+    sb.from("meyvanguard_offices").select("*").eq("hero_id", hero.heroId).order("started_on", { ascending: false }),
+    actLines(sb, hero.heroId, hero.heroId),
+  ]);
+  const earned = new Map<string, string>();
+  for (const hb of heroBadgesRes.data ?? []) earned.set(hb.badge_id, hb.awarded_at);
+  const ward = (base as unknown as { meyvanguard_wards?: { slug: string; name: string } | { slug: string; name: string }[] | null }).meyvanguard_wards;
+  const w = Array.isArray(ward) ? ward[0] : ward;
+  const points = maps.points.get(hero.heroId) ?? 0;
+  const rank = rankFromPoints(points);
+  return {
+    id: hero.heroId, slug: String(base.slug ?? ""), name: hero.name, displayName: hero.displayName,
+    handle: hero.handle, town: String(base.town ?? ""), skill: String(base.skill ?? ""),
+    lookingFor: hero.lookingFor, wardName: w?.name ?? "", wardSlug: w?.slug ?? null, corps: hero.corps,
+    avatarUrl: avatarUrl(hero.avatarPath), points,
+    verifiedActs: maps.verifiedActs.get(hero.heroId) ?? 0,
+    endorsementsReceived: maps.endorsementsReceived.get(hero.heroId) ?? 0,
+    rank, rankTitle: RANK_TITLES[rank] ?? "Recruit",
+    badges: (badgesRes.data ?? []).map((b) => ({
+      slug: b.slug, label: b.label, description: b.description,
+      awardedAt: earned.get(b.id) ?? null, earned: earned.has(b.id),
+    })),
+    offices: (officesRes.data ?? []).map((o): OfficeLine => ({
+      office: o.office, agencyName: o.agency_name, startedOn: o.started_on, endedOn: o.ended_on, note: o.note,
+    })),
+    acts,
+    isCustodian: hero.isCustodian, isMentor: hero.isMentor,
+    openToSquad: !!(base as unknown as { open_to_squad?: boolean }).open_to_squad,
+    memberSince: String(base.created_at ?? new Date().toISOString()),
+  };
+}
+
+export async function getSwordData(): Promise<SwordData> {
+  const hero = await sessionHero();
+  const sb = await createServerSupabaseClient();
+  if (!hero) {
+    return {
+      signedIn: false, heroId: null, heroName: "", rank: "C", points: 0, wardName: "", wardSlug: null,
+      myVotes: [], delegations: [], openIssuesClosingSoon: [], squads: [],
+      academy: { continueN: null, continueTitle: null, dueReviews: 0, certificates: 0, trackPct: 0 },
+      reports: [], counts: { openIssues: 0, dueReviews: 0, openReportsWard: 0, pendingActs: 0, unread: 0 },
+      notifications: [], badges: [], memberSince: "",
+    };
+  }
+  const maps = await derivedMaps(sb);
+  const points = maps.points.get(hero.heroId) ?? 0;
+  const [votesRes, delegationsRes, issuesRes, signupsRes, ledRes, progressRes, certsRes, ownedReportsRes, backedRes, notificationsRes, badgesRes, heroBadgesRes, heroRowRes, academyModulesRes] = await Promise.all([
+    sb.from("meyvanguard_votes").select("choice, meyvanguard_issues(slug, title, status)").eq("hero_id", hero.heroId),
+    sb.from("meyvanguard_delegations").select("*").eq("hero_id", hero.heroId).is("revoked_at", null).order("created_at", { ascending: false }),
+    sb.from("meyvanguard_issues").select("slug, title, closes_at").eq("status", "open").order("closes_at", { ascending: true, nullsFirst: false }),
+    sb.from("meyvanguard_squad_signups").select("squad_id, meyvanguard_squads(name)").eq("hero_id", hero.heroId),
+    sb.from("meyvanguard_squads").select("id, name").eq("leader_id", hero.heroId).is("archived_at", null),
+    sb.from("meyvanguard_module_progress").select("module_id, completed_at, next_review_at, meyvanguard_modules(n, title, sort_order)").eq("hero_id", hero.heroId),
+    sb.from("meyvanguard_certificates").select("id").eq("hero_id", hero.heroId),
+    sb.from("meyvanguard_reports").select("id, detail, status, hero_id, meyvanguard_services(name)").eq("hero_id", hero.heroId).order("created_at", { ascending: false }).limit(8),
+    sb.from("meyvanguard_report_backs").select("report_id").eq("hero_id", hero.heroId).not("report_id", "is", null),
+    sb.from("meyvanguard_notifications").select("*").eq("recipient_hero_id", hero.heroId).order("created_at", { ascending: false }).limit(30),
+    sb.from("meyvanguard_badges").select("*").order("sort_order"),
+    sb.from("meyvanguard_hero_badges").select("*").eq("hero_id", hero.heroId),
+    sb.from("meyvanguard_heroes").select("created_at, meyvanguard_wards(name, slug)").eq("id", hero.heroId).maybeSingle(),
+    sb.from("meyvanguard_modules").select("id, n, title").order("sort_order"),
+  ]);
+  const heroNameMap = new Map<string, string>();
+  const delegateIds = (delegationsRes.data ?? []).map((d) => d.delegate_hero_id).filter(Boolean) as string[];
+  if (delegateIds.length) {
+    const { data } = await sb.from("meyvanguard_heroes").select("id, name").in("id", delegateIds);
+    for (const h of data ?? []) heroNameMap.set(h.id, h.name);
+  }
+  // Squad last activity from thread posts.
+  const squadIds = [
+    ...((signupsRes.data ?? []).map((s) => s.squad_id)),
+    ...((ledRes.data ?? []).map((s) => s.id)),
+  ];
+  const lastActivity = new Map<string, string>();
+  if (squadIds.length) {
+    const { data: posts } = await sb.from("meyvanguard_squad_posts").select("squad_id, created_at").in("squad_id", squadIds).order("created_at", { ascending: false }).limit(60);
+    for (const p of posts ?? []) if (!lastActivity.has(p.squad_id)) lastActivity.set(p.squad_id, ago(p.created_at));
+  }
+  const squads: SwordData["squads"] = [];
+  const seenSquad = new Set<string>();
+  for (const s of ledRes.data ?? []) {
+    squads.push({ id: s.id, name: s.name, role: "Captain", lastActivity: lastActivity.get(s.id) ?? null });
+    seenSquad.add(s.id);
+  }
+  for (const s of signupsRes.data ?? []) {
+    if (seenSquad.has(s.squad_id)) continue;
+    const sq = (s as unknown as { meyvanguard_squads?: { name: string } | { name: string }[] | null }).meyvanguard_squads;
+    squads.push({ id: s.squad_id, name: (Array.isArray(sq) ? sq[0] : sq)?.name ?? "Squad", role: "Member", lastActivity: lastActivity.get(s.squad_id) ?? null });
+    seenSquad.add(s.squad_id);
+  }
+  const progress = progressRes.data ?? [];
+  const doneIds = new Set(progress.filter((p) => p.completed_at).map((p) => p.module_id));
+  const nextModule = (academyModulesRes.data ?? []).find((m) => !doneIds.has(m.id));
+  const dueReviews = progress.filter((p) => !p.next_review_at ? false : new Date(p.next_review_at as string).getTime() <= Date.now() && p.completed_at).length;
+  const backedIds = ((backedRes.data ?? []).map((b) => b.report_id).filter(Boolean)) as string[];
+  let backedReports: typeof ownedReportsRes.data = [];
+  if (backedIds.length) {
+    const { data } = await sb.from("meyvanguard_reports").select("id, detail, status, hero_id, meyvanguard_services(name)").in("id", backedIds).limit(8);
+    backedReports = data ?? [];
+  }
+  const reportMap = new Map<string, { id: string; serviceName: string; status: string; mine: boolean; detail: string }>();
+  for (const r of [...(ownedReportsRes.data ?? []), ...(backedReports ?? [])]) {
+    const svc = (r as unknown as { meyvanguard_services?: { name: string } | { name: string }[] | null }).meyvanguard_services;
+    reportMap.set(r.id, {
+      id: r.id,
+      serviceName: (Array.isArray(svc) ? svc[0] : svc)?.name ?? "General",
+      status: r.status,
+      mine: r.hero_id === hero.heroId,
+      detail: r.detail,
+    });
+  }
+  const [openIssuesCountRes, openReportsWardRes, pendingActsRes] = await Promise.all([
+    sb.from("meyvanguard_issues").select("id", { count: "exact", head: true }).eq("status", "open"),
+    hero.wardId
+      ? sb.from("meyvanguard_reports").select("id", { count: "exact", head: true }).eq("ward_id", hero.wardId).neq("status", "resolved")
+      : Promise.resolve({ count: 0 }),
+    sb.from("meyvanguard_actions").select("id", { count: "exact", head: true }).eq("status", "pending").neq("hero_id", hero.heroId),
+  ]);
+  const earnedBadges = new Map<string, string>();
+  for (const hb of heroBadgesRes.data ?? []) earnedBadges.set(hb.badge_id, hb.awarded_at);
+  const wardRow = (heroRowRes.data as unknown as { created_at: string; meyvanguard_wards?: { name: string; slug: string } | { name: string; slug: string }[] | null } | null);
+  const wardJoin = wardRow?.meyvanguard_wards;
+  const wardObj = Array.isArray(wardJoin) ? wardJoin[0] : wardJoin;
+  const notifications = notificationsRes.data ?? [];
+  return {
+    signedIn: true,
+    heroId: hero.heroId,
+    heroName: hero.displayName,
+    rank: rankFromPoints(points),
+    points,
+    wardName: wardObj?.name ?? "",
+    wardSlug: wardObj?.slug ?? hero.wardSlug,
+    myVotes: (votesRes.data ?? []).map((v) => {
+      const i = (v as unknown as { meyvanguard_issues?: { slug: string; title: string; status: string } | { slug: string; title: string; status: string }[] | null }).meyvanguard_issues;
+      const ii = Array.isArray(i) ? i[0] : i;
+      return { slug: ii?.slug ?? "", title: ii?.title ?? "Issue", choice: v.choice, status: ii?.status ?? "open" };
+    }),
+    delegations: (delegationsRes.data ?? []).map((d) => ({
+      id: d.id, mode: d.mode, delegateHeroId: d.delegate_hero_id,
+      delegateName: d.delegate_hero_id ? (heroNameMap.get(d.delegate_hero_id) ?? null) : null,
+      aiProxy: d.ai_proxy, topic: d.topic,
+    })),
+    openIssuesClosingSoon: (issuesRes.data ?? []).slice(0, 5).map((i) => ({ slug: i.slug, title: i.title, closesAt: i.closes_at })),
+    squads,
+    academy: {
+      continueN: nextModule?.n ?? null,
+      continueTitle: nextModule?.title ?? null,
+      dueReviews,
+      certificates: (certsRes.data ?? []).length,
+      trackPct: (academyModulesRes.data?.length ?? 0) ? Math.round((doneIds.size / (academyModulesRes.data?.length ?? 1)) * 100) : 0,
+    },
+    reports: [...reportMap.values()].slice(0, 8),
+    counts: {
+      openIssues: openIssuesCountRes.count ?? (issuesRes.data?.length ?? 0),
+      dueReviews,
+      openReportsWard: openReportsWardRes.count ?? 0,
+      pendingActs: pendingActsRes.count ?? 0,
+      unread: notifications.filter((n) => !n.read_at).length,
+    },
+    notifications: notifications.map((n) => ({
+      id: n.id, kind: n.kind, subject: n.subject, link: n.link, read: !!n.read_at, whenLabel: ago(n.created_at),
+    })),
+    badges: (badgesRes.data ?? []).map((b): BadgeLine => ({
+      slug: b.slug, label: b.label, description: b.description,
+      awardedAt: earnedBadges.get(b.id) ?? null, earned: earnedBadges.has(b.id),
+    })),
+    memberSince: wardRow?.created_at ?? "",
+  };
+}
+
+export { CORPS };

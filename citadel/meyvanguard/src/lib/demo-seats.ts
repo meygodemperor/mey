@@ -1,8 +1,8 @@
 /**
- * Demo seats — two seeded hero accounts people can sign in as and act
+ * Demo seats — three seeded hero accounts people can sign in as and act
  * with (vote, delegate, squad up, advance modules, report faults).
- * Backed by real Supabase Auth users linked to the nomsa-d / sipho-n
- * hero profiles (scripts/seed-auth.mjs). Shared demo password by
+ * Backed by real Supabase Auth users linked to the nomsa-d / sipho-n /
+ * ayanda-m hero profiles (scripts/seed-auth.mjs). Shared demo password by
  * design, shown on the login page like MeyLearn/MeyHeroix.
  */
 export const DEMO_PASSWORD = "vanguard-hero-66";
@@ -26,5 +26,11 @@ export const DEMO_SEATS: DemoSeat[] = [
     label: "Sipho N.",
     email: "sipho@meyvanguard.demo",
     blurb: "C-rank recruit, Observatory — module 01 done, voice delegated to Nomsa.",
+  },
+  {
+    slug: "ayanda-m",
+    label: "Ayanda M.",
+    email: "ayanda@meyvanguard.demo",
+    blurb: "A-rank champion, Stellenbosch — ward kitchen lead, votes with weight.",
   },
 ];

@@ -14,21 +14,66 @@ export interface SessionHero {
   name: string;
   handle: string;
   rank: string;
+  wardId: string | null;
+  wardSlug: string | null;
+  corps: string;
+  displayName: string;
+  avatarPath: string | null;
+  isCustodian: boolean;
+  isMentor: boolean;
+  lookingFor: string;
 }
 
 function db(): Promise<SupabaseClient> {
   return createServerSupabaseClient();
 }
 
+const HERO_COLS =
+  "id, name, handle, rank, ward_id, corps, display_name, avatar_path, is_custodian, is_mentor, looking_for, meyvanguard_wards(slug)";
+
+type HeroRow = {
+  id: string;
+  name: string;
+  handle: string;
+  rank: string;
+  ward_id: string | null;
+  corps: string;
+  display_name: string;
+  avatar_path: string | null;
+  is_custodian: boolean;
+  is_mentor: boolean;
+  looking_for: string;
+  meyvanguard_wards?: { slug: string } | { slug: string }[] | null;
+};
+
+function toSessionHero(userId: string, data: HeroRow): SessionHero {
+  const ward = Array.isArray(data.meyvanguard_wards) ? data.meyvanguard_wards[0] : data.meyvanguard_wards;
+  return {
+    userId,
+    heroId: data.id,
+    name: data.name,
+    handle: data.handle,
+    rank: data.rank,
+    wardId: data.ward_id,
+    wardSlug: ward?.slug ?? null,
+    corps: data.corps ?? "",
+    displayName: data.display_name || data.name,
+    avatarPath: data.avatar_path,
+    isCustodian: !!data.is_custodian,
+    isMentor: !!data.is_mentor,
+    lookingFor: data.looking_for ?? "",
+  };
+}
+
 export async function heroByUserId(userId: string): Promise<SessionHero | null> {
   const sb = await db();
   const { data } = await sb
     .from("meyvanguard_heroes")
-    .select("id, name, handle, rank")
+    .select(HERO_COLS)
     .eq("user_id", userId)
     .maybeSingle();
   if (!data) return null;
-  return { userId, heroId: data.id, name: data.name, handle: data.handle, rank: data.rank };
+  return toSessionHero(userId, data as HeroRow);
 }
 
 function prettify(local: string): string {
@@ -58,8 +103,8 @@ export async function sessionHero(): Promise<SessionHero | null> {
       skill: "",
       looking_for: "",
     })
-    .select("id, name, handle, rank")
+    .select(HERO_COLS)
     .maybeSingle();
   if (error || !created) return null;
-  return { userId: data.user.id, heroId: created.id, name: created.name, handle: created.handle, rank: created.rank };
+  return toSessionHero(data.user.id, created as HeroRow);
 }

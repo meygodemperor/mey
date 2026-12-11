@@ -24,6 +24,7 @@ const admin = createClient(url, service, { auth: { persistSession: false } });
 const USERS = [
   { id: "33333333-3333-4333-8333-333333333333", email: "nomsa@meyvanguard.demo", password: "vanguard-hero-66", slug: "nomsa-d" },
   { id: "44444444-4444-4444-8444-444444444444", email: "sipho@meyvanguard.demo", password: "vanguard-hero-66", slug: "sipho-n" },
+  { id: "55555555-5555-4555-8555-555555555555", email: "ayanda@meyvanguard.demo", password: "vanguard-hero-66", slug: "ayanda-m" },
 ];
 
 for (const u of USERS) {
