@@ -4,7 +4,7 @@
 .mey-viewport {
   position: relative;
   overflow: hidden;
-  background: var(--background, #0c0d12);
+  background: var(--mey-bg, var(--background, #0c0d12));
   touch-action: none;
   cursor: grab;
   user-select: none;
@@ -22,15 +22,15 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--foreground, #f4f1ea) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--foreground, #f4f1ea) 7%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 7%, transparent) 1px, transparent 1px);
   background-size: calc(24px * var(--viewport-scale, 1)) calc(24px * var(--viewport-scale, 1));
   background-position:
     calc(50% + var(--viewport-x, 0px)) calc(50% + var(--viewport-y, 0px));
 }
 
 .mey-viewport__grid--dots {
-  background-image: radial-gradient(color-mix(in srgb, var(--foreground, #f4f1ea) 22%, transparent) 1px, transparent 1.2px);
+  background-image: radial-gradient(color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 22%, transparent) 1px, transparent 1.2px);
   background-size: calc(24px * var(--viewport-scale, 1)) calc(24px * var(--viewport-scale, 1));
 }
 
@@ -53,13 +53,13 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 14%, transparent);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--background, #0c0d12) 82%, transparent);
+  background: color-mix(in srgb, var(--mey-bg, var(--background, #0c0d12)) 82%, transparent);
   backdrop-filter: blur(8px);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mey-font-mono, var(--font-mono, monospace));
   font-size: 11px;
-  color: var(--foreground, #f4f1ea);
+  color: var(--mey-text, var(--foreground, #f4f1ea));
 }
 
 .mey-viewport__controls button {
@@ -77,7 +77,7 @@
 }
 
 .mey-viewport__controls button:hover {
-  background: color-mix(in srgb, var(--foreground, #f4f1ea) 12%, transparent);
+  background: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 12%, transparent);
 }
 
 .mey-viewport__scale {

@@ -28,8 +28,8 @@
   min-width: 0;
   border: none;
   background: none;
-  color: color-mix(in srgb, var(--foreground, #f4f1ea) 76%, transparent);
-  font-family: var(--font-mono, monospace);
+  color: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 76%, transparent);
+  font-family: var(--mey-font-mono, var(--font-mono, monospace));
   font-size: 12px;
   text-align: left;
   padding: 4px 8px 4px calc(8px + (var(--tree-depth, 0) * 13px));
@@ -38,14 +38,14 @@
 }
 
 .mey-tree-view__item:hover {
-  background: color-mix(in srgb, var(--foreground, #f4f1ea) 6%, transparent);
-  color: var(--foreground, #f4f1ea);
+  background: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 6%, transparent);
+  color: var(--mey-text, var(--foreground, #f4f1ea));
 }
 
 .mey-tree-view__row[data-selected] .mey-tree-view__item {
-  background: color-mix(in srgb, var(--accent, #f9c440) 16%, transparent);
-  color: var(--foreground, #f4f1ea);
-  border-left-color: var(--accent, #f9c440);
+  background: color-mix(in srgb, var(--mey-highlight, var(--accent, #f9c440)) 16%, transparent);
+  color: var(--mey-text, var(--foreground, #f4f1ea));
+  border-left-color: var(--mey-highlight, var(--accent, #f9c440));
 }
 
 .mey-tree-view__chevron {
@@ -109,6 +109,6 @@
 /* Indent guides on nested levels (chevron column at 8px + 6px). */
 .mey-tree-view__list .mey-tree-view__list {
   margin-left: 14px;
-  border-left: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 9%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 9%, transparent);
 }
 }

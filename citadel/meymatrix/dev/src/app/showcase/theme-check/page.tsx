@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 import {
@@ -104,6 +104,7 @@ import "@meymatrix/ui/themes/paper";
 import "@meymatrix/ui/themes/signal";
 import "@meymatrix/ui/themes/way";
 import "@meymatrix/ui/themes/geist";
+import "@meymatrix/ui/themes/lantern";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",
@@ -121,7 +122,27 @@ export const metadata: Metadata = {
  * scaffolding any app. Unknown themes fall back to neutral so the page
  * never hard-fails mid-iteration.
  */
-const PACKS: { id: string; modes: ("dark" | "light")[] }[] = [
+type PackInfo = { id: string; modes: ("dark" | "light")[] };
+
+/** Pack list derived from the manifest at request time — a newly created
+ * pack appears here with zero page edits (its CSS import above is the
+ * only manual line, per the theme-design skill). */
+function packsFromManifest(): PackInfo[] {
+  try {
+    const manifest = readFileSync(join(process.cwd(), "..", "ui", "mey.manifest.mjs"), "utf8");
+    const block = manifest.slice(manifest.indexOf("export const themes = {"));
+    const packs: PackInfo[] = [];
+    for (const m of block.slice(0, block.indexOf("\n};")).matchAll(/^\s{2}(\w+): \{[^}]*modes: \[([^\]]*)\]/gm)) {
+      const modes = [...m[2].matchAll(/"(dark|light)"/g)].map((x) => x[1] as "dark" | "light");
+      if (m[1] !== "base" && modes.length) packs.push({ id: m[1], modes });
+    }
+    return packs.length ? packs : FALLBACK_PACKS;
+  } catch {
+    return FALLBACK_PACKS;
+  }
+}
+
+const FALLBACK_PACKS: PackInfo[] = [
   { id: "neutral", modes: ["dark", "light"] },
   { id: "porcelain", modes: ["light"] },
   { id: "brutal", modes: ["dark"] },
@@ -129,6 +150,7 @@ const PACKS: { id: string; modes: ("dark" | "light")[] }[] = [
   { id: "signal", modes: ["dark"] },
   { id: "way", modes: ["dark"] },
   { id: "geist", modes: ["dark", "light"] },
+  { id: "lantern", modes: ["dark", "light"] },
 ];
 
 function Fixture({ name, children }: { name: string; children: ReactNode }) {
@@ -140,9 +162,9 @@ function Fixture({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-5">
+    <section id={id} className="flex flex-col gap-5">
       <h2 className="text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -180,22 +202,26 @@ function listInspireFiles(theme: string): string[] {
 export default async function ThemeCheckPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; mode?: string; ref?: string | string[] }>;
+  searchParams: Promise<{ theme?: string; mode?: string; ref?: string | string[]; shot?: string }>;
 }) {
-  const { theme: themeParam, mode: modeParam, ref: refParam } = await searchParams;
+  const { theme: themeParam, mode: modeParam, ref: refParam, shot } = await searchParams;
+  const cleanShot = shot === "1";
   const initialRefs = refParam ? (Array.isArray(refParam) ? refParam : [refParam]) : [];
+  const PACKS = packsFromManifest();
   const pack = PACKS.find((p) => p.id === themeParam) ?? PACKS[0];
   const mode = pack.modes.includes(modeParam as "dark" | "light") ? (modeParam as "dark" | "light") : pack.modes[0];
 
   return (
     <main data-theme-check className="mx-auto max-w-6xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="mb-1 text-2xl font-semibold">Theme check — {pack.id} · {mode}</h1>
-        <p className="mb-4 max-w-3xl text-sm opacity-70">
+        {!cleanShot && <h1 className="mb-1 text-2xl font-semibold">Theme check — {pack.id} · {mode}</h1>}
+        {!cleanShot && <p className="mb-4 max-w-3xl text-sm opacity-70">
           Every kit component under one pack+mode. To iterate a new theme: point this page at it
           (<code>?theme=&lt;id&gt;&amp;mode=&lt;mode&gt;</code>), screenshot, fix voices in the pack, reload.
           New pack? Add its CSS import + PACKS row in this file first.
-        </p>
+        </p>}
+        {!cleanShot && (
+        <>
         <nav aria-label="Pack switcher" className="flex flex-wrap gap-1.5">
           {PACKS.flatMap((p) =>
             p.modes.map((m) => (
@@ -211,13 +237,22 @@ export default async function ThemeCheckPage({
             )),
           )}
         </nav>
+        <nav aria-label="Sections" className="mt-3 flex flex-wrap gap-1.5 text-xs">
+          {(["controls", "surfaces", "nav", "patterns", "workbench", "feedback"] as const).map((id) => (
+            <a key={id} href={`#${id}`} className="rounded-full border px-3 py-1 capitalize">
+              {id}
+            </a>
+          ))}
+        </nav>
+        </>
+        )}
       </header>
 
       <InspirePanel theme={pack.id} files={listInspireFiles(pack.id)} initialUrls={initialRefs} />
 
       <MeyTheme theme={pack.id} mode={mode}>
         <div className="flex flex-col gap-12">
-          <Section title="Controls">
+          <Section title="Controls" id="controls">
             <Fixture name="MeyButton variants + sizes">
               <div className="flex flex-wrap items-center gap-2">
                 <MeyButton>Default</MeyButton>
@@ -305,7 +340,7 @@ export default async function ThemeCheckPage({
             </Fixture>
           </Section>
 
-          <Section title="Surfaces">
+          <Section title="Surfaces" id="surfaces">
             <div className="grid gap-5 md:grid-cols-2">
               <Fixture name="MeyCard">
                 <MeyCard className="p-4">
@@ -368,7 +403,7 @@ export default async function ThemeCheckPage({
             </Fixture>
           </Section>
 
-          <Section title="Nav & identity">
+          <Section title="Nav & identity" id="nav">
             <Fixture name="MeyNav">
               <MeyNav
                 sticky={false}
@@ -443,7 +478,7 @@ export default async function ThemeCheckPage({
             </Fixture>
           </Section>
 
-          <Section title="Patterns & chat">
+          <Section title="Patterns & chat" id="patterns">
             <Fixture name="MeyLandingHero">
               <MeyLandingHero
                 title={<span>Fixture hero</span>}
@@ -535,7 +570,7 @@ export default async function ThemeCheckPage({
             </Fixture>
           </Section>
 
-          <Section title="Workbench & editor">
+          <Section title="Workbench & editor" id="workbench">
             <Fixture name="MeyEditorShell + MeyWorkbench (full frame)">
               <div className="h-[420px] overflow-hidden rounded-md border">
                 <MeyEditorShell
@@ -709,7 +744,7 @@ export default async function ThemeCheckPage({
             </Fixture>
           </Section>
 
-          <Section title="Feedback & ambient">
+          <Section title="Feedback & ambient" id="feedback">
             <Fixture name="MeySkeleton + MeySkeletonText">
               <div className="flex max-w-md flex-col gap-3">
                 <MeySkeleton width="100%" height={72} />

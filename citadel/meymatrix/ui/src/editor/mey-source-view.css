@@ -7,11 +7,11 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: color-mix(in srgb, var(--background, #0c0d12) 70%, var(--card, #12141c));
-  font-family: var(--font-mono, monospace);
+  background: color-mix(in srgb, var(--mey-bg, var(--background, #0c0d12)) 70%, var(--mey-surface, var(--card, #12141c)));
+  font-family: var(--mey-font-mono, var(--font-mono, monospace));
   font-size: var(--source-font-size, 12.5px);
   line-height: 1.55;
-  color: color-mix(in srgb, var(--foreground, #f4f1ea) 86%, transparent);
+  color: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 86%, transparent);
   tab-size: 2;
   cursor: text;
 }
@@ -23,9 +23,9 @@
   padding: 8px 0 8px 10px;
   text-align: right;
   user-select: none;
-  color: color-mix(in srgb, var(--foreground, #f4f1ea) 30%, transparent);
-  background: color-mix(in srgb, var(--background, #0c0d12) 84%, transparent);
-  border-right: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 8%, transparent);
+  color: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 30%, transparent);
+  background: color-mix(in srgb, var(--mey-bg, var(--background, #0c0d12)) 84%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 8%, transparent);
   min-width: 44px;
 }
 
@@ -46,11 +46,11 @@
 }
 
 .mey-source-view__line[data-active] {
-  background: var(--mey-source-active-bg, color-mix(in srgb, var(--foreground, #f4f1ea) 7%, transparent));
+  background: var(--mey-source-active-bg, color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 7%, transparent));
 }
 
 .mey-source-view__lineno[data-active] {
-  color: var(--foreground, #f4f1ea);
+  color: var(--mey-text, var(--foreground, #f4f1ea));
 }
 
 /* Token palette — driven by --mey-source-* slots (base defaults in

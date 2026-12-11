@@ -1,0 +1,19 @@
+{
+  "tools": [
+    "mey_component",
+    "mey_components",
+    "mey_context",
+    "mey_inspire",
+    "mey_kit_map",
+    "mey_new_component",
+    "mey_new_theme",
+    "mey_pack_check",
+    "mey_starter",
+    "mey_theme",
+    "mey_theme_draft",
+    "mey_themes",
+    "mey_tokens",
+    "mey_usage",
+    "mey_validate"
+  ]
+}

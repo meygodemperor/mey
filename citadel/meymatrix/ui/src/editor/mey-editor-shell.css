@@ -10,7 +10,7 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--background, #0c0d12);
+  background: var(--mey-bg, var(--background, #0c0d12));
 }
 
 .mey-editor-shell__frame {
@@ -28,11 +28,11 @@
   gap: 12px;
   height: 24px;
   padding: 0 12px;
-  border-top: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 10%, transparent);
-  background: color-mix(in srgb, var(--foreground, #f4f1ea) 3%, transparent);
-  font-family: var(--font-mono, monospace);
+  border-top: 1px solid color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 10%, transparent);
+  background: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 3%, transparent);
+  font-family: var(--mey-font-mono, var(--font-mono, monospace));
   font-size: 11px;
-  color: color-mix(in srgb, var(--foreground, #f4f1ea) 60%, transparent);
+  color: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 60%, transparent);
 }
 
 /* The shell fills the host's box. The host (page) decides the height —

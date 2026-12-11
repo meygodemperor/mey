@@ -41,7 +41,7 @@
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
-  background: color-mix(in srgb, var(--foreground, #f4f1ea) 8%, transparent);
+  background: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 8%, transparent);
   transition: background 120ms ease-out;
 }
 
@@ -64,7 +64,7 @@
 
 .mey-workbench__handle:hover,
 .mey-workbench__handle:active {
-  background: var(--accent, #f9c440);
+  background: var(--mey-highlight, var(--accent, #f9c440));
 }
 
 /* Touch: the handle grows to a comfortable grab target without eating clicks. */

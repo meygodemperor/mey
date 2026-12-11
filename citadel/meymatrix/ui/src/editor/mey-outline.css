@@ -28,8 +28,8 @@
   min-width: 0;
   border: none;
   background: none;
-  color: color-mix(in srgb, var(--foreground, #f4f1ea) 78%, transparent);
-  font-family: var(--font-mono, monospace);
+  color: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 78%, transparent);
+  font-family: var(--mey-font-mono, var(--font-mono, monospace));
   font-size: 12px;
   text-align: left;
   padding: 3px 8px 3px calc(8px + (var(--outline-depth, 0) * 12px));
@@ -38,15 +38,15 @@
 }
 
 .mey-outline__item:hover {
-  background: color-mix(in srgb, var(--foreground, #f4f1ea) 6%, transparent);
-  color: var(--foreground, #f4f1ea);
+  background: color-mix(in srgb, var(--mey-text, var(--foreground, #f4f1ea)) 6%, transparent);
+  color: var(--mey-text, var(--foreground, #f4f1ea));
 }
 
 .mey-outline__item--selected,
 .mey-outline__row[data-selected] .mey-outline__item {
-  background: color-mix(in srgb, var(--accent, #f9c440) 16%, transparent);
-  color: var(--foreground, #f4f1ea);
-  border-left-color: var(--accent, #f9c440);
+  background: color-mix(in srgb, var(--mey-highlight, var(--accent, #f9c440)) 16%, transparent);
+  color: var(--mey-text, var(--foreground, #f4f1ea));
+  border-left-color: var(--mey-highlight, var(--accent, #f9c440));
 }
 
 .mey-outline__chevron {

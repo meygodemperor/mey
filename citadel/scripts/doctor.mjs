@@ -10,11 +10,15 @@
  *   - a shipped public/sw.js is actually registered from app code
  *   - env scaffolding exists (.env.example or .env.local)
  *   - tsconfig strict-unused flags (warning only)
+ *   - skill references resolve (SKILL.md backtick paths exist)
+ *   - MCP tool catalog snapshot matches scripts/mcp-server.mjs
  *
- * Usage: node scripts/doctor.mjs [app-rel-path ...]
+ * Usage: node scripts/doctor.mjs [app-rel-path ...] [--ports]
+ * `--ports` lists workspace dev servers currently listening (info only).
  * Apps default to projects.tsv rows + templates/app + meymatrix/dev.
  * Exit code 1 when any issue (warnings do not fail).
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -104,6 +108,77 @@ function doctor(appRel) {
   return { app: appRel, issues, warnings };
 }
 
+function skillLint() {
+  const warnings = [];
+  const roots = [
+    { dir: join(root, ".opencode/skills"), base: root },
+    { dir: join(root, "..", ".opencode/skills"), base: join(root, "..") },
+  ];
+  for (const { dir, base } of roots) {
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const skillPath = join(dir, entry.name, "SKILL.md");
+      if (!existsSync(skillPath)) {
+        warnings.push(`skill ${entry.name} has no SKILL.md`);
+        continue;
+      }
+      const text = readFileSync(skillPath, "utf8");
+      for (const m of text.matchAll(/`([a-z0-9_./-]+)`/g)) {
+        const ref = m[1];
+        if (!/^(meymatrix\/|templates\/|scripts\/|\.opencode\/|meyavatar\/|meydelta\/|docs\/)/.test(ref)) continue;
+        if (ref.includes("*") || ref.includes("<")) continue;
+        const clean = ref.replace(/[.,;:]+$/, "");
+        if (!existsSync(join(base, clean))) warnings.push(`skill ${entry.name}: referenced path missing: ${clean}`);
+      }
+    }
+  }
+  return [...new Set(warnings)];
+}
+
+function catalogCheck() {
+  const server = readText(join(root, "meymatrix/ui/scripts/mcp-server.mjs"));
+  const live = [...new Set([...server.matchAll(/name: "(mey_[a-z_]+)"/g)].map((m) => m[1]))].sort();
+  const snapPath = join(root, "scripts/mcp-tools.snapshot.json");
+  if (!existsSync(snapPath)) return [`MCP catalog snapshot missing (${snapPath}) — create it from the TOOLS list in meymatrix/ui/scripts/mcp-server.mjs`];
+  const snap = [...(JSON.parse(readText(snapPath) || "{}").tools ?? [])].sort();
+  const added = live.filter((t) => !snap.includes(t));
+  const removed = snap.filter((t) => !live.includes(t));
+  if (!added.length && !removed.length) return [];
+  return [
+    `MCP tool catalog drift (added: ${added.join(", ") || "—"}; removed: ${removed.join(", ") || "—"}) — update scripts/mcp-tools.snapshot.json + meymatrix-ui skill so fresh sessions discover the tools (host catalogs freeze at session start)`,
+  ];
+}
+
+function portsReport() {
+  const apps = readFileSync(join(root, "scripts/projects.tsv"), "utf8")
+    .split("\n").filter((l) => l && !l.startsWith("#"))
+    .map((l) => l.split("\t")[1]);
+  const wanted = new Map();
+  for (const app of [...apps, "meymatrix/dev"]) {
+    const pkg = JSON.parse(readText(join(root, app, "package.json")) || "{}");
+    const m = (pkg.scripts?.dev ?? "").match(/--port\s+(\d+)/);
+    if (m) wanted.set(Number(m[1]), app);
+  }
+  let listening = [];
+  try {
+    const out = execFileSync("ss", ["-ltnp"], { encoding: "utf8" });
+    for (const line of out.split("\n")) {
+      const m = line.match(/:(\d+)\s+\*:\*.*pid=(\d+)/);
+      if (m && wanted.has(Number(m[1]))) listening.push({ port: Number(m[1]), app: wanted.get(Number(m[1])), pid: m[2] });
+    }
+  } catch { /* ss unavailable — report nothing */ }
+  console.log("workspace dev servers:");
+  if (!listening.length) console.log("  (none listening)");
+  for (const l of listening) console.log(`  :${l.port}  ${l.app}  pid ${l.pid}`);
+  if (listening.length > 2) console.log("\n  ! more than two dev servers running — stop the helpers (one-server discipline; see mey-recreate skill)");
+  return listening.length > 2 ? 1 : 0;
+}
+
+if (process.argv.includes("--ports")) {
+  process.exit(portsReport());
+}
+
 const requested = process.argv.slice(2);
 const apps = requested.length
   ? requested
@@ -126,6 +201,14 @@ for (const app of apps) {
   console.log(`${mark} ${app}${issues.length ? ` — ${issues.length} issue(s)` : ""}${warnings.length ? ` · ${warnings.length} warning(s)` : ""}`);
   for (const i of issues) console.log(`    ✖ ${i}`);
   for (const w of warnings) console.log(`    ! ${w}`);
+}
+for (const w of skillLint()) {
+  totalWarnings += 1;
+  console.log(`! skill: ${w}`);
+}
+for (const i of catalogCheck()) {
+  totalIssues += 1;
+  console.log(`✖ mcp: ${i}`);
 }
 console.log(`\ndoctor: ${totalIssues} issue(s), ${totalWarnings} warning(s) across ${apps.length} app(s).`);
 process.exit(totalIssues ? 1 : 0);
