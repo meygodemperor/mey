@@ -287,6 +287,40 @@ describe("mey_context / mey_kit_map / crib draft", () => {
     expect(res.css ?? "").toContain("crib: geist");
     expect(res.css ?? "").toContain("#ff8800");
   });
+
+  it("crib draft voices light params into the light block and derives ring/element-accent from accent", async () => {
+    const res = await call("mey_theme_draft", {
+      id: "cribx13",
+      crib: "geist",
+      accent: "#ff8800",
+      bg: "#101010",
+      lightBg: "#fafafa",
+      lightText: "#111111",
+      lightAccent: "#2288ff",
+    });
+    const css = res.css ?? "";
+    const lightIdx = css.indexOf('[data-mey-theme="cribx13"][data-mey-mode="light"]');
+    expect(lightIdx).toBeGreaterThanOrEqual(0);
+    const lightBlock = css.slice(lightIdx, css.indexOf("\n}", lightIdx));
+    expect(lightBlock).toContain("--mey-bg: #fafafa");
+    expect(lightBlock).toContain("--mey-text: #111111");
+    expect(lightBlock).toContain("--mey-accent: #2288ff");
+    expect(lightBlock).toContain("--mey-ring: #2288ff");
+    expect(lightBlock).toContain("--mey-element-accent: #2288ff");
+    expect(lightBlock).not.toContain("#101010");
+    const canonIdx = css.indexOf('[data-mey-theme="cribx13"] {');
+    const canonBlock = css.slice(canonIdx, css.indexOf("\n}", canonIdx));
+    expect(canonBlock).toContain("--mey-bg: #101010");
+    expect(canonBlock).toContain("--mey-accent: #ff8800");
+    expect(canonBlock).toContain("--mey-ring: #ff8800");
+    expect(canonBlock).toContain("--mey-element-accent: #ff8800");
+    // Selectors and the pack's own header comment are renamed (the
+    // provenance line keeps the crib name on purpose).
+    expect(css).not.toContain('[data-mey-theme="geist"]');
+    expect(css).not.toContain(".geist-");
+    expect(css).not.toContain("/* geist");
+    expect(css).toContain("crib: geist");
+  });
 });
 
 describe("mey_theme_import", () => {

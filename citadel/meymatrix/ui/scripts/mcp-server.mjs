@@ -575,17 +575,34 @@ function themeDraft(a = {}) {
     // Per-block substitution (round 11 fix): the old flat map let the
     // last mode processed overwrite every block, and the crib's
     // [data-mey-theme] selector was never renamed to the new pack.
-    const genericSubs = {};
-    for (const [k, tok] of Object.entries(TOKEN_FOR)) if (a[k] !== undefined) genericSubs[tok] = a[k];
-    if (a.accent) genericSubs["--mey-accent"] = a.accent;
-    if (a.ring) genericSubs["--mey-ring"] = a.ring;
-    if (a.accent2) genericSubs["--mey-accent2"] = a.accent2;
-    if (a.radiusMd) genericSubs["--mey-radius-md"] = a.radiusMd;
-    if (a.fontHeading) genericSubs["--mey-font-heading"] = a.fontHeading;
-    if (a.fontBody) genericSubs["--mey-font-body"] = a.fontBody;
-    if (a.fontLabel) genericSubs["--mey-font-label"] = a.fontLabel;
+    // Main (unprefixed) palette params voice the crib's CANONICAL block
+    // only (round 13: they were copied into every block, clobbering the
+    // other mode's values with dark values). Accent/radius/fonts are
+    // global unless a per-mode param (lightAccent, darkBg, …) overrides
+    // them in that mode's block.
+    const paletteSubs = {};
+    for (const [k, tok] of Object.entries(TOKEN_FOR)) if (a[k] !== undefined) paletteSubs[tok] = a[k];
+    const globalSubs = {};
+    if (a.accent) globalSubs["--mey-accent"] = a.accent;
+    if (a.accent2) globalSubs["--mey-accent2"] = a.accent2;
+    if (a.radiusMd) globalSubs["--mey-radius-md"] = a.radiusMd;
+    if (a.fontHeading) globalSubs["--mey-font-heading"] = a.fontHeading;
+    if (a.fontBody) globalSubs["--mey-font-body"] = a.fontBody;
+    if (a.fontLabel) globalSubs["--mey-font-label"] = a.fontLabel;
     const modeSubs = { light: pickMode("light"), dark: pickMode("dark") };
     const cribCanonical = cribPack.modes[0];
+    const subsForMode = (mode) => {
+      const modeSub = modeSubs[mode] ?? {};
+      const subs = { ...(mode === cribCanonical ? paletteSubs : {}), ...globalSubs, ...modeSub };
+      // Derive ring + element-accent from the block's effective accent
+      // instead of leaking the crib's hexes (round 13).
+      const effAccent = modeSub["--mey-accent"] ?? a.accent;
+      if (a.ring) subs["--mey-ring"] = a.ring;
+      else if (effAccent) subs["--mey-ring"] = effAccent;
+      if (a.identityAccent) subs["--mey-element-accent"] = a.identityAccent;
+      else if (effAccent) subs["--mey-element-accent"] = effAccent;
+      return subs;
+    };
     const applySubs = (segment, subs) => {
       let out = segment;
       for (const [tok, val] of Object.entries(subs)) {
@@ -602,7 +619,7 @@ function themeDraft(a = {}) {
       const blockEnd = css.indexOf("\n}", m.index);
       if (blockEnd === -1) break;
       const mode = m[2] ?? cribCanonical;
-      const subsHere = { ...genericSubs, ...(modeSubs[mode] ?? {}) };
+      const subsHere = subsForMode(mode);
       rebuilt += css.slice(lastIdx, m.index);
       const header = m[0].replace(`data-mey-theme="${a.crib}"`, `data-mey-theme="${id}"`);
       const segment = css.slice(m.index + m[0].length, blockEnd);
@@ -617,7 +634,16 @@ function themeDraft(a = {}) {
     css = rebuilt
       .replaceAll(`data-mey-theme="${a.crib}"`, `data-mey-theme="${id}"`)
       .replaceAll(`.${a.crib}-`, `.${id}-`);
-    const subs = { ...genericSubs, ...modeSubs.light, ...modeSubs.dark };
+    // Rename the crib pack id/label inside comments too (selectors above;
+    // the provenance header added below keeps the crib name on purpose).
+    const cribLabel = cribPack.label;
+    const newLabel = id.charAt(0).toUpperCase() + id.slice(1);
+    css = css.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
+      comment
+        .replace(new RegExp(`\\b${a.crib}\\b`, "g"), id)
+        .replace(new RegExp(`\\b${cribLabel}\\b`, "g"), newLabel),
+    );
+    const subs = { ...paletteSubs, ...globalSubs, ...modeSubs.light, ...modeSubs.dark };
     const cribWarnings = [];
     for (const mode of Object.keys(blockTokens)) {
       const vals = blockTokens[mode];
