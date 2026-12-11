@@ -306,9 +306,14 @@ body {
   }
 }
 .const-toc {
-  position: sticky;
-  top: 132px;
-  align-self: start;
+  position: static;
+}
+@media (min-width: 1024px) {
+  .const-toc {
+    position: sticky;
+    top: 132px;
+    align-self: start;
+  }
 }
 .const-toc-inner {
   background: rgba(34, 6, 15, 0.62);
