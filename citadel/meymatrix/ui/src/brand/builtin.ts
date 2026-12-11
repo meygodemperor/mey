@@ -330,6 +330,18 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Oswald", sans-serif',
     },
   },
+  quill: {
+    element: "quill",
+    label: "Study",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#e8a317", "#241a05").dark, ...PACK_LEGACY_TOKENS.study.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#e8a317", "#ffffff").light, ...PACK_LEGACY_TOKENS.study.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#e8a317",
+      "--color-accent2": "#f5c86b",
+    } as CSSProperties,
+    nav: { background: "rgba(18,33,26,0.92)", backgroundDark: "rgba(18,33,26,0.92)", backgroundLight: "rgba(255,250,240,0.94)", font: '"Maname", Georgia, serif' },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

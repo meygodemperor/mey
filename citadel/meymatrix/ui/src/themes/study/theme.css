@@ -1,0 +1,183 @@
+/* study — the MeyLearn chalkboard voice: deep green board in dark mode,
+ * warm paper in light mode, one amber chalk accent. Serif headings
+ * (Maname, Georgia fallback), Inter body, JetBrains Mono for progress
+ * numbers and labels. Inspire: https://www.khanacademy.org (brief:
+ * chalkboard deep-green / warm paper / amber).
+ *
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered because controls.css is deliberately unlayered and layered
+ * voices against .mey-input/.mey-label would silently lose. */
+@layer mey.theme {
+[data-mey-theme="study"] {
+  color-scheme: dark;
+  --mey-bg: #12211a;
+  --mey-surface: #1a2e23;
+  --mey-surface-muted: #23402f;
+  --mey-overlay: #1e3628;
+  --mey-line: rgba(240, 230, 200, 0.16);
+  --mey-line-strong: rgba(240, 230, 200, 0.34);
+  --mey-shadow: 0 16px 48px rgba(2, 10, 5, 0.5);
+  --mey-text: #f2ead2;
+  --mey-text-muted: #b9c4a8;
+  --mey-text-contrast: #241a05;
+  --mey-accent: #e8a317;
+  --mey-accent-ink: #241a05;
+  --mey-accent2: #f5c86b;
+  --mey-highlight: #23402f;
+  --mey-highlight-ink: #f2ead2;
+  --mey-ring: #e8a317;
+  --mey-danger: #ff8a75;
+  --mey-success: #7fd08a;
+  --mey-warning: #e8a317;
+  --mey-info: #9fd4a8;
+  --mey-element-accent: #e8a317;
+  --mey-radius-md: 0.9rem;
+  --mey-font-heading: "Maname", Georgia, "Times New Roman", serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Maname", Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #1a2e23 0%, #12211a 100%);
+  --mey-nav-line: rgba(240, 230, 200, 0.18);
+  --mey-nav-shadow: 0 12px 40px rgba(2, 10, 5, 0.45);
+}
+
+[data-mey-theme="study"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f7efe0;
+  --mey-surface: #fffaf0;
+  --mey-surface-muted: #efe6d0;
+  --mey-overlay: #fffaf0;
+  --mey-line: rgba(90, 80, 40, 0.22);
+  --mey-line-strong: rgba(90, 80, 40, 0.42);
+  --mey-shadow: 0 16px 48px rgba(74, 60, 20, 0.16);
+  --mey-text: #22301f;
+  --mey-text-muted: #66644f;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #8a5a06;
+  --mey-accent-ink: #fffaf0;
+  --mey-accent2: #b97a0a;
+  --mey-highlight: #f3e3bd;
+  --mey-highlight-ink: #3a2a12;
+  --mey-ring: #8a5a06;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a5a06;
+  --mey-info: #1d5b34;
+  --mey-element-accent: #e8a317;
+  --mey-radius-md: 0.9rem;
+  --mey-font-heading: "Maname", Georgia, "Times New Roman", serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Maname", Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #fffaf0 0%, #f1e7d0 100%);
+  --mey-nav-line: rgba(90, 80, 40, 0.3);
+  --mey-nav-shadow: 0 10px 30px rgba(74, 60, 20, 0.16);
+}
+}
+
+/* ---- voices: chalk on board, ink on paper ---- */
+[data-mey-theme="study"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  --mey-button-radius: 0.9rem;
+}
+[data-mey-theme="study"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="study"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="study"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="study"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+[data-mey-theme="study"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.9rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+[data-mey-theme="study"] .mey-input,
+[data-mey-theme="study"] .mey-textarea,
+[data-mey-theme="study"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.6rem;
+}
+
+[data-mey-theme="study"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.6rem;
+}
+[data-mey-theme="study"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="study"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="study"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="study"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+[data-mey-theme="study"] .mey-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="study"] .mey-table {
+  --mey-table-radius: 0.9rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+[data-mey-theme="study"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+/* chalk-amber display word (app opt-in) */
+[data-mey-theme="study"] .study-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

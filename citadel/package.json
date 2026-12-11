@@ -9,6 +9,8 @@
     "dev:gateway": "pnpm --filter @meygateway/site dev",
     "dev:chess": "pnpm --filter @meychess/app dev",
     "dev:matrix": "pnpm --filter @meymatrix/dev dev",
+    "dev:learn": "pnpm --filter @meylearn/app dev",
+    "build:learn": "pnpm --filter @meylearn/app build",
     "dev:prompt": "pnpm --filter @meyprompt/app dev",
     "build:prompt": "pnpm --filter @meyprompt/app build",
     "dev:halo": "pnpm --filter @meyhalo/app dev",

@@ -24,7 +24,7 @@ describe("GATEWAY_LAYOUT", () => {
   it("seats every gateway element once — never the style extra", () => {
     expect(new Set(GATEWAY_ELEMENTS).size).toBe(GATEWAY_ELEMENTS.length);
     expect(Object.keys(GATEWAY_LAYOUT).sort()).toEqual([...GATEWAY_ELEMENTS].sort());
-    expect(GATEWAY_SEATLESS).toEqual(["style", "delta", "halo", "ember"]);
+    expect(GATEWAY_SEATLESS).toEqual(["style", "delta", "halo", "ember", "quill"]);
     expect(GATEWAY_ELEMENTS).not.toContain("style");
   });
 
