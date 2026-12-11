@@ -32,7 +32,7 @@ export const MEY_FONTS = {
   mysoul: { label: "My Soul", stack: '"My Soul", "Chakra Petch", cursive' },
   asimovian: { label: "Asimovian", stack: '"Asimovian", "My Soul", "Chakra Petch", cursive' },
   egyptian: { label: "Egyptian Hieroglyphs", stack: '"Noto Sans Egyptian Hieroglyphs", serif' },
-  mono: { label: "IBM Plex Mono", stack: '"IBM Plex Mono", ui-monospace, monospace' },
+  mono: { label: "JetBrains Mono", stack: '"JetBrains Mono", ui-monospace, monospace' },
 } as const satisfies Record<string, MeyFontFace>;
 
 export type MeyFontKey = keyof typeof MEY_FONTS;
@@ -84,7 +84,7 @@ export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   sky: GENERIC_FONTS,
   shadow: GENERIC_FONTS,
   cross: GENERIC_FONTS,
-  // Lightning's Bricolage / Figtree / IBM Plex Mono faces are host-loaded
+  // Lightning's Bricolage / Figtree / mono faces are host-loaded
   // (`--font-load-*`), so the theme's `extras` carry its role vars and win
   // over this generic map. See `brand/builtin.ts` LIGHTNING_FONTS.
   lightning: GENERIC_FONTS,
