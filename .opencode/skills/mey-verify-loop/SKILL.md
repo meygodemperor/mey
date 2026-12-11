@@ -19,12 +19,14 @@ Typecheck is the agent's call, not a ritual.
 - Test runs are grep-first: first run is `pnpm --filter <pkg> test 2>&1 | grep -E "FAIL|Test Files|Tests "` — never `tail` alone (round 13: `tail` hid a vitest FAIL line and a red suite shipped as green). `tail` only after the grep summary is clean.
 - Run once at end after all edits, batched. Never after each step.
 - Deploy-bound work skips local typecheck — Vercel build type-checks, deploy is the gate. Confirm build clean after.
+- Screenshots via the browse tool are REQUIRED while designing anything new (element, theme, page, component) — permanent AGENTS.md rule, both modes where theming applies, desktop + 390px, taken *during* the build, not after. A design never screenshot during its creation is not done, however green the typecheck is.
+- Capture path-less: screenshot WITHOUT a `path` and read the returned file path directly — never `cp` screenshots around to a location you prefer.
 
 ## Never
 
 - Never full-workspace `pnpm -r typecheck`, `test`, `build`
 - Never `pnpm build` as verification
-- Never Playwright — no screenshots, visual checks, browser tests
+- Never Playwright as a test runner (no Playwright test suites / browser-test automation) — this ban does NOT cover visual verification: screenshots via the browse tool are required during design (see above)
 - Never `pkill` — it freezes the machine
 - Never touch user's dev servers — do not start, stop, restart, kill, or kill sibling PIDs. Use scoped checks; ask user to check live page.
 

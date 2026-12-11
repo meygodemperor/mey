@@ -7,25 +7,20 @@ description: Use when creating, editing, or reviewing any package in the citadel
 
 `/mey/citadel` is the single pnpm workspace and build root.
 
-Shape:
+Shape — read it, never recite it (enumerated lists go stale):
 
-```
-citadel/
-  package.json
-  pnpm-workspace.yaml
-  tsconfig.base.json
-  scripts/deploy.sh
-  scripts/projects.tsv
-  supabase/migrations/
-  meymatrix/ui, supabase, auth, font, dev, pwa, editor
-  meyavatar, meygateway, meychess/app
-templates/app (starter, not a workspace member)
-```
+- Workspace membership (kit packages, apps, template exclusion) is
+  `citadel/pnpm-workspace.yaml` — the single source of truth.
+- Deployable projects + ports/registry rows are
+  `citadel/scripts/projects.tsv`.
+- Component/theme/token facts are the `meymatrix` MCP over
+  `meymatrix/ui/mey.manifest.mjs`.
+Ask those three before naming any app or package from memory.
 
 ## Two layers, one direction
 
 1. `@meymatrix/*` — shared kit. UI owns elements, supabase is the only pipe, auth owns account, pwa owns offline kit. Kit never imports apps.
-2. Apps — `meyavatar`, `meygateway`, `meychess/app` depend on kit via `workspace:*` and render it. App logic lives in app, never in kit.
+2. Apps — the workspace app members in `pnpm-workspace.yaml` — depend on kit via `workspace:*` and render it. App logic lives in app, never in kit.
 
 ## Agent tooling (MCP)
 
@@ -43,4 +38,4 @@ Direction is one-way: kit ← apps. Apps never import each other.
 - Prefer reusing a `Mey*` component over writing a new one. Extend via emblem re-skin, re-style, re-build — never fork.
 - Legacy overrides resolve via `resolveMeyComponent(element, key, FallbackImpl)`; new voices go in theme-pack CSS slots, not overrides.
 - `@meymatrix/supabase` is the only Supabase pipe. `@meymatrix/auth` owns signUpWithPassword/signInWithPassword/signOut (client) + session helpers (server).
-- Current kit: `@meymatrix/ui`, `font`, `pwa`, `supabase`, `auth`, `dev` (showcase app), `editor`. Removed generation `@meygod/*`, `@meyvanguard/*` must not be imported.
+- Kit packages are the `@meymatrix/*` members in `pnpm-workspace.yaml` (the showcase `dev` app is an app, not a library — nothing depends on it). Removed generation `@meygod/*`, `@meyvanguard/*` must not be imported.

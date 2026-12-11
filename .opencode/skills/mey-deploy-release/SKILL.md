@@ -9,7 +9,7 @@ Each Mey project deploys individually, never whole citadel.
 
 - Script: `citadel/scripts/deploy.sh` — bundles only app + kit into `.deploy/<name>/`
 - Registry: `citadel/scripts/projects.tsv` — key, app-path, vercel-project-id
-- Run via pnpm from `citadel/`: `pnpm deploy:mey <key>` (keys: meyavatar, meygateway, meychess — see projects.tsv; a `TODO_vercel_project_id` row now refuses to deploy until a real id lands)
+- Run via pnpm from `citadel/`: `pnpm deploy:mey <key>` (keys are whatever `projects.tsv` lists; a `TODO_vercel_project_id` row bootstraps same-run — create/env/domain/DNS — see First-deploy bootstrap)
 
 ## Rules
 
@@ -19,7 +19,7 @@ Each Mey project deploys individually, never whole citadel.
 - Custom domains on Cloudflare under `meyempire.com` as `CNAME <sub>` to `575df72efc9acc.vercel-dns-017.com`, `proxied: false` (verified live: `meyavatar.meyempire.com`, `meychess.meyempire.com`; `meygod.com` is stale lore). `cname.vercel-dns.com` is legacy fallback.
 - DNS adds/changes go ONLY through `citadel/scripts/dns.sh <subdomain>` — the mechanical Mey gate: a subdomain not starting with `mey` is refused before the API is touched, with the corrected name suggested (verified: `mychase` → refused). Idempotent, repairs wrong targets, dig-verifies.
 - `CLOUDFLARE_API_TOKEN` is an account-scoped `cfat_` token, saved in TWO homes: exported in `~/.zshrc` (every shell/session) and in `citadel/.env.local` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_MEYEMPIRE` (the `meyempire.com` zone id). **Read env first — NEVER ask the user for it; they must never have to paste it again.** Verify: `GET /client/v4/accounts/<account_id>/tokens/verify`. DNS add: `POST /client/v4/zones/<zone_id>/dns_records` with `{"type":"CNAME","name":"<sub>","content":"575df72efc9acc.vercel-dns-017.com","proxied":false}`. If the token ever fails, tell the user it needs rotating — do not request a new one in chat by default.
-- The closure bundling is generic (`citadel/scripts/closure.mjs` follows `workspace:*` deps): any workspace app deploys the same way. A new app needs only its projects.tsv row (next odd port + Vercel id) before first deploy.
+- The closure bundling is generic (`citadel/scripts/closure.mjs` follows `workspace:*` deps): any workspace app deploys the same way. A new app needs only its projects.tsv row (the id may be the `TODO_vercel_project_id` placeholder — deploy bootstraps it same-run, see below).
 - Deploy only when user says so, never on agent decision. After deploy, report build clean as receipt.
 
 ## First-deploy bootstrap (Round 9 lesson)
@@ -27,16 +27,21 @@ Each Mey project deploys individually, never whole citadel.
 A Vercel project created bare via API/CLI deploys an EMPTY static shell:
 framework and rootDirectory default to null. Before first deploy:
 
-1. Create/link the project with settings mirroring MeyAvatar:
-   framework = nextjs, rootDirectory = <app dir> (e.g. `meyember`).
-2. Add the `projects.tsv` row with the real project id (not the
-   TODO placeholder — deploy.sh refuses it), then deploy via
-   `scripts/deploy.sh`.
-3. Domains: `scripts/dns.sh <subdomain>` creates/repairs the
-   Cloudflare CNAME to Vercel (zone meyempire.com; subdomain must
-   start with "mey" — the gate enforces the spelling). Attach the
-   domain to the project and wait for HTTPS provisioning before
-   declaring done.
+1. Add the `projects.tsv` row — the id may be the
+   `TODO_vercel_project_id` placeholder (new-app scaffolds it that way).
+2. Deploy via `scripts/deploy.sh <key>`: for TODO rows ONLY, the same
+   run bootstraps everything — creates the Vercel project
+   (framework = nextjs, rootDirectory = <app dir>) at birth, pushes
+   the app's `.env.local` keys to production (small denylist keeps
+   VERCEL_TOKEN/Vercel org local), attaches `<name>.meyempire.com`,
+   runs `scripts/dns.sh` for the CNAME in the same run, and writes
+   the real id back into projects.tsv. Best-effort per step except
+   project creation. Existing projects (real id in the row) skip the
+   bootstrap block entirely — untouched.
+3. Domains are handled by that bootstrap (`scripts/dns.sh
+   <subdomain>` creates/repairs the Cloudflare CNAME to Vercel, zone
+   meyempire.com; subdomain must start with "mey" — the gate enforces
+   the spelling). Wait for HTTPS provisioning before declaring done.
 
 Teardown of a loop app: delete tables (mey-supabase skill), remove
 the DNS record (Cloudflare API DELETE on the zone record — dns.sh is
