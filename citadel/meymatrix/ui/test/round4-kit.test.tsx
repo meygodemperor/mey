@@ -58,3 +58,24 @@ describe("MeyDockNav", () => {
     expect(html).toContain('href="/lines"');
   });
 });
+
+import { MeyTable } from "../src/components/MeyTable";
+
+describe("MeyTable", () => {
+  it("renders caption, headers, and aligned cells", () => {
+    const html = renderToStaticMarkup(
+      <MeyTable
+        caption="Plans"
+        columns={[
+          { key: "feat", label: "Feature" },
+          { key: "pro", label: "Pro", align: "center" },
+        ]}
+        rows={[{ feat: "Deployments", pro: "Included" }]}
+      />,
+    );
+    expect(html).toContain("data-mey-table");
+    expect(html).toContain("Plans");
+    expect(html).toContain("Included");
+    expect(html).toContain('data-align="center"');
+  });
+});

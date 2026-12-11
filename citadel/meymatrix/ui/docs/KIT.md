@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-62 components across the manifest. `unresolved` = no
+63 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -58,6 +58,7 @@ still override it.
 | MeyStepSection | control | stable | — | — |  |
 | MeyStepper | control | stable | — | — |  |
 | MeySwitch | control | stable | switch | controls/controls.css |  |
+| MeyTable | surface | stable | table | components/mey-table.css |  |
 | MeyTablet | surface | stable | tablet | components/surfaces.css |  |
 | MeyTabs | control | stable | tabs | controls/controls.css |  |
 | MeyTag | control | stable | tag | controls/controls.css |  |

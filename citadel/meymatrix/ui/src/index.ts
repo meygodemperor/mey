@@ -71,6 +71,7 @@ export {
   type MeyButtonSize,
 } from "./components";
 export { MeyCard, type MeyCardProps } from "./components";
+export { MeyTable, type MeyTableProps, type MeyTableColumn } from "./components/MeyTable";
 export {
   MeyMessageBubble,
   type MeyMessageBubbleProps,

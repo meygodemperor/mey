@@ -3382,6 +3382,38 @@
         }
       ]
     },
+    "MeyTable": {
+      "file": "src/components/MeyTable.tsx",
+      "props": [
+        {
+          "name": "columns",
+          "optional": false,
+          "type": "MeyTableColumn[]"
+        },
+        {
+          "name": "rows",
+          "optional": false,
+          "type": "Record<string, ReactNode>[]",
+          "description": "Row records keyed by column key"
+        },
+        {
+          "name": "caption",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible table caption (also rendered as a visible heading when `caption` is set)."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyTablet": {
       "file": "src/components/MeyTablet.tsx",
       "props": [

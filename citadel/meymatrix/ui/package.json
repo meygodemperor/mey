@@ -58,7 +58,8 @@
     "./themes/brutal": "./src/themes/brutal/theme.css",
     "./themes/paper": "./src/themes/paper/theme.css",
     "./themes/signal": "./src/themes/signal/theme.css",
-    "./themes/way": "./src/themes/way/theme.css"
+    "./themes/way": "./src/themes/way/theme.css",
+    "./table": "./src/components/MeyTable.tsx"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",

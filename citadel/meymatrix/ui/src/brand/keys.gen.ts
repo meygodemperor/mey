@@ -53,6 +53,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyStepSection",
   "MeyStepper",
   "MeySwitch",
+  "MeyTable",
   "MeyTablet",
   "MeyTabs",
   "MeyTag",

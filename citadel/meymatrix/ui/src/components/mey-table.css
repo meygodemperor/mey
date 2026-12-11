@@ -1,0 +1,67 @@
+@layer theme, base, components, utilities;
+
+/* MeyTable — hairline data table. Slot contract (packs voice via these):
+ *   --mey-table-bg / --mey-table-ink
+ *   --mey-table-line / --mey-table-line-strong
+ *   --mey-table-head-bg / --mey-table-head-ink
+ *   --mey-table-row-hover
+ * Defaults derive from L2 so any pack re-skins the table for free.
+ * Square by default (--mey-table-radius slot, 0 unless a pack sets it). */
+@layer components {
+  .mey-table-wrap {
+    --mey-table-bg: var(--mey-surface, var(--card, #0a0a0a));
+    --mey-table-ink: var(--mey-text, var(--foreground, #ededed));
+    --mey-table-line: var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)));
+    --mey-table-line-strong: var(--mey-line-strong, var(--input, rgba(255, 255, 255, 0.2)));
+    --mey-table-head-bg: var(--mey-surface-muted, var(--muted, #171717));
+    --mey-table-head-ink: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+    --mey-table-row-hover: color-mix(in srgb, var(--mey-accent, #0070f3) 8%, transparent);
+    --mey-table-radius: 0rem;
+    overflow-x: auto;
+    border: 1px solid var(--mey-table-line-strong);
+    border-radius: var(--mey-table-radius);
+    background: var(--mey-table-bg);
+    color: var(--mey-table-ink);
+  }
+  .mey-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .mey-table__caption {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--mey-table-line);
+  }
+  .mey-table__head-cell {
+    background: var(--mey-table-head-bg);
+    color: var(--mey-table-head-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--mey-table-line-strong);
+    white-space: nowrap;
+  }
+  .mey-table__cell {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--mey-table-line);
+    vertical-align: top;
+  }
+  .mey-table__row:last-child .mey-table__cell {
+    border-bottom: none;
+  }
+  .mey-table__row:hover .mey-table__cell {
+    background: var(--mey-table-row-hover);
+  }
+  .mey-table [data-align="center"] {
+    text-align: center;
+  }
+  .mey-table [data-align="end"] {
+    text-align: right;
+  }
+}
