@@ -19,7 +19,7 @@ describe("GLYPHS", () => {
     const drawn = ELEMENTS.filter((e) => isGlyphDrawn(e.id)).map((e) => e.id);
     expect(drawn).toEqual([
       "fire", "air", "water", "earth", "sun", "sky",
-      "abyss", "cross", "shadow", "lightning", "wheel", "tree",
+      "abyss", "cross", "shadow", "lightning", "wheel", "tree", "delta",
     ]);
     expect(isGlyphDrawn("style")).toBe(false);
     // spot-checks against the hand drawings (em square, base 800 / cap 200)

@@ -21,7 +21,7 @@ function token(vars: { [key: string]: unknown } | object, name: string): unknown
 describe("element-brand registry", () => {
   it("registers every element", () => {
     const listed = listElementThemes();
-    expect(listed).toHaveLength(13);
+    expect(listed).toHaveLength(14);
     expect(new Set(listed.map((t) => t.element))).toEqual(new Set(ELEMENTS.map((e) => e.id)));
   });
 

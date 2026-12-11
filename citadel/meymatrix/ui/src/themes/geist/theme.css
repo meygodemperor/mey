@@ -1,0 +1,100 @@
+/* geist — black/white restraint with one rationed blue; light block is
+ * the pure-white daylight register. Square-ish 6px geometry throughout. */
+@layer mey.theme {
+[data-mey-theme="geist"] {
+  color-scheme: dark;
+  --mey-bg: #000000;
+  --mey-surface: #0a0a0a;
+  --mey-surface-muted: #171717;
+  --mey-overlay: #141414;
+  --mey-line: #262626;
+  --mey-line-strong: #333333;
+  --mey-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  --mey-text: #ededed;
+  --mey-text-muted: #a1a1a1;
+  --mey-text-contrast: #0a0a0a;
+  --mey-accent-ink: #ffffff;
+  --mey-highlight: #171717;
+  --mey-highlight-ink: #ededed;
+  --mey-danger: #ee0000;
+  --mey-accent: #0070f3;
+  --mey-ring: #0070f3;
+  --mey-accent2: #ffffff;
+  --mey-element-accent: #0070f3;
+  --mey-radius-md: 0.375rem;
+  --mey-font-heading: "Space Grotesk", sans-serif;
+  --mey-font-body: "Space Grotesk", sans-serif;
+  --mey-font-label: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-mey-theme="geist"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #ffffff;
+  --mey-surface: #fafafa;
+  --mey-surface-muted: #f5f5f5;
+  --mey-overlay: #0a0a0a;
+  --mey-line: #eaeaea;
+  --mey-line-strong: #d4d4d4;
+  --mey-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  --mey-text: #000000;
+  --mey-text-muted: #666666;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #0070f3;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #ffffff;
+  --mey-highlight: #f5f5f5;
+  --mey-highlight-ink: #000000;
+  --mey-ring: #0070f3;
+  --mey-danger: #ee0000;
+  --mey-element-accent: #0070f3;
+  --mey-radius-md: 0.375rem;
+  --mey-font-heading: "Space Grotesk", sans-serif;
+  --mey-font-body: "Space Grotesk", sans-serif;
+  --mey-font-label: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+
+/* ---- voice: Vercel-grade restraint ---- */
+[data-mey-theme="geist"] [data-mey-button] {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  --mey-button-radius: 6px;
+}
+[data-mey-theme="geist"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: #ededed;
+  --mey-button-ink: #000000;
+  --mey-button-line: #ededed;
+}
+[data-mey-theme="geist"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: #ededed;
+  --mey-button-line: #333333;
+}
+[data-mey-theme="geist"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: #a1a1a1;
+  --mey-button-line: transparent;
+}
+[data-mey-theme="geist"][data-mey-mode="light"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: #000000;
+  --mey-button-ink: #ffffff;
+  --mey-button-line: #000000;
+}
+[data-mey-theme="geist"][data-mey-mode="light"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: #000000;
+  --mey-button-line: #d4d4d4;
+}
+/* cards: hairline plates, no shadow (light block flips surface via tokens) */
+[data-mey-theme="geist"] [data-mey-card] {
+  --mey-card-shadow: none;
+  --mey-card-radius: 6px;
+}
+/* gradient display word */
+[data-mey-theme="geist"] .geist-gradient {
+  background: linear-gradient(90deg, #0070f3, #7928ca, #ff0080);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+}

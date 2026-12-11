@@ -21,7 +21,8 @@ export type MeyCoreElement =
   | "lightning"
   | "wheel"
   | "tree"
-  | "style";
+  | "style"
+  | "delta";
 
 /** Wordmark-only elements — real elements (their own title) that carry NO
  * geometry or theme of their own. `way` = MeyGateway. */
@@ -52,6 +53,7 @@ export const ELEMENTS: MeyElementMeta[] = [
   { id: "wheel", label: "Wheel", accent: "#6c004b" },
   { id: "tree", label: "Tree", accent: "#00a86b" },
   { id: "style", label: "Style", accent: "#6610f2" },
+  { id: "delta", label: "Delta", accent: "#0070f3" },
 ];
 
 export function elementMeta(id: MeyCoreElement): MeyElementMeta {

@@ -254,6 +254,15 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     },
     components: { MeyDivider: MeyStyleDivider },
   },
+  delta: {
+    element: "delta",
+    label: "Delta",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#0070f3", "#ffffff").dark, ...PACK_LEGACY_TOKENS.geist.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#0070f3", "#ffffff").light, ...PACK_LEGACY_TOKENS.geist.light } as CSSProperties,
+    extras: { "--color-accent": "#0070f3", "--color-accent2": "#ffffff" } as CSSProperties,
+    nav: { background: "rgba(0, 0, 0, 0.9)", font: '"Space Grotesk"' },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

@@ -105,6 +105,7 @@ export const themes = {
   paper: { label: "Paper", identity: "lightning", modes: ["light", "dark"], extends: "base", css: "src/themes/paper/theme.css", status: "stable" },
   signal: { label: "Signal", identity: "style", modes: ["dark"], extends: "base", css: "src/themes/signal/theme.css", status: "stable" },
   way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
+  geist: { label: "Geist", identity: "delta", modes: ["dark", "light"], extends: "base", css: "src/themes/geist/theme.css", status: "experimental" },
 };
 
 /**
