@@ -110,6 +110,9 @@ export {
   MeyDockNav,
   type MeyDockNavProps,
   type MeyDockNavItem,
+  MeyActivityBar,
+  type MeyActivityBarProps,
+  type MeyActivityBarItem,
 } from "./nav";
 export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
 export {
@@ -217,6 +220,11 @@ export {
   type MeyConsoleProps,
   type MeyConsoleRow,
   type MeyConsoleSeverity,
+  MeyStatusBar,
+  type MeyStatusBarProps,
+  MeyEditorTabs,
+  type MeyEditorTabsProps,
+  type MeyEditorTab,
 } from "./editor";
 export {
   MeyTreeView,

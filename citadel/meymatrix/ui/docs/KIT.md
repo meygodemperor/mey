@@ -2,13 +2,14 @@
 
 # MeyMatrix UI — component index
 
-64 components across the manifest. `unresolved` = no
+67 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
 | Component | Category | Status | Subpath | CSS | Unresolved |
 |---|---|---|---|---|---|
 | MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |
+| MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |
 | MeyAxialNav | nav | stable | — | nav/voices.css |  |
 | MeyBackground | ambient | stable | background | background/background.css |  |
 | MeyBlockNoteView | editor | stable | — | — | yes |
@@ -25,6 +26,7 @@ still override it.
 | MeyDockNav | nav | stable | nav | nav/mey-dock-nav.css |  |
 | MeyEditableList | surface | stable | editable-list | — |  |
 | MeyEditorShell | workbench | stable | — | — |  |
+| MeyEditorTabs | workbench | stable | — | editor/mey-editor-tabs.css |  |
 | MeyEmpty | pattern | stable | — | feedback/feedback.css |  |
 | MeyError | pattern | stable | — | feedback/feedback.css |  |
 | MeyEyePicker | identity | stable | — | eye/mey-eye-picker.css |  |
@@ -56,6 +58,7 @@ still override it.
 | MeyShrineEyePicker | identity | stable | — | eye/mey-shrine-eye-picker.css |  |
 | MeySkeleton | pattern | stable | — | feedback/feedback.css |  |
 | MeySourceView | workbench | stable | — | — |  |
+| MeyStatusBar | workbench | stable | — | editor/mey-status-bar.css |  |
 | MeyStepSection | control | stable | — | — |  |
 | MeyStepper | control | stable | — | — |  |
 | MeySwitch | control | stable | switch | controls/controls.css |  |
@@ -79,6 +82,7 @@ still override it.
 |---|---|---|---|---|---|---|
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
+| darkplus | Darkplus | code | dark, light | base | src/themes/darkplus/theme.css | experimental |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |

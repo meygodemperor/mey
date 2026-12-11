@@ -6,3 +6,5 @@ export { MeyOutline, MeyOutlineImpl, type MeyOutlineProps, type MeyOutlineImplPr
 export { MeySourceView, MeySourceViewImpl, type MeySourceViewProps, type MeySourceViewImplProps } from "./MeySourceView";
 export { MeyInspector, MeyInspectorImpl, type MeyInspectorProps, type MeyInspectorImplProps, type MeyInspectorField, type MeyInspectorFieldType } from "./MeyInspector";
 export { MeyConsole, MeyConsoleImpl, type MeyConsoleProps, type MeyConsoleImplProps, type MeyConsoleRow, type MeyConsoleSeverity } from "./MeyConsole";
+export { MeyStatusBar, type MeyStatusBarProps } from "./MeyStatusBar";
+export { MeyEditorTabs, type MeyEditorTabsProps, type MeyEditorTab } from "./MeyEditorTabs";

@@ -1,0 +1,94 @@
+@layer theme, base, components, utilities;
+
+/* MeyActivityBar — the 48px icon rail. Slots:
+   --mey-activitybar-w/-bg/-ink/-ink-active/-indicator/-badge-bg/-badge-ink */
+.mey-activitybar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: var(--mey-activitybar-w, 48px);
+  background: var(--mey-activitybar-bg, var(--mey-surface-muted, #181818));
+  color: var(--mey-activitybar-ink, var(--mey-text-muted, #8b8b8b));
+  user-select: none;
+}
+
+.mey-activitybar__list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mey-activitybar__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.62;
+}
+
+.mey-activitybar__item:hover {
+  opacity: 0.9;
+}
+
+.mey-activitybar__item:focus-visible {
+  outline: 1px solid var(--mey-ring, #007fd4);
+  outline-offset: -1px;
+}
+
+.mey-activitybar__item[data-active] {
+  opacity: 1;
+  color: var(--mey-activitybar-ink-active, var(--mey-text, #cccccc));
+}
+
+.mey-activitybar__item[data-active]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 24px;
+  background: var(--mey-activitybar-indicator, var(--mey-accent, #007fd4));
+}
+
+.mey-activitybar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.mey-activitybar__badge {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--mey-activitybar-badge-bg, var(--mey-accent, #007fd4));
+  color: var(--mey-activitybar-badge-ink, var(--mey-accent-ink, #ffffff));
+}
+
+.mey-activitybar__footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 4px;
+}

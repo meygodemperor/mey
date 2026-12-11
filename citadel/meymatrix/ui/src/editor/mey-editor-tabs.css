@@ -1,0 +1,132 @@
+@layer theme, base, components, utilities;
+
+/* MeyEditorTabs — the editor tab strip. Slots:
+   --mey-editortabs-h/-bg/-active-bg/-ink/-ink-active/-line/-active-border */
+.mey-editortabs {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  height: var(--mey-editortabs-h, 35px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--mey-editortabs-bg, var(--mey-surface, #252526));
+  border-bottom: 1px solid var(--mey-editortabs-line, var(--mey-line, #2b2b2b));
+  user-select: none;
+  scrollbar-width: none;
+}
+
+.mey-editortabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mey-editortabs__tab {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  border-right: 1px solid var(--mey-editortabs-line, var(--mey-line, #2b2b2b));
+  color: var(--mey-editortabs-ink, var(--mey-text-muted, #8b8b8b));
+}
+
+.mey-editortabs__tab[data-active] {
+  background: var(--mey-editortabs-active-bg, var(--mey-bg, #1e1e1e));
+  color: var(--mey-editortabs-ink-active, var(--mey-text, #cccccc));
+}
+
+.mey-editortabs__tab[data-active]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--mey-editortabs-active-border, var(--mey-accent, #007fd4));
+}
+
+.mey-editortabs__main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0 4px 0 12px;
+  color: inherit;
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mey-editortabs__tab:not([data-active]) .mey-editortabs__main:hover {
+  color: var(--mey-editortabs-ink-active, var(--mey-text, #cccccc));
+}
+
+.mey-editortabs__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.mey-editortabs__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mey-editortabs__close {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mey-editortabs__close-x {
+  display: none;
+  font-size: 15px;
+  line-height: 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.mey-editortabs__close:hover .mey-editortabs__close-x {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.mey-editortabs__dirty-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.mey-editortabs__tab[data-active] .mey-editortabs__close-x,
+.mey-editortabs__tab[data-pinned] .mey-editortabs__close-x,
+.mey-editortabs__tab:hover .mey-editortabs__close-x {
+  display: block;
+}
+
+.mey-editortabs__tab[data-dirty]:not([data-active]):not(:hover) .mey-editortabs__dirty-dot {
+  display: block;
+}
+
+.mey-editortabs__tab[data-dirty] .mey-editortabs__close-x {
+  display: none;
+}
+
+.mey-editortabs__tab[data-dirty][data-active] .mey-editortabs__close-x,
+.mey-editortabs__tab[data-dirty]:hover .mey-editortabs__close-x {
+  display: block;
+}
+
+.mey-editortabs__tab[data-dirty][data-active] .mey-editortabs__dirty-dot,
+.mey-editortabs__tab[data-dirty]:hover .mey-editortabs__dirty-dot {
+  display: none;
+}

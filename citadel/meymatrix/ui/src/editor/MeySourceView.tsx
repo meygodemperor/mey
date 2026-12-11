@@ -15,8 +15,9 @@ export interface MeySourceViewProps {
   value?: string;
   /** Line-count gutter starts at 1. */
   startLine?: number;
-  /** Language key for the token palette: "yaml" | "json" | "bash" | "text". Default "yaml". */
-  language?: "yaml" | "json" | "bash" | "text";
+  /** Language key for the token palette: "yaml" | "json" | "bash" | "text" |
+   * "tsx" | "ts" (keywords/types/calls/strings/comments). Default "yaml". */
+  language?: "yaml" | "json" | "bash" | "text" | "tsx" | "ts";
   /** Monospace font size in px. Default 12.5. */
   fontSize?: number;
   label?: string;
@@ -49,8 +50,68 @@ interface Token {
 const KEY_TOKEN = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
 const VALUE_TOKEN = /\b(true|false|null|~)\b|\b\d+(?:\.\d+)?\b/g;
 
+const TS_KEYWORDS = new Set([
+  "import", "export", "from", "const", "let", "var", "function", "return", "if", "else",
+  "for", "while", "do", "new", "type", "interface", "extends", "implements", "class",
+  "async", "await", "default", "typeof", "instanceof", "in", "of", "switch", "case",
+  "break", "continue", "delete", "void", "yield", "throw", "try", "catch", "finally",
+  "readonly", "public", "private", "protected", "static", "abstract", "enum", "namespace",
+]);
+
+function tokenizeTsx(line: string): Token[] {
+  const tokens: Token[] = [];
+  let plain = "";
+  const flush = () => {
+    if (plain) tokens.push({ text: plain, cls: "tok-plain" });
+    plain = "";
+  };
+  const push = (text: string, cls: string) => {
+    flush();
+    tokens.push({ text, cls });
+  };
+  let i = 0;
+  while (i < line.length) {
+    const rest = line.slice(i);
+    const comment = /^\/\/.*$|^\/\*.*?\*\//.exec(rest);
+    if (comment) {
+      push(comment[0], "tok-comment");
+      i += comment[0].length;
+      continue;
+    }
+    const str = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/.exec(rest);
+    if (str) {
+      push(str[0], "tok-string");
+      i += str[0].length;
+      continue;
+    }
+    const num = /^\d+(?:\.\d+)?/.exec(rest);
+    if (num && (i === 0 || /[^\w.$]/.test(line[i - 1]))) {
+      push(num[0], "tok-literal");
+      i += num[0].length;
+      continue;
+    }
+    const ident = /^[A-Za-z_$][\w$]*/.exec(rest);
+    if (ident) {
+      const word = ident[0];
+      const after = rest[word.length] ?? "";
+      if (word === "true" || word === "false" || word === "null" || word === "undefined" || word === "this") push(word, "tok-literal");
+      else if (TS_KEYWORDS.has(word)) push(word, "tok-key");
+      else if (/^[A-Z]/.test(word)) push(word, "tok-type");
+      else if (after === "(") push(word, "tok-fn");
+      else plain += word;
+      i += word.length;
+      continue;
+    }
+    plain += line[i];
+    i += 1;
+  }
+  flush();
+  return tokens.length ? tokens : [{ text: line, cls: "tok-plain" }];
+}
+
 function tokenize(line: string, language: MeySourceViewProps["language"]): Token[] {
   if (language === "text") return [{ text: line, cls: "tok-plain" }];
+  if (language === "tsx" || language === "ts") return tokenizeTsx(line);
   if (language === "bash") {
     if (line.trimStart().startsWith("#")) return [{ text: line, cls: "tok-comment" }];
     const cmd = /^(\s*)([A-Za-z_][\w.-]*(?:=[^\s]*)?)/.exec(line);

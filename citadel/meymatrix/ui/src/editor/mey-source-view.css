@@ -44,49 +44,34 @@
   white-space: pre;
 }
 
-/* Token palette — restrained, editor-standard. */
+/* Token palette — driven by --mey-source-* slots (base defaults in
+ * themes/base; packs voice per mode). Fallbacks mirror the base values
+ * so an unpacked surface still renders editor-standard colors. */
 .tok-key {
-  color: #7fd1ff;
+  color: var(--mey-source-key, #7fd1ff);
 }
 
 .tok-string {
-  color: #a5d6a7;
+  color: var(--mey-source-string, #a5d6a7);
 }
 
 .tok-literal {
-  color: #ffcc80;
+  color: var(--mey-source-literal, #ffcc80);
 }
 
 .tok-comment {
-  color: inherit;
-  opacity: 0.55;
+  color: var(--mey-source-comment, #6a9955);
   font-style: italic;
 }
 
-.tok-plain {
-  color: inherit;
+.tok-type {
+  color: var(--mey-source-type, #4ec9b0);
 }
 
-@media (prefers-reduced-color-scheme: light) {
-  .mey-source-view {
-    color: #1a0b0b;
-  }
+.tok-fn {
+  color: var(--mey-source-fn, #dcdcaa);
+}
 
-  .mey-source-view__gutter {
-    color: rgba(26, 11, 11, 0.45);
-    background: rgba(255, 255, 255, 0.86);
-    border-right-color: rgba(26, 11, 11, 0.12);
-  }
-
-  .tok-key {
-    color: #0b6bcb;
-  }
-
-  .tok-string {
-    color: #1c7c33;
-  }
-
-  .tok-literal {
-    color: #a05a00;
-  }
+.tok-plain {
+  color: var(--mey-source-plain);
 }

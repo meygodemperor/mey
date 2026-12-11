@@ -735,10 +735,8 @@ function packCheck(id) {
     VOICE_SURFACES.map(([surface, markers]) => [surface, markers.some((m) => cssText.includes(m)) ? "voiced" : "default"]),
   );
   const packFamilies = new Set();
-  for (const decl of cssText.split(";")) {
-    if (!decl.includes("--mey-font-")) continue;
-    const q = decl.match(/"([^"]+)"/);
-    if (q) packFamilies.add(q[1]);
+  for (const m of cssText.matchAll(/--mey-font-[a-z]+:\s*([^;]+);/g)) {
+    for (const q of m[1].matchAll(/"([^"]+)"/g)) packFamilies.add(q[1]);
   }
   const loaded = loadedFontFamilies();
   const missingFonts = [...packFamilies].filter((f) => !loaded.has(f));

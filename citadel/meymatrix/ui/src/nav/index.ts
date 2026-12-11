@@ -21,6 +21,12 @@ export {
 } from "./MeyRailNav";
 
 export {
+  MeyActivityBar,
+  type MeyActivityBarProps,
+  type MeyActivityBarItem,
+} from "./MeyActivityBar";
+
+export {
   MeyNav,
   MeyNavImpl,
   type MeyNavProps,

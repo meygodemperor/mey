@@ -1,0 +1,50 @@
+@layer theme, base, components, utilities;
+
+/* MeyStatusBar — the editor's bottom strip. Slots:
+   --mey-statusbar-h/-bg/-ink/-hover-bg */
+.mey-statusbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  height: var(--mey-statusbar-h, 22px);
+  padding: 0 4px;
+  background: var(--mey-statusbar-bg, var(--mey-accent, #007acc));
+  color: var(--mey-statusbar-ink, var(--mey-accent-ink, #ffffff));
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+}
+
+.mey-statusbar__group {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.mey-statusbar__group--right {
+  margin-left: auto;
+}
+
+.mey-statusbar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+
+button.mey-statusbar__item {
+  cursor: pointer;
+}
+
+.mey-statusbar__item:hover {
+  background: var(--mey-statusbar-hover-bg, rgba(255, 255, 255, 0.12));
+}

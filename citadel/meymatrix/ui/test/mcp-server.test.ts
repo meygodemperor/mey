@@ -233,3 +233,15 @@ describe("mey_pack_check", () => {
     expect((res.fonts?.missing ?? []).join(" ")).toContain("Bricolage Grotesque");
   });
 });
+
+describe("mey_pack_check darkplus", () => {
+  it("scores darkplus ok in both modes with no phantom font misses", async () => {
+    const res = await call("mey_pack_check", { id: "darkplus" });
+    expect(res.ok).toBe(true);
+    expect(res.completeness?.dark).toEqual([]);
+    expect(res.completeness?.light).toEqual([]);
+    expect(res.fonts?.missing ?? []).not.toContain("darkplus");
+    expect(res.voice?.button).toBe("voiced");
+    expect(res.voice?.console).toBe("voiced");
+  });
+});

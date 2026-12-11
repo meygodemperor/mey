@@ -128,3 +128,55 @@ describe("MeyPageHeader", () => {
     expect(html).toContain("CTA");
   });
 });
+
+import { MeyActivityBar } from "../src/nav/MeyActivityBar";
+import { MeyStatusBar } from "../src/editor/MeyStatusBar";
+import { MeyEditorTabs } from "../src/editor/MeyEditorTabs";
+
+describe("MeyActivityBar", () => {
+  it("marks the active item and rides a badge", () => {
+    const html = renderToStaticMarkup(
+      <MeyActivityBar
+        value="scm"
+        items={[
+          { id: "files", label: "Explorer", icon: <span>F</span> },
+          { id: "scm", label: "Source Control", icon: <span>G</span>, badge: 3 },
+        ]}
+      />,
+    );
+    expect(html).toContain('data-mey-activitybar-item="scm"');
+    expect(html).toContain("data-active");
+    expect(html).toContain("mey-activitybar__badge");
+    expect(html).toContain(">3<");
+  });
+});
+
+describe("MeyStatusBar", () => {
+  it("renders left and right groups", () => {
+    const html = renderToStaticMarkup(
+      <MeyStatusBar left={<span>main</span>} right={<span>Ln 1, Col 1</span>} />,
+    );
+    expect(html).toContain("data-mey-statusbar");
+    expect(html).toContain("main");
+    expect(html).toContain("Ln 1, Col 1");
+  });
+});
+
+describe("MeyEditorTabs", () => {
+  it("separates activate and close buttons (never nested)", () => {
+    const html = renderToStaticMarkup(
+      <MeyEditorTabs
+        activeId="a"
+        onClose={() => {}}
+        tabs={[
+          { id: "a", label: "App.tsx" },
+          { id: "b", label: "api.ts", dirty: true },
+        ]}
+      />,
+    );
+    expect(html).toContain('data-mey-editortabs-main="a"');
+    expect(html).toContain('data-mey-editortabs-close="b"');
+    expect(html).toContain("data-dirty");
+    expect((html.match(/<button/g) ?? []).length).toBe(4);
+  });
+});

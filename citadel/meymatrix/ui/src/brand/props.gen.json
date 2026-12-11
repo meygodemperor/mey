@@ -67,6 +67,60 @@
         }
       ]
     },
+    "MeyActivityBar": {
+      "file": "src/nav/MeyActivityBar.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyActivityBarItem[]"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Active item id (controlled)."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string",
+          "description": "Initial active id (uncontrolled)."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "footer",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Bottom-of-rail slot (accounts, gear…)."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the rail landmark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyAxial": {
       "file": "src/axial/MeyAxial.tsx",
       "props": [
@@ -1139,6 +1193,48 @@
           "name": "children",
           "optional": false,
           "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyEditorTabs": {
+      "file": "src/editor/MeyEditorTabs.tsx",
+      "props": [
+        {
+          "name": "tabs",
+          "optional": false,
+          "type": "MeyEditorTab[]"
+        },
+        {
+          "name": "activeId",
+          "optional": true,
+          "type": "string",
+          "description": "Active tab id (controlled)."
+        },
+        {
+          "name": "onSelect",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "onClose",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the tablist"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
         }
       ]
     },
@@ -3239,8 +3335,8 @@
         {
           "name": "language",
           "optional": true,
-          "type": "\"yaml\" | \"json\" | \"bash\" | \"text\"",
-          "description": "Language key for the token palette: \"yaml\" | \"json\" | \"bash\" | \"text\""
+          "type": "\"yaml\" | \"json\" | \"bash\" | \"text\" | \"tsx\" | \"ts\"",
+          "description": "Language key for the token palette: \"yaml\" | \"json\" | \"bash\" | \"text\" | \"tsx\" | \"ts\" (keywords/types/calls/strings/comments)"
         },
         {
           "name": "fontSize",
@@ -3252,6 +3348,39 @@
           "name": "label",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyStatusBar": {
+      "file": "src/editor/MeyStatusBar.tsx",
+      "props": [
+        {
+          "name": "left",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Left item group (branch, sync, problems…)."
+        },
+        {
+          "name": "right",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Right item group (line/col, language, notifications…)."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
         },
         {
           "name": "className",
