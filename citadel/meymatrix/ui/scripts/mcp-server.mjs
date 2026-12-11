@@ -13,60 +13,82 @@
  */
 import { createInterface } from "node:readline";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const uiRoot = join(here, "..");
 const citadelRoot = join(uiRoot, "..", "..");
 
-const { entries, themes, exports: manifestExports } = await import(join(uiRoot, "mey.manifest.mjs"));
+/* Data derivation — reloaded whenever a source file changes on disk, so a
+ * long-lived server never serves stale answers (manifest edits, new theme
+ * CSS, token edits are picked up without a restart). */
+let entries = {};
+let themes = {};
+let manifestExports = {};
+let tokenSpecs = [];
+let wildcardSpecs = [];
+let requiredTokens = [];
+let ELEMENT_ACCENTS = {};
+let DECLARED_SLOTS = new Set();
+let generatedFrom = null;
+const loadedMtimes = { manifest: 0, tokens: 0, elements: 0 };
 
-/* ---------- data derivation ---------- */
+function mtimeOf(path) {
+  try { return statSync(path).mtimeMs; } catch { return 0; }
+}
 
-const kebab = (s) =>
-  s
-    .replace(/^Mey/, "")
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
-    .toLowerCase();
+async function loadKit(force = false) {
+  const manifestPath = join(uiRoot, "mey.manifest.mjs");
+  const tokensPath = join(uiRoot, "src/tokens.ts");
+  const elementsPath = join(uiRoot, "src/elements.ts");
+  const m = { manifest: mtimeOf(manifestPath), tokens: mtimeOf(tokensPath), elements: mtimeOf(elementsPath) };
+  if (!force && m.manifest === loadedMtimes.manifest && m.tokens === loadedMtimes.tokens && m.elements === loadedMtimes.elements) return;
+  const mod = await import(pathToFileURL(manifestPath).href + `?v=${m.manifest}`);
+  entries = mod.entries ?? {};
+  themes = mod.themes ?? {};
+  manifestExports = mod.exports ?? {};
 
-// Token schema parsed from src/tokens.ts (the canonical L2 list).
-const tokensSrc = readFileSync(join(uiRoot, "src/tokens.ts"), "utf8");
-const tokenSpecs = [...tokensSrc.matchAll(/\{\s*name:\s*"([^"]+)",\s*description:\s*"([^"]+)"/g)].map(
-  (m) => ({ name: m[1], description: m[2] }),
-);
-const wildcardSpecs = [...tokensSrc.matchAll(/\{\s*name:\s*"([^"]+\*)",[^}]*wildcard:\s*\[([^\]]+)\]/g)].map(
-  (m) => ({ prefix: m[1].replace("*", ""), suffixes: [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1]) }),
-);
-const requiredTokens = [
-  ...tokensSrc
-    .slice(tokensSrc.indexOf("MEY_REQUIRED_TOKENS"), tokensSrc.indexOf("];", tokensSrc.indexOf("MEY_REQUIRED_TOKENS")))
-    .matchAll(/"(--mey-[a-z0-9-]+)"/g),
-].map((m) => m[1]);
+  const tokensSrc = readFileSync(tokensPath, "utf8");
+  tokenSpecs = [...tokensSrc.matchAll(/\{\s*name:\s*"([^"]+)",\s*description:\s*"([^"]+)"/g)].map(
+    (mm) => ({ name: mm[1], description: mm[2] }),
+  );
+  wildcardSpecs = [...tokensSrc.matchAll(/\{\s*name:\s*"([^"]+\*)",[^}]*wildcard:\s*\[([^\]]+)\]/g)].map(
+    (mm) => ({ prefix: mm[1].replace("*", ""), suffixes: [...mm[2].matchAll(/"([^"]+)"/g)].map((x) => x[1]) }),
+  );
+  requiredTokens = [
+    ...tokensSrc
+      .slice(tokensSrc.indexOf("MEY_REQUIRED_TOKENS"), tokensSrc.indexOf("];", tokensSrc.indexOf("MEY_REQUIRED_TOKENS")))
+      .matchAll(/"(--mey-[a-z0-9-]+)"/g),
+  ].map((mm) => mm[1]);
+
+  const elementsSrc = readFileSync(elementsPath, "utf8");
+  ELEMENT_ACCENTS = Object.fromEntries(
+    [...elementsSrc.matchAll(/\{ id: "(\w+)", label: "[^"]+", accent: "(#[0-9a-fA-F]+)" \}/g)].map((mm) => [mm[1], mm[2]]),
+  );
+
+  DECLARED_SLOTS = new Set();
+  (function scanCss(dir) {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) scanCss(full);
+      else if (e.name.endsWith(".css")) {
+        for (const mm of readFileSync(full, "utf8").matchAll(/(--mey-[a-z0-9-]+)\s*:/g)) DECLARED_SLOTS.add(mm[1]);
+      }
+    }
+  })(join(uiRoot, "src"));
+
+  Object.assign(loadedMtimes, m);
+  generatedFrom = new Date(m.manifest).toISOString();
+}
+
+await loadKit(true);
 
 function isL2Token(name) {
   if (tokenSpecs.some((t) => t.name === name)) return true;
   return wildcardSpecs.some((w) => name.startsWith(w.prefix) && w.suffixes.includes(name.slice(w.prefix.length)));
 }
-
-const elementsSrc = readFileSync(join(uiRoot, "src/elements.ts"), "utf8");
-const ELEMENT_ACCENTS = Object.fromEntries(
-  [...elementsSrc.matchAll(/\{ id: "(\w+)", label: "[^"]+", accent: "(#[0-9a-fA-F]+)" \}/g)].map((m) => [m[1], m[2]]),
-);
-
-// Every component-owned slot declared anywhere in src CSS (startup scan).
-const DECLARED_SLOTS = new Set();
-(function scanCss(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, e.name);
-    if (e.isDirectory()) scanCss(full);
-    else if (e.name.endsWith(".css")) {
-      for (const m of readFileSync(full, "utf8").matchAll(/(--mey-[a-z0-9-]+)\s*:/g)) DECLARED_SLOTS.add(m[1]);
-    }
-  }
-})(join(uiRoot, "src"));
 
 function themeCssVars(cssPath) {
   if (!existsSync(cssPath)) return {};
@@ -132,7 +154,7 @@ const componentList = ({ category } = {}) => {
 const REQUIRED_PROPS = {
   MeyDialog: 'open onClose={() => {}} label="Dialog"',
   MeyQR: 'url="https://example.com"',
-  MeyStepper: 'steps={[{ id: "a", label: "A" }]} value="a" onValueChange={() => {}}',
+  MeyStepper: 'steps={[{ value: "a", label: "A", icon: null }]} value="a" onValueChange={() => {}}',
   MeyCountdown: "target={new Date()}",
   MeyEye: 'element="sun"',
   MeyInput: 'aria-label="Field"',
@@ -140,7 +162,7 @@ const REQUIRED_PROPS = {
 };
 
 function usageSnippet(name, entry, theme) {
-  const path = entry.pkg ?? "@meymatrix/ui";
+  const path = importPathFor(entry);
   const props = REQUIRED_PROPS[name] ? ` ${REQUIRED_PROPS[name]}` : "";
   const jsx = `<${name}${props}>…</${name}>`;
   return {
@@ -181,19 +203,26 @@ const themeList = () =>
   Object.entries(themes).map(([id, t]) => ({ id, ...t }));
 
 function themeBlocks(id, cssPath) {
-  if (!existsSync(cssPath)) return { canonical: {}, dark: {} };
+  const empty = { canonical: {}, dark: {}, light: {}, scheme: {} };
+  if (!existsSync(cssPath)) return empty;
   const css = readFileSync(cssPath, "utf8");
-  const grab = (selector) => {
-    const at = css.indexOf(selector);
-    if (at < 0) return {};
-    const open = css.indexOf("{", at);
-    const close = css.indexOf("\n}", open);
-    return themeCssVarsFromText(css.slice(open, close));
-  };
-  return {
-    canonical: grab(`[data-mey-theme="${id}"] {`),
-    dark: grab(`[data-mey-theme="${id}"][data-mey-mode="dark"]`),
-  };
+  const out = { canonical: {}, dark: {}, light: {}, scheme: {} };
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = m[1];
+    const body = m[2];
+    const vars = themeCssVarsFromText(body);
+    const scheme = body.match(/color-scheme:\s*(\w+)/)?.[1];
+    const themeSel = `[data-mey-theme="${id}"]`;
+    let bucket = null;
+    if (selector.includes(`${themeSel}[data-mey-mode="dark"]`)) bucket = "dark";
+    else if (selector.includes(`${themeSel}[data-mey-mode="light"]`)) bucket = "light";
+    else if (selector.includes(themeSel)) bucket = "canonical";
+    else if (id === "base" && selector.includes(":where(:root)")) bucket = "canonical";
+    if (!bucket) continue;
+    Object.assign(out[bucket], vars);
+    if (scheme) out.scheme[bucket] = scheme;
+  }
+  return out;
 }
 
 function themeCssVarsFromText(text) {
@@ -206,16 +235,19 @@ function themeDetail(id) {
   const t = themes[id];
   if (!t) return { error: `unknown theme ${id}`, known: Object.keys(themes).sort() };
   const base = themeCssVars(join(uiRoot, "src/themes/base/theme.css"));
-  const { canonical, dark } = themeBlocks(id, join(uiRoot, t.css));
+  const { canonical, dark, light, scheme } = themeBlocks(id, join(uiRoot, t.css));
   const tokens = { ...base, ...canonical };
-  const darkTokens = Object.keys(dark).length ? { ...tokens, ...dark } : null;
-  return { id, ...t, tokens, darkTokens, declared: { canonical, dark } };
+  let darkTokens = null;
+  if (Object.keys(dark).length) darkTokens = { ...tokens, ...dark };
+  else if (scheme.canonical === "dark") darkTokens = tokens;
+  const lightTokens = Object.keys(light).length ? { ...tokens, ...light } : null;
+  return { id, ...t, tokens, darkTokens, lightTokens, declared: { canonical, dark, light } };
 }
 
 function validate(file) {
   const issueSet = new Set();
   const issues = [];
-  const push = (msg) => { if (!issueSet.has(msg)) { issueSet.add(msg); push(msg); } };
+  const push = (msg) => { if (!issueSet.has(msg)) { issueSet.add(msg); issues.push(msg); } };
   const manifestKeys = Object.keys(entries).sort();
   const generated = genKeys().sort();
   if (JSON.stringify(manifestKeys) !== JSON.stringify(generated)) {
@@ -232,7 +264,7 @@ function validate(file) {
       continue;
     }
     for (const name of Object.keys(themeCssVars(cssPath))) {
-      if (!isL2Token(name) && !name.startsWith("--mey-button") && !name.startsWith("--mey-card")) {
+      if (!isL2Token(name) && !DECLARED_SLOTS.has(name)) {
         push(`theme ${id} declares non-schema token ${name}`);
       }
     }
@@ -255,7 +287,7 @@ function validate(file) {
       }
     }
   }
-  return { ok: issues.length === 0, issues };
+  return { ok: issues.length === 0, issues, generatedFrom };
 }
 
 const starter = () => {
@@ -275,10 +307,13 @@ function themeDraft(a = {}) {
   const id = a.id ?? "draft";
   if (themes[id]) return { error: `theme ${id} already exists` };
   if (ELEMENT_ACCENTS[id]) return { error: `id "${id}" collides with the ${id} element identity — pick a voice word` };
-  const modes = a.modes?.length ? a.modes : ["light"];
+  const modes = [...new Set(a.modes?.length ? a.modes : ["light"])];
+  if (modes.some((mm) => mm !== "light" && mm !== "dark")) {
+    return { error: `unknown mode in [${modes.join(", ")}] (known: light, dark)` };
+  }
   const identity = a.identity ?? "none";
-  if (identity !== "none" && identity !== "any" && !ELEMENT_ACCENTS[identity]) {
-    return { error: `unknown identity "${identity}" (known: ${Object.keys(ELEMENT_ACCENTS).join(", ")})` };
+  if (identity !== "none" && identity !== "any" && identity !== "way" && !ELEMENT_ACCENTS[identity]) {
+    return { error: `unknown identity "${identity}" (known: ${[...Object.keys(ELEMENT_ACCENTS), "way"].join(", ")})` };
   }
   const v = (key, fallback) => a[key] ?? fallback;
   const seed = a.identityAccent ?? ELEMENT_ACCENTS[identity] ?? "#737373";
@@ -329,23 +364,34 @@ function themeDraft(a = {}) {
   // Caller overrides win over mode defaults for whichever block they land in.
   const pick = (vals, keys) => Object.fromEntries(keys.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]));
   const overrides = pick(light, ["bg", "surface", "surfaceMuted", "line", "lineStrong", "shadow", "text", "textMuted", "accentInk", "highlight", "highlightInk", "danger"]);
+  const extra = (vals) => {
+    const out = { ...vals };
+    if (a.accent2) out["--mey-accent2"] = a.accent2;
+    if (a.radiusMd) out["--mey-radius-md"] = a.radiusMd;
+    if (a.fontHeading) out["--mey-font-heading"] = a.fontHeading;
+    if (a.fontBody) out["--mey-font-body"] = a.fontBody;
+    if (a.fontLabel) out["--mey-font-label"] = a.fontLabel;
+    return out;
+  };
+  const darkBlock = extra({
+    ...dark,
+    ...overrides,
+    "--mey-accent": a.accent ?? `var(--mey-element-accent, ${seed})`,
+    "--mey-ring": a.ring ?? a.accent ?? seed,
+    "--mey-accent2": v("accent2", a.accent ?? seed),
+    "--mey-element-accent": seed,
+    "--mey-radius-md": v("radiusMd", "0.625rem"),
+    "--mey-font-heading": v("fontHeading", '"Inter", system-ui, sans-serif'),
+    "--mey-font-body": v("fontBody", '"Inter", system-ui, sans-serif'),
+    "--mey-font-label": v("fontLabel", v("fontHeading", '"Inter", system-ui, sans-serif')),
+  });
   const parts = [];
   if (modes.includes("dark") && !modes.includes("light")) {
-    parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", { ...dark, ...{ ...light, ...overrides }, ...overrides, "--mey-accent": a.accent ?? `var(--mey-element-accent, ${seed})` }));
-    // rebuild cleanly: dark defaults, overridden by caller values mapped to tokens
-    const merged = { ...dark, ...overrides };
-    if (a.accent) { merged["--mey-accent"] = a.accent; merged["--mey-ring"] = a.accent; }
-    if (a.accent2) merged["--mey-accent2"] = a.accent2;
-    if (a.radiusMd) merged["--mey-radius-md"] = a.radiusMd;
-    if (a.fontHeading) merged["--mey-font-heading"] = a.fontHeading;
-    if (a.fontBody) merged["--mey-font-body"] = a.fontBody;
-    if (a.fontLabel) merged["--mey-font-label"] = a.fontLabel;
-    merged["--mey-element-accent"] = seed;
-    parts[0] = block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", merged);
+    parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", darkBlock));
   } else {
     parts.push(block(`[data-mey-theme="${id}"]`, modes[0], light));
     if (modes.includes("dark")) {
-      parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", dark));
+      parts.push(block(`[data-mey-theme="${id}"][data-mey-mode="dark"]`, "dark", darkBlock));
     }
   }
   return {
@@ -364,6 +410,13 @@ function newTheme(a = {}) {
   const file = join(dir, "theme.css");
   if (existsSync(file)) return { error: `theme ${id} already exists at src/themes/${id}/theme.css` };
   if (!a.css) return { error: "css is required (generate one with mey_theme_draft first)" };
+  if (!a.css.includes(`[data-mey-theme="${id}"]`)) {
+    return { error: `css must declare a [data-mey-theme="${id}"] block` };
+  }
+  const badTokens = [...new Set([...a.css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((mm) => mm[1]))].filter(
+    (n) => !isL2Token(n) && !DECLARED_SLOTS.has(n),
+  );
+  if (badTokens.length) return { error: `css declares unknown tokens: ${badTokens.join(", ")} (schema: src/tokens.ts)` };
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, a.css);
   return {
@@ -429,7 +482,7 @@ export function ${name}({ element: elementProp, className, style, children, ...r
 @layer components {
   :where([data-mey-${kebabName}]) {
     --mey-${kebabName}-bg: var(--mey-surface, #141414);
-    --mey-${kebabName}-ink: var(--mey-text, #fafafa));
+    --mey-${kebabName}-ink: var(--mey-text, #fafafa);
     background: var(--mey-${kebabName}-bg);
     color: var(--mey-${kebabName}-ink);
   }
@@ -504,7 +557,7 @@ function send(obj) {
   process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
-function handle(msg) {
+async function handle(msg) {
   const { id, method, params } = msg;
   const reply = (result) => send({ jsonrpc: "2.0", id, result });
   const fail = (code, message) => send({ jsonrpc: "2.0", id, error: { code, message } });
@@ -527,6 +580,7 @@ function handle(msg) {
       const tool = TOOLS.find((t) => t.name === params?.name);
       if (!tool) return fail(-32602, `unknown tool ${params?.name}`);
       try {
+        await loadKit();
         const data = tool.run(params?.arguments ?? {});
         reply({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
       } catch (err) {
@@ -555,6 +609,6 @@ rl.on("line", (line) => {
   } catch {
     return;
   }
-  handle(msg);
+  void handle(msg);
 });
 process.stderr.write("meymatrix MCP server ready (stdio)\n");

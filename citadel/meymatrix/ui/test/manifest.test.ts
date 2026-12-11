@@ -19,8 +19,8 @@ describe("mey.manifest", () => {
 
   it("knows which slots are unresolved and keeps the number honest", () => {
     const unresolved = Object.entries(manifest.entries).filter(([, e]) => e.unresolved);
-    // 7 slots have no resolveMeyComponent consumer today (F3.2).
-    expect(unresolved.length).toBe(7);
+    // 6 slots have no resolveMeyComponent consumer today (Batch B removed the MeyShrineNav phantom).
+    expect(unresolved.length).toBe(6);
   });
 });
 

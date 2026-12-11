@@ -1,0 +1,118 @@
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+/**
+ * The MCP server is agent-facing tooling with zero coverage before this
+ * suite — which is how `mey_validate` shipped an always-ok bug (the issue
+ * collector recursed into itself instead of pushing). These tests spawn
+ * the real stdio server and pin its contracts: validation must fail loudly,
+ * drafts must fill every required token, theme resolution must handle
+ * inverted packs (neutral) and snippets must match real prop shapes.
+ */
+const uiRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const serverPath = join(uiRoot, "scripts/mcp-server.mjs");
+
+interface McpResult {
+  ok?: boolean;
+  issues?: string[];
+  generatedFrom?: string;
+  error?: string;
+  css?: string;
+  usage?: string;
+  darkTokens?: unknown;
+  lightTokens?: Record<string, string>;
+}
+
+let proc: ChildProcess;
+let nextId = 0;
+const pending = new Map<number, (value: McpResult) => void>();
+let buffered = "";
+
+function call(tool: string, args: Record<string, unknown>): Promise<McpResult> {
+  const id = ++nextId;
+  const promise = new Promise<McpResult>((resolve) => pending.set(id, resolve));
+  proc.stdin?.write(JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: tool, arguments: args } }) + "\n");
+  return promise;
+}
+
+beforeAll(() => {
+  proc = spawn(process.execPath, [serverPath], { cwd: uiRoot, stdio: ["pipe", "pipe", "ignore"] });
+  proc.stdout?.on("data", (chunk: Buffer) => {
+    buffered += chunk.toString();
+    let nl: number;
+    while ((nl = buffered.indexOf("\n")) >= 0) {
+      const line = buffered.slice(0, nl).trim();
+      buffered = buffered.slice(nl + 1);
+      if (!line) continue;
+      const msg = JSON.parse(line) as { id: number; result?: { content?: Array<{ text: string }> } };
+      const resolve = pending.get(msg.id);
+      if (resolve) {
+        pending.delete(msg.id);
+        resolve(JSON.parse(msg.result?.content?.[0]?.text ?? "{}"));
+      }
+    }
+  });
+});
+
+afterAll(() => {
+  proc.kill();
+});
+
+describe("mey_validate", () => {
+  it("fails for a nonexistent file instead of reporting ok", async () => {
+    const res = await call("mey_validate", { file: "meymatrix/ui/src/does-not-exist.tsx" });
+    expect(res.ok).toBe(false);
+    expect(res.issues?.join(" ")).toContain("file not found");
+  });
+
+  it("flags unknown --mey-* tokens in a file", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mey-mcp-"));
+    const file = join(dir, "bad.css");
+    writeFileSync(file, `.x { --mey-invented-token: 1; }\n`);
+    const res = await call("mey_validate", { file });
+    expect(res.ok).toBe(false);
+    expect(res.issues?.join(" ")).toContain("--mey-invented-token");
+  });
+
+  it("whole-kit validation is green and stamped with its source", async () => {
+    const res = await call("mey_validate", {});
+    expect(res.ok).toBe(true);
+    expect(res.issues).toEqual([]);
+    expect(typeof res.generatedFrom).toBe("string");
+  });
+});
+
+describe("mey_theme_draft", () => {
+  it("dark-only drafts fill every required token and accept the way identity", async () => {
+    const res = await call("mey_theme_draft", { id: "nightx", identity: "way", modes: ["dark"], accent: "#ff0066" });
+    expect(res.error).toBeUndefined();
+    for (const token of ["--mey-accent:", "--mey-ring:", "--mey-radius-md:", "--mey-font-heading:", "--mey-font-body:", "--mey-bg:"]) {
+      expect(res.css ?? "").toContain(token);
+    }
+  });
+
+  it("rejects unknown modes", async () => {
+    const res = await call("mey_theme_draft", { id: "bogusmode", modes: ["sepia"] });
+    expect(res.error).toContain("unknown mode");
+  });
+});
+
+describe("mey_theme", () => {
+  it("resolves the inverted neutral pack (dark canonical, light block)", async () => {
+    const res = await call("mey_theme", { id: "neutral" });
+    expect(res.darkTokens).not.toBeNull();
+    expect(res.lightTokens?.["--mey-bg"]).toBe("#ffffff");
+  });
+});
+
+describe("mey_usage", () => {
+  it("emits the real MeyStepper step shape", async () => {
+    const res = await call("mey_usage", { name: "MeyStepper" });
+    expect(res.usage ?? "").toContain('value: "a"');
+    expect(res.usage ?? "").toContain("icon:");
+  });
+});
