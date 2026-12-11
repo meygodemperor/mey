@@ -15,5 +15,5 @@ Known gaps (accepted, tracked in the refactor plan addendum):
   cleanup when next touched.
 - `projects.tsv` row still carries `TODO_vercel_project_id` — create the
   Vercel project before first deploy (deploy.sh now refuses TODO rows).
-- Fonts load twice (fontsource via `@meymatrix/font/css` + `next/font`).
-  Pick one strategy when next touched.
+- Fonts: single strategy (`@meymatrix/font/css` only; `next/font` removed
+  in iteration 2 — the way pack falls back to fontsource family names).

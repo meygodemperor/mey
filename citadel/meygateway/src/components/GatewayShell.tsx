@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { MeyShell } from "@meymatrix/ui";
-import { FONT_VARS } from "@/lib/fontVars";
 import GatewayFooter from "./landing/GatewayFooter";
 import GatewayNav from "./landing/GatewayNav";
 
@@ -11,7 +10,6 @@ export function GatewayShell({ children }: { children: ReactNode }) {
   return (
     <MeyShell
       theme="way"
-      cssVars={FONT_VARS}
       nav={() => <GatewayNav />}
       footer={() => <GatewayFooter />}
     >
