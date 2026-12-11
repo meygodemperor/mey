@@ -14,12 +14,14 @@ import { dirname, join, relative, sep } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 
-const APPS = [
-  "meyavatar",
-  "meygateway",
-  "meychess/app",
-  "meymatrix/dev",
-];
+// App list derives from the deploy registry (single source) plus the
+// non-deployed showcase. New apps register in projects.tsv and are
+// checked automatically — no second list to drift.
+const registryApps = readFileSync(join(root, "scripts/projects.tsv"), "utf8")
+  .split("\n")
+  .filter((l) => l && !l.startsWith("#"))
+  .map((l) => l.split("\t")[1]);
+const APPS = [...registryApps, "meymatrix/dev"];
 
 function walk(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {

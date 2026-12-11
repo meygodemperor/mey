@@ -23,6 +23,10 @@ if [[ $# -eq 1 ]]; then
   fi
   APP_REL="$(printf '%s' "$ROW" | cut -f2)"
   PROJECT_ID="$(printf '%s' "$ROW" | cut -f3)"
+  if [[ "$PROJECT_ID" == TODO_* ]]; then
+    echo "✖ project '$KEY' has no Vercel project id yet (registry says $PROJECT_ID). Create the Vercel project, then put its id in scripts/projects.tsv." >&2
+    exit 1
+  fi
   PROJECT_NAME="$KEY"
 else
   APP_REL="${1:?usage: deploy.sh <project-key> | <app-rel> <project-id> [name]}"

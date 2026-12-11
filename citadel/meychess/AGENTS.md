@@ -9,8 +9,7 @@ Two layers under one brand, one-way like every Mey enterprise:
 
 Both layers share the MeyGateway Supabase monolith tables
 `meychess_games` / `meychess_moves` (see `../supabase/migrations/`). The
-Pi writes with the service role from `pi/sync.env`; the phone writes as
-the signed-in owner under RLS. **Apps never import each other**; the
+Pi writes with the service role from `pi/sync.env`; the phone writes through the app's server routes, which stamp the owner UID under RLS (the browser never logs in). **Apps never import each other**; the
 phone app imports only the kit.
 
 - Appliance rules, stack, Pi facts: `pi/AGENTS.md`

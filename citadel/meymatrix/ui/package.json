@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "@meymatrix/ui \u2014 the Mey element library. Thirteen geometry elements (fire, air, water, earth, sun, sky, abyss, cross, shadow, lightning, wheel, tree, style), the wordmark-only way, their emblem and glyph geometry, the living MeyEye, elemental components, universal compositions, and the component explorer. Greenfield successor work; depends on no @meygod/* package. Source-only: consumed via workspace:*, compiled in-process by the host bundler.",
   "license": "ISC",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./elements": "./src/elements.ts",

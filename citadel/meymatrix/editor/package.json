@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "@meymatrix/editor \u2014 BlockNote lives here so the base kit stays light. Stock BlockNote only, no custom skin (re-add surfaces one at a time). Source-only: consumed via workspace:*, compiled in-process by the host bundler.",
   "license": "ISC",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": "./src/index.ts"
   },
