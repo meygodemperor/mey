@@ -23,7 +23,8 @@ export type MeyCoreElement =
   | "tree"
   | "style"
   | "delta"
-  | "halo";
+  | "halo"
+  | "ember";
 
 /** Wordmark-only elements — real elements (their own title) that carry NO
  * geometry or theme of their own. `way` = MeyGateway. */
@@ -56,6 +57,7 @@ export const ELEMENTS: MeyElementMeta[] = [
   { id: "style", label: "Style", accent: "#6610f2" },
   { id: "delta", label: "Delta", accent: "#0070f3" },
   { id: "halo", label: "Halo", accent: "#ffa92e" },
+  { id: "ember", label: "Ember", accent: "#ff5a1f" },
 ];
 
 export function elementMeta(id: MeyCoreElement): MeyElementMeta {

@@ -12,6 +12,8 @@
     "dev:halo": "pnpm --filter @meyhalo/app dev",
     "build:halo": "pnpm --filter @meyhalo/app build",
     "dev:delta": "pnpm --filter @meydelta/app dev",
+    "dev:ember": "pnpm --filter @meyember/app dev",
+    "build:ember": "pnpm --filter @meyember/app build",
     "build:delta": "pnpm --filter @meydelta/app build",
     "build:avatar": "pnpm --filter @meyavatar/app build",
     "build:gateway": "pnpm --filter @meygateway/site build",

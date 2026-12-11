@@ -1,0 +1,398 @@
+/* inspire: https://teenage.engineering/products/op-1 */
+/* inspire: https://brutalistwebsites.com/ */
+/* inspire: https://www.are.na/ */
+/* inspire-ref: meymatrix/dev/public/inspire/furnace/teenage-engineering-op1.png */
+/* inspire-ref: meymatrix/dev/public/inspire/furnace/brutalistwebsites.png */
+/* inspire-ref: meymatrix/dev/public/inspire/furnace/arena-editorial.png */
+/* furnace — the MeyEmber workshop voice: heavy industry meets Swiss
+ * editorial. Canonical mode is cast-iron dark (warm near-black iron,
+ * bone ink, one hot furnace-orange accent with glowing edges); the
+ * light block is blueprint paper (pale blue-grey, ink-blue lines,
+ * the same orange deepened to pass on paper). Oswald stencilled
+ * display caps, Inter body, JetBrains Mono labels everywhere.
+ * Square 2px geometry throughout — TE product plates, no pills.
+ *
+ * Token blocks live in @layer mey.theme (lantern precedent); voice
+ * rules below the layer are unlayered porcelain-style, because
+ * controls.css is deliberately unlayered and layered voices would
+ * silently lose. */
+@layer mey.theme {
+[data-mey-theme="furnace"] {
+  color-scheme: dark;
+  --mey-bg: #16130f;
+  --mey-surface: #201c17;
+  --mey-surface-muted: #29241e;
+  --mey-overlay: #262019;
+  --mey-line: rgba(236, 231, 221, 0.16);
+  --mey-line-strong: rgba(236, 231, 221, 0.36);
+  --mey-shadow: 0 18px 48px rgba(0, 0, 0, 0.62);
+  --mey-text: #ece7db;
+  --mey-text-muted: #aa9f8d;
+  --mey-text-contrast: #200b02;
+  --mey-accent: #ff5a1f;
+  --mey-accent-ink: #200b02;
+  --mey-accent2: #ffb37a;
+  --mey-highlight: #3a2415;
+  --mey-highlight-ink: #ffd9bd;
+  --mey-ring: #ff5a1f;
+  --mey-danger: #ff7a66;
+  --mey-success: #7bc47f;
+  --mey-warning: #ffb02e;
+  --mey-info: #8fb8dd;
+  --mey-element-accent: #ff5a1f;
+  --mey-radius-md: 0.125rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-stage-grid: rgba(255, 120, 60, 0.08);
+  --mey-stage-ray: rgba(255, 140, 70, 0.10);
+  --mey-stage-aurora-a: rgba(255, 90, 31, 0.16);
+  --mey-stage-aurora-b: rgba(255, 179, 122, 0.10);
+  --mey-stage-aurora-c: rgba(143, 184, 221, 0.08);
+  --mey-stage-bloom-a: rgba(255, 90, 31, 0.14);
+  --mey-stage-bloom-b: rgba(255, 179, 122, 0.08);
+  --mey-source-key: #8fb8dd;
+  --mey-source-string: #ffb37a;
+  --mey-source-literal: #ffb02e;
+  --mey-source-comment: #8a7d68;
+  --mey-source-plain: #ece7db;
+  --mey-source-type: #ff8a5c;
+  --mey-source-fn: #ff5a1f;
+}
+
+[data-mey-theme="furnace"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #dfe7ec;
+  --mey-surface: #f4f6f7;
+  --mey-surface-muted: #ccd8df;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(20, 48, 86, 0.24);
+  --mey-line-strong: rgba(20, 48, 86, 0.48);
+  --mey-shadow: 0 18px 48px rgba(20, 48, 86, 0.22);
+  --mey-text: #16283f;
+  --mey-text-muted: #43597a;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #ad3a08;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #c2410c;
+  --mey-highlight: #f3ddc4;
+  --mey-highlight-ink: #5a2a08;
+  --mey-ring: #ad3a08;
+  --mey-danger: #b3261e;
+  --mey-success: #177245;
+  --mey-warning: #8a5200;
+  --mey-info: #1d5fb8;
+  --mey-element-accent: #ff5a1f;
+  --mey-radius-md: 0.125rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-stage-grid: rgba(20, 48, 86, 0.10);
+  --mey-stage-ray: rgba(173, 58, 8, 0.08);
+  --mey-stage-aurora-a: rgba(173, 58, 8, 0.12);
+  --mey-stage-aurora-b: rgba(29, 95, 184, 0.10);
+  --mey-stage-aurora-c: rgba(173, 58, 8, 0.06);
+  --mey-stage-bloom-a: rgba(194, 65, 12, 0.12);
+  --mey-stage-bloom-b: rgba(29, 95, 184, 0.08);
+  --mey-source-key: #1d5fb8;
+  --mey-source-string: #9a4a08;
+  --mey-source-literal: #8a5200;
+  --mey-source-comment: #5a6d85;
+  --mey-source-plain: #16283f;
+  --mey-source-type: #ad3a08;
+  --mey-source-fn: #9a3406;
+}
+}
+
+/* ---- voice: furnace plates (unlayered, porcelain-style) ---- */
+
+/* buttons: stencilled Oswald caps, square plates, glowing edge on the
+ * primary actions — the furnace mouth rim. */
+[data-mey-theme="furnace"] [data-mey-button] {
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-radius: 2px;
+  --mey-button-radius: 2px;
+}
+[data-mey-theme="furnace"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mey-accent) 55%, transparent), 0 0 22px color-mix(in srgb, var(--mey-accent) 38%, transparent);
+}
+[data-mey-theme="furnace"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="furnace"] [data-mey-button][data-variant="outline"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="furnace"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+[data-mey-theme="furnace"] [data-mey-button][data-variant="destructive"] {
+  --mey-button-bg: var(--mey-danger);
+  --mey-button-ink: var(--mey-text-contrast);
+  --mey-button-line: var(--mey-danger);
+}
+[data-mey-theme="furnace"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-accent);
+}
+
+/* cards: iron plates with a hard offset shadow and an ember edge on
+ * hover/interactive — square corners, no pill softness. */
+[data-mey-theme="furnace"] [data-mey-card] {
+  --mey-card-bg: var(--mey-surface);
+  --mey-card-ink: var(--mey-text);
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 2px;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  border-radius: 2px;
+}
+[data-mey-theme="furnace"] [data-mey-card][data-interactive="true"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mey-accent) 34%, transparent), var(--mey-shadow);
+}
+
+/* dialog: riveted steel plate — heavy keyline, hard offset shadow,
+ * ember-tinted backdrop shadow. */
+[data-mey-theme="furnace"] [data-mey-dialog],
+[data-mey-theme="furnace"] .mey-dialog {
+  background: var(--mey-overlay);
+  color: var(--mey-text);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 2px;
+  box-shadow: 10px 10px 0 color-mix(in srgb, var(--mey-accent) 42%, #000000), var(--mey-shadow);
+}
+[data-mey-theme="furnace"] .mey-dialog::backdrop {
+  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
+}
+
+/* controls: square wells, blueprint/iron line, ember ring on focus. */
+[data-mey-theme="furnace"] .mey-input,
+[data-mey-theme="furnace"] .mey-textarea,
+[data-mey-theme="furnace"] .mey-select .mey-select__control {
+  --mey-control-bg: var(--mey-surface);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 2px;
+  border-radius: 2px;
+}
+[data-mey-theme="furnace"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  border-radius: 2px;
+}
+
+/* tabs: recessed rail, lit ember active tab, mono caps. */
+[data-mey-theme="furnace"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 2px;
+}
+[data-mey-theme="furnace"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+/* tags: stamped plates, square. */
+[data-mey-theme="furnace"] .mey-tag {
+  border-radius: 2px;
+}
+[data-mey-theme="furnace"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 45%, transparent);
+}
+[data-mey-theme="furnace"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="furnace"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels: mono stencil micro-caps everywhere. */
+[data-mey-theme="furnace"] .mey-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mey-control-ink, var(--mey-text-muted));
+}
+
+/* table: ledger paper rules, ember row wash, square corners. */
+[data-mey-theme="furnace"] .mey-table {
+  --mey-table-bg: var(--mey-surface);
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+  --mey-table-radius: 2px;
+  border-radius: 2px;
+}
+
+/* console: the furnace log strip — iron well, mono rows, severity
+ * colours ride the mode tokens. */
+[data-mey-theme="furnace"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mey-accent) 18%, transparent);
+}
+[data-mey-theme="furnace"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="furnace"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: square plates, hard iron shadows, ember user voice. */
+[data-mey-theme="furnace"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 4px 4px 0 0 color-mix(in srgb, var(--mey-accent) 55%, transparent);
+}
+[data-mey-theme="furnace"] .mey-chat-bubble {
+  border-radius: 2px;
+}
+
+/* nav bar: iron/blueprint bar under the element entry's own voice —
+ * the pack re-asserts the ground + keyline so unvoiced mounts match. */
+[data-mey-theme="furnace"] [data-mey-nav],
+[data-mey-theme="furnace"] .mey-nav {
+  background: color-mix(in srgb, var(--mey-bg) 90%, transparent);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* pane: recessed header rail, mono plate title. */
+[data-mey-theme="furnace"] .mey-pane__bar {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* source view: blueprint well with ember syntax punctuation. */
+[data-mey-theme="furnace"] .mey-source-view {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 2px;
+}
+
+/* tree: mono ledger, ember wash on the active row. */
+[data-mey-theme="furnace"] .mey-tree-view {
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* activity bar: iron rail, ember active edge (direct props — the kit
+ * consumes these vars only via fallbacks, so declaring them is not
+ * allowlisted; the rail voicing rides the same values directly). */
+[data-mey-theme="furnace"] .mey-activitybar {
+  background: var(--mey-surface);
+  color: var(--mey-text-muted);
+  border-right: 1px solid var(--mey-line-strong);
+}
+[data-mey-theme="furnace"] .mey-activitybar__item[data-active] {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  color: var(--mey-accent);
+}
+
+/* status bar: the furnace strip — accent ground, burnt ink. */
+[data-mey-theme="furnace"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="furnace"] .mey-statusbar__item:hover {
+  background: color-mix(in srgb, var(--mey-accent) 82%, var(--mey-accent2));
+}
+
+/* editor tabs: plate tabs under an ember top border. */
+[data-mey-theme="furnace"] .mey-editortabs {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-accent);
+}
+[data-mey-theme="furnace"] .mey-editortabs__tab[data-active] {
+  background: var(--mey-surface);
+  color: var(--mey-accent);
+}
+
+/* page header: bigger stencilled display cut. */
+[data-mey-theme="furnace"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.5rem, 6vw, 4rem);
+}
+
+/* scrollbars: thin square ember bars on kit surfaces. */
+[data-mey-theme="furnace"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-mey-theme="furnace"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mey-accent) 55%, var(--mey-surface-muted));
+  border-radius: 0;
+}
+[data-mey-theme="furnace"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+}
+
+/* lit display word (app opt-in, lantern-gradient precedent) — the
+ * light register deepens so the gradient stays AA on blueprint. */
+[data-mey-theme="furnace"] .furnace-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 55%, #ff8a3d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-mey-theme="furnace"][data-mey-mode="light"] .furnace-gradient {
+  background: linear-gradient(90deg, #c2410c, #ad3a08 55%, #7c2d12);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

@@ -285,6 +285,28 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Oswald", sans-serif',
     },
   },
+  ember: {
+    element: "ember",
+    label: "Ember",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#ff5a1f", "#200b02").dark, ...PACK_LEGACY_TOKENS.furnace.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#ff5a1f", "#ffffff").light, ...PACK_LEGACY_TOKENS.furnace.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#ff5a1f",
+      "--color-accent2": "#ffb37a",
+      "--font-heading": '"Oswald", system-ui, sans-serif',
+      "--font-body": '"Inter", system-ui, sans-serif',
+      "--font-logo": '"Chakra Petch", system-ui, sans-serif',
+      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
+      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
+    } as CSSProperties,
+    nav: {
+      background: "rgba(22, 19, 15, 0.92)",
+      backgroundDark: "rgba(22, 19, 15, 0.92)",
+      backgroundLight: "rgba(223, 231, 236, 0.94)",
+      font: '"Oswald", sans-serif',
+    },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

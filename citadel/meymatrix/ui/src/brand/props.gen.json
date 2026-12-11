@@ -2648,6 +2648,51 @@
         }
       ]
     },
+    "MeyOgCard": {
+      "file": "src/brand/og.tsx",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "subtitle",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "eyebrow",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyCoreElement"
+        },
+        {
+          "name": "bg",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "ink",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "accent",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyOutline": {
       "file": "src/editor/MeyOutline.tsx",
       "props": [

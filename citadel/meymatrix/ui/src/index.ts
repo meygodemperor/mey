@@ -47,6 +47,8 @@ export {
   type MeyElementComponents,
   type MeyElementNav,
   type MeyComponentKey,
+  MeyOgCard,
+  type MeyOgCardProps,
 } from "./brand";
 export {
   MEY_FONTS,

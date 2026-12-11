@@ -103,6 +103,7 @@ export const entries = {
   MeySettingRow: { category: "workbench", css: "editor/mey-setting-row.css" },
   MeyToasts: { category: "pattern", css: "feedback/mey-toast.css" },
   MeyStatusDot: { category: "pattern", css: "feedback/mey-status-dot.css" },
+  MeyOgCard: { category: "pattern", subpath: "og" },
   MeyTreeView: { category: "workbench", unresolved: true },
   MeyGraphCanvas: { category: "workbench", unresolved: true },
 

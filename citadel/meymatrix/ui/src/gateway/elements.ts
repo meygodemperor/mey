@@ -37,7 +37,7 @@ export const GATEWAY_SEATS = {
 
 /** Elements with full geometry that deliberately sit outside the mandala —
  * adding a new element means either seating it or listing it here. */
-export const GATEWAY_SEATLESS: readonly MeyCoreElement[] = ["style", "delta", "halo"];
+export const GATEWAY_SEATLESS: readonly MeyCoreElement[] = ["style", "delta", "halo", "ember"];
 
 /** Every element with a gateway seat — derived, never hand-listed. */
 export type MeyGatewayElement = keyof typeof GATEWAY_SEATS;

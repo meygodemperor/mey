@@ -92,6 +92,7 @@ export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   wheel: GENERIC_FONTS,
   style: { heading: "anton", body: "inter", logo: "chakra", hero: "anton", label: "anton", mono: "mono" },
   halo: { heading: "oswald", body: "inter", logo: "chakra", label: "oswald", mono: "mono" },
+  ember: { heading: "oswald", body: "inter", logo: "chakra", label: "mono", hero: "oswald", mono: "mono" },
 };
 
 /** An element's font map. Unknown / wordmark-only elements resolve generic. */
