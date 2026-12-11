@@ -35,6 +35,9 @@ first; never restate component lists from memory — they drift.
    If a tool you expect is missing from your catalog (stale session),
    drive the server directly: pipe JSON-RPC lines to
    `node meymatrix/ui/scripts/mcp-server.mjs`.
+   Screenshot mechanics (browse signatures, path-less captures,
+   clickByText, `snapshot({within})`) live in skill `mey-design-review`
+   → "Browse recipes" — follow those recipes verbatim.
 
 ## Creating things
 

@@ -32,18 +32,47 @@ owner's call.
   dots distinguishable, copy numbers consistent with data.
 - One interaction per surface type (tab switch, form submit, vote).
 
-## Browse recipes (round 13)
+## Browse recipes (round 13 + round 14 signature cheat-sheet)
 
-- `eval` returns `{value}` — unwrap `.value` before asserting on it;
-  the raw envelope string-matching nothing is the classic false-negative.
-- Open a new tab per origin: `allowedOrigins` only applies when
+Signatures first — wrong argument names fail silently or confusingly:
+
+- `eval` takes `{ expression }` and returns `{ value }` — unwrap
+  `.value` before asserting on it; the raw envelope string-matching
+  nothing is the classic false-negative. Never `String()` a tool
+  return (`"[object Object]"` destroys the evidence) — `JSON.stringify`
+  it before inspecting/logging.
+- `select` takes `{ values: [...] }`; `fill` takes `{ value }` (not
+  `text`).
+- `wait_for` needs a text/selector condition — a timeout-only call
+  fails; always give it something to wait *for*.
+- Open a NEW tab per origin: `allowedOrigins` only applies when
   `navigate` opens the tab, so a second origin in a reused tab silently
   runs unreviewed.
-- Screenshot without `path` (the tool stores it; a `path` argument
-  writes where nobody looks).
-- When a selector matches duplicated header/footer controls, scope it
-  or use `>> nth=0` — strict-mode selector errors on nav + dock twins
-  are ambient, not defects.
+- Screenshot WITHOUT `path` and read the returned file path directly
+  (the tool stores it; a `path` argument writes where nobody looks).
+  Never `cp` screenshots around.
+- Never regex snapshot JSON for refs — snapshots are huge and refs
+  churn. Click by visible text via `eval` instead, e.g.:
+
+  ```js
+  // eval expression — clickByText helper
+  (() => {
+    const clickByText = (t) => {
+      const el = [...document.querySelectorAll('a, button, [role="button"]')]
+        .find((e) => (e.innerText ?? "").trim().toLowerCase().includes(t.toLowerCase()));
+      if (!el) return "not found: " + t;
+      el.click();
+      return "clicked: " + el.innerText.trim();
+    };
+    return clickByText("Learn");
+  })()
+  ```
+
+- `snapshot({ within: "body" })` scopes the snapshot so nav controls
+  (often outside the app root / duplicated in header+footer) are
+  actually visible; when a selector still matches duplicated
+  header/footer controls, scope it or use `>> nth=0` — strict-mode
+  selector errors on nav + dock twins are ambient, not defects.
 
 ## Nav checks (when the app uses MeyAxialNav/MeyNav)
 
