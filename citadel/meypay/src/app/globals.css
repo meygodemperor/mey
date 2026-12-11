@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — its voice (button/card/control chrome) lives here. */
+@import "@meymatrix/ui/themes/mint";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
+   (offline, auth) drop the shell nav/clearance. Avatar carries its own
+   nav-clearance variant in its globals; these generic rules cover the
+   template shell shape (nav slot + <main id="mey-main">). */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* Pre-paint mint values (canonical dark = deep green-black). MeyShell
+ * writes the live token set at runtime — these cover first paint and
+ * overscroll outside the shell scope. */
+:root {
+  color-scheme: dark;
+  --background: #07120c;
+  --foreground: #f2e8ce;
+  --card: #0c1d12;
+  --card-foreground: #f2e8ce;
+  --popover: #0c1d12;
+  --popover-foreground: #f2e8ce;
+  --primary: #d4af37;
+  --primary-foreground: #171106;
+  --secondary: #12271a;
+  --secondary-foreground: #f2e8ce;
+  --muted: #12271a;
+  --muted-foreground: #a9c0ab;
+  --accent: #173423;
+  --accent-foreground: #f2e8ce;
+  --destructive: #e5534b;
+  --destructive-foreground: #171106;
+  --border: #21402e;
+  --input: #3a5f47;
+  --ring: #d4af37;
+  --radius: 0.375rem;
+}
+
+html {
+  background: #07120c;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #07120c;
+  color: var(--mey-text, #f2e8ce);
+  font-family: var(--mey-font-body, var(--font-body));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Mode-aware page ground (meyember precedent): outside the shell scope
+ * the warm cream paper shows in light mode instead of green-black. */
+:root:has([data-mode="light"]) {
+  background: #f6ecd4;
+}
+:root:has([data-mode="light"]) body {
+  background: #f6ecd4;
+}
+
+::selection {
+  background: var(--mey-accent, #d4af37);
+  color: var(--mey-accent-ink, #171106);
+}
+
+/* Ledger double-rule: the ruled closing line under money headings. */
+.ledger-rule {
+  border-bottom: 3px double var(--mey-line-strong, #3a5f47);
+}
+
+/* Phone-width guard: wide ledger tables scroll inside their card instead
+ * of blowing the page grid out to table width. */
+[data-mey-shell] .mey-card {
+  min-width: 0;
+}
+[data-mey-shell] .mey-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Struck-coin aura behind the hero eye — a soft gold wash on the mint. */
+.coin-aura {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mey-accent) 26%, transparent), transparent 72%);
+}
