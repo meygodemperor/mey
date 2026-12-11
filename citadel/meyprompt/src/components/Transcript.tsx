@@ -1,7 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { MeyMarkdown, MeyToolRun, toolDisplayName, type MeyToolRunTool } from "@meymatrix/ui";
+import { MeyTranscript, toolDisplayName, type MeyTranscriptMessage, type MeyTranscriptPart } from "@meymatrix/ui";
 import type { MessagePart, SessionMessage } from "@/lib/opencode";
 
 export { toolDisplayName };
@@ -46,7 +45,7 @@ function toolOutputText(part: MessagePart): string {
   return content.map((c) => c.text ?? "").filter(Boolean).join("\n");
 }
 
-function toolInputText(part: MessagePart): ReactNode {
+function toolInputText(part: MessagePart): string | undefined {
   const input = part.state?.input;
   if (!input) return undefined;
   if (part.name === "write" && typeof input.content === "string") {
@@ -69,91 +68,57 @@ function childSessionId(part: MessagePart): string | null {
   return null;
 }
 
-function toRunTool(part: MessagePart): MeyToolRunTool {
-  const childId = part.name === "task" ? childSessionId(part) : null;
-  return {
-    name: part.name ?? "tool",
-    brief: toolBrief(part),
-    status: part.state?.status ?? "completed",
-    input: toolInputText(part),
-    output: toolOutputText(part) || undefined,
-    href: childId ? `/session/${childId}` : undefined,
-    hrefLabel: childId ? "Open subagent session →" : undefined,
-  };
-}
-
 /**
- * The session transcript with cross-turn tool aggregation: consecutive
- * assistant messages carrying only reasoning + tools merge into ONE
- * "Used N tools" run (MeyToolRun). Visible text, user messages, and
- * synthetic/system lines flush the run. Invisible switch/idle
- * messages neither render nor flush.
+ * Adapter: OpenCode wire messages → kit MeyTranscriptMessage[].
+ * Grouping, scroll, and rendering live in the kit (MeyTranscript);
+ * only wire-shape mapping (briefs, input/output text, subagent
+ * links) stays here.
  */
-export function Transcript({ messages }: { messages: SessionMessage[] }) {
-  const nodes: ReactNode[] = [];
-  let pendingTools: MessagePart[] = [];
-  let pendingReasoning: string[] = [];
-
-  const flush = () => {
-    if (pendingReasoning.length) {
-      nodes.push(
-        <details key={`reason-${nodes.length}`} className="oc-reasoning">
-          <summary>Reasoning</summary>
-          <div style={{ whiteSpace: "pre-wrap", marginTop: 4 }}>{pendingReasoning.join("\n\n")}</div>
-        </details>,
-      );
-      pendingReasoning = [];
-    }
-    if (pendingTools.length) {
-      nodes.push(<MeyToolRun key={`run-${nodes.length}`} tools={pendingTools.map(toRunTool)} />);
-      pendingTools = [];
-    }
-  };
-
-  messages.forEach((msg) => {
+export function Transcript({ messages, working }: { messages: SessionMessage[]; working?: boolean }) {
+  const mapped: MeyTranscriptMessage[] = [];
+  for (const msg of messages) {
     if (msg.type === "user") {
-      flush();
-      const files = (msg.files ?? []).filter((f) => f.name || f.uri);
-      nodes.push(
-        <div key={msg.id} style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-          <div className="oc-user-bubble" title={fmtTitleTime(msg.time.created)}>
-            {files.length > 0 && (
-              <div className="oc-user-files">
-                {files.map((f, i) => (
-                  <span key={i} className="oc-file-chip">{f.name ?? f.uri?.split("/").pop() ?? "file"}</span>
-                ))}
-              </div>
-            )}
-            {msg.text}
-          </div>
-        </div>,
-      );
-      return;
-    }
-    if (msg.type === "assistant") {
-      for (const part of msg.content ?? []) {
-        if (part.type === "tool") {
-          pendingTools.push(part);
-        } else if (part.type === "reasoning") {
-          if (part.text?.trim()) pendingReasoning.push(part.text);
-        } else if (part.type === "text" && part.text) {
-          flush();
-          nodes.push(<MeyMarkdown key={`${msg.id}-t-${nodes.length}`} text={part.text} />);
-        }
-      }
-      return;
-    }
-    if (msg.type === "synthetic" || msg.type === "system") {
-      flush();
+      mapped.push({
+        id: msg.id,
+        kind: "user",
+        text: msg.text ?? "",
+        title: fmtTitleTime(msg.time.created),
+        files: (msg.files ?? []).filter((f) => f.name || f.uri).map((f) => ({ name: f.name ?? f.uri?.split("/").pop() ?? "file" })),
+      });
+    } else if (msg.type === "assistant") {
+      mapped.push({
+        id: msg.id,
+        kind: "assistant",
+        title: fmtTitleTime(msg.time.created),
+        parts: (() => {
+          const out: MeyTranscriptPart[] = [];
+          for (const part of msg.content ?? []) {
+            if (part.type === "text" && part.text) out.push({ type: "text", text: part.text });
+            else if (part.type === "reasoning" && part.text?.trim()) out.push({ type: "reasoning", text: part.text });
+            else if (part.type === "tool") {
+              const childId = part.name === "task" ? childSessionId(part) : null;
+              out.push({
+                type: "tool",
+                tool: {
+                  name: part.name ?? "tool",
+                  brief: toolBrief(part),
+                  status: part.state?.status ?? "completed",
+                  input: toolInputText(part),
+                  output: toolOutputText(part) || undefined,
+                  href: childId ? `/session/${childId}` : undefined,
+                  hrefLabel: childId ? "Open subagent session →" : undefined,
+                },
+              });
+            }
+          }
+          return out;
+        })(),
+      });
+    } else if (msg.type === "synthetic" || msg.type === "system") {
       const text = msg.text ?? msg.content?.map((c) => c.text ?? "").join("") ?? "";
-      if (text.trim()) {
-        nodes.push(<div key={msg.id} className="oc-synthetic" title={`${msg.type} • ${msg.id}`}>{text}</div>);
-      }
-      return;
+      if (text.trim()) mapped.push({ id: msg.id, kind: "muted", text, mutedLabel: `${msg.type} • ${msg.id}` });
     }
-    // idle / *-switched / unknown: neither render nor flush.
-  });
-  flush();
-
-  return <div className="oc-transcript">{nodes}</div>;
+    // idle / *-switched / unknown: dropped (kit transcript neither renders nor flushes them)
+  }
+  return <MeyTranscript messages={mapped} working={working} />;
 }

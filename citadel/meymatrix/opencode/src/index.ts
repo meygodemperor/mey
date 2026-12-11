@@ -397,7 +397,12 @@ export async function exportSession(id: string): Promise<unknown> {
   return apiFetch(`/api/experimental/session/${id}/export`);
 }
 
-/** Subscribe to the SSE event stream; returns an unsubscribe function. */
+/**
+ * Subscribe to the SSE event stream; returns an unsubscribe function.
+ * Note: through serverless proxies (e.g. the /api/oc route on Vercel)
+ * SSE may buffer — callers should also poll on an interval (MeyPrompt
+ * polls every 4s and treats SSE as a latency optimization only).
+ */
 export function subscribeEvents(onEvent: (event: { type?: string }) => void): () => void {
   const settings = loadServerSettings();
   const base = settings.endpoint.replace(/\/+$/, "");

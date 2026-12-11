@@ -5,6 +5,7 @@
 export const MEY_COMPONENT_KEYS = [
   "MeyActionButton",
   "MeyActivityBar",
+  "MeyAgentPicker",
   "MeyAppMapNav",
   "MeyAxialNav",
   "MeyBackground",
@@ -17,6 +18,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyChatComposer",
   "MeyComposer",
   "MeyConsole",
+  "MeyContextPanel",
   "MeyCountdown",
   "MeyDatePicker",
   "MeyDialog",
@@ -60,8 +62,10 @@ export const MEY_COMPONENT_KEYS = [
   "MeyQuickInput",
   "MeyRailNav",
   "MeyReviewList",
+  "MeyReviewPanel",
   "MeyScrollbar",
   "MeySelect",
+  "MeySessionList",
   "MeySessionRow",
   "MeySettingRow",
   "MeyShell",
@@ -73,6 +77,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyStepSection",
   "MeyStepper",
   "MeySwitch",
+  "MeyTabStrip",
   "MeyTable",
   "MeyTablet",
   "MeyTabs",
@@ -86,6 +91,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyToolCall",
   "MeyToolCallCard",
   "MeyToolRun",
+  "MeyTranscript",
   "MeyTreeView",
   "MeyUnveilCountdown",
   "MeyUsageMeter",
@@ -93,6 +99,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyViewport",
   "MeyWordmark",
   "MeyWorkbench",
+  "MeyWorkingIndicator",
 ] as const;
 
 export type MeyComponentKey = (typeof MEY_COMPONENT_KEYS)[number];

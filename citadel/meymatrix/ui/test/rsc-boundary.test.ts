@@ -31,7 +31,10 @@ function tsxFiles(dir: string): string[] {
 // MeyMarkdown, MeyQuestionCard, MeyTodoPanel, MeyUsageMeter,
 // MeyModelPicker — the OpenCode-replica chat set (all interactive/stateful).
 // 101 → 102 in round 11: MeyToolRun (aggregated tool-run summary).
-const CLIENT_FILE_BUDGET = 102;
+// 102 → 104: MeyAgentPicker, MeyWorkingIndicator (generic AI-interface set).
+// 104 → 105: MeyTranscript (walker + scroll ownership).
+// 105 → 109: MeySessionList, MeyContextPanel, MeyReviewPanel, MeyTabStrip.
+const CLIENT_FILE_BUDGET = 109;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

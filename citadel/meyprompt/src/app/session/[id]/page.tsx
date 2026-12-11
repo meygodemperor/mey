@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  MeyButton, MeyDiffView, MeyIcon, MeyQuestionCard, MeyUsageMeter,
+  MeyButton, MeyContextPanel, MeyIcon, MeyQuestionCard, MeyReviewPanel, MeyUsageMeter,
   formatCompactCount, type MeyModelOption, type MeyQuestion,
   formatNumber,
 } from "@meymatrix/ui";
@@ -26,14 +26,6 @@ function fmtDate(ts: number) {
 }
 function baseName(path?: string) {
   return path?.split("/").filter(Boolean).pop() ?? "";
-}
-function diffCounts(patch?: string) {
-  let add = 0, del = 0;
-  for (const line of (patch ?? "").split("\n")) {
-    if (line.startsWith("+") && !line.startsWith("+++")) add++;
-    else if (line.startsWith("-") && !line.startsWith("---")) del++;
-  }
-  return { add, del };
 }
 
 export default function SessionPage() {
@@ -59,12 +51,9 @@ export default function SessionPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panel, setPanel] = useState<"context" | "review" | null>(null);
-  const [reviewFile, setReviewFile] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [nearBottom, setNearBottom] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const prefs = useMemo(() => loadPrefs(), []);
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const providerName = useCallback((pid?: string) => providers.find((p) => p.id === pid)?.name ?? pid ?? "", [providers]);
   const modelOptions: MeyModelOption[] = useMemo(
@@ -139,16 +128,6 @@ export default function SessionPage() {
       window.dispatchEvent(new CustomEvent("meyprompt:open-tab", { detail: { id: session.id, title: session.title || "New session" } }));
     }
   }, [session?.id, session?.title]);
-
-  useEffect(() => {
-    if (nearBottom && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [messages.length, nearBottom]);
-
-  const onScroll = () => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setNearBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 120);
-  };
 
   const usedTokens = usage?.window?.measured ?? usage?.estimatedTotal ?? 0;
   const limitTokens = usage?.window?.limit ?? models.find((m) => m.id === session?.model?.id)?.limit?.context ?? 1_048_576;
@@ -283,23 +262,7 @@ export default function SessionPage() {
           <button type="button" role="tab" aria-selected={panel === "context"} data-active={panel === "context" || undefined} onClick={() => setPanel("context")}>More…</button>
         </div>
 
-        <div className="oc-scroll" ref={scrollRef} onScroll={onScroll} style={{ position: "relative" }}>
-          <Transcript messages={messages} />
-          {running && (
-            <div style={{ maxWidth: 720, margin: "0 auto 18px", padding: "0 24px" }}>
-              <span className="oc-working"><span className="oc-working-dot" /> Working</span>
-            </div>
-          )}
-          {!nearBottom && (
-            <button
-              type="button"
-              onClick={() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }}
-              style={{ position: "sticky", bottom: 12, marginLeft: "auto", marginRight: 16, display: "flex", background: "var(--mey-surface-muted)", color: "var(--mey-text)", border: "1px solid var(--mey-line-strong)", borderRadius: 999, padding: "6px 12px", font: "inherit", fontSize: 12.5, cursor: "pointer", float: "right" }}
-            >
-              Jump to latest
-            </button>
-          )}
-        </div>
+        <Transcript messages={messages} working={running} />
 
         <div style={{ flex: "none", padding: "10px 16px 14px" }}>
           <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", flexDirection: "column", gap: 10 }}>
@@ -385,97 +348,52 @@ export default function SessionPage() {
           style={{ width: 420, maxWidth: "92vw", flex: "none", borderLeft: "1px solid var(--mey-line)", display: "flex", flexDirection: "column", minHeight: 0, background: "var(--mey-surface)" }}
           aria-label={panel === "context" ? "Session context" : "Review"}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", borderBottom: "1px solid var(--mey-line)", flex: "none" }}>
-            <span className="oc-topbar__tab" data-active="true" style={{ background: "color-mix(in srgb, var(--mey-text) 10%, transparent)", color: "var(--mey-text)" }}>
-              <MeyIcon name="dot" size={13} /> {panel === "context" ? "Context" : "Review"}
-              <button type="button" className="oc-topbar__tab-close" aria-label="Close panel" onClick={() => setPanel(null)}>×</button>
-            </span>
-            <span className="oc-muted" style={{ marginLeft: "auto", fontSize: 12 }}>{diffFiles.length > 0 && panel === "review" ? `${formatNumber(diffFiles.length)} files` : ""}</span>
-          </div>
-
           {panel === "context" ? (
-            <div className="oc-scroll" style={{ padding: "16px 18px 24px" }}>
-              <dl style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px 24px", margin: 0 }}>
-                {[
-                  ["Session", title],
-                  ["Messages", formatNumber(counts.messages)],
-                  ["Provider", providerName(session.model?.providerID)],
-                  ["Model", models.find((m) => m.id === session.model?.id)?.name ?? session.model?.id ?? "—"],
-                  ["Context Limit", formatNumber(limitTokens)],
-                  ["Total Tokens", formatNumber(usedTokens)],
-                  ["Usage", `${limitTokens > 0 ? Math.round((usedTokens / limitTokens) * 100) : 0}%`],
-                  ["Input Tokens", formatNumber(usage?.cache?.last?.input ?? session.tokens?.input ?? 0)],
-                  ["Output Tokens", formatNumber(usage?.window?.lastOutput ?? session.tokens?.output ?? 0)],
-                  ["Reasoning Tokens", formatNumber(usage?.window?.lastReasoning ?? session.tokens?.reasoning ?? 0)],
-                  ["Cache Tokens (read/write)", `${formatNumber(usage?.cache?.last?.cacheRead ?? session.tokens?.cache.read ?? 0)} / ${formatNumber(usage?.cache?.last?.cacheWrite ?? session.tokens?.cache.write ?? 0)}`],
-                  ["User Messages", formatNumber(counts.user)],
-                  ["Assistant Messages", formatNumber(counts.assistant)],
-                  ["Session Created", fmtDate(session.time.created)],
-                  ["Last Activity", fmtDate(session.time.updated)],
-                  ["Cost", `$${(session.cost ?? 0).toFixed(4)}`],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="oc-muted" style={{ fontSize: 12, marginBottom: 3 }}>{k}</dt>
-                    <dd style={{ margin: 0, fontSize: 13, fontWeight: 600, overflowWrap: "anywhere" }}>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "26px 0 10px" }}>
-                <span style={{ fontSize: 12.5, fontWeight: 600 }}>Raw messages</span>
-                <button type="button" onClick={() => void doExport()} style={{ background: "none", border: 0, color: "var(--mey-text-muted)", font: "inherit", fontSize: 12.5, cursor: "pointer" }}>
-                  ↓ Export session
-                </button>
-              </div>
-              <div style={{ border: "1px solid var(--mey-line)", borderRadius: 10, overflow: "hidden" }}>
-                {[...messages].reverse().map((m) => (
-                  <details key={m.id} style={{ borderBottom: "1px solid var(--mey-line)" }}>
-                    <summary style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 12px", cursor: "pointer", fontFamily: "var(--mey-font-mono, ui-monospace, monospace)", fontSize: 11.5 }}>
-                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.type} <span className="oc-muted">• {m.id}</span></span>
-                      <span className="oc-muted" style={{ flex: "none" }}>{fmtDate(m.time.created)}</span>
-                    </summary>
-                    <pre style={{ margin: 0, padding: "8px 12px", fontSize: 11, overflowX: "auto", background: "var(--mey-surface-muted)" }}>{JSON.stringify(m, null, 2).slice(0, 4000)}</pre>
-                  </details>
-                ))}
-                {messages.length === 0 && <p className="oc-muted" style={{ padding: 12, fontSize: 12.5 }}>No messages loaded.</p>}
-              </div>
-              <p className="oc-muted" style={{ fontSize: 11.5, marginTop: 10 }}>
-                Context used {formatCompactCount(usedTokens)} of {formatCompactCount(limitTokens)} tokens.
-              </p>
-            </div>
+            <MeyContextPanel
+              title="Context"
+              onClose={() => setPanel(null)}
+              rows={[
+                ["Session", title],
+                ["Messages", formatNumber(counts.messages)],
+                ["Provider", providerName(session.model?.providerID)],
+                ["Model", models.find((m) => m.id === session.model?.id)?.name ?? session.model?.id ?? "—"],
+                ["Context Limit", formatNumber(limitTokens)],
+                ["Total Tokens", formatNumber(usedTokens)],
+                ["Usage", `${limitTokens > 0 ? Math.round((usedTokens / limitTokens) * 100) : 0}%`],
+                ["Input Tokens", formatNumber(usage?.cache?.last?.input ?? session.tokens?.input ?? 0)],
+                ["Output Tokens", formatNumber(usage?.window?.lastOutput ?? session.tokens?.output ?? 0)],
+                ["Reasoning Tokens", formatNumber(usage?.window?.lastReasoning ?? session.tokens?.reasoning ?? 0)],
+                ["Cache Tokens (read/write)", `${formatNumber(usage?.cache?.last?.cacheRead ?? session.tokens?.cache.read ?? 0)} / ${formatNumber(usage?.cache?.last?.cacheWrite ?? session.tokens?.cache.write ?? 0)}`],
+                ["User Messages", formatNumber(counts.user)],
+                ["Assistant Messages", formatNumber(counts.assistant)],
+                ["Session Created", fmtDate(session.time.created)],
+                ["Last Activity", fmtDate(session.time.updated)],
+                ["Cost", `$${(session.cost ?? 0).toFixed(4)}`],
+              ]}
+              rawItems={[...messages].reverse().map((m) => ({
+                id: m.id,
+                label: `${m.type} • ${m.id}`,
+                timeLabel: fmtDate(m.time.created),
+                detail: (
+                  <pre style={{ margin: 0, padding: "8px 12px", fontSize: 11, overflowX: "auto", background: "var(--mey-surface-muted)" }}>
+                    {JSON.stringify(m, null, 2).slice(0, 4000)}
+                  </pre>
+                ),
+              }))}
+              exportLabel="↓ Export session"
+              onExport={() => void doExport()}
+              footer={
+                <p className="oc-muted" style={{ fontSize: 11.5, marginTop: 10 }}>
+                  Context used {formatCompactCount(usedTokens)} of {formatCompactCount(limitTokens)} tokens.
+                </p>
+              }
+            />
           ) : (
-            <div className="oc-scroll" style={{ padding: "14px 16px 24px" }}>
-              {diffFiles.length === 0 ? (
-                <p className="oc-muted" style={{ fontSize: 13 }}>No changes recorded for this session yet.</p>
-              ) : (
-                <>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
-                    {diffFiles.map((d) => {
-                      const c = diffCounts(d.patch);
-                      return (
-                        <button
-                          key={d.file}
-                          type="button"
-                          className="oc-session-row"
-                          style={reviewFile === d.file ? { background: "color-mix(in srgb, var(--mey-text) 8%, transparent)" } : undefined}
-                          onClick={() => setReviewFile(d.file)}
-                        >
-                          <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontFamily: "var(--mey-font-mono, ui-monospace, monospace)", fontSize: 12.5 }}>{d.file}</span>
-                          <span style={{ color: "var(--mey-success)", fontSize: 12 }}>+{c.add}</span>
-                          <span style={{ color: "var(--mey-danger)", fontSize: 12 }}>−{c.del}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {reviewFile && (
-                    <MeyDiffView title={reviewFile} diff={diffFiles.find((d) => d.file === reviewFile)?.patch ?? ""} />
-                  )}
-                  {!reviewFile && diffFiles[0] && (
-                    <MeyDiffView title={diffFiles[0].file} diff={diffFiles[0].patch ?? ""} />
-                  )}
-                </>
-              )}
-            </div>
+            <MeyReviewPanel
+              files={diffFiles}
+              onClose={() => setPanel(null)}
+              emptyText="No changes recorded for this session yet."
+            />
           )}
         </aside>
       )}

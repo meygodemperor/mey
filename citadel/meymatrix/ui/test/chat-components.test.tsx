@@ -10,6 +10,12 @@ import {
   MeyTodoPanel,
   MeyToolCall,
   MeyToolRun,
+  MeyAgentPicker,
+  MeyWorkingIndicator,
+  MeySessionList,
+  MeyContextPanel,
+  MeyReviewPanel,
+  MeyTabStrip,
   MeyUsageMeter,
   formatCompactCount,
 } from "../src/chat";
@@ -161,5 +167,54 @@ describe("MeyToolRun", () => {
     expect(one).toContain("Used 1 Shell");
     const none = render(<MeyToolRun tools={[]} />);
     expect(none).not.toContain("Used");
+  });
+});
+
+describe("MeyAgentPicker + MeyWorkingIndicator", () => {
+  it("labels the button from the selected agent", () => {
+    const html = render(<MeyAgentPicker value="plan" agents={[{ id: "build", name: "Build", mode: "primary" }, { id: "plan", name: "Plan", mode: "primary" }]} />);
+    expect(html).toContain("Plan");
+    expect(html).toContain("mey-agent-picker__button");
+  });
+
+  it("renders the working label", () => {
+    const html = render(<MeyWorkingIndicator label="Thinking" />);
+    expect(html).toContain("Thinking");
+    expect(html).toContain("mey-working-indicator__dot");
+  });
+});
+
+describe("MeySessionList / panels / tab strip", () => {
+  it("groups sessions by day with derived labels", () => {
+    const now = Date.now();
+    const html = render(
+      <MeySessionList sessions={[
+        { id: "a", title: "Today one", projectLabel: "mey", updated: now },
+        { id: "b", title: "Old one", projectLabel: "notes", updated: now - 3 * 86_400_000 },
+      ]} />,
+    );
+    expect(html).toContain("Today one");
+    expect(html).toContain("mey-session-list__group-label");
+  });
+
+  it("renders context rows and raw items", () => {
+    const html = render(
+      <MeyContextPanel rows={[["Messages", "3"]]} rawItems={[{ id: "m1", label: "user • msg_1", timeLabel: "now" }]} />,
+    );
+    expect(html).toContain("Messages");
+    expect(html).toContain("user • msg_1");
+  });
+
+  it("renders review files with derived counts", () => {
+    const html = render(<MeyReviewPanel files={[{ file: "a.ts", patch: "--- a\n+++ b\n-x\n+y\n+z" }]} />);
+    expect(html).toContain("a.ts");
+    expect(html).toContain("+2");
+    expect(html).toContain("−1");
+  });
+
+  it("renders tab pills with close controls", () => {
+    const html = render(<MeyTabStrip tabs={[{ id: "s1", title: "Alpha" }]} activeId="s1" hrefFor={(id) => `/session/${id}`} onClose={() => {}} />);
+    expect(html).toContain("Alpha");
+    expect(html).toContain('aria-label="Close Alpha"');
   });
 });

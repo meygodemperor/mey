@@ -89,33 +89,11 @@ body {
 .oc-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .oc-muted { color: var(--mey-text-muted); }
 
-/* session transcript */
-.oc-transcript { width: 100%; max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
-.oc-user-bubble {
-  align-self: flex-end; max-width: 82%;
-  background: var(--mey-highlight); color: var(--mey-highlight-ink, var(--mey-text));
-  border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.55;
-  white-space: pre-wrap; overflow-wrap: anywhere;
-}
-.oc-user-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .oc-file-chip {
   font-family: var(--mey-font-mono, ui-monospace, monospace); font-size: 11.5px;
   border: 1px solid var(--mey-line-strong); border-radius: 6px; padding: 2px 7px;
   background: color-mix(in srgb, var(--mey-text) 6%, transparent);
 }
-.oc-used-line {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
-  background: none; border: 0; padding: 2px 0; cursor: pointer;
-  color: var(--mey-text-muted); font: inherit; font-size: 13px;
-}
-.oc-used-line:hover { color: var(--mey-text); }
-.oc-used-tools { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.oc-reasoning { color: var(--mey-text-muted); font-size: 12.5px; }
-.oc-reasoning summary { cursor: pointer; }
-.oc-synthetic { color: var(--mey-text-muted); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.oc-working { color: var(--mey-text-muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
-.oc-working-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mey-accent); animation: oc-pulse 1.2s ease-in-out infinite; }
-@keyframes oc-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 
 /* home session rows */
 .oc-session-row {
@@ -161,14 +139,12 @@ body {
   }
   .oc-mobile-segments button[data-active="true"] { color: var(--mey-text); border-bottom-color: var(--mey-text); }
   .oc-card { margin: 0; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; }
-  .oc-transcript { padding: 18px 14px 28px; }
   .oc-topbar { overflow-x: auto; scrollbar-width: none; }
   .oc-topbar::-webkit-scrollbar { display: none; }
   .oc-settings-grid { min-width: 0; }
   .oc-settings-grid > * { min-width: 0; }
   .mey-setting-row { flex-wrap: wrap; row-gap: 6px; }
   .mey-chat-composer__leading { overflow: hidden; }
-  .oc-user-bubble { max-width: 92%; }
   .oc-topbar__tab { max-width: 130px; }
   .oc-new-wordmark { font-size: 30px; transform: scale(1); margin-bottom: 40px; }
   .oc-topbar__status-text { display: none; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MeyChatComposer, MeyIcon, MeyModelPicker, type MeyChatComposerAttachment, type MeyModelOption } from "@meymatrix/ui";
+import { MeyAgentPicker, MeyChatComposer, MeyIcon, MeyModelPicker, type MeyChatComposerAttachment, type MeyModelOption } from "@meymatrix/ui";
 import type { AgentInfo, CommandInfo } from "@/lib/opencode";
 
 export interface ComposerAttachment extends MeyChatComposerAttachment {
@@ -33,7 +33,6 @@ export interface SessionComposerProps {
 export function SessionComposer(props: SessionComposerProps) {
   const { busy, placeholder, onSend, onStop, agents, agent, onAgentChange, showAgent = true, models, modelValue, onModelChange, commands, atItems, onAttachRejected } = props;
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([]);
-  const [agentOpen, setAgentOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const primary = agents.filter((a) => a.mode === "primary" && !a.hidden);
@@ -60,33 +59,7 @@ export function SessionComposer(props: SessionComposerProps) {
   };
 
   const agentButton = showAgent && agents.length > 0 ? (
-    <div style={{ position: "relative" }}>
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={agentOpen}
-        onClick={() => setAgentOpen((o) => !o)}
-        style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: 0, color: "var(--mey-text)", font: "inherit", fontSize: 13, cursor: "pointer", padding: "4px 6px", borderRadius: 8 }}
-      >
-        {currentAgent?.name ?? agent ?? "Build"} <span aria-hidden="true">⌄</span>
-      </button>
-      {agentOpen && (
-        <div style={{ position: "absolute", left: 0, bottom: "calc(100% + 8px)", zIndex: 40, minWidth: 200, background: "var(--mey-overlay, var(--mey-surface))", border: "1px solid var(--mey-line-strong)", borderRadius: 10, padding: 4, boxShadow: "var(--mey-shadow)" }} role="listbox" aria-label="Agent">
-          {primary.length > 0 && <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: "var(--mey-text-muted)", padding: "6px 8px 2px" }}>Agents</div>}
-          {primary.map((a) => (
-            <button key={a.id} type="button" role="option" aria-selected={a.id === agent} className="oc-settings-nav-item" onClick={() => { onAgentChange?.(a.id); setAgentOpen(false); }}>
-              {a.name}{a.id === agent ? " ✓" : ""}
-            </button>
-          ))}
-          {subagents.length > 0 && <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: "var(--mey-text-muted)", padding: "8px 8px 2px" }}>Subagents</div>}
-          {subagents.map((a) => (
-            <button key={a.id} type="button" role="option" aria-selected={a.id === agent} className="oc-settings-nav-item" onClick={() => { onAgentChange?.(a.id); setAgentOpen(false); }}>
-              {a.name}{a.id === agent ? " ✓" : ""}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <MeyAgentPicker agents={agents} value={agent} onChange={onAgentChange} />
   ) : null;
 
   return (

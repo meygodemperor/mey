@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-90 components across the manifest. `unresolved` = no
+97 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -10,6 +10,7 @@ still override it.
 |---|---|---|---|---|---|
 | MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |
 | MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |
+| MeyAgentPicker | pattern | stable | — | chat/chat.css |  |
 | MeyAppMapNav | nav | stable | nav | nav/voices.css |  |
 | MeyAxialNav | nav | stable | — | nav/voices.css |  |
 | MeyBackground | ambient | stable | background | background/background.css |  |
@@ -22,6 +23,7 @@ still override it.
 | MeyChatComposer | pattern | stable | — | chat/chat.css |  |
 | MeyComposer | pattern | stable | — | chat/chat.css |  |
 | MeyConsole | workbench | stable | — | — |  |
+| MeyContextPanel | pattern | stable | — | chat/chat.css |  |
 | MeyCountdown | surface | stable | countdown | components/countdown.css |  |
 | MeyDatePicker | control | stable | — | — |  |
 | MeyDialog | surface | stable | dialog | components/mey-dialog.css |  |
@@ -65,8 +67,10 @@ still override it.
 | MeyQuickInput | workbench | stable | — | editor/mey-quick-input.css |  |
 | MeyRailNav | nav | stable | nav | nav/mey-rail-nav.css |  |
 | MeyReviewList | control | stable | — | — |  |
+| MeyReviewPanel | pattern | stable | — | chat/chat.css |  |
 | MeyScrollbar | pattern | stable | scrollbar | scrollbar/scrollbar.css |  |
 | MeySelect | control | stable | select | controls/controls.css |  |
+| MeySessionList | pattern | stable | — | chat/chat.css |  |
 | MeySessionRow | pattern | stable | — | chat/chat.css |  |
 | MeySettingRow | workbench | stable | — | editor/mey-setting-row.css |  |
 | MeyShell | nav | stable | shell | — | yes |
@@ -78,6 +82,7 @@ still override it.
 | MeyStepSection | control | stable | — | — |  |
 | MeyStepper | control | stable | — | — |  |
 | MeySwitch | control | stable | switch | controls/controls.css |  |
+| MeyTabStrip | pattern | stable | — | chat/chat.css |  |
 | MeyTable | surface | stable | table | components/mey-table.css |  |
 | MeyTablet | surface | stable | tablet | components/surfaces.css |  |
 | MeyTabs | control | stable | tabs | controls/mey-tabs.css |  |
@@ -91,6 +96,7 @@ still override it.
 | MeyToolCall | pattern | stable | — | chat/chat.css |  |
 | MeyToolCallCard | pattern | stable | — | chat/chat.css |  |
 | MeyToolRun | pattern | stable | — | chat/chat.css |  |
+| MeyTranscript | pattern | stable | — | chat/chat.css |  |
 | MeyTreeView | workbench | stable | — | — | yes |
 | MeyUnveilCountdown | editor | stable | meycult | — | yes |
 | MeyUsageMeter | pattern | stable | — | chat/chat.css |  |
@@ -98,6 +104,7 @@ still override it.
 | MeyViewport | workbench | stable | — | — |  |
 | MeyWordmark | identity | stable | wordmark | wordmark/wordmark.css |  |
 | MeyWorkbench | workbench | stable | — | — |  |
+| MeyWorkingIndicator | pattern | stable | — | chat/chat.css |  |
 
 ## Theme packs
 

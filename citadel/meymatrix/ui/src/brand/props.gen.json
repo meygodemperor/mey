@@ -121,6 +121,42 @@
         }
       ]
     },
+    "MeyAgentPicker": {
+      "file": "src/chat/MeyAgentPicker.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "agents",
+          "optional": false,
+          "type": "MeyAgentOption[]"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Selected agent id."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(agentId: string) => void"
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string",
+          "description": "Button label when nothing is selected (defaults to first primary)."
+        }
+      ]
+    },
     "MeyAppMapNav": {
       "file": "src/nav/MeyAppMap.tsx",
       "props": [
@@ -979,6 +1015,61 @@
           "name": "style",
           "optional": true,
           "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyContextPanel": {
+      "file": "src/chat/MeyContextPanel.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "rows",
+          "optional": false,
+          "type": "Array<[string, ReactNode]>",
+          "description": "Label/value rows for the details grid, in order."
+        },
+        {
+          "name": "rawItems",
+          "optional": true,
+          "type": "MeyContextPanelRawItem[]"
+        },
+        {
+          "name": "rawTitle",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "exportLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onExport",
+          "optional": true,
+          "type": "() => void"
+        },
+        {
+          "name": "onClose",
+          "optional": true,
+          "type": "() => void"
+        },
+        {
+          "name": "footer",
+          "optional": true,
+          "type": "ReactNode"
         }
       ]
     },
@@ -3524,6 +3615,40 @@
         }
       ]
     },
+    "MeyReviewPanel": {
+      "file": "src/chat/MeyReviewPanel.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"title\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "files",
+          "optional": false,
+          "type": "MeyReviewFile[]"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "emptyText",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onClose",
+          "optional": true,
+          "type": "() => void"
+        }
+      ]
+    },
     "MeySelect": {
       "file": "src/controls/MeySelect.tsx",
       "extends": [
@@ -3564,6 +3689,67 @@
           "name": "children",
           "optional": true,
           "type": "ReactNode"
+        }
+      ]
+    },
+    "MeySessionList": {
+      "file": "src/chat/MeySessionList.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "sessions",
+          "optional": false,
+          "type": "MeySessionListItem[]"
+        },
+        {
+          "name": "query",
+          "optional": true,
+          "type": "string",
+          "description": "Controlled search text (omit for internal state)."
+        },
+        {
+          "name": "onQueryChange",
+          "optional": true,
+          "type": "(query: string) => void"
+        },
+        {
+          "name": "searchPlaceholder",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onOpen",
+          "optional": true,
+          "type": "(session: MeySessionListItem) => void"
+        },
+        {
+          "name": "onRename",
+          "optional": true,
+          "type": "(session: MeySessionListItem, title: string) => void"
+        },
+        {
+          "name": "onDelete",
+          "optional": true,
+          "type": "(session: MeySessionListItem) => void"
+        },
+        {
+          "name": "newSessionHref",
+          "optional": true,
+          "type": "string",
+          "description": "When set, a \"New session\" link shows at the first group header."
+        },
+        {
+          "name": "emptyText",
+          "optional": true,
+          "type": "string"
         }
       ]
     },
@@ -4179,6 +4365,62 @@
         }
       ]
     },
+    "MeyTabStrip": {
+      "file": "src/chat/MeyTabStrip.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "tabs",
+          "optional": false,
+          "type": "MeyTabStripTab[]"
+        },
+        {
+          "name": "activeId",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "hrefFor",
+          "optional": false,
+          "type": "(id: string) => string"
+        },
+        {
+          "name": "onClose",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "newHref",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "newLabel",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "leading",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Leading icon actions (home/search/settings…)."
+        },
+        {
+          "name": "trailing",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Trailing slot (connection status, account…)."
+        }
+      ]
+    },
     "MeyTable": {
       "file": "src/components/MeyTable.tsx",
       "props": [
@@ -4719,6 +4961,36 @@
         }
       ]
     },
+    "MeyTranscript": {
+      "file": "src/chat/MeyTranscript.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "messages",
+          "optional": false,
+          "type": "MeyTranscriptMessage[]"
+        },
+        {
+          "name": "working",
+          "optional": true,
+          "type": "boolean",
+          "description": "Show the working indicator under the latest turn."
+        },
+        {
+          "name": "workingLabel",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
     "MeyTreeView": {
       "file": "src/tree/MeyTreeView.tsx",
       "props": [
@@ -5075,6 +5347,26 @@
           "name": "style",
           "optional": true,
           "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyWorkingIndicator": {
+      "file": "src/chat/MeyWorkingIndicator.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLSpanElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Status text (default \"Working\")."
         }
       ]
     }
