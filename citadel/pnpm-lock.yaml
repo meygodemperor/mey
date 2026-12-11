@@ -714,6 +714,55 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  meyvanguard:
+    dependencies:
+      '@meymatrix/auth':
+        specifier: workspace:*
+        version: link:../meymatrix/auth
+      '@meymatrix/font':
+        specifier: workspace:*
+        version: link:../meymatrix/font
+      '@meymatrix/pwa':
+        specifier: workspace:*
+        version: link:../meymatrix/pwa
+      '@meymatrix/supabase':
+        specifier: workspace:*
+        version: link:../meymatrix/supabase
+      '@meymatrix/ui':
+        specifier: workspace:*
+        version: link:../meymatrix/ui
+      '@supabase/supabase-js':
+        specifier: ^2.119.0
+        version: 2.119.2(@opentelemetry/api@1.9.1)
+      next:
+        specifier: 16.2.10
+        version: 16.2.10(@opentelemetry/api@1.9.1)(react-dom@19.2.4)(react@19.2.4)
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      react-dom:
+        specifier: 19.2.4
+        version: 19.2.4(react@19.2.4)
+    devDependencies:
+      '@tailwindcss/postcss':
+        specifier: ^4
+        version: 4.3.3
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
+      tailwindcss:
+        specifier: ^4
+        version: 4.3.3
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
 packages:
 
   /@alloc/quick-lru@5.3.0:
