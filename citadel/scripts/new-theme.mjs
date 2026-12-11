@@ -92,7 +92,14 @@ const navEntry = () => {
     let lastIdx = -1;
     lines.forEach((line, i) => { if (line.includes('"./themes/')) lastIdx = i; });
     if (lastIdx < 0) { console.error("✗ cannot locate exports themes"); process.exit(1); }
-    lines.splice(lastIdx + 1, 0, `    ${key}: "./src/themes/${id}/theme.css",`);
+    // The last themes export may be the exports object's final entry (no
+    // trailing comma) — inserting after it verbatim breaks the JSON
+    // (round 13 probe catch). Comma-terminate the previous line, and the
+    // new line only when another export (or closing brace handling)
+    // follows; never leave a trailing comma before the closing brace.
+    if (!lines[lastIdx].trimEnd().endsWith(",")) lines[lastIdx] = lines[lastIdx].trimEnd() + ",";
+    const nextIsClose = (lines[lastIdx + 1] ?? "").trim().startsWith("}");
+    lines.splice(lastIdx + 1, 0, `    ${key}: "./src/themes/${id}/theme.css"${nextIsClose ? "" : ","}`);
     writeFileSync(path, lines.join("\n"));
     console.log("✓ package.json export");
   }
