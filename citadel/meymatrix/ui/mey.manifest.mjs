@@ -143,7 +143,6 @@ export const themes = {
   lantern: { label: "Lantern", identity: "halo", modes: ["dark", "light"], extends: "base", css: "src/themes/lantern/theme.css", status: "experimental" },
   furnace: { label: "Furnace", identity: "ember", modes: ["dark", "light"], extends: "base", css: "src/themes/furnace/theme.css", status: "experimental" },
   terminal: { label: "Terminal", identity: "shadow", modes: ["dark", "light"], extends: "base", css: "src/themes/terminal/theme.css", status: "experimental" },
-  chart: { label: "Chart", identity: "compass", modes: ["dark","light"], extends: "base", css: "src/themes/chart/theme.css", status: "experimental" },
 };
 
 /**

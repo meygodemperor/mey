@@ -112,7 +112,6 @@ still override it.
 |---|---|---|---|---|---|---|
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
-| chart | Chart | compass | dark, light | base | src/themes/chart/theme.css | experimental |
 | furnace | Furnace | ember | dark, light | base | src/themes/furnace/theme.css | experimental |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | lantern | Lantern | halo | dark, light | base | src/themes/lantern/theme.css | experimental |
