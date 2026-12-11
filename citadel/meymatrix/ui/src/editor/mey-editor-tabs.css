@@ -1,5 +1,6 @@
 @layer theme, base, components, utilities;
 
+@layer components {
 /* MeyEditorTabs — the editor tab strip. Slots:
    --mey-editortabs-h/-bg/-active-bg/-ink/-ink-active/-line/-active-border */
 .mey-editortabs {
@@ -129,4 +130,5 @@
 .mey-editortabs__tab[data-dirty][data-active] .mey-editortabs__dirty-dot,
 .mey-editortabs__tab[data-dirty]:hover .mey-editortabs__dirty-dot {
   display: none;
+}
 }

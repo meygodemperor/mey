@@ -790,7 +790,8 @@
         {
           "name": "label",
           "optional": true,
-          "type": "string"
+          "type": "string",
+          "description": "Strip header text"
         },
         {
           "name": "className",
@@ -2626,6 +2627,12 @@
           "optional": true,
           "type": "boolean",
           "description": "Hide the title bar (e.g"
+        },
+        {
+          "name": "actions",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Right-aligned actions in the title bar (… menus, + buttons)."
         },
         {
           "name": "scroll",

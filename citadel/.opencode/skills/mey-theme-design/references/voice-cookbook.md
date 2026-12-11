@@ -12,13 +12,18 @@ follow L2 tokens, so it recolors but keeps the generic voice.
 | Dialog | `[data-mey-dialog]` | (pack sets background/border/shadow directly) |
 | Controls | `.mey-input`, `.mey-textarea`, `.mey-select__control` | `--mey-control-bg/-ink/-line/-ph/-ring/-radius` |
 | Switch | `.mey-switch` | `--mey-switch-on/-thumb/-thumb-on`, `--mey-control-line/-ring` |
-| Tabs | `.mey-tabs__list`, `.mey-tabs__trigger` | `--mey-tabs-bg/-line/-ink/-ink-hover/-active` |
+| Tabs | `.mey-tabs__list`, `.mey-tabs__trigger` | `--mey-tabs-bg/-line/-ink/-ink-hover/-active/-active-bg/-active-line` (defaults on `.mey-tabs` root; unlayered sheet — voice via pack vars on an ancestor above the root or call-site `cssVars`) |
 | Tag | `.mey-tag--default/-secondary/-outline` | `--mey-tag-ink/-line/-bg/-sec-bg/-sec-ink/-line-outline/-outline-ink` |
 | Label | `.mey-label` | `--mey-control-ink` |
 | Table | `.mey-table` (MeyTable) | `--mey-table-bg/-ink/-line/-line-strong/-head-bg/-head-ink/-row-hover/-radius` |
 | Console | `.mey-console` rows/badges | severity via `--mey-danger/-warning/-info` |
 | Chat | `.mey-chat-bubble--user/--assistant`, `[data-mey-chat]` | `--mey-chat-*` (chat.css) |
 | Nav | `[data-mey-nav]` | bar voice lives in the *element* entry (`nav.background/font` in builtin.ts), not pack CSS — packs influence it only via tokens |
+| ActivityBar | `.mey-activitybar__item[data-active] .mey-activitybar__icon` | `--mey-activitybar-w/-bg/-ink/-ink-active/-active-bg/-badge-bg/-badge-ink` |
+| StatusBar | `.mey-statusbar` | `--mey-statusbar-h/-bg/-ink/-hover-bg` |
+| EditorTabs | `.mey-editortabs__tab[data-active]` | `--mey-editortabs-h/-bg/-active-bg/-ink/-ink-active/-line/-active-border` |
+| SourceView | `.tok-key/-string/-literal/-comment/-plain/-type/-fn` | `--mey-source-key/-string/-literal/-comment/-plain/-type/-fn` (L2; base defaults) |
+| Scrollbars | `::-webkit-scrollbar` on editor surfaces | pack-scoped 10px rules; MeyScrollbar comic bars only when mounted |
 | RailNav | `.mey-railnav` | `--mey-railnav-w/-bg/-ink/-line/-active-bg/-active-ink` |
 | DockNav | `.mey-docknav` | `--mey-dock-bg/-ink/-line/-active-bg/-active-ink/-radius` |
 | PageHeader | `.mey-page-header` | `--mey-pageheader-title-size/-gap` |

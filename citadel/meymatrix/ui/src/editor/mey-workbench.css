@@ -1,3 +1,4 @@
+@layer components {
 /* MeyWorkbench — the editor grid. Rails resize via the 4px handles. */
 
 .mey-workbench {
@@ -87,4 +88,5 @@
   .mey-workbench__handle--right {
     display: none;
   }
+}
 }

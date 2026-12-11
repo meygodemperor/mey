@@ -34,7 +34,7 @@ export interface MeyActivityBarProps {
  * `value` (which view is showing), icons are arbitrary nodes, and an
  * optional count badge rides the top-right corner. Presentational and
  * server-safe — selection state lives in the app. Slot tokens:
- * --mey-activitybar-w/-bg/-ink/-ink-active/-indicator/-badge-bg/-badge-ink.
+ * --mey-activitybar-w/-bg/-ink/-ink-active/-active-bg/-badge-bg/-badge-ink.
  */
 export function MeyActivityBar({
   items,

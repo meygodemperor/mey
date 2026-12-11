@@ -1,3 +1,4 @@
+@layer components {
 /* MeyOutline — the left-rail hierarchical list (Obsidian sidebar). */
 
 .mey-outline {
@@ -75,4 +76,5 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
 }

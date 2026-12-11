@@ -1,5 +1,6 @@
 @layer theme, base, components, utilities;
 
+@layer components {
 /* MeyStatusBar — the editor's bottom strip. Slots:
    --mey-statusbar-h/-bg/-ink/-hover-bg */
 .mey-statusbar {
@@ -47,4 +48,5 @@ button.mey-statusbar__item {
 
 .mey-statusbar__item:hover {
   background: var(--mey-statusbar-hover-bg, rgba(255, 255, 255, 0.12));
+}
 }

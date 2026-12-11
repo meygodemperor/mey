@@ -1,19 +1,25 @@
+@layer components {
 /* MeyPane — one framed region of a workbench. */
 
 .mey-pane {
   position: relative;
   display: flex;
   flex-direction: column;
-  /* Fill the slot (workbench pane / any definite-height parent); with an
-   * auto-height parent this resolves to content height, so standalone
-   * panes are unchanged. Without it, height:100% children (graph canvas)
-   * collapse inside workbench centers. */
-  height: 100%;
+  /* Height is scoped to workbench slots below: nested panes (sidebar
+   * sections inside a scrolling pane body) must size to content, not
+   * each claim 100% of the scroll box. */
   min-width: 0;
   min-height: 0;
   background: color-mix(in srgb, var(--background, #0c0d12) 60%, var(--card, #12141c));
   border: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 10%, transparent);
   overflow: hidden;
+}
+
+/* Workbench slots fill their grid area (height:100% children like the
+   graph canvas need a definite-height pane). Standalone/nested panes
+   stay content-height. */
+.mey-workbench .mey-pane {
+  height: 100%;
 }
 
 .mey-pane__bar {
@@ -67,4 +73,5 @@
 .mey-pane__body--scroll {
   overflow: auto;
   overscroll-behavior: contain;
+}
 }

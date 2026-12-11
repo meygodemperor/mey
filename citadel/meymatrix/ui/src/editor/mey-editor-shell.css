@@ -1,3 +1,4 @@
+@layer components {
 /* MeyEditorShell — the app frame. The document never scrolls; panes do. */
 
 .mey-editor-shell {
@@ -36,3 +37,4 @@
 
 /* The shell fills the host's box. The host (page) decides the height —
    e.g. `100dvh` minus the fixed nav's clearance. */
+}

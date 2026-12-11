@@ -1,5 +1,6 @@
 @layer theme, base, components, utilities;
 
+@layer components {
 /* MeyActivityBar — the 48px icon rail. Slots:
    --mey-activitybar-w/-bg/-ink/-ink-active/-indicator/-badge-bg/-badge-ink */
 .mey-activitybar {
@@ -48,15 +49,11 @@
   color: var(--mey-activitybar-ink-active, var(--mey-text, #cccccc));
 }
 
-.mey-activitybar__item[data-active]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2px;
-  height: 24px;
-  background: var(--mey-activitybar-indicator, var(--mey-accent, #007fd4));
+.mey-activitybar__item[data-active] .mey-activitybar__icon {
+  background: var(--mey-activitybar-active-bg, color-mix(in srgb, var(--mey-activitybar-ink-active, var(--mey-text, #cccccc)) 16%, transparent));
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
 }
 
 .mey-activitybar__icon {
@@ -91,4 +88,5 @@
   flex-direction: column;
   align-items: center;
   padding-bottom: 4px;
+}
 }

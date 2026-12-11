@@ -26,6 +26,8 @@ export interface MeyPaneProps {
   onCollapsedChange?: (collapsed: boolean) => void;
   /** Hide the title bar (e.g. a bare stage pane). */
   bare?: boolean;
+  /** Right-aligned actions in the title bar (… menus, + buttons). */
+  actions?: ReactNode;
   /** Content area is a scrolling region. Default true. */
   scroll?: boolean;
   className?: string;
@@ -57,6 +59,7 @@ export function MeyPaneImpl({
   collapsed: collapsedProp,
   onCollapsedChange,
   bare = false,
+  actions,
   scroll = true,
   className,
   style,
@@ -92,7 +95,7 @@ export function MeyPaneImpl({
           ) : (
             <span className="mey-pane__title mey-pane__title--plain">{title}</span>
           )}
-          <span className="mey-pane__actions">{/* slot for future per-pane actions */}</span>
+          <span className="mey-pane__actions">{actions}</span>
         </header>
       )}
       {!collapsed && (

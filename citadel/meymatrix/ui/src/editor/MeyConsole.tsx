@@ -26,6 +26,8 @@ export interface MeyConsoleProps {
   rows: MeyConsoleRow[];
   /** Counters shown in the strip header. Omit to derive them from `rows`. */
   counts?: Partial<Record<MeyConsoleSeverity, number>>;
+  /** Strip header text. Empty string hides the header entirely (e.g. when
+   * a surrounding tab already names the surface). */
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -71,16 +73,18 @@ export function MeyConsoleImpl({
       className={cn("mey-console", className)}
       style={{ ...theme, ...style }}
     >
-      <div className="mey-console__strip">
-        <span className="mey-console__title">{label}</span>
-        <span className="mey-console__counts" aria-hidden="true">
-          {(["error", "warn", "info"] as const).map((sev) => (
-            <span key={sev} className={`mey-console__count mey-console__count--${sev}`}>
-              {counts?.[sev] ?? derived[sev]} {sev}
-            </span>
-          ))}
-        </span>
-      </div>
+      {label !== "" && (
+        <div className="mey-console__strip">
+          <span className="mey-console__title">{label}</span>
+          <span className="mey-console__counts" aria-hidden="true">
+            {(["error", "warn", "info"] as const).map((sev) => (
+              <span key={sev} className={`mey-console__count mey-console__count--${sev}`}>
+                {counts?.[sev] ?? derived[sev]} {sev}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
       <div className="mey-console__rows">
         {rows.length === 0 ? (
           <p className="mey-console__empty">No messages.</p>

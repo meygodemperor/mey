@@ -1,3 +1,4 @@
+@layer components {
 /* MeySourceView — the code surface. */
 
 .mey-source-view {
@@ -74,4 +75,5 @@
 
 .tok-plain {
   color: var(--mey-source-plain);
+}
 }

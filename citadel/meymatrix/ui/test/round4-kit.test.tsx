@@ -180,3 +180,31 @@ describe("MeyEditorTabs", () => {
     expect((html.match(/<button/g) ?? []).length).toBe(4);
   });
 });
+
+import { MeyPane } from "../src/editor/MeyPane";
+
+describe("MeyPane actions", () => {
+  it("renders title-bar actions", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="water">
+        <MeyPane title="Explorer" actions={<button type="button">…</button>}>
+          body
+        </MeyPane>
+      </MeyProvider>,
+    );
+    expect(html).toContain("mey-pane__actions");
+    expect(html).toContain("…");
+  });
+});
+
+describe("MeyConsole label opt-out", () => {
+  it("hides the strip when label is empty", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyConsole label="" rows={[{ id: "1", severity: "warn", message: "careful" }]} />
+      </MeyProvider>,
+    );
+    expect(html).not.toContain("mey-console__strip");
+    expect(html).toContain("careful");
+  });
+});

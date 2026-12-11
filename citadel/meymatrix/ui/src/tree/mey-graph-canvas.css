@@ -1,3 +1,4 @@
+@layer components {
 /* MeyGraphCanvas — the node/edge stage over MeyViewport. */
 
 .mey-graph-canvas {
@@ -97,4 +98,5 @@
 .mey-graph-canvas__node-sub {
   font-size: 10px;
   opacity: 0.6;
+}
 }

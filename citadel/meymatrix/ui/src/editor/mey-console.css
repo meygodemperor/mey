@@ -1,3 +1,4 @@
+@layer components {
 /* MeyConsole — the validation output strip. */
 
 .mey-console {
@@ -111,4 +112,5 @@
   flex: 0 0 auto;
   color: color-mix(in srgb, var(--foreground, #f4f1ea) 40%, transparent);
   font-size: 10.5px;
+}
 }

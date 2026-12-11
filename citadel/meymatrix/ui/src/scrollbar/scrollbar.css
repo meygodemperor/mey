@@ -1,23 +1,23 @@
 /**
- * MeyScrollbar — the comic scrollbar, app-wide by default on pointer-fine
- * devices: accent thumb with an ink outline over paper. Render
- * <MeyScrollbar /> once in the app shell; every scrollable window (page,
+ * MeyScrollbar — the comic scrollbar, app-wide on pointer-fine devices
+ * once <MeyScrollbar /> mounts (it sets html[data-mey-scrollbar]): accent
+ * thumb with an ink outline over paper. Every scrollable window (page,
  * chat, citadel, any overflow container) inherits it automatically.
  * Touch devices keep their native overlay scrollbars.
  */
 @media (hover: hover) and (pointer: fine) {
-  html {
+  html[data-mey-scrollbar] {
     scrollbar-color: var(--mey-accent, var(--color-av-accent, #ff4400)) var(--mey-surface-muted, var(--color-av-paper-2, #f3efe9));
   }
-  *::-webkit-scrollbar {
+  html[data-mey-scrollbar] *::-webkit-scrollbar {
     width: 18px;
     height: 18px;
   }
-  *::-webkit-scrollbar-track {
+  html[data-mey-scrollbar] *::-webkit-scrollbar-track {
     background: var(--mey-surface-muted, var(--color-av-paper-2, #f3efe9));
     border-left: 2px solid var(--mey-text, var(--color-av-ink, #1a0b0b));
   }
-  *::-webkit-scrollbar-thumb {
+  html[data-mey-scrollbar] *::-webkit-scrollbar-thumb {
     background: var(--mey-accent, var(--color-av-accent, #ff4400));
     border: 2px solid var(--mey-text, var(--color-av-ink, #1a0b0b));
     border-radius: 8px;
@@ -25,16 +25,16 @@
   }
   /* Hover/drag keeps the same colour — the shadow alone answers the press:
      present at rest, lifted (removed) while held, never a darker fill. */
-  *::-webkit-scrollbar-thumb:hover {
+  html[data-mey-scrollbar] *::-webkit-scrollbar-thumb:hover {
     background: var(--mey-accent, var(--color-av-accent, #ff4400));
     filter: none;
   }
-  *::-webkit-scrollbar-thumb:active {
+  html[data-mey-scrollbar] *::-webkit-scrollbar-thumb:active {
     background: var(--mey-accent, var(--color-av-accent, #ff4400));
     filter: none;
     box-shadow: none;
   }
-  *::-webkit-scrollbar-corner {
+  html[data-mey-scrollbar] *::-webkit-scrollbar-corner {
     background: var(--mey-surface-muted, var(--color-av-paper-2, #f3efe9));
   }
 }

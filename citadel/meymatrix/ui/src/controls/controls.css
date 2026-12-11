@@ -27,12 +27,14 @@
   --mey-control-ink: var(--foreground, #fafafa);
 }
 .mey-label { --mey-control-ink: var(--foreground, #fafafa); }
-.mey-tabs__list {
+.mey-tabs {
   --mey-tabs-bg: var(--muted, #262626);
   --mey-tabs-line: var(--border, rgba(255, 255, 255, 0.1));
   --mey-tabs-ink: var(--muted-foreground, #a3a3a3);
   --mey-tabs-ink-hover: var(--foreground, #fafafa);
   --mey-tabs-active: var(--color-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 14%, var(--background, #0a0a0a));
+  --mey-tabs-active-line: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent);
   --mey-control-ring: var(--color-accent);
   --mey-control-radius: var(--radius-md, 0.375rem);
 }
@@ -267,8 +269,8 @@
 }
 
 .mey-tabs__trigger[data-state="active"] {
-  border-color: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent);
-  background: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 14%, var(--background, #0a0a0a));
+  border-color: var(--mey-tabs-active-line, color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent));
+  background: var(--mey-tabs-active-bg, color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 14%, var(--background, #0a0a0a)));
   color: var(--mey-tabs-active, var(--color-accent));
 }
 

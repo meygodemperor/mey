@@ -1,3 +1,4 @@
+@layer components {
 /* MeyInspector — the right-rail property sheet. */
 
 .mey-inspector {
@@ -82,4 +83,5 @@
   border-radius: 2px;
   border: 1px solid color-mix(in srgb, var(--foreground, #f4f1ea) 25%, transparent);
   flex: 0 0 auto;
+}
 }
