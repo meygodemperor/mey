@@ -28,6 +28,7 @@ interface McpResult {
   completeness?: Record<string, string[]>;
   voice?: Record<string, string>;
   fonts?: { loaded: string[]; missing: string[] };
+  inspire?: { urls: string[]; images: string[] };
   props?: Array<{ name: string; optional: boolean; type: string; description?: string }>;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
@@ -234,3 +235,16 @@ describe("mey_pack_check", () => {
   });
 });
 
+
+describe("mey_theme_draft inspire", () => {
+  it("carries inspiration refs into the CSS header and echoes them", async () => {
+    const res = await call("mey_theme_draft", {
+      id: "inspirex",
+      modes: ["dark"],
+      inspire: { urls: ["https://example.com/ref"], images: ["public/inspire/inspirex/shot.png"] },
+    });
+    expect(res.inspire?.urls).toEqual(["https://example.com/ref"]);
+    expect(res.css ?? "").toContain("/* inspire: https://example.com/ref */");
+    expect(res.css ?? "").toContain("/* inspire-ref: public/inspire/inspirex/shot.png */");
+  });
+});

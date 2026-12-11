@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactNode } from "react";
 import {
   MeyActionButton,
@@ -83,6 +85,7 @@ import {
   DialogDemo,
   EditorTabsDemo,
   EditableListDemo,
+  InspirePanel,
   QuickInputDemo,
   StepperDemo,
   TerminalDemo,
@@ -162,12 +165,25 @@ const MAP_ZONES = [
   { id: "z1", label: "Watch zone", ring: [[4.1, 50.7], [4.6, 50.7], [4.6, 51.1], [4.1, 51.1]] as [number, number][] },
 ];
 
+const IMAGE_EXT = /\.(png|jpe?g|webp|gif|svg)$/i;
+
+function listInspireFiles(theme: string): string[] {
+  try {
+    return readdirSync(join(process.cwd(), "public", "inspire", theme))
+      .filter((name) => IMAGE_EXT.test(name))
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
 export default async function ThemeCheckPage({
   searchParams,
 }: {
-  searchParams: Promise<{ theme?: string; mode?: string }>;
+  searchParams: Promise<{ theme?: string; mode?: string; ref?: string | string[] }>;
 }) {
-  const { theme: themeParam, mode: modeParam } = await searchParams;
+  const { theme: themeParam, mode: modeParam, ref: refParam } = await searchParams;
+  const initialRefs = refParam ? (Array.isArray(refParam) ? refParam : [refParam]) : [];
   const pack = PACKS.find((p) => p.id === themeParam) ?? PACKS[0];
   const mode = pack.modes.includes(modeParam as "dark" | "light") ? (modeParam as "dark" | "light") : pack.modes[0];
 
@@ -196,6 +212,8 @@ export default async function ThemeCheckPage({
           )}
         </nav>
       </header>
+
+      <InspirePanel theme={pack.id} files={listInspireFiles(pack.id)} initialUrls={initialRefs} />
 
       <MeyTheme theme={pack.id} mode={mode}>
         <div className="flex flex-col gap-12">

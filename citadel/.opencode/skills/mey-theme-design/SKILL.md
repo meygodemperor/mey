@@ -18,10 +18,17 @@ ships packs that silently render generic tokens (rounds 1–6 evidence).
 
 ## The loop
 
-1. **Read the brief.** Which app, which identity (element), what
-   references? Pull live facts: `mey_themes`, `mey_tokens`,
-   `mey_pack_check` on the nearest existing pack to crib its structure.
-   Never invent token names.
+1. **Read the brief — then gather Inspire.** Which app, which identity
+   (element), what references? Pull live facts: `mey_themes`,
+   `mey_tokens`, `mey_pack_check` on the nearest existing pack to crib
+   its structure. Never invent token names. For the look itself, collect
+   inspiration BEFORE drafting: URLs of sites whose colors/type/rhythm
+   you want, plus PNG screenshots dropped into
+   `meymatrix/dev/public/inspire/<pack-id>/` (they render in the
+   theme-check Inspire panel). Open/fetch every reference and extract a
+   token table from evidence (canvas/surface/line/text/accent, type
+   stack + weights/case, radius, what the reference refuses to do) —
+   never vibe-guess a palette.
 2. **Name it.** A voice-word id that collides with no element or brand
    (`porcelain`, `brutal`, `paper`, `signal`, `way`, `geist` are taken).
 3. **Make the design choices** — walk `references/design-checklist.md`.
@@ -31,6 +38,8 @@ ships packs that silently render generic tokens (rounds 1–6 evidence).
    `mey_pack_check` flags missing ones), radius/shape, density.
 4. **Draft** with `mey_theme_draft` (per-mode params for the non-canonical
    block; contrast warnings come back with the draft — fix them now).
+   Pass the references through (`inspire: { urls, images }`) so they land
+   in the draft CSS header as provenance.
 5. **Score it before writing:** after `mey_new_theme` (atomic: CSS +
    manifest entry + package export in one call), run
    `mey_pack_check <id>`:
@@ -50,7 +59,8 @@ ships packs that silently render generic tokens (rounds 1–6 evidence).
    `meymatrix/dev/src/app/showcase/theme-check/page.tsx`, start the
    showcase (`pnpm dev:matrix`, port 3105), and screenshot
    `/showcase/theme-check?theme=<id>&mode=<mode>` — generic fixtures for
-   EVERY kit component under your pack. Screenshot **both modes**,
+   EVERY kit component under your pack, with your Inspire references
+   pinned at the top of the same page. Screenshot **both modes**,
    section by section. Defect list: contrast at brightest crossing,
    unvoiced surfaces rendering generic, type/radius mismatches vs the
    brief. Adjust tokens/voices, re-check with `mey_pack_check`,
