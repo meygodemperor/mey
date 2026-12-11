@@ -54,6 +54,9 @@ const brand: MeyTokenSpec[] = [
   { name: "--mey-highlight-ink", description: "Text on top of --mey-highlight." },
   { name: "--mey-ring", description: "Focus ring color." },
   { name: "--mey-danger", description: "Destructive/error color." },
+  { name: "--mey-success", description: "Positive status (ready, ok, success) — dots, badges, confirmation." },
+  { name: "--mey-warning", description: "Attention status (building, pending, warning)." },
+  { name: "--mey-info", description: "Informational accent (info counts, neutral highlights)." },
   { name: "--mey-element-accent", description: "Identity seed from the element; themes opt in." },
 ];
 

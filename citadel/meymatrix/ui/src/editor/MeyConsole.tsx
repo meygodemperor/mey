@@ -24,7 +24,7 @@ export interface MeyConsoleProps {
   /** Element brand — voices the strip. Falls back to MeyProvider. */
   element?: MeyElement;
   rows: MeyConsoleRow[];
-  /** Counters shown in the strip header. */
+  /** Counters shown in the strip header. Omit to derive them from `rows`. */
   counts?: Partial<Record<MeyConsoleSeverity, number>>;
   label?: string;
   className?: string;
@@ -58,6 +58,10 @@ export function MeyConsoleImpl({
 }: MeyConsoleImplProps) {
   const { mode } = useMeyMode();
   const theme = themeVarsFor(element, mode);
+  const derived = rows.reduce(
+    (acc, r) => ({ ...acc, [r.severity]: (acc[r.severity] ?? 0) + 1 }),
+    { error: 0, warn: 0, info: 0 } as Record<MeyConsoleSeverity, number>,
+  );
   return (
     <div
       data-mey-console
@@ -72,7 +76,7 @@ export function MeyConsoleImpl({
         <span className="mey-console__counts" aria-hidden="true">
           {(["error", "warn", "info"] as const).map((sev) => (
             <span key={sev} className={`mey-console__count mey-console__count--${sev}`}>
-              {counts?.[sev] ?? 0} {sev}
+              {counts?.[sev] ?? derived[sev]} {sev}
             </span>
           ))}
         </span>

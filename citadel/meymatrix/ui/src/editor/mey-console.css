@@ -30,15 +30,15 @@
 }
 
 .mey-console__count--error {
-  color: #ff6b6b;
+  color: var(--mey-danger, #ff6b6b);
 }
 
 .mey-console__count--warn {
-  color: #ffcc80;
+  color: var(--mey-warning, #ffcc80);
 }
 
 .mey-console__count--info {
-  color: #7fd1ff;
+  color: var(--mey-info, #7fd1ff);
 }
 
 .mey-console__rows {
@@ -88,15 +88,15 @@
 }
 
 .mey-console__row--error .mey-console__badge {
-  color: #ff6b6b;
+  color: var(--mey-danger, #ff6b6b);
 }
 
 .mey-console__row--warn .mey-console__badge {
-  color: #ffcc80;
+  color: var(--mey-warning, #ffcc80);
 }
 
 .mey-console__row--info .mey-console__badge {
-  color: #7fd1ff;
+  color: var(--mey-info, #7fd1ff);
 }
 
 .mey-console__message {

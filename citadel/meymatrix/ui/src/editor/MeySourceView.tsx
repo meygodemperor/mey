@@ -15,8 +15,8 @@ export interface MeySourceViewProps {
   value?: string;
   /** Line-count gutter starts at 1. */
   startLine?: number;
-  /** Language key for the token palette: "yaml" | "json" | "text". Default "yaml". */
-  language?: "yaml" | "json" | "text";
+  /** Language key for the token palette: "yaml" | "json" | "bash" | "text". Default "yaml". */
+  language?: "yaml" | "json" | "bash" | "text";
   /** Monospace font size in px. Default 12.5. */
   fontSize?: number;
   label?: string;
@@ -51,6 +51,23 @@ const VALUE_TOKEN = /\b(true|false|null|~)\b|\b\d+(?:\.\d+)?\b/g;
 
 function tokenize(line: string, language: MeySourceViewProps["language"]): Token[] {
   if (language === "text") return [{ text: line, cls: "tok-plain" }];
+  if (language === "bash") {
+    if (line.trimStart().startsWith("#")) return [{ text: line, cls: "tok-comment" }];
+    const cmd = /^(\s*)([A-Za-z_][\w.-]*(?:=[^\s]*)?)/.exec(line);
+    if (!cmd) return [{ text: line, cls: "tok-plain" }];
+    const tokens: Token[] = [];
+    if (cmd[1]) tokens.push({ text: cmd[1], cls: "tok-plain" });
+    tokens.push({ text: cmd[2], cls: "tok-key" });
+    let last = cmd[0].length;
+    for (const m of line.slice(last).matchAll(KEY_TOKEN)) {
+      const at = last + (m.index ?? 0);
+      if (at > last) tokens.push({ text: line.slice(last, at), cls: "tok-plain" });
+      tokens.push({ text: m[0], cls: "tok-string" });
+      last = at + m[0].length;
+    }
+    if (last < line.length) tokens.push({ text: line.slice(last), cls: "tok-plain" });
+    return tokens;
+  }
   const tokens: Token[] = [];
   // Split on keys first (`key:` at line start, yaml-style), then colour the rest.
   const keyMatch = /^\s*(?:-\s*)?([^:#\s][^:]*?):/.exec(line);

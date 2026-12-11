@@ -79,3 +79,38 @@ describe("MeyTable", () => {
     expect(html).toContain('data-align="center"');
   });
 });
+
+import { MeyConsole } from "../src/editor/MeyConsole";
+import { MeySourceView } from "../src/editor/MeySourceView";
+
+describe("MeyConsole derived counts", () => {
+  it("derives strip counts from rows when counts are omitted", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyConsole
+          rows={[
+            { id: "1", severity: "error", message: "boom" },
+            { id: "2", severity: "warn", message: "careful" },
+            { id: "3", severity: "warn", message: "again" },
+          ]}
+        />
+      </MeyProvider>,
+    );
+    expect(html).toContain("1 error");
+    expect(html).toContain("2 warn");
+    expect(html).toContain("0 info");
+  });
+});
+
+describe("MeySourceView bash", () => {
+  it("tokenizes comments and commands", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeySourceView value={"# deploy it\nnpm run build"} language="bash" />
+      </MeyProvider>,
+    );
+    expect(html).toContain("tok-comment");
+    expect(html).toContain("tok-key");
+    expect(html).toContain('data-language="bash"');
+  });
+});
