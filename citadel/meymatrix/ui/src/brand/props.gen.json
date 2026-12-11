@@ -121,6 +121,56 @@
         }
       ]
     },
+    "MeyAppMapNav": {
+      "file": "src/nav/MeyAppMap.tsx",
+      "props": [
+        {
+          "name": "map",
+          "optional": false,
+          "type": "MeyAppMap"
+        },
+        {
+          "name": "pathname",
+          "optional": false,
+          "type": "string",
+          "description": "Current pathname (from usePathname in the client shell)."
+        },
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyAxialNavProps[\"origin\"]",
+          "description": "Axial seating origin"
+        },
+        {
+          "name": "order",
+          "optional": true,
+          "type": "MeyCoreElement[]",
+          "description": "Explicit base row overriding origin seating."
+        },
+        {
+          "name": "LinkComponent",
+          "optional": true,
+          "type": "ComponentType<MeyNavLinkProps>",
+          "description": "Framework link component (e.g"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyAxial": {
       "file": "src/axial/MeyAxial.tsx",
       "props": [

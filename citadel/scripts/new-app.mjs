@@ -2,7 +2,7 @@
 /**
  * Scaffold a new Mey app from templates/app.
  *
- *   node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--workbench]
+ *   node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--workbench] [--appmap]
  *
  * <slug> is the bare name without the Mey prefix (e.g. `hero` -> dir
  * `meyhero`, package `@meyhero/app`, display `MeyHero`). Steps:
@@ -13,7 +13,7 @@
  *
  * Does NOT run pnpm install — do that next, then `pnpm dev:<slug>`.
  */
-import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +24,11 @@ const args = process.argv.slice(2);
 const slugArg = args.find((a) => !a.startsWith("--"));
 const themeArg = args.includes("--theme") ? args[args.indexOf("--theme") + 1] : "porcelain";
 const workbench = args.includes("--workbench");
+const appmap = args.includes("--appmap");
+if (workbench && appmap) {
+  console.error("✗ --workbench and --appmap are different shells — pick one.");
+  process.exit(1);
+}
 const { themes: PACKS } = await import(join(root, "meymatrix/ui/mey.manifest.mjs"));
 if (!PACKS[themeArg]) {
   console.error(`✗ unknown theme "${themeArg}". Known: ${Object.keys(PACKS).sort().join(", ")}`);
@@ -207,6 +212,95 @@ export function AppShell({ children }: { children: ReactNode }) {
     readFileSync(globalsPath, "utf8") +
       "\n/* Workbench lock: the document never scrolls; panes do. */\nhtml,\nbody {\n  height: 100%;\n  overflow: hidden;\n}\n",
   );
+}
+
+/* AppMap variant: seven direction pages on the axial nav, wired from one
+ * declarative map (defineAppMap). Generates the map module, route stubs,
+ * and an AppShell whose nav slot is MeyAppMapNav. */
+if (appmap) {
+  const DIRECTIONS = [
+    ["sun", "/", "Sun"],
+    ["fire", "/fire", "Fire"],
+    ["air", "/air", "Air"],
+    ["water", "/water", "Water"],
+    ["earth", "/earth", "Earth"],
+    ["sky", "/sky", "Sky"],
+    ["abyss", "/abyss", "Abyss"],
+  ];
+  const stubBody = (label, element) =>
+    'import { MeyPageHeader } from "@meymatrix/ui";\n\n' +
+    "export default function Page() {\n" +
+    "  return (\n" +
+    '    <main className="mx-auto max-w-5xl px-6 py-10">\n' +
+    "      <MeyPageHeader\n" +
+    '        kicker="__ELEMENT__"\n' +
+    '        title="__LABEL__"\n' +
+    "        description={<p>Replace this stub with the real page.</p>}\n" +
+    "      />\n" +
+    "    </main>\n" +
+    "  );\n" +
+    "}\n";
+  for (const [element, path, label] of DIRECTIONS) {
+    const body = stubBody().replaceAll("__ELEMENT__", element).replaceAll("__LABEL__", label);
+    if (path === "/") {
+      writeFileSync(join(dest, "src/app/page.tsx"), body);
+    } else {
+      const dirPath = join(dest, "src/app", path.slice(1));
+      mkdirSync(dirPath, { recursive: true });
+      writeFileSync(join(dirPath, "page.tsx"), body);
+    }
+  }
+  const mapModule = [
+    'import { defineAppMap } from "@meymatrix/ui/nav";',
+    "",
+    "/** The app map — one entry per direction eye on the axial nav.",
+    " * Rename labels/paths to your pages; keep elements seated. */",
+    "export const appMap = defineAppMap([",
+    ...DIRECTIONS.map(([element, path, label]) => `  { element: "${element}", path: "${path}", label: "${label}" },`),
+    "]);",
+    "",
+  ].join("\n");
+  writeFileSync(join(dest, "src/lib/appmap.ts"), mapModule);
+  const shell = [
+    '"use client";',
+    "",
+    'import type { ReactNode } from "react";',
+    'import Link from "next/link";',
+    'import { usePathname } from "next/navigation";',
+    'import { MeyAppMapNav, MeyShell, MeyWordmark } from "@meymatrix/ui";',
+    'import { SITE } from "@/lib/site";',
+    'import { appMap } from "@/lib/appmap";',
+    'import MeyPwaMount from "./pwa/MeyPwaMount";',
+    "",
+    "/**",
+    " * AppShell (appmap variant) — theme scope + axial nav wired from",
+    " * src/lib/appmap.ts. The current page's eye enthrones at center.",
+    " */",
+    "export function AppShell({ children }: { children: ReactNode }) {",
+    '  const pathname = usePathname() ?? "/";',
+    "  return (",
+    "    <MeyShell",
+    '      theme="__THEME__"',
+    "      pwa={<MeyPwaMount />}",
+    "      nav={() => (",
+    '        <div className="flex flex-col items-center gap-2 px-4 pt-3">',
+    '          <MeyWordmark name={SITE.name.replace(/^Mey/, "")} />',
+    "          <MeyAppMapNav map={appMap} pathname={pathname} LinkComponent={Link} />",
+    "        </div>",
+    "      )}",
+    "      footer={() => (",
+    '        <footer className="px-6 py-6 text-sm opacity-70">',
+    "          <p>{SITE.name} — a Mey enterprise.</p>",
+    "        </footer>",
+    "      )}",
+    "    >",
+    "      {children}",
+    "    </MeyShell>",
+    "  );",
+    "}",
+    "",
+  ].join("\n").replaceAll("__THEME__", themeArg);
+  writeFileSync(join(dest, "src/components/AppShell.tsx"), shell);
 }
 
 /* Workspace membership. */

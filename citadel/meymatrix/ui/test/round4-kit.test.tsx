@@ -366,3 +366,28 @@ describe("MeyModeProvider hydration safety (round 8 regression)", () => {
     }
   });
 });
+
+import { defineAppMap } from "../src/nav/MeyAppMap";
+
+describe("defineAppMap", () => {
+  const map = defineAppMap([
+    { element: "sun", path: "/", label: "Watch" },
+    { element: "fire", path: "/drills", label: "Drills" },
+    { element: "water", path: "/crew", label: "Crew" },
+  ]);
+
+  it("derives hrefs and labels tables", () => {
+    expect(map.hrefs.fire).toBe("/drills");
+    expect(map.labels.sun).toBe("Watch");
+    expect(map.pathForElement("water")).toBe("/crew");
+    expect(map.pathForElement("air")).toBeNull();
+  });
+
+  it("resolves element by longest-prefix path match", () => {
+    expect(map.elementForPath("/")).toBe("sun");
+    expect(map.elementForPath("/drills")).toBe("fire");
+    expect(map.elementForPath("/drills/week-2")).toBe("fire");
+    expect(map.elementForPath("/drillsx")).toBeNull();
+    expect(map.elementForPath("/nowhere")).toBeNull();
+  });
+});

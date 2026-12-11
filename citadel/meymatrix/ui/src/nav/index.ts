@@ -21,6 +21,14 @@ export {
 } from "./MeyRailNav";
 
 export {
+  MeyAppMapNav,
+  defineAppMap,
+  type MeyAppMapNavProps,
+  type MeyAppMap,
+  type MeyAppMapEntry,
+} from "./MeyAppMap";
+
+export {
   MeyActivityBar,
   type MeyActivityBarProps,
   type MeyActivityBarItem,

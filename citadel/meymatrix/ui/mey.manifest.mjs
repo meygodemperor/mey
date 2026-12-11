@@ -55,6 +55,7 @@ export const entries = {
   MeyDockNav: { category: "nav", subpath: "nav", css: "nav/mey-dock-nav.css" },
   MeyActivityBar: { category: "nav", subpath: "nav", css: "nav/mey-activity-bar.css" },
   MeyAxialNav: { category: "nav", css: "nav/voices.css" },
+  MeyAppMapNav: { category: "nav", subpath: "nav", css: "nav/voices.css" },
   MeyShell: { category: "nav", subpath: "shell", unresolved: true },
 
   MeyWordmark: { category: "identity", subpath: "wordmark", css: "wordmark/wordmark.css" },
@@ -123,6 +124,7 @@ export const themes = {
   way: { label: "Way", identity: "way", modes: ["dark"], extends: "base", css: "src/themes/way/theme.css", status: "stable" },
   geist: { label: "Geist", identity: "delta", modes: ["dark", "light"], extends: "base", css: "src/themes/geist/theme.css", status: "experimental" },
   lantern: { label: "Lantern", identity: "halo", modes: ["dark", "light"], extends: "base", css: "src/themes/lantern/theme.css", status: "experimental" },
+  furnace: { label: "Furnace", identity: "ember", modes: ["dark", "light"], extends: "base", css: "src/themes/furnace/theme.css", status: "experimental" },
 };
 
 /**

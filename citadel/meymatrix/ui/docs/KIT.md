@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-79 components across the manifest. `unresolved` = no
+80 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -10,6 +10,7 @@ still override it.
 |---|---|---|---|---|---|
 | MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |
 | MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |
+| MeyAppMapNav | nav | stable | nav | nav/voices.css |  |
 | MeyAxialNav | nav | stable | — | nav/voices.css |  |
 | MeyBackground | ambient | stable | background | background/background.css |  |
 | MeyBlockNoteView | editor | stable | — | — | yes |
@@ -94,6 +95,7 @@ still override it.
 |---|---|---|---|---|---|---|
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
+| furnace | Furnace | ember | dark, light | base | src/themes/furnace/theme.css | experimental |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | lantern | Lantern | halo | dark, light | base | src/themes/lantern/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |

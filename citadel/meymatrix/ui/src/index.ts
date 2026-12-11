@@ -113,6 +113,11 @@ export {
   MeyActivityBar,
   type MeyActivityBarProps,
   type MeyActivityBarItem,
+  MeyAppMapNav,
+  defineAppMap,
+  type MeyAppMapNavProps,
+  type MeyAppMap,
+  type MeyAppMapEntry,
 } from "./nav";
 export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
 export { MeyIcon, MEY_ICON_NAMES, type MeyIconProps, type MeyIconName } from "./icons";
