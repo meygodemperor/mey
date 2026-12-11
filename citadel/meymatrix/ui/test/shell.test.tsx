@@ -86,3 +86,26 @@ describe("MeyShell", () => {
     expect(html).toContain("mey-lightning-stage");
   });
 });
+
+describe("MeyShell theme fallbacks", () => {
+  it("neutral pack renders without a provider (identity-less is not an error)", () => {
+    const html = renderToStaticMarkup(
+      <MeyShell theme="neutral">
+        <MeyButton>Neutral</MeyButton>
+      </MeyShell>,
+    );
+    expect(html).toContain('data-mey-theme="neutral"');
+    expect(html).toContain('data-element="sun"');
+    expect(html).toContain("Neutral");
+  });
+
+  it("unknown theme falls back instead of stamping a bogus element", () => {
+    const html = renderToStaticMarkup(
+      <MeyShell theme="bogus-pack">
+        <p>Hi</p>
+      </MeyShell>,
+    );
+    expect(html).not.toContain('data-element="bogus-pack"');
+    expect(html).toContain('data-element="sun"');
+  });
+});

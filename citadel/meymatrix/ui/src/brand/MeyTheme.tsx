@@ -30,8 +30,22 @@ export interface MeyThemeProps {
  * of those it renders children unscoped (primitives that need an element
  * will still throw, exactly as without any provider).
  */
+let warnedUnknownTheme = false;
+
 export function MeyTheme({ theme, mode, element, className, style, children }: MeyThemeProps) {
-  const identity = element ?? themeIdentity(theme) ?? useMeyElement();
+  const metaForWarning = theme ? getMeyTheme(theme) : undefined;
+  if (theme && process.env.NODE_ENV !== "production" && !metaForWarning && !warnedUnknownTheme) {
+    warnedUnknownTheme = true;
+    console.warn(`MeyTheme: unknown theme "${theme}" — falling back to the ambient/default identity.`);
+  }
+  // Known identity-less packs (neutral) with no ambient provider fall back
+  // to sun so primitives inside never throw for lack of an element; unknown
+  // packs likewise ignore their cast id and use the same fallback chain.
+  const identity =
+    element ??
+    (metaForWarning ? themeIdentity(theme) : undefined) ??
+    useMeyElement() ??
+    (theme ? ("sun" as const) : undefined);
   const { mode: ambient } = useMeyMode();
   const meta = theme ? getMeyTheme(theme) : undefined;
   const supported = meta?.modes;

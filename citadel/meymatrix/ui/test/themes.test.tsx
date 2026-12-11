@@ -100,13 +100,16 @@ describe("MeyShell theme prop", () => {  it("renders the theme's identity withou
     warn.mockRestore();
   });
 
-  it("unknown theme falls back to neutral without throwing", () => {
+  it("unknown theme falls back to the default identity without throwing", () => {
     const html = renderToStaticMarkup(
       <MeyShell theme="nope">
         <p>Nope</p>
       </MeyShell>,
     );
-    expect(html).toContain('data-element="nope"');
+    // Deliberate contract change (iteration 2): unknown packs warn and fall
+    // back to sun instead of stamping the bogus id as an element.
+    expect(html).toContain('data-element="sun"');
+    expect(html).not.toContain('data-element="nope"');
   });
 });
 

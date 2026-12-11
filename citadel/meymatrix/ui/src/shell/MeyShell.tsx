@@ -55,6 +55,9 @@ export interface MeyShellProps {
  */
 /** Warn once per process when the deprecated `element` prop is used. */
 let warnedElementProp = false;
+/** Separate flag: an unknown-theme warning must not be suppressed by the
+ * deprecation warning (or vice versa). */
+let warnedUnknownTheme = false;
 
 export function MeyShell(props: MeyShellProps) {
   if (process.env.NODE_ENV !== "production" && props.element && !warnedElementProp) {
@@ -64,13 +67,19 @@ export function MeyShell(props: MeyShellProps) {
     );
   }
   const themeMeta = props.theme ? getMeyTheme(props.theme) : undefined;
-  if (props.theme && process.env.NODE_ENV !== "production" && !themeMeta && !warnedElementProp) {
-    warnedElementProp = true;
+  if (props.theme && process.env.NODE_ENV !== "production" && !themeMeta && !warnedUnknownTheme) {
+    warnedUnknownTheme = true;
     console.warn(`MeyShell: unknown theme "${props.theme}" — falling back to neutral.`);
   }
+  const providerElement = useMeyElement();
+  // Identity-less packs (neutral = "any") and unknown packs fall back to the
+  // provider identity, then sun — a shell must never throw just because the
+  // pack carries no fixed identity. Unknown theme ids never reach geometry
+  // as cast elements; the warned fallback above replaces them.
+  const identityFromTheme = themeMeta ? themeIdentity(props.theme) : undefined;
   const element = resolveMeyElement(
-    props.element ?? themeIdentity(props.theme) ?? props.config?.defaultElement,
-    useMeyElement(),
+    props.element ?? identityFromTheme ?? props.config?.defaultElement ?? providerElement ?? "sun",
+    providerElement,
     "MeyShell",
   );
   if (props.config) {
