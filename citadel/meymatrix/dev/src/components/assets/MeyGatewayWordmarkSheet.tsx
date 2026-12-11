@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MeyWordmark, MeyPrintDeck } from "@meymatrix/ui";
+import { MeyWordmark } from "@meymatrix/ui";
+import { MeyPrintDeck } from "@meymatrix/ui/print";
 
 /** Total lockup width on the board, mm — 22% under the 540 mm attempt. */
 const TARGET_W = 421;

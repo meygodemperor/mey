@@ -90,10 +90,12 @@ listed subpath).
 | Export | Kind | Import |
 |---|---|---|
 | MeyAxial | module | @meymatrix/ui/axial |
-| MeyAxialCards | module | @meymatrix/ui |
+| MeyAxialCards | module | @meymatrix/ui/axial |
 | MeyAxialCarousel | module | @meymatrix/ui/carousel |
-| MeyAxialFloatingActionCarousel | module | @meymatrix/ui |
+| MeyAxialFloatingActionCarousel | module | @meymatrix/ui/carousel |
 | MeyCornerGlow | module | @meymatrix/ui |
+| MeyCryptoName | identity | @meymatrix/ui |
+| MeyCultName | identity | @meymatrix/ui |
 | MeyCustomizeProvider | provider | @meymatrix/ui |
 | MeyEye | identity | @meymatrix/ui |
 | MeyGateway | identity | @meymatrix/ui/gateway |
@@ -103,7 +105,7 @@ listed subpath).
 | MeyModeProvider | provider | @meymatrix/ui |
 | MeyPageChrome | module | @meymatrix/ui |
 | MeyPrintDeck | module | @meymatrix/ui/print |
-| MeyPrintFitBadge | module | @meymatrix/ui |
+| MeyPrintFitBadge | module | @meymatrix/ui/print |
 | MeyProvider | provider | @meymatrix/ui |
 | MeySkeletonText | module | @meymatrix/ui |
 | MeyTabLabel | module | @meymatrix/ui |

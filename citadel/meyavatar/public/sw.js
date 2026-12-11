@@ -12,7 +12,9 @@
  *   and that pass cached the seats. Precaching seats at install would store
  *   logged-out redirects under seat URLs, so runtime caching owns them.
  */
-const VERSION = "mey-avatar-__MEY_BUILD_ID__";
+// Bump on every sw.js change — cache names derive from VERSION, so the
+// activate-time purge only fires for versions that actually change.
+const VERSION = "mey-avatar-2026-12-11";
 const SHELL = "mey-shell-" + VERSION;
 const PAGES = "mey-pages-" + VERSION;
 const STATIC_CACHE = "mey-static-" + VERSION;

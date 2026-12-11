@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { MeyEyeTag, MeyPrintDeck, type MeyMapBasemap } from "@meymatrix/ui";
+import { MeyEyeTag, type MeyMapBasemap } from "@meymatrix/ui";
+import { MeyPrintDeck } from "@meymatrix/ui/print";
 import { emblemSpec } from "@meymatrix/ui/emblems";
 import type { MeyCoreElement } from "@meymatrix/ui/elements";
 import basemapJson from "../../../../public/maps/sacrifice-stronghold.json";

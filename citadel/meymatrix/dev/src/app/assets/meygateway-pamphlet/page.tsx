@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MeyPrintFitBadge, MeyTag, elementMeta, usePrintPageFit } from "@meymatrix/ui";
+import { MeyTag, elementMeta } from "@meymatrix/ui";
+import { MeyPrintFitBadge, usePrintPageFit } from "@meymatrix/ui/print";
 import { ENTERPRISES } from "@gateway/lib/enterprises";
 import AssetDock from "@/components/assets/AssetDock";
 import {

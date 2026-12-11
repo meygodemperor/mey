@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { MeyPrintFitBadge, usePrintPageFit } from "@meymatrix/ui";
+import { MeyPrintFitBadge, usePrintPageFit } from "@meymatrix/ui/print";
 import AssetDock from "./AssetDock";
 
 export interface AssetBookProps {

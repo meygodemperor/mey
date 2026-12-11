@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePrintPageFit } from "@meymatrix/ui";
+import { usePrintPageFit } from "@meymatrix/ui/print";
 import AssetDock from "./AssetDock";
 
 export interface AssetPageProps {

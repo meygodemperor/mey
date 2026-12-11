@@ -25,7 +25,6 @@ const PRECACHE = [
   "/games",
   "/play",
   "/stats",
-  "/login",
   "/offline",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
