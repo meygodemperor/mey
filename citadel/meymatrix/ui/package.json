@@ -66,6 +66,7 @@
     "./icon": "./src/icons/index.ts",
     "./themes/furnace": "./src/themes/furnace/theme.css",
     "./themes/terminal": "./src/themes/terminal/theme.css",
+    "./themes/chart": "./src/themes/chart/theme.css",
     "./og": "./src/brand/og.tsx"
   },
   "main": "./src/index.ts",

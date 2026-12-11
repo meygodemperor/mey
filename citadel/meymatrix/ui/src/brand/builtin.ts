@@ -330,6 +330,28 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Oswald", sans-serif',
     },
   },
+  compass: {
+    element: "compass",
+    label: "Compass",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#c9973f", "#1c1204").dark, ...PACK_LEGACY_TOKENS.chart.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#c9973f", "#fff8e6").light, ...PACK_LEGACY_TOKENS.chart.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#c9973f",
+      "--color-accent2": "#e3bb6b",
+      "--font-heading": '"Space Grotesk", system-ui, sans-serif',
+      "--font-body": '"Inter", system-ui, sans-serif',
+      "--font-logo": '"Chakra Petch", system-ui, sans-serif',
+      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
+      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
+    } as CSSProperties,
+    nav: {
+      background: "rgba(10, 21, 23, 0.92)",
+      backgroundDark: "rgba(10, 21, 23, 0.92)",
+      backgroundLight: "rgba(23, 58, 65, 0.94)",
+      font: '"JetBrains Mono", ui-monospace, monospace',
+    },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */
