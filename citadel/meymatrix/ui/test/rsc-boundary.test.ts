@@ -23,7 +23,11 @@ function tsxFiles(dir: string): string[] {
  */
 // 84 → 89 in loop round 7 batch B: MeyQuickInput, MeyTerminal, MeyMenu,
 // MeyToasts (stateful/effects) and MeyEditorTabs (overflow measurement).
-const CLIENT_FILE_BUDGET = 89;
+// 89 → 93 in loop round 8: MeyActivityBar, MeyMinimap, MeyBreadcrumb,
+// MeyTitleBar, MeyStatusBar take callbacks/render buttons — as server
+// components their internal handlers cannot serialize across client
+// boundaries (theme-check page proved it at runtime).
+const CLIENT_FILE_BUDGET = 93;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

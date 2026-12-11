@@ -37,6 +37,15 @@ export function Sidebar() {
           >
             Introduction
           </Link>
+          <Link
+            href="/showcase/theme-check"
+            className={cn(
+              "block rounded-md px-2 py-1.5 text-sm hover:bg-accent",
+              pathname.startsWith("/showcase/theme-check") && "bg-accent font-medium",
+            )}
+          >
+            Theme check — all components × packs
+          </Link>
         </div>
         <div>
           <p className="mb-1 px-2 text-xs font-medium text-muted-foreground">Components</p>

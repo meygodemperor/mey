@@ -45,14 +45,17 @@ ships packs that silently render generic tokens (rounds 1–6 evidence).
    components follow L2 slots (button/card/table/controls/page-header),
    but the *look* lives in pack voice rules — token recolor alone reads
    generic. Voice each surface the app actually renders.
-7. **Preview + iterate (the step that used to not exist):** render the
-   component matrix in the pack (dev showcase preview route or a
-   temporary page in the target app): button variants, card (flow on/off),
-   dialog, input/select/textarea/switch, tabs, table, console rows,
-   chat bubbles + composer, nav. Screenshot **both modes**. Defect list:
-   contrast at brightest crossing, unvoiced surfaces rendering generic,
-   type/radius mismatches vs the brief. Adjust tokens/voices, re-check
-   with `mey_pack_check`, re-screenshot. Two clean passes = done.
+7. **Preview + iterate on the theme-check pages (the step that used to
+   not exist):** add your pack's CSS import + a PACKS row to
+   `meymatrix/dev/src/app/showcase/theme-check/page.tsx`, start the
+   showcase (`pnpm dev:matrix`, port 3105), and screenshot
+   `/showcase/theme-check?theme=<id>&mode=<mode>` — generic fixtures for
+   EVERY kit component under your pack. Screenshot **both modes**,
+   section by section. Defect list: contrast at brightest crossing,
+   unvoiced surfaces rendering generic, type/radius mismatches vs the
+   brief. Adjust tokens/voices, re-check with `mey_pack_check`,
+   re-screenshot. Two clean passes = done. (`/showcase/pack-preview`
+   remains the all-packs-at-once comparison matrix.)
 8. **Wire the app:** `<MeyShell theme="<id>">`, `@import
    "@meymatrix/ui/themes/<id>"` **and** `@import "@meymatrix/ui/themes/base"`
    in globals.css (doctor flags missing either). No `element=` for styling.

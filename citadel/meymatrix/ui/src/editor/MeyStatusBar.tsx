@@ -1,3 +1,5 @@
+"use client";
+
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import "./mey-status-bar.css";
 

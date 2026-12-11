@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, MouseEvent } from "react";
 import "./mey-minimap.css";
 

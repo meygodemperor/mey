@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { MeyIcon } from "../icons/MeyIcon";
 import "./mey-title-bar.css";

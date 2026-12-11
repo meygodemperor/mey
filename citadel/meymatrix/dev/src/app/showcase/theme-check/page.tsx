@@ -1,0 +1,739 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import {
+  MeyActionButton,
+  MeyActivityBar,
+  MeyAxial,
+  MeyAxialNav,
+  MeyBackground,
+  MeyBreadcrumb,
+  MeyButton,
+  MeyCard,
+  MeyComposer,
+  MeyConsole,
+  MeyCountdown,
+  MeyCultName,
+  MeyCryptoName,
+  MeyDivider,
+  MeyDockNav,
+  MeyEditorShell,
+  MeyEmpty,
+  MeyError,
+  MeyEye,
+  MeyEyePicker,
+  MeyEyeTag,
+  MeyFABSection,
+  MeyGlyph,
+  MeyGlyphCard,
+  MeyGlyphFrieze,
+  MeyHeroWordmark,
+  MeyIcon,
+  MeyInput,
+  MeyInspector,
+  MeyKbd,
+  MeyKbdSequence,
+  MeyLabel,
+  MeyLandingHero,
+  MeyMap,
+  MeyMapLegend,
+  MeyMessageBubble,
+  MeyMinimap,
+  MeyNav,
+  MeyOutline,
+  MeyPageHeader,
+  MeyPane,
+  MeyPermissionCard,
+  MeyBugTicket,
+  MeyMiniMandala,
+  MeyQR,
+  MeyRailNav,
+  MeyGraphCanvas,
+  MeyReviewList,
+  MeySelect,
+  MeySessionRow,
+  MeySettingRow,
+  MeyShrineEyePicker,
+  MeySkeleton,
+  MeySkeletonText,
+  MeySourceView,
+  MeyStatusBar,
+  MeyStatusBarItem,
+  MeyStepSection,
+  MeySwitch,
+  MeyTable,
+  MeyTablet,
+  MeyTabs,
+  MeyTabsContent,
+  MeyTabsList,
+  MeyTabsTrigger,
+  MeyTag,
+  MeyTextarea,
+  MeyTheme,
+  MeyTitle,
+  MeyTitleBar,
+  MeyToolCallCard,
+  MeyTreeView,
+  MeyViewport,
+  MeyWordmark,
+  MeyWorkbench,
+} from "@meymatrix/ui";
+import {
+  AxialDemo,
+  DateDemo,
+  DialogDemo,
+  EditorTabsDemo,
+  EditableListDemo,
+  QuickInputDemo,
+  StepperDemo,
+  TerminalDemo,
+  ToastDemo,
+  VerdictDemo,
+} from "./demos";
+import { MeyAxialCards } from "@meymatrix/ui/axial";
+import { MeyAxialFloatingActionCarousel } from "@meymatrix/ui/carousel";
+import { MeyPrintDeck } from "@meymatrix/ui/print";
+import type { MeyCoreElement } from "@meymatrix/ui/elements";
+import "@meymatrix/ui/themes/base";
+import "@meymatrix/ui/themes/neutral";
+import "@meymatrix/ui/themes/porcelain";
+import "@meymatrix/ui/themes/brutal";
+import "@meymatrix/ui/themes/paper";
+import "@meymatrix/ui/themes/signal";
+import "@meymatrix/ui/themes/way";
+import "@meymatrix/ui/themes/geist";
+
+export const metadata: Metadata = {
+  title: "Theme check — every component, every pack",
+  description:
+    "Generic fixture page rendering every Mey component under a chosen theme pack and mode. Screenshot it to iterate a theme before building an app on it.",
+  robots: { index: false, follow: false },
+};
+
+/**
+ * Theme-check template page (loop round 8): app-agnostic fixtures for
+ * EVERY kit component under one pack+mode, selected by query params:
+ *   /showcase/theme-check?theme=geist&mode=light
+ * Workflow for a new pack: create it (mey_new_theme), add its CSS import
+ * + PACKS row below, screenshot both modes here, iterate voices — before
+ * scaffolding any app. Unknown themes fall back to neutral so the page
+ * never hard-fails mid-iteration.
+ */
+const PACKS: { id: string; modes: ("dark" | "light")[] }[] = [
+  { id: "neutral", modes: ["dark", "light"] },
+  { id: "porcelain", modes: ["light"] },
+  { id: "brutal", modes: ["dark"] },
+  { id: "paper", modes: ["light", "dark"] },
+  { id: "signal", modes: ["dark"] },
+  { id: "way", modes: ["dark"] },
+  { id: "geist", modes: ["dark", "light"] },
+];
+
+function Fixture({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="font-mono text-[11px] tracking-widest uppercase opacity-60">{name}</figcaption>
+      <div className="rounded-lg border p-4">{children}</div>
+    </figure>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-5">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+const SOURCE_SAMPLE = `import { useState } from "react";
+
+// Fixture source for palette checks.
+export function Fixture() {
+  const [ready, setReady] = useState(false);
+  return <button onClick={() => setReady(true)}>Go</button>;
+}`;
+
+const MAP_POINTS = [
+  { id: "alpha", lat: 50.85, lon: 4.35, label: "Station Alpha", detail: "North lookout" },
+  { id: "beta", lat: 51.22, lon: 4.4, label: "Station Beta", detail: "Harbour watch" },
+];
+const MAP_ZONES = [
+  { id: "z1", label: "Watch zone", ring: [[4.1, 50.7], [4.6, 50.7], [4.6, 51.1], [4.1, 51.1]] as [number, number][] },
+];
+
+export default async function ThemeCheckPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ theme?: string; mode?: string }>;
+}) {
+  const { theme: themeParam, mode: modeParam } = await searchParams;
+  const pack = PACKS.find((p) => p.id === themeParam) ?? PACKS[0];
+  const mode = pack.modes.includes(modeParam as "dark" | "light") ? (modeParam as "dark" | "light") : pack.modes[0];
+
+  return (
+    <main data-theme-check className="mx-auto max-w-6xl px-4 py-8">
+      <header className="mb-6">
+        <h1 className="mb-1 text-2xl font-semibold">Theme check — {pack.id} · {mode}</h1>
+        <p className="mb-4 max-w-3xl text-sm opacity-70">
+          Every kit component under one pack+mode. To iterate a new theme: point this page at it
+          (<code>?theme=&lt;id&gt;&amp;mode=&lt;mode&gt;</code>), screenshot, fix voices in the pack, reload.
+          New pack? Add its CSS import + PACKS row in this file first.
+        </p>
+        <nav aria-label="Pack switcher" className="flex flex-wrap gap-1.5">
+          {PACKS.flatMap((p) =>
+            p.modes.map((m) => (
+              <a
+                key={`${p.id}:${m}`}
+                href={`/showcase/theme-check?theme=${p.id}&mode=${m}`}
+                className="rounded-full border px-3 py-1 text-xs"
+                aria-current={p.id === pack.id && m === mode ? "true" : undefined}
+                style={p.id === pack.id && m === mode ? { background: "var(--mey-accent)", color: "var(--mey-accent-ink)" } : undefined}
+              >
+                {p.id} · {m}
+              </a>
+            )),
+          )}
+        </nav>
+      </header>
+
+      <MeyTheme theme={pack.id} mode={mode}>
+        <div className="flex flex-col gap-12">
+          <Section title="Controls">
+            <Fixture name="MeyButton variants + sizes">
+              <div className="flex flex-wrap items-center gap-2">
+                <MeyButton>Default</MeyButton>
+                <MeyButton variant="secondary">Secondary</MeyButton>
+                <MeyButton variant="outline">Outline</MeyButton>
+                <MeyButton variant="ghost">Ghost</MeyButton>
+                <MeyButton variant="destructive">Destructive</MeyButton>
+                <MeyButton variant="link">Link</MeyButton>
+                <MeyButton size="sm">Small</MeyButton>
+                <MeyButton size="lg">Large</MeyButton>
+                <MeyButton size="icon" aria-label="Icon button">
+                  <MeyIcon name="plus" />
+                </MeyButton>
+              </div>
+            </Fixture>
+            <Fixture name="MeyActionButton">
+              <div className="flex flex-wrap gap-2">
+                {(["plus", "check", "x", "arrowRight", "mic"] as const).map((icon) => (
+                  <MeyActionButton key={icon} icon={icon} label={`${icon} action`} />
+                ))}
+              </div>
+            </Fixture>
+            <Fixture name="MeyLabel + MeyInput + MeyTextarea + MeySelect + MeySwitch">
+              <div className="flex max-w-md flex-col gap-3">
+                <div className="flex flex-col gap-1">
+                  <MeyLabel htmlFor="tc-input">Name</MeyLabel>
+                  <MeyInput id="tc-input" placeholder="Fixture input" />
+                </div>
+                <MeyTextarea aria-label="Fixture textarea" placeholder="Fixture textarea" rows={2} />
+                <MeySelect aria-label="Fixture select" defaultValue="a">
+                  <option value="a">Option A</option>
+                  <option value="b">Option B</option>
+                </MeySelect>
+                <label className="flex items-center gap-2 text-sm">
+                  <MeySwitch defaultChecked aria-label="Fixture switch" /> Switch on
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <MeySwitch aria-label="Fixture switch off" /> Switch off
+                </label>
+              </div>
+            </Fixture>
+            <Fixture name="MeyTabs">
+              <MeyTabs defaultValue="one">
+                <MeyTabsList>
+                  <MeyTabsTrigger value="one">One</MeyTabsTrigger>
+                  <MeyTabsTrigger value="two">Two</MeyTabsTrigger>
+                </MeyTabsList>
+                <MeyTabsContent value="one">First panel.</MeyTabsContent>
+                <MeyTabsContent value="two">Second panel.</MeyTabsContent>
+              </MeyTabs>
+            </Fixture>
+            <Fixture name="MeyTag variants">
+              <div className="flex flex-wrap gap-2">
+                <MeyTag>Default</MeyTag>
+                <MeyTag variant="secondary">Secondary</MeyTag>
+                <MeyTag variant="outline">Outline</MeyTag>
+              </div>
+            </Fixture>
+            <Fixture name="MeyStepper (interactive)">
+              <StepperDemo />
+            </Fixture>
+            <Fixture name="MeyStepSection + MeyReviewList">
+              <div className="flex max-w-md flex-col gap-3">
+                <MeyStepSection icon={<MeyIcon name="files" size={14} />} title="Details" count={2}>
+                  <p className="text-sm">Section body fixture.</p>
+                </MeyStepSection>
+                <MeyReviewList
+                  title="Review"
+                  rows={[
+                    { label: "Name", value: "Fixture" },
+                    { label: "Mode", value: "Preview" },
+                  ]}
+                  footer={<MeyButton size="sm">Continue</MeyButton>}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyDatePicker + MeyCalendarPicker (interactive)">
+              <DateDemo />
+            </Fixture>
+            <Fixture name="MeyKbd + MeyKbdSequence">
+              <div className="flex items-center gap-3 text-sm">
+                <MeyKbd>Esc</MeyKbd>
+                <MeyKbdSequence keys="Ctrl+Shift+P" />
+              </div>
+            </Fixture>
+          </Section>
+
+          <Section title="Surfaces">
+            <div className="grid gap-5 md:grid-cols-2">
+              <Fixture name="MeyCard">
+                <MeyCard className="p-4">
+                  <p className="text-sm">Card surface fixture — resting voice.</p>
+                </MeyCard>
+              </Fixture>
+              <Fixture name="MeyCard flow">
+                <MeyCard flow className="p-4">
+                  <p className="text-sm">Animated border fixture (flow).</p>
+                </MeyCard>
+              </Fixture>
+              <Fixture name="MeyTablet">
+                <MeyTablet>
+                  <p className="text-sm">Tablet plate fixture.</p>
+                </MeyTablet>
+              </Fixture>
+              <Fixture name="MeyGlyphCard">
+                <MeyGlyphCard label="Fixture">
+                  <p className="text-sm">Glyph card body.</p>
+                </MeyGlyphCard>
+              </Fixture>
+            </div>
+            <Fixture name="MeyTable">
+              <MeyTable
+                caption="Fixture table"
+                columns={[
+                  { key: "name", label: "Name" },
+                  { key: "state", label: "State" },
+                ]}
+                rows={[
+                  { name: "alpha", state: "Ready" },
+                  { name: "beta", state: "Queued" },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyDialog (interactive)">
+              <DialogDemo />
+            </Fixture>
+            <Fixture name="MeyDivider + MeyVerdict (interactive)">
+              <div className="flex max-w-md flex-col gap-4">
+                <MeyDivider />
+                <VerdictDemo />
+              </div>
+            </Fixture>
+            <Fixture name="MeyEditableList (interactive)">
+              <div className="max-w-md">
+                <EditableListDemo />
+              </div>
+            </Fixture>
+            <Fixture name="MeyCountdown">
+              <MeyCountdown target={Date.now() + 2 * 60 * 60 * 1000} label="Fixture countdown" />
+            </Fixture>
+            <Fixture name="MeyPageHeader">
+              <MeyPageHeader
+                kicker="Fixture kicker"
+                title="Page header fixture"
+                description={<p>Header block pattern used across apps.</p>}
+                actions={<MeyButton size="sm">Action</MeyButton>}
+              />
+            </Fixture>
+          </Section>
+
+          <Section title="Nav & identity">
+            <Fixture name="MeyNav">
+              <MeyNav
+                sticky={false}
+                items={[
+                  { label: "Watch", href: "#" },
+                  { label: "Drills", href: "#" },
+                  { label: "Signals", href: "#" },
+                ]}
+                activeHref="#"
+                rightSlot={<MeyButton size="sm">Join</MeyButton>}
+              />
+            </Fixture>
+            <Fixture name="MeyAxialNav (interactive)">
+              <AxialDemo />
+            </Fixture>
+            <Fixture name="MeyRailNav (fixed rail — renders at viewport edge)">
+              <MeyRailNav
+                items={[
+                  { label: "Sun", href: "#", element: "sun" },
+                  { label: "Fire", href: "#", element: "fire" },
+                  { label: "Air", href: "#", element: "air" },
+                ]}
+              />
+              <p className="text-sm opacity-70">Look at the left viewport edge.</p>
+            </Fixture>
+            <Fixture name="MeyDockNav (fixed dock — renders at viewport bottom)">
+              <MeyDockNav
+                items={[
+                  { label: "Sun", href: "#", element: "sun" },
+                  { label: "Fire", href: "#", element: "fire" },
+                ]}
+              />
+              <p className="text-sm opacity-70">Look at the bottom viewport edge.</p>
+            </Fixture>
+            <Fixture name="MeyWordmark / MeyHeroWordmark / MeyTitle">
+              <div className="flex flex-col gap-3">
+                <MeyWordmark name="Fixture" />
+                <MeyHeroWordmark name="Fixture" />
+                <MeyTitle element="sun" />
+              </div>
+            </Fixture>
+            <Fixture name="MeyEye + MeyGlyph + MeyEyeTag">
+              <div className="flex flex-wrap items-center gap-5">
+                <MeyEye element="sun" size={72} />
+                <MeyEye element="fire" size={72} />
+                <MeyGlyph element="water" size={48} />
+                <MeyEyeTag>Fixture tag</MeyEyeTag>
+              </div>
+            </Fixture>
+            <Fixture name="MeyEyePicker (interactive)">
+              <MeyEyePicker eyes={["sun", "fire", "air", "water"]} defaultValue={["sun"]} />
+            </Fixture>
+            <Fixture name="MeyShrineEyePicker">
+              <MeyShrineEyePicker eyes={["sun", "fire", "air", "water"]} value="sun" />
+            </Fixture>
+            <Fixture name="MeyGlyphFrieze + MeyCultName + MeyCryptoName">
+              <div className="flex flex-col gap-3">
+                <MeyGlyphFrieze count={6} size={26} />
+                <MeyCultName name="Fixture" color="#ff4400" />
+                <MeyCryptoName crypto="fixture" color="#0070f3" />
+              </div>
+            </Fixture>
+            <Fixture name="MeyIcon set (sample)">
+              <div className="flex flex-wrap gap-3">
+                {(["files", "search", "sourceControl", "run", "extensions", "gear", "bell", "branch", "folder", "layoutLeft", "layoutBottom"] as const).map((n) => (
+                  <span key={n} className="flex flex-col items-center gap-1 text-[10px] opacity-80">
+                    <MeyIcon name={n} size={20} />
+                    {n}
+                  </span>
+                ))}
+              </div>
+            </Fixture>
+          </Section>
+
+          <Section title="Patterns & chat">
+            <Fixture name="MeyLandingHero">
+              <MeyLandingHero
+                title={<span>Fixture hero</span>}
+                subtitle={<p>Hero pattern fixture line.</p>}
+                actions={<MeyButton>Primary action</MeyButton>}
+              />
+            </Fixture>
+            <Fixture name="MeyFABSection (fixed — viewport corner)">
+              <MeyFABSection
+                items={[
+                  { id: "add", label: "Add fixture", icon: "plus" },
+                  { id: "ok", label: "Confirm fixture", icon: "check" },
+                ]}
+              />
+              <p className="text-sm opacity-70">Look at the viewport corner rail.</p>
+            </Fixture>
+            <Fixture name="Chat: MeyMessageBubble / MeyToolCallCard / MeySessionRow">
+              <div className="flex max-w-md flex-col gap-3">
+                <MeyMessageBubble voice="user">Fixture user message.</MeyMessageBubble>
+                <MeyMessageBubble voice="assistant">Fixture assistant reply.</MeyMessageBubble>
+                <MeyToolCallCard title="fixture_search" status="completed" brief="Fixture brief text." />
+                <MeySessionRow title="Fixture session" meta="2m ago · workspace" active />
+              </div>
+            </Fixture>
+            <Fixture name="Chat: MeyComposer / MeyPermissionCard / MeyBugTicket">
+              <div className="flex max-w-md flex-col gap-3">
+                <MeyComposer>
+                  <MeyInput aria-label="Fixture composer" placeholder="Message fixture…" />
+                </MeyComposer>
+                <MeyPermissionCard label="Run fixture command" detail={<p>Fixture detail payload.</p>} />
+                <MeyBugTicket id="bug-fixture" title="Fixture bug" details="Fixture details line." />
+              </div>
+            </Fixture>
+            <Fixture name="MeyMiniMandala">
+              <MeyMiniMandala
+                title="Fixture mandala"
+                items={[
+                  { element: "sun", tag: "Watch" },
+                  { element: "fire", tag: "Drills" },
+                  { element: "air", tag: "Signals" },
+                  { element: "water", tag: "Crew" },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyMap + MeyMapLegend">
+              <div className="grid gap-3 md:grid-cols-[1fr_220px]">
+                <div className="h-[260px]">
+                  <MeyMap points={MAP_POINTS} zones={MAP_ZONES} />
+                </div>
+                <MeyMapLegend points={MAP_POINTS} zones={MAP_ZONES} showDetail />
+              </div>
+            </Fixture>
+            <Fixture name="MeyQR">
+              <MeyQR url="https://meyent.com" size={120} />
+            </Fixture>
+            <Fixture name="MeyAxial + MeyAxialCards">
+              <div className="flex flex-col gap-4">
+                <MeyAxial origin="sun" />
+                <div className="relative h-[340px]">
+                  <MeyAxialCards origin="sun" renderCard={(element: MeyCoreElement) => <MeyGlyph element={element} fluid />} />
+                </div>
+              </div>
+            </Fixture>
+            <Fixture name="MeyAxialFloatingActionCarousel">
+              <div className="relative flex h-[120px] items-end justify-center">
+                <MeyAxialFloatingActionCarousel
+                  origin="sun"
+                  elements={["sun", "fire", "air", "water", "earth", "sky", "abyss"]}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyPrintDeck (tile fixture)">
+              <div className="h-[300px] overflow-hidden rounded-md border">
+                <MeyPrintDeck cols={2} rows={1} artW={160} artH={220} bleed={0} labels={false}>
+                  <div
+                    style={{
+                      width: "160mm",
+                      height: "220mm",
+                      background: "linear-gradient(160deg, #8883, #3334)",
+                      display: "grid",
+                      placeItems: "center",
+                      fontSize: 28,
+                    }}
+                  >
+                    Fixture artwork
+                  </div>
+                </MeyPrintDeck>
+              </div>
+            </Fixture>
+          </Section>
+
+          <Section title="Workbench & editor">
+            <Fixture name="MeyEditorShell + MeyWorkbench (full frame)">
+              <div className="h-[420px] overflow-hidden rounded-md border">
+                <MeyEditorShell
+                  statusbar={
+                    <MeyStatusBar
+                      left={<MeyStatusBarItem icon={<MeyIcon name="branch" size={14} />}>main</MeyStatusBarItem>}
+                      right={<MeyStatusBarItem>Ln 1, Col 1</MeyStatusBarItem>}
+                    />
+                  }
+                >
+                  <MeyWorkbench
+                    className="h-full"
+                    left={{
+                      title: "Explorer",
+                      children: (
+                        <MeyTreeView
+                          items={[
+                            { id: "src", label: "src", children: [{ id: "app", label: "fixture.tsx", badge: <span>M</span> }] },
+                            { id: "pkg", label: "package.json" },
+                          ]}
+                          defaultExpanded={["src"]}
+                        />
+                      ),
+                    }}
+                    center={{
+                      bare: true,
+                      scroll: false,
+                      children: <MeySourceView language="tsx" value={SOURCE_SAMPLE} label="Fixture source" className="h-full" />,
+                    }}
+                    bottom={{
+                      title: "Problems",
+                      children: (
+                        <MeyConsole label="" rows={[{ id: "w1", severity: "warn", message: "Fixture warning.", source: "fixture.tsx:3" }]} />
+                      ),
+                    }}
+                  />
+                </MeyEditorShell>
+              </div>
+            </Fixture>
+            <Fixture name="MeyPane (fill)">
+              <div className="h-[160px]">
+                <MeyPane fill title="Standalone pane">
+                  <p className="p-3 text-sm">Pane body fixture.</p>
+                </MeyPane>
+              </div>
+            </Fixture>
+            <Fixture name="MeyOutline + MeyInspector">
+              <div className="grid gap-4 md:grid-cols-2">
+                <MeyOutline
+                  items={[
+                    { id: "a", label: "Fixture", children: [{ id: "b", label: "handler" }] },
+                    { id: "c", label: "Config" },
+                  ]}
+                  defaultExpanded={["a"]}
+                />
+                <MeyInspector
+                  title="Fixture inspector"
+                  fields={[
+                    { id: "name", label: "Name", type: "text", value: "fixture", group: "Identity" },
+                    { id: "count", label: "Count", type: "number", value: 3, group: "Identity" },
+                    { id: "mode", label: "Mode", type: "select", value: "auto", options: ["auto", "manual"], group: "Behavior" },
+                    { id: "on", label: "Enabled", type: "boolean", value: true, group: "Behavior" },
+                  ]}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyTreeView (badges + actions)">
+              <MeyTreeView
+                defaultExpanded={["src"]}
+                items={[
+                  {
+                    id: "src",
+                    label: "src",
+                    actions: <span aria-hidden="true">•••</span>,
+                    children: [
+                      { id: "a", label: "fixture.tsx", badge: <span style={{ color: "#e2c08d" }}>M</span> },
+                      { id: "b", label: "fresh.ts", badge: <span style={{ color: "#89d185" }}>A</span> },
+                    ],
+                  },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyGraphCanvas">
+              <div className="h-[300px]">
+                <MeyGraphCanvas
+                  nodes={[
+                    { id: "a", x: 120, y: 80, label: "Alpha" },
+                    { id: "b", x: 340, y: 160, label: "Beta", sub: "child" },
+                    { id: "c", x: 140, y: 260, label: "Gamma" },
+                  ]}
+                  edges={[
+                    { id: "e1", from: "a", to: "b", label: "uses" },
+                    { id: "e2", from: "a", to: "c" },
+                  ]}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyViewport">
+              <div className="h-[260px] overflow-hidden rounded-md border">
+                <MeyViewport defaultTransform={{ x: 0, y: 0, scale: 1 }}>
+                  <div className="rounded-md border p-3 text-sm" style={{ width: 180 }}>
+                    Viewport content fixture — drag to pan.
+                  </div>
+                </MeyViewport>
+              </div>
+            </Fixture>
+            <Fixture name="MeyActivityBar + MeyStatusBar">
+              <div className="flex flex-col gap-3">
+                <div className="h-[240px] w-[48px]">
+                  <MeyActivityBar
+                    value="scm"
+                    items={[
+                      { id: "files", label: "Explorer", icon: <MeyIcon name="files" size={24} /> },
+                      { id: "scm", label: "Source Control", icon: <MeyIcon name="sourceControl" size={24} />, badge: 3 },
+                      { id: "ext", label: "Extensions", icon: <MeyIcon name="extensions" size={24} /> },
+                    ]}
+                  />
+                </div>
+                <MeyStatusBar
+                  left={<MeyStatusBarItem icon={<MeyIcon name="branch" size={14} />}>main*</MeyStatusBarItem>}
+                  right={<MeyStatusBarItem>UTF-8</MeyStatusBarItem>}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyTitleBar + MeyBreadcrumb">
+              <div className="flex flex-col gap-2">
+                <MeyTitleBar
+                  lead={<span className="text-sm opacity-70">Lead slot</span>}
+                  center={<span className="text-sm opacity-70">Center slot</span>}
+                  actions={<span className="text-sm opacity-70">Actions slot</span>}
+                />
+                <MeyBreadcrumb
+                  items={[
+                    { id: "src", label: "src" },
+                    { id: "app", label: "fixture.tsx", icon: <MeyIcon name="files" size={14} /> },
+                    { id: "sym", label: "Fixture" },
+                  ]}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyEditorTabs (interactive)">
+              <EditorTabsDemo />
+            </Fixture>
+            <Fixture name="MeySourceView + MeyMinimap">
+              <div className="flex h-[240px]">
+                <MeySourceView language="tsx" value={SOURCE_SAMPLE} label="Fixture source" className="min-w-0 flex-1" />
+                <MeyMinimap content={SOURCE_SAMPLE} viewport={{ start: 0, end: 0.4 }} />
+              </div>
+            </Fixture>
+            <Fixture name="MeyConsole">
+              <div className="h-[150px]">
+                <MeyConsole
+                  rows={[
+                    { id: "e", severity: "error", message: "Fixture error.", source: "fixture.tsx:9" },
+                    { id: "w", severity: "warn", message: "Fixture warning." },
+                    { id: "i", severity: "info", message: "Fixture info." },
+                  ]}
+                />
+              </div>
+            </Fixture>
+            <Fixture name="MeyTerminal (interactive)">
+              <TerminalDemo />
+            </Fixture>
+            <Fixture name="MeyQuickInput (interactive)">
+              <QuickInputDemo />
+            </Fixture>
+            <Fixture name="MeySettingRow">
+              <MeySettingRow label="Editor: Minimap" description="Show the code minimap.">
+                <MeySwitch defaultChecked aria-label="Fixture setting" />
+              </MeySettingRow>
+            </Fixture>
+          </Section>
+
+          <Section title="Feedback & ambient">
+            <Fixture name="MeySkeleton + MeySkeletonText">
+              <div className="flex max-w-md flex-col gap-3">
+                <MeySkeleton width="100%" height={72} />
+                <MeySkeletonText lines={3} />
+              </div>
+            </Fixture>
+            <Fixture name="MeyEmpty + MeyError">
+              <div className="grid gap-4 md:grid-cols-2">
+                <MeyEmpty title="Nothing fixture" description="Empty-state fixture line." />
+                <MeyError error={new Error("Fixture failure")} title="Fixture error" />
+              </div>
+            </Fixture>
+            <Fixture name="MeyToasts (interactive)">
+              <ToastDemo />
+            </Fixture>
+            <Fixture name="MeyBackground (composite layers)">
+              <div className="relative h-[160px] overflow-hidden rounded-md border">
+                <MeyBackground layers={["aurora", "grid", "grain"]} contained />
+                <p className="absolute inset-0 grid place-items-center text-sm">Background layers fixture</p>
+              </div>
+            </Fixture>
+            <Fixture name="MeyScrollbar (mount-gated)">
+              <p className="max-w-2xl text-sm opacity-80">
+                The comic scrollbar stylesheet applies only while <code>&lt;MeyScrollbar /&gt;</code> is
+                mounted (html:has(marker) gate). This showcase does not mount it, so native bars
+                show here by design — mount it in an app shell to see the themed bars.
+              </p>
+            </Fixture>
+            <Fixture name="MeyShell (frame — not rendered inline)">
+              <p className="max-w-2xl text-sm opacity-80">
+                MeyShell is the app frame itself (providers + nav/main/footer landmarks); this page
+                runs under MeyTheme instead. See any real app AppShell for the shell in situ.
+              </p>
+            </Fixture>
+          </Section>
+        </div>
+      </MeyTheme>
+
+      <footer className="mt-12 border-t pt-4 text-xs opacity-60">
+        Theme-check fixture — generic kit surfaces only. Panes with fixed positioning (rail/dock/FAB)
+        render at the viewport edges authentically.
+      </footer>
+    </main>
+  );
+}
