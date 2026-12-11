@@ -34,7 +34,7 @@ describe("MeyEyePicker", () => {
         <MeyEyePicker eyes={EYES} label="Marks" />
       </MeyProvider>,
     );
-    const widths = [...html.matchAll(/mey-eye-picker__frame" style="width:([\d.]+)px"/g)].map(
+    const widths = [...html.matchAll(/mey-eye-picker__eye" style="width:([\d.]+)px[;"]/g)].map(
       (m) => Number(m[1]),
     );
     expect(widths.length).toBe(EYES.length);
@@ -58,6 +58,8 @@ describe("MeyEyePicker", () => {
       </MeyProvider>,
     );
     expect(html).toContain('data-element="water"');
-    expect(html).toContain("--eye-picker-accent:#0066ff");
+    expect(html).toContain("--color-accent:#0066ff");
+    // Per-eye ring accent is each eye's own accent, not the provider's.
+    expect(html).toContain("--eye-picker-accent:#ff4400");
   });
 });

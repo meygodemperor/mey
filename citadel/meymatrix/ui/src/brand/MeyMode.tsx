@@ -49,11 +49,11 @@ export interface MeyModeProviderProps {
  * wrapper — no tokens. Theme vars live in override roots (self-spread);
  * the fallback inherits ambient tokens and must never be tinted here.
  */
-export function MeyModeProvider({ element: elementProp, defaultMode = "dark", children }: MeyModeProviderProps) {
+export function MeyModeProvider({ element: elementProp, defaultMode, children }: MeyModeProviderProps) {
   const element = elementProp ?? useMeyElement();
   const supported = element ? getElementTheme(element).modes : (["dark", "light"] as MeyMode[]);
   const clamp = (m: MeyMode): MeyMode => (supported.includes(m) ? m : supported[0]);
-  const [mode, setModeState] = useState<MeyMode>(() => readStoredMode(clamp, clamp(defaultMode)));
+  const [mode, setModeState] = useState<MeyMode>(() => readStoredMode(clamp, clamp(defaultMode ?? supported[0])));
 
   useEffect(() => {
     setModeState((prev) => {
@@ -133,9 +133,13 @@ export const MEY_L2_BRIDGE: CSSProperties = {
 export function themeVarsFor(element: MeyElement, mode: MeyMode): CSSProperties {
   const theme = getElementTheme(element);
   const fonts = elementFontVars(element);
-  if (theme.modes.length === 1) return { ...fonts, ...theme.tokens, ...theme.extras, ...MEY_L2_BRIDGE };
-  const set = mode === theme.modes[0] ? theme.tokens : (theme.tokensAlt ?? theme.tokens);
-  return { ...fonts, ...set, ...theme.extras, ...MEY_L2_BRIDGE };
+  if (theme.modes.length === 1) {
+    return { ...fonts, ...theme.tokens, ...theme.extras, ...MEY_L2_BRIDGE, colorScheme: theme.modes[0] };
+  }
+  const canonical = mode === theme.modes[0];
+  const set = canonical ? theme.tokens : (theme.tokensAlt ?? theme.tokens);
+  const resolvedMode = canonical || !theme.tokensAlt ? theme.modes[0] : theme.modes[1];
+  return { ...fonts, ...set, ...theme.extras, ...MEY_L2_BRIDGE, colorScheme: resolvedMode };
 }
 
 /** The element's canonical accent. */export function elementAccent(element: MeyElement): string {

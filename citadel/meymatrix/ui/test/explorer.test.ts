@@ -9,7 +9,7 @@ describe("explorer test harness", () => {
   });
 
   it("uses only known control kinds", () => {
-    const kinds = new Set(["element", "select", "elements", "number", "boolean"]);
+    const kinds = new Set(["element", "select", "elements", "number", "boolean", "color"]);
     for (const entry of MEYMATRIX_EXPLORER) {
       for (const prop of entry.props ?? []) {
         if (prop.control) {
@@ -20,10 +20,14 @@ describe("explorer test harness", () => {
   });
 
   it("tags a control for every settable prop except callbacks and chrome", () => {
-    const untaggable = new Set(["onChange", "label", "className", "style", "href", "value", "defaultValue", "hrefs", "activeHref", "rightSlot"]);
+    const untaggable = new Set(["onChange", "label", "className", "style", "href", "value", "defaultValue", "hrefs", "activeHref", "rightSlot", "statusbar", "children", "nav", "footer", "left", "center", "right", "bottom", "layout", "onLayoutChange"]);
     for (const entry of MEYMATRIX_EXPLORER) {
       for (const prop of entry.props ?? []) {
-        if (!untaggable.has(prop.name)) {
+        // Only scalar props are control-taggable: ReactNode/object slots
+        // and on* callbacks have no harness control. The registry must tag
+        // every scalar (MeyElement/number/boolean/string) prop.
+        const scalar = ["MeyElement", "number", "boolean", "string"].includes(prop.type ?? "");
+        if (scalar && !untaggable.has(prop.name)) {
           expect(prop.control, `${entry.id}.${prop.name} needs a control`).toBeDefined();
         }
       }
