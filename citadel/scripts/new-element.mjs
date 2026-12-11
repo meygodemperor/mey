@@ -9,7 +9,8 @@
  *
  * Writes: elements.ts union+meta, emblems/<id>.ts (skeleton, refuses
  * overwrite), emblems/index.ts, glyphs/paths.ts, gateway seatless,
- * builtin generic theme, and test pins (elements/brand/gateway/glyph).
+ * builtin generic theme, fonts.ts ELEMENT_FONTS, and test pins
+ * (elements/brand/gateway/glyph).
  * Then prints the manual remainder (geometry, seating, verification).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -112,6 +113,11 @@ edit("src/emblems/index.ts",
 edit("src/brand/builtin.ts",
   "\n};\n\n/** Neutral fallback",
   `\n  ${id}: generic("${id}", "${label}", "${accent}", "${foreground}"),\n};\n\n/** Neutral fallback`);
+
+// 6b) fonts.ts — ELEMENT_FONTS entry (round 12: hand-discovered via grep)
+edit("src/brand/fonts.ts",
+  "\n};\n\n/** An element's font map.",
+  `\n  ${id}: GENERIC_FONTS,\n};\n\n/** An element's font map.`);
 
 // 7) test pins (counts derived from current values)
 function bumpCount(rel, regex, listInsertAfter) {

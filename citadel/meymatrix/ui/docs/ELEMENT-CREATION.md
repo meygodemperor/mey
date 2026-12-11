@@ -33,14 +33,24 @@ geometry (eye surround, glyph, theme slot); a **wordmark-only** element
    `...themedTokens(...).dark, ...PACK_LEGACY_TOKENS.<pack>.canonical`
    (see `style`/`lightning` entries; hand bags remain only for
    sun/fire whose packs predate generation and are pixel-pinned).
-5. **`src/gateway/elements.ts`** — seat the element in `GATEWAY_LAYOUT`
+5. **`src/brand/fonts.ts`** — `ELEMENT_FONTS` entry (`<id>: GENERIC_FONTS`
+   if undecided). Round 12: this step was missing here and cost a grep
+   hunt; `getElementFonts` silently falls back, so nothing errors.
+6. **`src/gateway/elements.ts`** — seat the element in `GATEWAY_LAYOUT`
    or list it in `GATEWAY_SEATLESS` (explicitly seatless, like `style`).
-6. **Test pins** — counts/lists to update in the same commit:
+7. **Test pins** — counts/lists to update in the same commit:
    `test/elements.test.ts` (length + expected ids), `test/brand.test.ts`
    (registered count), `test/gateway.test.ts` (seatless), and
    `test/glyph.test.tsx` (drawn list, if you draw the glyph).
 
 Then: `pnpm --filter @meymatrix/ui typecheck && pnpm --filter @meymatrix/ui test`.
 The compiler enforces steps 2–4 record completeness; the tests enforce
-1/5/6. If a step surprises you, that is a kit friction worth logging in
+1/6/7. If a step surprises you, that is a kit friction worth logging in
 the round report.
+
+Shortcuts: `scripts/new-element.mjs <id> --label <Label> --accent <#hex>`
+does steps 1, 3 (glyph), 4 (generic entry), 5, 6, 7 in one pass — you
+design the geometry and voicing. `scripts/new-theme.mjs <id> --identity
+<element>` registers a pack (manifest, export, builtin entry replacing
+any `generic()` line, theme-check import) and regenerates. Both are
+idempotent; run them instead of hand-editing records.

@@ -99,6 +99,22 @@ const port = maxPort % 2 === 0 ? maxPort + 1 : maxPort + 2;
 
 /* Copy + token-replace text files. */
 cpSync(join(root, "templates/app"), dest, { recursive: true });
+
+/* Seed .env.local with the shared project's NEXT_PUBLIC_* values from
+ * citadel/.env.local when present (round 12: hand-copied after scaffold).
+ * Names only are logged — values never printed. */
+{
+  const srcEnv = join(root, ".env.local");
+  if (existsSync(srcEnv)) {
+    const keep = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_MEY_PUSH_VAPID_PUBLIC"];
+    const lines = readFileSync(srcEnv, "utf8").split("\n")
+      .filter((l) => keep.some((k) => l.startsWith(`${k}=`)));
+    if (lines.length) {
+      writeFileSync(join(dest, ".env.local"), lines.join("\n") + "\n");
+      console.log(`✓ .env.local seeded (${lines.map((l) => l.split("=")[0]).join(", ")})`);
+    }
+  }
+}
 const TEXT = /\.(ts|tsx|css|json|md|js|mjs)$/;
 function replaceInFile(file) {
   let s = readFileSync(file, "utf8");

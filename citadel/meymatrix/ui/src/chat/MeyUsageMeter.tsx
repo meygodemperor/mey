@@ -24,33 +24,10 @@ export interface MeyUsageMeterImplProps extends MeyUsageMeterProps {
   element: MeyElement;
 }
 
-/** Manual thousands grouping — never toLocaleString(named locale):
- * slim Node ICU builds throw on locales like "en_ZA" (round 8/9 lesson). */
-export function formatNumber(n: number): string {
-  const sign = n < 0 ? "-" : "";
-  const digits = String(Math.abs(Math.trunc(n)));
-  let out = "";
-  for (let i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 === 0) out += ",";
-    out += digits[i];
-  }
-  return sign + out;
-}
-
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** Deterministic "D Mon YYYY" — locale-free so SSR/client agree. */
-export function formatDateShort(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
-}
-
-export function formatCompactCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, "")}k`;
-  return String(Math.round(n));
-}
+// Formatters live in ../format (round 12 extraction); re-exported here
+// so existing chat-module imports keep working.
+export { formatNumber, formatDateShort, formatDateLong, formatCompactCount, formatMoneyCents } from "../format";
+import { formatCompactCount, formatNumber } from "../format";
 
 /**
  * MeyUsageMeter — the context-window gauge from session headers: a small

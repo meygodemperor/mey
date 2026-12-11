@@ -43,6 +43,11 @@ shared tables are `mey_*`. The only client pipe in app code is
 - Idempotent SQL only (`on conflict do nothing` / delete-then-insert
   scoped to your prefix). Timestamps relative to `now()` so seed data
   never goes stale in listings.
+- **Single source: seeds live in the migration file.** Apply the file
+  itself via `apply_migration` (schema + seed together). Never
+  hand-copy VALUES lists into a separate `execute_sql` — round 12's
+  copy diverged from the file and died on `42601 VALUES lists must
+  all be the same length`, costing a rewrite + a back-edit.
 - Write-path verification script (curl REST with anon key) is a good
   cheap gate before browser testing: insert → read back → clean up.
 

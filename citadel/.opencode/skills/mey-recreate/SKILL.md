@@ -116,10 +116,12 @@ catch drift (5/7 vs 6/7 lit stations) only after it ships.
   `document.documentElement.scrollWidth > innerWidth + 1` and list
   elements whose rect extends past the viewport. Any hit = defect
   (the R9 homepage-shift class, found by screenshot in R10).
-- **Save capture PNGs as files** (`screenshot { path }`) into
-  `meymatrix/dev/public/inspire/<pack>/` for references and
-  `meymatrix/dev/public/inspire/<pack>/` fixtures — side-by-side
-  fidelity needs both sets on disk, not inline views.
+- **Screenshot without a `path`** (round 12 lesson): the browse
+  screenshot tool rejects paths outside its file roots
+  (`/mey/abyss/...` and even `/tmp/opencode/...` both failed, costing
+  two aborted scripts). Omit `path` — captures return inline as
+  evidence. Only put PNGs on disk via the dev showcase's own capture
+  routes or `screenshot` on an in-repo public path if ever supported.
 - **Kill dev servers by pid only** (from `dev.mjs status` output) —
   pattern kills (`pkill -f`) match your own shell command string
   and have killed deploy shells mid-run.

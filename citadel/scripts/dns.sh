@@ -72,5 +72,9 @@ else
   echo "✓ $FQDN already correct"
 fi
 
-sleep 2
-echo "  dig: $(host -t CNAME "$FQDN" 2>/dev/null | head -1)"
+# Propagation is not instant (round 12: immediate dig read NXDOMAIN).
+for i in 1 2 3 4 5 6; do
+  DIG_OUT="$(host -t CNAME "$FQDN" 2>/dev/null | head -1)"
+  case "$DIG_OUT" in *"Domain not found"*|*"NXDOMAIN"*|"") sleep 5 ;; *) break ;; esac
+done
+echo "  dig: $DIG_OUT"

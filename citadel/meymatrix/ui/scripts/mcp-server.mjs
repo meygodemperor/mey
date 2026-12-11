@@ -971,7 +971,7 @@ function kitContext(a = {}) {
         return lines <= 700 ? full : readSlice(join(uiRoot, themes[crib].css), 0, 400) + "\n/* …truncated: read the full pack for its voice rules… */";
       })(),
       packCheck: `mey_pack_check ${crib} shows the target shape (completeness, contrast, voice coverage)`,
-      note: "Draft with mey_theme_draft { crib } to clone structure+voices, then mey_new_theme, gen, builtin bag wiring (delta pattern in builtin.ts), and screenshot both modes on /showcase/theme-check?theme=<id>&mode=<mode>.",
+      note: "Draft with mey_theme_draft { crib } to clone structure+voices, then mey_new_theme, gen, builtin bag wiring (delta pattern in builtin.ts), and screenshot both modes on /showcase/theme-check?theme=<id>&mode=<mode>. Voice controls via slot vars only (--mey-control-radius, --font-label, --mey-tag-radius, --mey-switch-radius): direct border-radius/font-family on .mey-input/.mey-label/.mey-tag loses to the unlayered controls.css (pack_check warns). If your nav bar keeps one ground in both modes, explicitly voice the wordmark ink on it — the mode-flipped default ink can vanish (round 12 chart defect).",
     };
   }
   if (task === "app") {

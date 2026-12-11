@@ -24,8 +24,7 @@ if [[ $# -eq 1 ]]; then
   APP_REL="$(printf '%s' "$ROW" | cut -f2)"
   PROJECT_ID="$(printf '%s' "$ROW" | cut -f3)"
   if [[ "$PROJECT_ID" == TODO_* ]]; then
-    echo "✖ project '$KEY' has no Vercel project id yet (registry says $PROJECT_ID). Create the Vercel project, then put its id in scripts/projects.tsv." >&2
-    exit 1
+    echo "▸ project '$KEY' has no Vercel id yet — bootstrapping (round 12 lesson: was 3 hand-rolled python scripts)"
   fi
   PROJECT_NAME="$KEY"
 else
@@ -36,6 +35,57 @@ fi
 
 : "${VERCEL_TOKEN:?VERCEL_TOKEN must be set (see ~/.zshrc)}"
 ORG_ID="${VERCEL_ORG_ID:-team_Clvo6a3wRORIuas3doFpfvTy}"
+
+# Bootstrap a TODO_vercel_project_id registry row: create the project
+# (framework + rootDirectory set at birth), push NEXT_PUBLIC_* env from
+# the app's .env.local to production, attach <name>.meyempire.com, and
+# write the real id back into projects.tsv. Best-effort per step except
+# creation, which must succeed to continue.
+if [[ "$PROJECT_ID" == TODO_* ]]; then
+  BOOT_OUT="$(python3 - "$PROJECT_NAME" "$ORG_ID" "$APP_REL" "$ROOT" "$ROOT/$APP_REL/.env.local" "$KEY" <<'BOOTPYEOF'
+import json, os, pathlib, sys, urllib.request
+name, team, root_dir, root, env_path, key = sys.argv[1:7]
+token = os.environ["VERCEL_TOKEN"]
+def call(method, path, body=None):
+    req = urllib.request.Request(f"https://api.vercel.com{path}", method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode() or "{}")
+proj = call("POST", f"/v9/projects?teamId={team}", {"name": name, "framework": "nextjs", "rootDirectory": root_dir})
+pid = proj["id"]
+print(f"  created Vercel project {name} ({pid})")
+reg = pathlib.Path(root) / "scripts/projects.tsv"
+lines = reg.read_text().splitlines()
+for i, line in enumerate(lines):
+    f = line.split("\t")
+    if len(f) >= 3 and f[0] == key and f[2].startswith("TODO_"):
+        f[2] = pid; lines[i] = "\t".join(f)
+reg.write_text("\n".join(lines) + "\n")
+print("  projects.tsv updated")
+try:
+    for line in pathlib.Path(env_path).read_text().splitlines():
+        if "=" in line and line.startswith("NEXT_PUBLIC_"):
+            k, v = line.split("=", 1)
+            call("POST", f"/v9/projects/{pid}/env?teamId={team}",
+                 {"key": k.strip(), "value": v.strip().strip('"'), "type": "encrypted", "target": ["production"]})
+            print(f"  env pushed: {k.strip()}")
+except Exception as e:
+    print(f"  ! env push skipped ({e})", file=sys.stderr)
+try:
+    domain = f"{pathlib.Path(root_dir).name}.meyempire.com"
+    call("POST", f"/v9/projects/{pid}/domains?teamId={team}", {"name": domain})
+    print(f"  domain attached: {domain} (run scripts/dns.sh {pathlib.Path(root_dir).name} for the CNAME)")
+except Exception as e:
+    print(f"  ! domain attach skipped ({e})", file=sys.stderr)
+print(f"PROJECT_ID={pid}")
+BOOTPYEOF
+)"
+  BOOT_ID="$(printf '%s\n' "$BOOT_OUT" | sed -n 's/^PROJECT_ID=//p' | tail -1)"
+  printf '%s\n' "$BOOT_OUT" | grep -v '^PROJECT_ID=' || true
+  [[ -n "$BOOT_ID" ]] || { echo "✖ bootstrap failed — see above" >&2; exit 1; }
+  PROJECT_ID="$BOOT_ID"
+fi
 
 BUNDLE="$ROOT/.deploy/$PROJECT_NAME"
 APP_ABS="$ROOT/$APP_REL"

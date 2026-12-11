@@ -83,14 +83,46 @@ const accent2 = opt("--accent2", css.match(/--mey-accent2:\s*(#[0-9a-fA-F]{6})/)
 {
   const path = join(ui, "src/brand/builtin.ts");
   const s = readFileSync(path, "utf8");
+  const genericRe = new RegExp(`\\n  ${identity}: generic\\([^\\n]*\\),`);
   if (s.includes(`element: "${identity}"`)) {
     console.log(`• builtin: "${identity}" already has a theme entry (skipped — one builtin pack per element)`);
+  } else if (genericRe.test(s)) {
+    const entry = `  ${identity}: {
+    element: "${identity}",
+    label: "${label}",
+    modes: ${JSON.stringify(modes)},
+    tokens: { ...themedTokens("${accent}", "#ffffff").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("${accent}", "#ffffff").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,
+    extras: {
+      "--color-accent": "${accent}",
+      "--color-accent2": "${accent2}",
+    } as CSSProperties,
+    nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },
+  }`;
+    writeFileSync(path, s.replace(genericRe, `\n${entry},`));
+    console.log(`✓ src/brand/builtin.ts entry (replaced generic() — no duplicate key)`);
   } else {
     const anchor = "\n};\n\n/** Neutral fallback";
     if (!s.includes(anchor)) { console.error("✗ cannot locate ELEMENT_THEMES end"); process.exit(1); }
-    const entry = `,\n  ${identity}: {\n    element: "${identity}",\n    label: "${label}",\n    modes: ${JSON.stringify(modes)},\n    tokens: { ...themedTokens("${accent}", "#ffffff").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,\n    tokensAlt: { ...themedTokens("${accent}", "#ffffff").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,\n    extras: {\n      "--color-accent": "${accent}",\n      "--color-accent2": "${accent2}",\n    } as CSSProperties,\n  }`;
+    const entry = `,\n  ${identity}: {\n    element: "${identity}",\n    label: "${label}",\n    modes: ${JSON.stringify(modes)},\n    tokens: { ...themedTokens("${accent}", "#ffffff").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,\n    tokensAlt: { ...themedTokens("${accent}", "#ffffff").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,\n    extras: {\n      "--color-accent": "${accent}",\n      "--color-accent2": "${accent2}",\n    } as CSSProperties,\n    nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },\n  }`;
     writeFileSync(path, s.replace(anchor, `${entry}${anchor.slice(1)}`));
     console.log("✓ src/brand/builtin.ts entry");
+  }
+}
+
+// 3b) theme-check showcase import (round 12: hand-edit discovered late)
+{
+  const path = join(root, "meymatrix/dev/src/app/showcase/theme-check/page.tsx");
+  const s = readFileSync(path, "utf8");
+  const imp = `import "@meymatrix/ui/themes/${id}";`;
+  if (s.includes(imp)) {
+    console.log("• theme-check: import exists");
+  } else {
+    const lines = s.split("\n");
+    let lastIdx = -1;
+    lines.forEach((line, i) => { if (line.includes('import "@meymatrix/ui/themes/')) lastIdx = i; });
+    if (lastIdx >= 0) { lines.splice(lastIdx + 1, 0, imp); writeFileSync(path, lines.join("\n")); console.log("✓ theme-check import"); }
+    else console.log("! theme-check: no themes import anchor found — add by hand");
   }
 }
 

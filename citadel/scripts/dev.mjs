@@ -21,7 +21,7 @@
  */
 import { spawn } from "node:child_process";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,6 +57,16 @@ function listening() {
   return byPort;
 }
 
+function alive(pid) {
+  try { process.kill(pid, 0); return true; } catch { return false; }
+}
+
+/** Kill a detached group leader's whole tree (pnpm wrapper + next child). */
+function killTree(pid, sig) {
+  try { process.kill(-pid, sig); return true; }
+  catch { try { process.kill(pid, sig); return true; } catch { return false; } }
+}
+
 function readState(slug) {
   const p = join(stateDir, `${slug}.pid`);
   return existsSync(p) ? Number(readText(p).trim()) : null;
@@ -67,7 +77,7 @@ function status() {
   const rows = apps().map((a) => {
     const pid = a.port ? live.get(a.port) : undefined;
     const tracked = readState(a.slug);
-    return { ...a, pid: pid ?? null, trackedByTool: tracked !== null && String(tracked) === pid };
+    return { ...a, pid: pid ?? null, trackedByTool: tracked !== null && alive(tracked) };
   });
   for (const r of rows) {
     console.log(`${r.pid ? "●" : "○"} ${r.slug.padEnd(10)} :${r.port ?? "—"}  ${r.dir}${r.pid ? `  pid ${r.pid}${r.trackedByTool ? " (this tool)" : ""}` : ""}`);
@@ -101,14 +111,16 @@ if (!cmd || cmd === "status") {
   }
   mkdirSync(stateDir, { recursive: true });
   const logPath = join(stateDir, `${arg}.log`);
+  // Log via a real file fd, NOT a pipe: a piped stderr keeps this parent
+  // process's event loop alive forever (round 12 trace: `start` never
+  // returned). The child inherits the fd; the parent exits immediately.
+  const logFd = openSync(logPath, "a");
   const child = spawn("pnpm", [`dev:${arg === "matrix" ? "matrix" : arg}`], {
     cwd: root,
     detached: true,
-    stdio: ["ignore", "ignore", "pipe"],
+    stdio: ["ignore", "ignore", logFd],
   });
-  child.stderr.on("data", (d) => {
-    try { writeFileSync(logPath, d, { flag: "a" }); } catch { /* logging is best-effort */ }
-  });
+  try { writeFileSync(logFd, `\n--- start ${arg} pid ${child.pid} ${new Date().toISOString()} ---\n`); } catch { /* best-effort */ }
   child.unref();
   writeFileSync(join(stateDir, `${arg}.pid`), String(child.pid));
   console.log(`started ${arg} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
@@ -132,12 +144,15 @@ if (!cmd || cmd === "status") {
   for (const slug of slugs) {
     const pid = readState(slug);
     if (!pid) continue;
-    try {
-      process.kill(pid, "SIGTERM");
-      stopped += 1;
-      console.log(`stopped ${slug} (pid ${pid})`);
-    } catch {
+    if (!alive(pid)) {
       console.log(`${slug}: pid ${pid} already gone`);
+    } else {
+      killTree(pid, "SIGTERM");
+      const deadline = Date.now() + 5000;
+      while (alive(pid) && Date.now() < deadline) await new Promise((r) => setTimeout(r, 250));
+      if (alive(pid)) { killTree(pid, "SIGKILL"); console.log(`stopped ${slug} (pid ${pid}, SIGKILL after SIGTERM timeout)`); }
+      else console.log(`stopped ${slug} (pid ${pid}, tree)`);
+      stopped += 1;
     }
     rmSync(join(stateDir, `${slug}.pid`), { force: true });
   }

@@ -44,6 +44,17 @@ metadata:
    numbers with `toLocaleString(locale)` — slim Node ICU throws on
    named locales; use `formatNumber`.
 
-6. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
+6. **External-API preflight (before wiring any third-party API):**
+   probe each one once with curl and record the real shape/status.
+   APIs churn silently — round 12: REST Countries v3.1 AND v5 both
+   answered deprecated/key-gated, Frankfurter v2 404s while v1 lives,
+   one Open-Meteo param 400s the whole query. Never guess five URLs
+   in app code. Keyless fallbacks: REST Countries dataset via the
+   jsDelivr GitHub mirror (`countriesV3.1.json`), Frankfurter v1.
+   Every external card fails soft to its own unavailable state.
+
+7. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
+   The template declares `@supabase/supabase-js` — if typecheck says
+   TS2307 for it, `pnpm install` was skipped, not a template gap.
 
 Never copy an existing app as a starter — the template is the contract.

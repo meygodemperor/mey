@@ -174,7 +174,7 @@
   width: 2.25rem;
   height: 1.25rem;
   border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
-  border-radius: 999px;
+  border-radius: var(--mey-switch-radius, 999px);
   background: var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
   padding: 2px;
   cursor: pointer;
@@ -226,7 +226,7 @@
   align-items: center;
   gap: 0.25rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--mey-tag-radius, 999px);
   padding: 0.125rem 0.625rem;
   font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
   font-size: 0.6875rem;
