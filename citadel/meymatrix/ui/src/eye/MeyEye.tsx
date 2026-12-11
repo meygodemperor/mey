@@ -221,7 +221,10 @@ export function MeyEye({
           ...(fluid
             ? { width: "100%" }
             : pxWidth !== undefined
-              ? ({ width: `min(${pxWidth}px, 100%)`, "--eye-w": `${pxWidth}px` } as CSSProperties)
+              ? // Definite px width (max-width caps it): a percentage width
+                // inside a shrink-to-fit wrapper resolves against an
+                // indefinite size and collapses the eye to 0x0 (loop round 1).
+                ({ width: `${pxWidth}px`, maxWidth: "100%", "--eye-w": `${pxWidth}px` } as CSSProperties)
               : {}),
           ...responsiveVars,
           aspectRatio: `${vbw} / ${vbh}`,

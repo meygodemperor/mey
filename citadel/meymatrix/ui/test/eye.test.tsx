@@ -88,3 +88,14 @@ describe("MeyGateway tags", () => {
     expect((html.match(/mey-eye__tag--top/g) ?? []).length).toBe(0);
   });
 });
+
+describe("MeyEye numeric sizing", () => {
+  it("uses a definite px width capped by max-width, never a percentage min() width", () => {
+    // A percentage width inside a shrink-to-fit wrapper collapses to 0x0
+    // (loop-test round 1: eye vanished inside a plain div).
+    const html = renderToStaticMarkup(<MeyEye element="sun" size={150} />);
+    expect(html).toMatch(/width:[\d.]+px/);
+    expect(html).toContain("max-width:100%");
+    expect(html).not.toContain("width:min(");
+  });
+});
