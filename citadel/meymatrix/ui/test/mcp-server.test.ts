@@ -25,6 +25,7 @@ interface McpResult {
   usage?: string;
   themeUsage?: string;
   warnings?: string[];
+  warningCount?: number;
   completeness?: Record<string, string[]>;
   voice?: Record<string, string>;
   fonts?: { loaded: string[]; missing: string[] };
@@ -238,6 +239,20 @@ describe("mey_pack_check", () => {
   it("flags fonts a pack names but the font package does not load", async () => {
     const res = await call("mey_pack_check", { id: "paper" });
     expect((res.fonts?.missing ?? []).join(" ")).toContain("Bricolage Grotesque");
+  });
+
+  it("always reports warningCount matching the warnings list (round 14)", async () => {
+    for (const id of ["geist", "study", "lantern"]) {
+      const res = await call("mey_pack_check", { id });
+      expect(res.warningCount).toBe(res.warnings?.length ?? 0);
+    }
+  });
+
+  it("study/lantern voice labels via slot vars — no direct .mey-label warnings", async () => {
+    for (const id of ["study", "lantern"]) {
+      const res = await call("mey_pack_check", { id });
+      expect((res.warnings ?? []).join(" ")).not.toContain(".mey-label");
+    }
   });
 });
 

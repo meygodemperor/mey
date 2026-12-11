@@ -164,11 +164,11 @@
 
 /* labels read as stencilled station plates */
 [data-mey-theme="lantern"] .mey-label {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
 }
 
 /* table: lantern radius, amber row wash */

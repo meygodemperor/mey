@@ -179,7 +179,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  letter-spacing: 0.14em;
+  --mey-label-letter-spacing: 0.14em;
 }
 
 [data-mey-theme="porcelain"] .mey-label::before {

@@ -956,6 +956,7 @@ function packCheck(id) {
     voice,
     fonts: { loaded: [...packFamilies].filter((f) => loaded.has(f)), missing: missingFonts },
     ...(inspireRefs.length ? { inspire: inspireRefs } : {}),
+    warningCount: overrideWarnings.length,
     ...(overrideWarnings.length ? { warnings: overrideWarnings } : {}),
     registration: { manifest: true, cssFile: existsSync(cssPath), packageExport: pkgExport },
   };

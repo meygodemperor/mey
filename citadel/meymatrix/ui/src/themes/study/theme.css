@@ -156,11 +156,11 @@
 }
 
 [data-mey-theme="study"] .mey-label {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.12em;
+  --mey-label-text-transform: uppercase;
 }
 
 [data-mey-theme="study"] .mey-table {
