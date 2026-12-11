@@ -114,7 +114,7 @@ export function MeyGraphCanvasImpl({
         label={label}
         className="mey-graph-canvas__viewport"
       >
-        <svg className="mey-graph-canvas__edges" aria-hidden="true">
+        <svg className="mey-graph-canvas__edges" aria-hidden="true" viewBox="-2000 -2000 4000 4000">
           {edges.map((edge) => {
             const a = byId.get(edge.from);
             const b = byId.get(edge.to);
