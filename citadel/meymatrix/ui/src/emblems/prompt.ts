@@ -1,4 +1,7 @@
-/** prompt emblem surround — hand-authored terminal prompt around the
+/** DEPRECATED (round 11): unregistered geometry kept for future use.
+ * MeyPrompt now binds shadow; do not re-register without owner word.
+ *
+ * prompt emblem surround — hand-authored terminal prompt around the
  * shared eye: a chevron bracket pointing in from the left, a cursor
  * bracket framing the right, and the underscore bar under them both —
  * the `>_` shell prompt the eye is waiting inside. Geometry only; the

@@ -112,7 +112,7 @@ still override it.
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
 | signal | Signal | style | dark | base | src/themes/signal/theme.css | stable |
-| terminal | Terminal | prompt | dark, light | base | src/themes/terminal/theme.css | experimental |
+| terminal | Terminal | shadow | dark, light | base | src/themes/terminal/theme.css | experimental |
 | way | Way | way | dark | base | src/themes/way/theme.css | stable |
 
 ## Other exports (non-slot surfaces)

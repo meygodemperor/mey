@@ -46,7 +46,7 @@ describe("elemental controls", () => {
     const html = renderToStaticMarkup(<MeyInput element="shadow" placeholder="Ember" />);
     expect(html).toContain("data-mey-input");
     expect(html).toContain('data-element="shadow"');
-    expect(html).toContain("--color-accent:#990000");
+    expect(html).toContain("--color-accent:#1456f7");
   });
 
   it("keeps inactive tab panels mounted and hidden", () => {

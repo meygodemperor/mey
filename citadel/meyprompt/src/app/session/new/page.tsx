@@ -96,7 +96,7 @@ export default function NewSessionPage() {
     <div className="oc-scroll">
       <div style={{ minHeight: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 20px" }}>
         <div aria-hidden="true" className="oc-new-wordmark">
-          <MeyWordmark element="prompt" name="Prompt" />
+          <MeyWordmark element="shadow" name="Prompt" />
         </div>
         <div style={{ width: "min(720px, 100%)" }}>
           {error && (

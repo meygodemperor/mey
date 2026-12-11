@@ -282,7 +282,7 @@ function SettingsInner() {
               </MeySettingRow>
               <MeySettingRow label="Theme" description={<>Customize how MeyPrompt is themed. <a href="https://opencode.ai/docs/themes" target="_blank" rel="noreferrer" style={{ color: "var(--mey-accent)" }}>Learn more</a></>}>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <MeyEye element="prompt" size={18} />
+                  <MeyEye element="shadow" size={18} />
                   <strong>Terminal</strong>
                 </span>
               </MeySettingRow>
@@ -469,7 +469,7 @@ function SettingsInner() {
 
           {tab === "about" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <MeyWordmark element="prompt" name="Prompt" />
+              <MeyWordmark element="shadow" name="Prompt" />
               <p style={{ fontSize: 13.5, lineHeight: 1.6, maxWidth: 520 }}>
                 MeyPrompt is the OpenCode shell rebuilt on the MeyMatrix kit — same sessions, same server, same agent. It talks to your running OpenCode service over its HTTP API; your sessions, models, and tools are the server&apos;s, unchanged.
               </p>

@@ -24,8 +24,7 @@ export type MeyCoreElement =
   | "style"
   | "delta"
   | "halo"
-  | "ember"
-  | "prompt";
+  | "ember";
 
 /** Wordmark-only elements — real elements (their own title) that carry NO
  * geometry or theme of their own. `way` = MeyGateway. */
@@ -59,8 +58,14 @@ export const ELEMENTS: MeyElementMeta[] = [
   { id: "delta", label: "Delta", accent: "#0070f3" },
   { id: "halo", label: "Halo", accent: "#ffa92e" },
   { id: "ember", label: "Ember", accent: "#ff5a1f" },
-  { id: "prompt", label: "Prompt", accent: "#1456f7" },
 ];
+
+/** @deprecated `prompt` (Round 10–11): the element was created for
+ * MeyPrompt's OpenCode replica, then deprecated by owner direction —
+ * MeyPrompt now binds `shadow`. Its geometry files stay in-tree
+ * (`emblems/prompt.ts`, terminal pack history) for future use, but it
+ * is deliberately unregistered: no union member, no emblem spec, no
+ * glyph, no gateway seat, no builtin theme. Do not add new bindings. */
 
 export function elementMeta(id: MeyCoreElement): MeyElementMeta {
   const found = ELEMENTS.find((e) => e.id === id);

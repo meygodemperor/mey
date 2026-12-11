@@ -135,7 +135,7 @@ export const themes = {
   geist: { label: "Geist", identity: "delta", modes: ["dark", "light"], extends: "base", css: "src/themes/geist/theme.css", status: "experimental" },
   lantern: { label: "Lantern", identity: "halo", modes: ["dark", "light"], extends: "base", css: "src/themes/lantern/theme.css", status: "experimental" },
   furnace: { label: "Furnace", identity: "ember", modes: ["dark", "light"], extends: "base", css: "src/themes/furnace/theme.css", status: "experimental" },
-  terminal: { label: "Terminal", identity: "prompt", modes: ["dark", "light"], extends: "base", css: "src/themes/terminal/theme.css", status: "experimental" },
+  terminal: { label: "Terminal", identity: "shadow", modes: ["dark", "light"], extends: "base", css: "src/themes/terminal/theme.css", status: "experimental" },
 };
 
 /**

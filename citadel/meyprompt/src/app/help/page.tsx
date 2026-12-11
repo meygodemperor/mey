@@ -7,9 +7,9 @@ export default function HelpPage() {
     <div className="oc-scroll">
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "40px 28px 52px", display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <MeyEye element="prompt" size={44} />
+          <MeyEye element="shadow" size={44} />
           <div>
-            <MeyWordmark element="prompt" name="Prompt" />
+            <MeyWordmark element="shadow" name="Prompt" />
             <p className="oc-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>The OpenCode shell, rebuilt on MeyMatrix. Same server, same sessions.</p>
           </div>
         </div>

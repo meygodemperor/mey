@@ -15,7 +15,7 @@ import {
 } from "../src/chat";
 
 function render(node: React.ReactNode) {
-  return renderToStaticMarkup(<MeyProvider element="prompt">{node}</MeyProvider>);
+  return renderToStaticMarkup(<MeyProvider element="shadow">{node}</MeyProvider>);
 }
 
 describe("MeyChatComposer", () => {

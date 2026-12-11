@@ -211,7 +211,30 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
   },
   abyss: generic("abyss", "Abyss", "#ff0066", "#fafafa"),
   sky: generic("sky", "Sky", "#44ffff", "#0a0a0a"),
-  shadow: generic("shadow", "Shadow", "#990000", "#fafafa"),
+  // Shadow carries the terminal pack's tokens since round 11 (the
+  // deprecated prompt element handed its pack over; see elements.ts).
+  shadow: {
+    element: "shadow",
+    label: "Shadow",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#1456f7", "#ffffff").dark, ...PACK_LEGACY_TOKENS.terminal.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#1456f7", "#ffffff").light, ...PACK_LEGACY_TOKENS.terminal.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#1456f7",
+      "--color-accent2": "#7aa5ff",
+      "--font-heading": '"Inter", system-ui, sans-serif',
+      "--font-body": '"Inter", system-ui, sans-serif',
+      "--font-logo": '"Inter", system-ui, sans-serif',
+      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
+      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
+    } as CSSProperties,
+    nav: {
+      background: "rgba(8, 8, 8, 0.92)",
+      backgroundDark: "rgba(8, 8, 8, 0.92)",
+      backgroundLight: "rgba(250, 250, 250, 0.94)",
+      font: '"Inter", sans-serif',
+    },
+  },
   cross: generic("cross", "Cross", "#ff0606", "#0a0a0a"),
   lightning: {
     element: "lightning",
@@ -305,28 +328,6 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       backgroundDark: "rgba(22, 19, 15, 0.92)",
       backgroundLight: "rgba(223, 231, 236, 0.94)",
       font: '"Oswald", sans-serif',
-    },
-  },
-  prompt: {
-    element: "prompt",
-    label: "Prompt",
-    modes: ["dark", "light"],
-    tokens: { ...themedTokens("#1456f7", "#ffffff").dark, ...PACK_LEGACY_TOKENS.terminal.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#1456f7", "#ffffff").light, ...PACK_LEGACY_TOKENS.terminal.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#1456f7",
-      "--color-accent2": "#7aa5ff",
-      "--font-heading": '"Inter", system-ui, sans-serif',
-      "--font-body": '"Inter", system-ui, sans-serif',
-      "--font-logo": '"Inter", system-ui, sans-serif',
-      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
-      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
-    } as CSSProperties,
-    nav: {
-      background: "rgba(8, 8, 8, 0.92)",
-      backgroundDark: "rgba(8, 8, 8, 0.92)",
-      backgroundLight: "rgba(250, 250, 250, 0.94)",
-      font: '"Inter", sans-serif',
     },
   },
 };

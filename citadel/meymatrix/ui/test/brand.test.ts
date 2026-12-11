@@ -21,7 +21,7 @@ function token(vars: { [key: string]: unknown } | object, name: string): unknown
 describe("element-brand registry", () => {
   it("registers every element", () => {
     const listed = listElementThemes();
-    expect(listed).toHaveLength(17);
+    expect(listed).toHaveLength(16);
     expect(new Set(listed.map((t) => t.element))).toEqual(new Set(ELEMENTS.map((e) => e.id)));
   });
 
@@ -140,8 +140,10 @@ describe("element-brand registry", () => {
   });
 
   it("themeVarsFor resolves dual elements by mode", () => {
-    expect(token(themeVarsFor("shadow", "dark"), "--background")).toBe("#0a0a0a");
-    expect(token(themeVarsFor("shadow", "light"), "--background")).toBe("#ffffff");
+    // Round 11: shadow carries the terminal pack tokens (owner-directed
+    // deprecation of prompt; see elements.ts nameplate).
+    expect(token(themeVarsFor("shadow", "dark"), "--background")).toBe("#080808");
+    expect(token(themeVarsFor("shadow", "light"), "--background")).toBe("#fafafa");
   });
 
   it("supports runtime registration", () => {

@@ -28,8 +28,8 @@ describe("MeyButton + MeyCard render", () => {
     // The look moved to CSS slots (mey-button.css) — no color utilities.
     expect(html).not.toContain("bg-background");
     expect(html).toContain('data-variant="outline"');
-    expect(html).toContain("--primary:#990000");
-    expect(html).toContain("--color-accent:#990000");
+    expect(html).toContain("--primary:#1456f7");
+    expect(html).toContain("--color-accent:#1456f7");
   });
 
   it("self-scopes the generic fallback card", () => {
@@ -42,7 +42,7 @@ describe("MeyButton + MeyCard render", () => {
     // The frame moved to CSS slots (card.css) — no frame utilities.
     expect(html).not.toContain("p-[var(--card-pad,1.5rem)]");
     expect(html).toContain("data-mey-card");
-    expect(html).toContain("--primary:#990000");
+    expect(html).toContain("--primary:#1456f7");
   });
 
   it("renders fire and sun through the canonical slotted pair", () => {
