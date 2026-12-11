@@ -8,7 +8,11 @@
  * still renders (and the "Demo" chip says so honestly).
  */
 
-export const DEFAULT_ENDPOINT = "https://94ef75741b38c214.opdej5eh6cvi.opentunnel.xyz";
+/** Default transport: the same-origin proxy route (/api/oc) which holds
+ * the MeyAI server credentials server-side. Settings can override with a
+ * direct endpoint (tunnel/localhost) + password. */
+export const DEFAULT_ENDPOINT = "/api/oc";
+export const TUNNEL_ENDPOINT = "https://94ef75741b38c214.opdej5eh6cvi.opentunnel.xyz";
 const SETTINGS_KEY = "meyprompt.server.v1";
 const LIVE_KEY = "meyprompt.live.v1";
 

@@ -93,7 +93,7 @@ copy_pkg() { # <src> <dst>
   mkdir -p "$2"
   rsync -a --delete \
     --exclude node_modules --exclude .next --exclude .turbo --exclude .vercel \
-    --exclude '*.tsbuildinfo' --exclude next-env.d.ts \
+    --exclude '*.tsbuildinfo' --exclude next-env.d.ts --exclude '.env.local' --exclude '.env*.local' \
     "$1/" "$2/"
 }
 

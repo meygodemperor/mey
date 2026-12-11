@@ -17,8 +17,8 @@ export default function HelpPage() {
         <MeyCard>
           <h2 style={{ fontSize: 14, fontWeight: 700, margin: "0 0 8px" }}>Connecting to your server</h2>
           <p style={{ fontSize: 13.5, lineHeight: 1.65, margin: 0 }}>
-            MeyPrompt is a client of a running OpenCode service — there is no MeyPrompt backend. It defaults to the
-            tunnel endpoint; point it at any server (local or remote) in{" "}
+            MeyPrompt is a client of a running OpenCode service. In production it connects to the MeyAI server
+            through its built-in proxy (credentials held server-side); point it at any other server (local or remote) in{" "}
             <Link href="/settings?tab=server" style={{ color: "var(--mey-accent)" }}>Settings · Server</Link>.
             If your server asks for a password, enter it there too — it is stored only in this browser.
             When nothing answers, MeyPrompt shows clearly-labelled demo data so the shell stays usable.

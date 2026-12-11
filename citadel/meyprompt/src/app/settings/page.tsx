@@ -7,7 +7,7 @@ import {
   MeyWordmark, useMeyMode, type MeyIconName,
 } from "@meymatrix/ui";
 import {
-  DEFAULT_ENDPOINT, getConfigDocuments, getServerInfo, listModels, listProjects, listProviders,
+  DEFAULT_ENDPOINT, TUNNEL_ENDPOINT, getConfigDocuments, getServerInfo, listModels, listProjects, listProviders,
   listSessions, loadOr, loadPrefs, loadServerSettings, savePrefs, saveServerSettings,
   type MeyPromptPrefs, type ModelInfo, type ProjectInfo, type ProviderInfo, type ServerInfo, type SessionInfo,
 } from "@/lib/opencode";
@@ -430,7 +430,7 @@ function SettingsInner() {
           {tab === "server" && (
             <>
               <Card>
-                <MeySettingRow label="Server endpoint" description="Base URL of the OpenCode server (the tunnel URL works)">
+                <MeySettingRow label="Server endpoint" description="Base URL of the OpenCode server. The built-in proxy (/api/oc) connects to MeyAI with server-held credentials; enter a direct URL to override.">
                   <MeyInput aria-label="Server endpoint" value={serverForm.endpoint} onChange={(e) => setServerForm((f) => ({ ...f, endpoint: e.target.value }))} style={{ minWidth: 260 }} />
                 </MeySettingRow>
                 <MeySettingRow label="Username" description="Basic auth username, if your server password uses one">
@@ -442,8 +442,8 @@ function SettingsInner() {
               </Card>
               <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
                 <MeyButton onClick={() => void testConnection()}>Test connection</MeyButton>
-                <MeyButton variant="secondary" onClick={() => { setServerForm({ endpoint: DEFAULT_ENDPOINT, username: "opencode", password: "" }); saveServerSettings({ endpoint: DEFAULT_ENDPOINT, username: "opencode", password: "" }); setTestResult("Reset to the default tunnel endpoint."); }}>
-                  Reset to tunnel default
+                <MeyButton variant="secondary" onClick={() => { setServerForm({ endpoint: DEFAULT_ENDPOINT, username: "opencode", password: "" }); saveServerSettings({ endpoint: DEFAULT_ENDPOINT, username: "opencode", password: "" }); setTestResult(`Reset to the built-in proxy (MeyAI). Tunnel direct: ${TUNNEL_ENDPOINT}`); }}>
+                  Reset to MeyAI proxy
                 </MeyButton>
               </div>
               {testResult && <p style={{ fontSize: 13, marginTop: 12 }}>{testResult}</p>}

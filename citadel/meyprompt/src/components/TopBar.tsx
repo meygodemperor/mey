@@ -81,7 +81,9 @@ export function TopBar() {
 
   const currentId = pathname?.startsWith("/session/") ? pathname.slice("/session/".length).split("/")[0] : null;
   const endpointHost = (() => {
-    try { return new URL(loadServerSettings().endpoint).host; } catch { return ""; }
+    const ep = loadServerSettings().endpoint;
+    if (ep.startsWith("/")) return "MeyAI";
+    try { return new URL(ep).host; } catch { return ep; }
   })();
 
   return (
