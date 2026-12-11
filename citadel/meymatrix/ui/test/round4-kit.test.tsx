@@ -9,11 +9,13 @@ describe("MeyBackground layers", () => {
   it("renders requested layer divs and nothing extra by default", () => {
     const withLayers = renderToStaticMarkup(
       <MeyProvider element="water">
-        <MeyBackground layers={["rays", "confetti"]} />
+        <MeyBackground layers={["rays", "confetti", "aurora", "grain"]} />
       </MeyProvider>,
     );
     expect(withLayers).toContain('data-mey-layer="rays"');
     expect(withLayers).toContain('data-mey-layer="confetti"');
+    expect(withLayers).toContain('data-mey-layer="aurora"');
+    expect(withLayers).toContain('data-mey-layer="grain"');
     const plain = renderToStaticMarkup(
       <MeyProvider element="water">
         <MeyBackground />

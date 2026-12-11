@@ -9,7 +9,15 @@ import "./background.css";
 
 /** Composable ambient layers for the fallback stage (see background.css).
  * "wash" is the stage's own base gradient and needs no layer div. */
-export type MeyBackgroundLayer = "rays" | "confetti" | "grid" | "contours" | "waves" | "blooms" | "grain";
+export type MeyBackgroundLayer =
+  | "aurora"
+  | "rays"
+  | "confetti"
+  | "grid"
+  | "contours"
+  | "waves"
+  | "blooms"
+  | "grain";
 
 export interface MeyBackgroundProps {
   /** Element brand — selects the ambient implementation. Falls back to MeyProvider. */
