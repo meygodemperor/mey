@@ -37,10 +37,12 @@ fi
 ORG_ID="${VERCEL_ORG_ID:-team_Clvo6a3wRORIuas3doFpfvTy}"
 
 # Bootstrap a TODO_vercel_project_id registry row: create the project
-# (framework + rootDirectory set at birth), push NEXT_PUBLIC_* env from
-# the app's .env.local to production, attach <name>.meyempire.com, and
-# write the real id back into projects.tsv. Best-effort per step except
-# creation, which must succeed to continue.
+# (framework + rootDirectory set at birth), push ALL env keys from the
+# app's .env.local to production (small denylist — VERCEL_TOKEN /
+# VERCEL_ORG_ID stay local), attach <name>.meyempire.com, create the
+# CNAME via scripts/dns.sh in the same run, and write the real id back
+# into projects.tsv. Best-effort per step except creation, which must
+# succeed to continue. Real project ids are untouched by this block.
 if [[ "$PROJECT_ID" == TODO_* ]]; then
   BOOT_OUT="$(python3 - "$PROJECT_NAME" "$ORG_ID" "$APP_REL" "$ROOT" "$ROOT/$APP_REL/.env.local" "$KEY" <<'BOOTPYEOF'
 import json, os, pathlib, sys, urllib.request
@@ -64,18 +66,24 @@ for i, line in enumerate(lines):
 reg.write_text("\n".join(lines) + "\n")
 print("  projects.tsv updated")
 try:
+    DENYLIST = {"VERCEL_TOKEN", "VERCEL_ORG_ID"}
     for line in pathlib.Path(env_path).read_text().splitlines():
-        if "=" in line and line.startswith("NEXT_PUBLIC_"):
-            k, v = line.split("=", 1)
-            call("POST", f"/v9/projects/{pid}/env?teamId={team}",
-                 {"key": k.strip(), "value": v.strip().strip('"'), "type": "encrypted", "target": ["production"]})
-            print(f"  env pushed: {k.strip()}")
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip().removeprefix("export ").strip()
+        if not k or k in DENYLIST:
+            continue
+        call("POST", f"/v9/projects/{pid}/env?teamId={team}",
+             {"key": k, "value": v.strip().strip('"'), "type": "encrypted", "target": ["production"]})
+        print(f"  env pushed: {k}")
 except Exception as e:
     print(f"  ! env push skipped ({e})", file=sys.stderr)
 try:
     domain = f"{pathlib.Path(root_dir).name}.meyempire.com"
     call("POST", f"/v9/projects/{pid}/domains?teamId={team}", {"name": domain})
-    print(f"  domain attached: {domain} (run scripts/dns.sh {pathlib.Path(root_dir).name} for the CNAME)")
+    print(f"  domain attached: {domain} (CNAME via scripts/dns.sh next)")
 except Exception as e:
     print(f"  ! domain attach skipped ({e})", file=sys.stderr)
 print(f"PROJECT_ID={pid}")
@@ -85,6 +93,9 @@ BOOTPYEOF
   printf '%s\n' "$BOOT_OUT" | grep -v '^PROJECT_ID=' || true
   [[ -n "$BOOT_ID" ]] || { echo "✖ bootstrap failed — see above" >&2; exit 1; }
   PROJECT_ID="$BOOT_ID"
+  # Same-run CNAME for the just-attached domain (best-effort).
+  DNS_SUB="$(basename "$APP_REL")"
+  "$ROOT/scripts/dns.sh" "$DNS_SUB" || echo "  ! dns.sh skipped/failed for $DNS_SUB — run scripts/dns.sh $DNS_SUB by hand" >&2
 fi
 
 BUNDLE="$ROOT/.deploy/$PROJECT_NAME"

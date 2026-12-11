@@ -7,6 +7,10 @@
  *
  *   node scripts/new-theme.mjs <id> --identity <element> [--label <Label>]
  *        [--accent <#rrggbb>] [--accent2 <#rrggbb>]
+ *        [--ink-dark <#rrggbb>] [--ink-light <#rrggbb>]
+ *        [--nav-dark <css>] [--nav-light <css>]
+ *        [--font-heading <key>] [--font-body <key>] [--font-label <key>]
+ *        [--font-logo <key>] [--font-mono <key>]
  *
  * Requires meymatrix/ui/src/themes/<id>/theme.css to already exist.
  * Idempotent: existing registrations are skipped with a note.
@@ -27,7 +31,7 @@ const opt = (name, fallback) => {
 const identity = opt("--identity");
 const label = opt("--label", id ? id.charAt(0).toUpperCase() + id.slice(1) : "");
 if (!id || !/^[a-z][a-z0-9-]*$/.test(id) || !identity) {
-  console.error("usage: node scripts/new-theme.mjs <id> --identity <element> [--label <Label>] [--accent <#hex>] [--accent2 <#hex>]");
+  console.error("usage: node scripts/new-theme.mjs <id> --identity <element> [--label <Label>] [--accent <#hex>] [--accent2 <#hex>] [--ink-dark <#hex>] [--ink-light <#hex>] [--nav-dark <css>] [--nav-light <css>] [--font-heading <key>] [--font-body <key>] [--font-label <key>] [--font-logo <key>] [--font-mono <key>]");
   process.exit(1);
 }
 const cssPath = join(ui, `src/themes/${id}/theme.css`);
@@ -42,6 +46,21 @@ if (/\[data-mey-mode="light"\]/.test(css)) modes.push("light");
 if (!modes.length) modes.push("dark");
 const accent = opt("--accent", css.match(/--mey-element-accent:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? "#737373");
 const accent2 = opt("--accent2", css.match(/--mey-accent2:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? accent);
+// Round 13: inks/nav were hardcoded "#ffffff" / generic dark — real packs
+// hand-fixed both. --ink-* is the primary-foreground fed to themedTokens
+// per mode; --nav-* set backgroundDark/backgroundLight on the builtin nav.
+const inkDark = opt("--ink-dark", "#ffffff");
+const inkLight = opt("--ink-light", "#ffffff");
+const navDark = opt("--nav-dark");
+const navLight = opt("--nav-light");
+const navEntry = () => {
+  if (!navDark && !navLight) return `nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },`;
+  const parts = [`background: "${navDark ?? "rgba(10, 10, 10, 0.92)"}"`];
+  if (navDark) parts.push(`backgroundDark: "${navDark}"`);
+  if (navLight) parts.push(`backgroundLight: "${navLight}"`);
+  parts.push(`font: "system-ui, sans-serif"`);
+  return `nav: { ${parts.join(", ")} },`;
+};
 
 // 1) manifest themes entry (after the last existing theme line)
 {
@@ -91,20 +110,20 @@ const accent2 = opt("--accent2", css.match(/--mey-accent2:\s*(#[0-9a-fA-F]{6})/)
     element: "${identity}",
     label: "${label}",
     modes: ${JSON.stringify(modes)},
-    tokens: { ...themedTokens("${accent}", "#ffffff").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("${accent}", "#ffffff").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,
+    tokens: { ...themedTokens("${accent}", "${inkDark}").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("${accent}", "${inkLight}").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,
     extras: {
       "--color-accent": "${accent}",
       "--color-accent2": "${accent2}",
     } as CSSProperties,
-    nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },
+    ${navEntry()}
   }`;
     writeFileSync(path, s.replace(genericRe, `\n${entry},`));
     console.log(`✓ src/brand/builtin.ts entry (replaced generic() — no duplicate key)`);
   } else {
     const anchor = "\n};\n\n/** Neutral fallback";
     if (!s.includes(anchor)) { console.error("✗ cannot locate ELEMENT_THEMES end"); process.exit(1); }
-    const entry = `,\n  ${identity}: {\n    element: "${identity}",\n    label: "${label}",\n    modes: ${JSON.stringify(modes)},\n    tokens: { ...themedTokens("${accent}", "#ffffff").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,\n    tokensAlt: { ...themedTokens("${accent}", "#ffffff").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,\n    extras: {\n      "--color-accent": "${accent}",\n      "--color-accent2": "${accent2}",\n    } as CSSProperties,\n    nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },\n  }`;
+    const entry = `,\n  ${identity}: {\n    element: "${identity}",\n    label: "${label}",\n    modes: ${JSON.stringify(modes)},\n    tokens: { ...themedTokens("${accent}", "${inkDark}").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,\n    tokensAlt: { ...themedTokens("${accent}", "${inkLight}").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,\n    extras: {\n      "--color-accent": "${accent}",\n      "--color-accent2": "${accent2}",\n    } as CSSProperties,\n    ${navEntry()}\n  }`;
     writeFileSync(path, s.replace(anchor, `${entry}${anchor.slice(1)}`));
     console.log("✓ src/brand/builtin.ts entry");
   }
@@ -123,6 +142,39 @@ const accent2 = opt("--accent2", css.match(/--mey-accent2:\s*(#[0-9a-fA-F]{6})/)
     lines.forEach((line, i) => { if (line.includes('import "@meymatrix/ui/themes/')) lastIdx = i; });
     if (lastIdx >= 0) { lines.splice(lastIdx + 1, 0, imp); writeFileSync(path, lines.join("\n")); console.log("✓ theme-check import"); }
     else console.log("! theme-check: no themes import anchor found — add by hand");
+  }
+}
+
+// 3c) ELEMENT_FONTS entry (round 13: font opts used to be hand-edited;
+// new-element adds GENERIC_FONTS for a new element — replace it when the
+// caller names real faces). Values are MeyFontKey names from fonts.ts.
+{
+  const FONT_ROLES = [
+    ["--font-heading", "heading"],
+    ["--font-body", "body"],
+    ["--font-label", "label"],
+    ["--font-logo", "logo"],
+    ["--font-mono", "mono"],
+  ];
+  const chosen = FONT_ROLES.map(([flag, role]) => [role, opt(flag)]).filter(([, v]) => v !== undefined);
+  if (chosen.length) {
+    const path = join(ui, "src/brand/fonts.ts");
+    const s = readFileSync(path, "utf8");
+    const known = new Set(s.match(/MEY_FONTS = \{([\s\S]*?)\n\}/)?.[1].match(/^\s{2}([a-z]+): \{/gm)?.map((l) => l.trim().split(":")[0]) ?? []);
+    for (const [role, key] of chosen) {
+      if (known.size && !known.has(key)) { console.error(`✗ --font-${role} "${key}" is not a MeyFontKey (known: ${[...known].join(", ")})`); process.exit(1); }
+    }
+    const entry = `  ${identity}: { ${chosen.map(([role, key]) => `${role}: "${key}"`).join(", ")} },`;
+    const lineRe = new RegExp(`^  ${identity}: .*,$`, "m");
+    if (lineRe.test(s)) {
+      writeFileSync(path, s.replace(lineRe, entry));
+      console.log(`✓ src/brand/fonts.ts ELEMENT_FONTS entry for "${identity}" (replaced existing)`);
+    } else {
+      const anchor = "\n};\n\n/** An element's font map.";
+      if (!s.includes(anchor)) { console.error("✗ cannot locate ELEMENT_FONTS end"); process.exit(1); }
+      writeFileSync(path, s.replace(anchor, `\n${entry}${anchor}`));
+      console.log(`✓ src/brand/fonts.ts ELEMENT_FONTS entry for "${identity}"`);
+    }
   }
 }
 
