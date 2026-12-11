@@ -4,9 +4,9 @@
  * Headless PWA mount — registers the worker, arms the sync flush, and
  * renders install/update banners. Mounted once via AppShell's `pwa` slot.
  *
- * No synced stores yet: the flush handler is a no-op until the app declares
- * stores with `createMeySyncedStore` (see meychess `lib/chess-db.ts` for the
- * pattern) and wires per-store push/pull here.
+ * Flush handler: when the app declares synced stores with
+ * `createMeySyncedStore` (see meychess `lib/chess-db.ts` for the pattern),
+ * wire per-store push/pull here; until then it reports zero pushed/failed.
  */
 import { useEffect } from "react";
 import { MeyButton } from "@meymatrix/ui";

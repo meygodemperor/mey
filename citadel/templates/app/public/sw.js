@@ -141,7 +141,7 @@ self.addEventListener("sync", (event) => {
 
 // Push — the payload carries title/body/url from the send route.
 self.addEventListener("push", (event) => {
-  let data = { title: "MeyTranscendance", body: "Something stirred.", url: "/" };
+  let data = { title: "MeyTemplate", body: "Something stirred.", url: "/" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {

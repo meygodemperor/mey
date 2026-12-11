@@ -72,4 +72,9 @@ metadata:
    The template declares `@supabase/supabase-js` — if typecheck says
    TS2307 for it, `pnpm install` was skipped, not a template gap.
 
+10. **Template-leftover sweep (post-scaffold, before shipping):**
+    `grep -rn "MeyTranscendance\|TODO\|No synced stores" <app>/src <app>/public`
+    must be clean — a hit means a template token survived scaffold
+    (e.g. a hand-copied file bypassing the generator's substitution).
+
 Never copy an existing app as a starter — the template is the contract.
