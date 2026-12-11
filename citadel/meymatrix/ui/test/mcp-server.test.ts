@@ -38,6 +38,8 @@ interface McpResult {
   checklist?: string;
   neighborEmblem?: string;
   props?: Array<{ name: string; optional: boolean; type: string; description?: string }>;
+  propsInterface?: string;
+  propsInterfaceTruncated?: boolean;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
 }
@@ -179,6 +181,25 @@ describe("mey_component props (extracted, never hand-written)", () => {
     expect(open?.optional).toBe(false);
     expect(open?.description).toContain("Controlled visibility");
   });
+
+  it("returns the full Props interface source, not a truncated excerpt (round 16)", async () => {
+    const res = await call("mey_component", { name: "MeyButton" });
+    expect(res.propsInterface ?? "").toContain("export interface MeyButtonProps");
+    expect(res.propsInterface ?? "").toContain("variant");
+    expect(res.propsInterface ?? "").toContain("size");
+    // Full interface: ends at its closing brace, not mid-declaration.
+    expect((res.propsInterface ?? "").trimEnd().endsWith("}")).toBe(true);
+    expect(res.propsInterfaceTruncated).toBeUndefined();
+  });
+
+  it("MeyInlineWordmark (round 16) is in the component contract with its interface", async () => {
+    const res = await call("mey_component", { name: "MeyInlineWordmark" });
+    expect(res.error).toBeUndefined();
+    const names = (res.props ?? []).map((p) => p.name);
+    expect(names).toContain("text");
+    expect(names).toContain("element");
+    expect(res.propsInterface ?? "").toContain("export interface MeyInlineWordmarkProps");
+  });
 });
 
 describe("mey_component props from .ts type files", () => {
@@ -283,6 +304,25 @@ describe("mey_pack_check", () => {
     for (const id of ["study", "lantern"]) {
       const res = await call("mey_pack_check", { id });
       expect((res.warnings ?? []).join(" ")).not.toContain(".mey-label");
+    }
+  });
+
+  it("struggle reaches warningCount 0 after label/radius slot conversion (round 16)", async () => {
+    const res = await call("mey_pack_check", { id: "struggle" });
+    expect(res.ok).toBe(true);
+    expect(res.warningCount).toBe(0);
+    expect(res.warnings ?? []).toEqual([]);
+  });
+
+  it("furnace/terminal labels converted; ok stays completeness+contrast (round 16 fix-5 decision)", async () => {
+    for (const id of ["furnace", "terminal"]) {
+      const res = await call("mey_pack_check", { id });
+      expect((res.warnings ?? []).join(" ")).not.toContain(".mey-label");
+      // Warnings remain (control-radius directs outside the label fix)
+      // and must NOT flip ok — the stricter rule was measured and
+      // reverted; warningCount is the visibility channel.
+      expect(res.warningCount).toBeGreaterThan(0);
+      expect(res.ok).toBe(true);
     }
   });
 });

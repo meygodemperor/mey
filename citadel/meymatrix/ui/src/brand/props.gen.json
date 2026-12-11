@@ -544,7 +544,7 @@
           "name": "centerTagCssVars",
           "optional": true,
           "type": "CSSProperties",
-          "description": "CSS custom properties for the centre MeyEyeTag, applied after its inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice the centre tag plate with"
+          "description": "CSS custom properties for the centre MeyEyeTag, applied after its inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice the centre tag plate without literal-hex CSS overrides."
         },
         {
           "name": "LinkComponent",

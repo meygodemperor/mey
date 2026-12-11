@@ -110,7 +110,7 @@ function jsDocFirstLine(node) {
     if (ts.isJSDoc(t) && t.comment) {
       const text = typeof t.comment === "string" ? t.comment : t.comment.map((c) => c.getText()).join(" ");
       const first = text.replace(/\s+/g, " ").trim().split(". ")[0];
-      return first ? first.slice(0, 160) : undefined;
+      return first ? first.slice(0, 400) : undefined;
     }
   }
   return undefined;
@@ -121,14 +121,14 @@ function extractProps(name) {
   if (!hit) return null;
   const file = relative(root, hit.file);
   if (!ts.isInterfaceDeclaration(hit.node)) {
-    return { file, typeAlias: hit.node.type.getText().replace(/\s+/g, " ").slice(0, 200), props: [] };
+    return { file, typeAlias: hit.node.type.getText().replace(/\s+/g, " ").slice(0, 1000), props: [] };
   }
   const ext = (hit.node.heritageClauses ?? []).flatMap((h) => h.types.map((t) => t.getText()));
   const props = hit.node.members.filter(ts.isPropertySignature).map((m) => {
     const rec = {
       name: m.name.getText().replace(/^["']|["']$/g, ""),
       optional: !!m.questionToken,
-      type: m.type ? m.type.getText().replace(/\s+/g, " ").slice(0, 160) : "unknown",
+      type: m.type ? m.type.getText().replace(/\s+/g, " ").slice(0, 800) : "unknown",
     };
     const doc = jsDocFirstLine(m);
     if (doc) rec.description = doc;

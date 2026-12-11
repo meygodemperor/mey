@@ -217,6 +217,39 @@ function usageSnippet(name, entry, theme) {
   };
 }
 
+/* Props-interface source cap (round 16): the ~2,500-char excerpt agents
+ * used to get truncated prop unions/JSDoc they need. The full
+ * `export interface MeyXProps { … }` text now rides along in
+ * mey_component, capped well above any current interface (12k) so
+ * payloads stay sane; `propsInterfaceTruncated` marks the rare slice. */
+const PROPS_INTERFACE_CAP = 12000;
+function propsInterfaceSource(name) {
+  const file = PROPS[name]?.file;
+  if (!file) return null;
+  const path = join(uiRoot, file);
+  if (!existsSync(path)) return null;
+  const src = readFileSync(path, "utf8");
+  const m = new RegExp(`export (?:interface|type) ${name}Props\\b`).exec(src);
+  if (!m) return null;
+  const open = src.indexOf("{", m.index);
+  if (open < 0) return null;
+  let depth = 0;
+  let end = open;
+  for (; end < src.length; end++) {
+    if (src[end] === "{") depth++;
+    else if (src[end] === "}") {
+      depth--;
+      if (depth === 0) { end++; break; }
+    }
+  }
+  const text = src.slice(m.index, end).trim();
+  if (text.length <= PROPS_INTERFACE_CAP) return { propsInterface: text };
+  return {
+    propsInterface: text.slice(0, PROPS_INTERFACE_CAP) + "\n/* …propsInterface truncated at 12000 chars — read the source file for the rest… */",
+    propsInterfaceTruncated: true,
+  };
+}
+
 function componentDetail(name, theme = "porcelain") {
   const entry = entries[name];
   if (!entry) {
@@ -229,6 +262,7 @@ function componentDetail(name, theme = "porcelain") {
         subpath: other.subpath ?? null,
         css: other.css ?? null,
         props: PROPS[name]?.props ?? [],
+        ...(propsInterfaceSource(name) ?? {}),
         slots: componentSlots(name, other),
         ...usageSnippet(name, other, theme),
       };
@@ -249,6 +283,7 @@ function componentDetail(name, theme = "porcelain") {
     importPath: path,
     rootExported: ROOT_EXPORTS.has(name),
     props: PROPS[name]?.props ?? [],
+    ...(propsInterfaceSource(name) ?? {}),
     ...(PROPS[name]?.extends ? { propsExtends: PROPS[name].extends } : {}),
     slots: componentSlots(name, entry),
     ...usageSnippet(name, entry, theme),
@@ -875,7 +910,7 @@ function loadedFontFamilies() {
   const loaded = new Set();
   try {
     const fontCss = readFileSync(join(citadelRoot, "meymatrix/font/css.css"), "utf8");
-    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs", "inter": "Inter", "jetbrains-mono": "JetBrains Mono" };
+    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs", "inter": "Inter", "jetbrains-mono": "JetBrains Mono", "unbounded": "Unbounded", "ibm-plex-mono": "IBM Plex Mono" };
     for (const m of fontCss.matchAll(/@fontsource\/([a-z0-9-]+)/g)) loaded.add(famName[m[1]] ?? m[1]);
     for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
   } catch { /* font package unreadable */ }
@@ -986,6 +1021,15 @@ function packCheck(id) {
     if (/^https?:\/\//.test(ref)) continue;
     if (!existsSync(join(citadelRoot, ref))) overrideWarnings.push(`inspire ref not found: ${ref} (drop the PNG under meymatrix/dev/public/inspire/${id}/ or fix the header)`);
   }
+  /* ok = completeness + contrast only; override warnings are reported
+   * separately via warningCount/warnings and deliberately do NOT flip
+   * ok (round 16 decision): making ok require warningCount === 0 was
+   * tried and reverted on measurement — after the round-16 label-slot
+   * conversions, furnace (7), terminal (6) and pow (1) still carry
+   * override warnings while passing completeness+contrast, so the
+   * stricter rule would have flipped three previously-ok packs to red
+   * for warnings outside that fix's scope. Agents must read
+   * warningCount alongside ok; struggle itself is at 0. */
   const ok =
     Object.values(completeness).every((l) => l.length === 0) &&
     Object.values(contrast).every((l) => l.length === 0);
@@ -1198,7 +1242,7 @@ async function themeImport(a = {}) {
 
 const TOOLS = [
   { name: "mey_components", description: "List kit components (optionally by category) with import paths, slots and status.", inputSchema: { type: "object", properties: { category: { type: "string" } } }, run: (a) => componentList(a) },
-  { name: "mey_component", description: "One component's contract: extracted props (name/type/optional/JSDoc from src/brand/props.gen.json), token slots, import path (root barrel preferred), usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
+  { name: "mey_component", description: "One component's contract: extracted props (name/type/optional/JSDoc from src/brand/props.gen.json) plus the full Props interface source (propsInterface, capped at 12000 chars), token slots, import path (root barrel preferred), usage snippet.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name) },
   { name: "mey_themes", description: "List theme packs with identity, modes and extends.", inputSchema: { type: "object", properties: {} }, run: () => themeList() },
   { name: "mey_theme", description: "One theme pack resolved: metadata plus every declared token value.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => themeDetail(a.id) },
   { name: "mey_pack_check", description: "Scored theme-pack report for the iterative theme loop: per-mode token completeness, WCAG contrast pairs, voice coverage per component surface, font loading, and registration state. Use after creating/editing a pack, before wiring an app.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, run: (a) => packCheck(a.id) },
