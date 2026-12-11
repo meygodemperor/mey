@@ -64,7 +64,12 @@ function replaceInFile(file) {
     .replaceAll("@meytemplate/app", `@mey${slug}/app`)
     .replaceAll("meytemplate", `mey${slug}`)
     .replaceAll("3113", String(port));
-  if (themeArg !== "porcelain" && (file.endsWith("AppShell.tsx") || file.endsWith("globals.css"))) {
+  if (file.endsWith("AppShell.tsx")) {
+    const identity = { porcelain: "sun", brutal: "fire", paper: "lightning", signal: "style", way: "way", neutral: "sun" }[themeArg] ?? "sun";
+    s = s.replaceAll('element="sun"', `element="${identity}"`);
+    if (themeArg !== "porcelain") s = s.replaceAll("porcelain", themeArg);
+  }
+  if (themeArg !== "porcelain" && file.endsWith("globals.css")) {
     s = s.replaceAll("porcelain", themeArg);
   }
   if (file.endsWith("tsconfig.json")) {

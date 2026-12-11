@@ -267,7 +267,7 @@ const starter = () => {
     globalsCss: read("templates/app/src/app/globals.css"),
     nextConfig: read("templates/app/next.config.ts"),
     shell: read("templates/app/src/components/AppShell.tsx"),
-    note: "Copy these verbatim, then swap the theme pack in both globals.css and AppShell.",
+    note: "Copy these verbatim, then swap the theme pack in both globals.css and AppShell. The @source path is depth-relative: ../../../meymatrix/ui/src assumes the app sits at citadel/<app>/src/app (depth 1); adjust for citadel/<dir>/app layouts.",
   };
 };
 

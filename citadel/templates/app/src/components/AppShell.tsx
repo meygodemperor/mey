@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { MeyShell, MeyWordmark } from "@meymatrix/ui";
 import { SITE } from "@/lib/site";
+import MeyPwaMount from "./pwa/MeyPwaMount";
 
 /**
  * AppShell — one theme scope for the whole app, mounted ONCE in the root
@@ -16,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <MeyShell
       theme="porcelain"
+      pwa={<MeyPwaMount />}
       nav={() => (
         <header className="flex items-center justify-between px-6 py-4">
           <MeyWordmark element="sun" name={SITE.name.replace(/^Mey/, "")} />
