@@ -49,7 +49,7 @@ Three independent axes (plan §3.1):
 Registry: `getElementTheme`, `registerElementTheme` (merge semantics),
 `resolveMeyComponent`, `getMeyTheme`, `listMeyThemes`. The component list
 is generated from `mey.manifest.mjs` — consult `mey_components` (MCP) or
-`docs/KIT.md`, never a hand-kept list in docs.
+`meymatrix/ui/docs/KIT.md`, never a hand-kept list in docs.
 
 ## Angel numbers for magic defaults
 

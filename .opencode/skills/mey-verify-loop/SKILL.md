@@ -13,6 +13,7 @@ Typecheck is the agent's call, not a ritual.
 ## How
 
 - Cheap first: `node scripts/check-routes.mjs` takes a second, run before `tsc`
+- `citadel/scripts/brand-guard.sh <paths you touched>` — cheap Mey-name check on changed files, run with the final verification batch. Full-repo audit mode lists pre-existing findings in other apps: report-only, never mass-rename — the naming law is additive.
 - Anything past ~60s goes to background shell, never block conversation. Typecheck always in background.
 - Verify only parts changed: `pnpm --filter <pkg> typecheck`, `pnpm --filter <pkg> test`
 - Run once at end after all edits, batched. Never after each step.

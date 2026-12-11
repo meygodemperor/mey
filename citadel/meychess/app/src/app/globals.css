@@ -5,7 +5,7 @@
 @source "../../node_modules/@meymatrix";
 
 /*
- * MeyChess rides the kit's sun theme: MeyShell (element="sun") scopes the
+ * MeyChess rides the kit's sun theme: MeyShell (theme="porcelain") scopes the
  * MeyAvatar token layer (--background, --card, --primary, ...) on its own
  * div — so the ch-* aliases must be INLINED: a plain @theme would resolve
  * var(--primary) at :root, where it doesn't exist, and every mapped color

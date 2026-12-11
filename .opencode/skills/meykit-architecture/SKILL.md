@@ -42,5 +42,5 @@ Direction is one-way: kit ← apps. Apps never import each other.
 - Public styling vocabulary is `theme=` (MeyShell/MeyTheme). `element=` is deprecated on styleable primitives; identity comes from theme metadata. One implementation per component — differentiation is tokens + variants in theme packs, never forks.
 - Prefer reusing a `Mey*` component over writing a new one. Extend via emblem re-skin, re-style, re-build — never fork.
 - Legacy overrides resolve via `resolveMeyComponent(element, key, FallbackImpl)`; new voices go in theme-pack CSS slots, not overrides.
-- `@meymatrix/supabase` is the only Supabase pipe. `@meymatrix/auth` owns signUp/signIn/signOut.
+- `@meymatrix/supabase` is the only Supabase pipe. `@meymatrix/auth` owns signUpWithPassword/signInWithPassword/signOut (client) + session helpers (server).
 - Current kit: `@meymatrix/ui`, `font`, `pwa`, `supabase`, `auth`, `dev` (showcase app), `editor`. Removed generation `@meygod/*`, `@meyvanguard/*` must not be imported.

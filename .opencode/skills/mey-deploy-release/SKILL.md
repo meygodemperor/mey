@@ -9,13 +9,15 @@ Each Mey project deploys individually, never whole citadel.
 
 - Script: `citadel/scripts/deploy.sh` — bundles only app + kit into `.deploy/<name>/`
 - Registry: `citadel/scripts/projects.tsv` — key, app-path, vercel-project-id
-- Run via pnpm from `citadel/`: `pnpm deploy:vanguard`, or `pnpm deploy:mey <key>`
+- Run via pnpm from `citadel/`: `pnpm deploy:mey <key>` (keys: meyavatar, meygateway, meychess — see projects.tsv; a `TODO_vercel_project_id` row now refuses to deploy until a real id lands)
 
 ## Rules
 
 - Tree must be clean before deploy: commit scoped work, push via sanctioned flow, then deploy. Deploy means finished and leaving machine.
-- Vercel Root Directory is app path, e.g. `inspiration/meyvanguard`, with `sourceFilesOutsideRootDirectory` on
-- Install pins `pnpm@10` — pnpm-8 lockfile breaks on Node 22
-- Custom domains on Cloudflare under `meygod.com` as `CNAME <sub>` to `57596df72efc9acc.vercel-dns-017.com`, `proxied: false`. `cname.vercel-dns.com` is legacy fallback.
-- Script is currently MeyVanguard-shaped — extends bundle globs before deploying differently-shaped project like `@meycult/app`.
+- The deploy bundle is the Vercel root: deploy.sh copies the app + its `workspace:*` closure into `.deploy/<key>/` with a synthetic `pnpm-workspace.yaml`/`package.json`, then runs Vercel from the bundle. There is no Root Directory setting — the bundle IS the project root
+- Install pins `pnpm@8.15.9` (root `packageManager` + bundle pin) matching the v6 lockfile. Do not bump one without the other — and a lockfile migration is its own reviewed change
+- Custom domains on Cloudflare under `meyempire.com` as `CNAME <sub>` to `575df72efc9acc.vercel-dns-017.com`, `proxied: false` (verified live: `meyavatar.meyempire.com`, `meychess.meyempire.com`; `meygod.com` is stale lore). `cname.vercel-dns.com` is legacy fallback.
+- DNS adds/changes go ONLY through `citadel/scripts/dns.sh <subdomain>` — the mechanical Mey gate: a subdomain not starting with `mey` is refused before the API is touched, with the corrected name suggested (verified: `mychase` → refused). Idempotent, repairs wrong targets, dig-verifies.
+- `CLOUDFLARE_API_TOKEN` is an account-scoped `cfat_` token, saved in TWO homes: exported in `~/.zshrc` (every shell/session) and in `citadel/.env.local` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_MEYEMPIRE` (the `meyempire.com` zone id). **Read env first — NEVER ask the user for it; they must never have to paste it again.** Verify: `GET /client/v4/accounts/<account_id>/tokens/verify`. DNS add: `POST /client/v4/zones/<zone_id>/dns_records` with `{"type":"CNAME","name":"<sub>","content":"575df72efc9acc.vercel-dns-017.com","proxied":false}`. If the token ever fails, tell the user it needs rotating — do not request a new one in chat by default.
+- The closure bundling is generic (`scripts/closure.mjs` follows `workspace:*` deps): any workspace app deploys the same way. A new app needs only its projects.tsv row (next odd port + Vercel id) before first deploy.
 - Deploy only when user says so, never on agent decision. After deploy, report build clean as receipt.

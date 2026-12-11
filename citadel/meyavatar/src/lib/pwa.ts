@@ -27,4 +27,5 @@ export const MEY_PWA_CONFIG: MeyPwaConfig = {
 };
 
 /** Seat routes luxuriate behind login online — and behind a local session offline. */
-export const MEY_GUARDED_PREFIXES = ["/transcend", "/enlighten", "/manifest", "/evolve", "/quests", "/citadel", "/ai"];
+/** Keep in sync with PROTECTED_PREFIXES in src/proxy.ts — both lists guard the same seats. */
+export const MEY_GUARDED_PREFIXES = ["/transcend", "/enlighten", "/manifest", "/evolve", "/quests", "/citadel", "/mcp", "/ai"];
