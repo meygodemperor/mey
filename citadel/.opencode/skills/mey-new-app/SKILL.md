@@ -53,12 +53,12 @@ metadata:
    jsDelivr GitHub mirror (`countriesV3.1.json`), Frankfurter v1.
    Every external card fails soft to its own unavailable state.
 
-7. **Action navbar pattern (owner rule, from MeyAvatar):** use the
-   kit's `MeyAxialNav` — the centre/front item carries the bottom
-   tag plate under its eye, every flank is plain text below its eye.
-   Never hand-roll a nav bar, and never put a tag/button plate under
-   every item. Flanks link via `hrefs` (+ `LinkComponent` for
-   next/link); only the centre is voiced as the tag.
+7. **Action navbar look (owner rule, from MeyAvatar):** display
+   only — do not change interaction logic. The centre/front item
+   carries the bottom tag plate under its eye; every flank shows
+   plain text below its eye. The kit's `MeyAxialNav` already looks
+   like this by default; agents hand-rolling bars with a plate
+   under every item is the drift to avoid.
 
 8. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
    The template declares `@supabase/supabase-js` — if typecheck says
