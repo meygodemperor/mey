@@ -95,7 +95,7 @@ export function TopBar() {
         <button type="button" className="oc-topbar__icon" aria-label="Search sessions" title="Search (⌘K)" onClick={() => setPaletteOpen(true)}>
           <MeyIcon name="search" size={15} />
         </button>
-        <Link className="oc-topbar__icon" href="/automations" aria-label="Automations" title="Automations">
+        <Link className="oc-topbar__icon oc-topbar-hide-mobile" href="/automations" aria-label="Automations" title="Automations">
           <MeyIcon name="clock" size={15} />
         </Link>
         {tabs.map((t) => (
@@ -113,9 +113,9 @@ export function TopBar() {
         <Link className="oc-topbar__icon" href="/session/new" aria-label="New session" title="New session">
           <MeyIcon name="plus" size={15} />
         </Link>
-        <span className="oc-topbar__status" title={live ? `Connected to ${endpointHost}` : `Demo data — server at ${endpointHost} unreachable`}>
+        <span className="oc-topbar__status" title={live ? `Connected to ${endpointHost}` : `Not connected — server at ${endpointHost} unreachable`}>
           <span className="oc-topbar__dot" data-live={live ? "true" : undefined} />
-          {live ? endpointHost : "Demo"}
+          <span className="oc-topbar__status-text">{live ? endpointHost : "Offline"}</span>
         </span>
       </div>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}

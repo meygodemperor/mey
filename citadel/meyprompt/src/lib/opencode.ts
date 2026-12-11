@@ -4,8 +4,8 @@
  * The server is a V2 OpenCode service (`/api/*`). Reads work with the
  * browser's cached tunnel credentials (`credentials: 'include'`); a
  * server password can also be stored in settings and sent as Basic auth.
- * When nothing answers, callers fall back to fixture data so the UI
- * still renders (and the "Demo" chip says so honestly).
+ * When nothing answers, callers show connection errors — there is no
+ * demo mode; MeyPrompt only ever shows real server data.
  */
 
 /** Default transport: the same-origin proxy route (/api/oc) which holds
@@ -253,7 +253,7 @@ export async function getServerInfo(): Promise<ServerInfo> {
 
 export async function listSessions(opts: { parentID?: string | null; limit?: number } = {}): Promise<SessionInfo[]> {
   const params = new URLSearchParams({
-    limit: String(opts.limit ?? 200),
+    limit: String(Math.min(opts.limit ?? 200, 200)),
     order: "desc",
     parentID: String(opts.parentID ?? "null"),
   });
@@ -265,7 +265,7 @@ export async function getSession(id: string): Promise<SessionInfo> {
 }
 
 export async function listMessages(id: string, opts: { limit?: number; order?: "asc" | "desc" } = {}): Promise<SessionMessage[]> {
-  const params = new URLSearchParams({ limit: String(opts.limit ?? 200), order: opts.order ?? "asc" });
+  const params = new URLSearchParams({ limit: String(Math.min(opts.limit ?? 200, 200)), order: opts.order ?? "asc" });
   return unwrap<SessionMessage[]>(await apiFetch(`/api/session/${id}/message?${params}`));
 }
 
@@ -354,12 +354,14 @@ export async function removeInboxItem(id: string, inboxID: string): Promise<void
   await apiFetch(`/api/session/${id}/inbox/${inboxID}`, { method: "DELETE" });
 }
 
-export async function listProviders(): Promise<ProviderInfo[]> {
-  return unwrap<ProviderInfo[]>(await apiFetch("/api/provider?location%5Bdirectory%5D=%2Fmey"));
+export async function listProviders(directory?: string): Promise<ProviderInfo[]> {
+  const q = directory ? `?location%5Bdirectory%5D=${encodeURIComponent(directory)}` : "";
+  return unwrap<ProviderInfo[]>(await apiFetch(`/api/provider${q}`));
 }
 
-export async function listModels(directory = "/mey"): Promise<ModelInfo[]> {
-  return unwrap<ModelInfo[]>(await apiFetch(`/api/model?location%5Bdirectory%5D=${encodeURIComponent(directory)}`));
+export async function listModels(directory?: string): Promise<ModelInfo[]> {
+  const q = directory ? `?location%5Bdirectory%5D=${encodeURIComponent(directory)}` : "";
+  return unwrap<ModelInfo[]>(await apiFetch(`/api/model${q}`));
 }
 
 export async function listAgents(): Promise<AgentInfo[]> {
@@ -426,7 +428,7 @@ export function subscribeEvents(onEvent: (event: { type?: string }) => void): ()
   return () => controller.abort();
 }
 
-/** Run a live loader, falling back to fixture data when the server is unreachable. */
+/** Run a live loader; on failure return the empty fallback and live:false so callers show a connection error. */
 export async function loadOr<T>(loader: () => Promise<T>, fallback: T): Promise<{ data: T; live: boolean }> {
   try {
     return { data: await loader(), live: true };

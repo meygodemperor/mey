@@ -42,7 +42,7 @@ export default function AutomationsPage() {
         </p>
         {!live && (
           <p className="oc-muted" style={{ fontSize: 12.5, marginBottom: 14 }}>
-            Demo data — the OpenCode server did not answer.{" "}
+            Couldn&apos;t reach the OpenCode server.{" "}
             <Link href="/settings?tab=server" style={{ color: "var(--mey-accent)" }}>Settings · Server</Link>
           </p>
         )}

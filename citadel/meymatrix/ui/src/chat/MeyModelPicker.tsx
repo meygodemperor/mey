@@ -47,6 +47,7 @@ function MeyModelPickerImpl({ element, models, value, onChange, placeholder = "S
 
   const current = models.find((m) => m.id === value);
   const label = current ? `${current.providerName ?? current.providerID} / ${current.name}` : placeholder;
+  const providerLabel = current ? (current.providerName ?? current.providerID) : null;
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -82,7 +83,15 @@ function MeyModelPickerImpl({ element, models, value, onChange, placeholder = "S
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="mey-model-picker__button-label">{label}</span>
+        {providerLabel && current ? (
+          <>
+            <span className="mey-model-picker__provider">{providerLabel}</span>
+            <span aria-hidden="true" className="mey-model-picker__sep">/</span>
+            <span className="mey-model-picker__button-label">{current.name}</span>
+          </>
+        ) : (
+          <span className="mey-model-picker__button-label">{label}</span>
+        )}
         <span className="mey-model-picker__chevron" aria-hidden="true">⌄</span>
       </button>
       {open && (

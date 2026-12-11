@@ -3,19 +3,18 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MeyQuickInput, type MeyQuickItem } from "@meymatrix/ui";
-import { FIXTURE_SESSIONS } from "@/lib/fixtures";
 import { listSessions, type SessionInfo } from "@/lib/opencode";
 
 /** ⌘K command palette over sessions + app destinations (MeyQuickInput). */
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const [sessions, setSessions] = useState<SessionInfo[]>(FIXTURE_SESSIONS);
+  const [sessions, setSessions] = useState<SessionInfo[]>([]);
 
   useEffect(() => {
     let alive = true;
     listSessions({ limit: 30 })
       .then((rows) => { if (alive && rows.length) setSessions(rows); })
-      .catch(() => { /* fixture fallback already in state */ });
+      .catch(() => { /* commands still work offline */ });
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
     return () => { alive = false; window.removeEventListener("keydown", onKey); };

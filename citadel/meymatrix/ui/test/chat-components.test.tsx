@@ -138,6 +138,7 @@ describe("MeyModelPicker", () => {
         models={[{ id: "m1", name: "Muse Ember 1.1 Free", providerID: "opencode-go", providerName: "OpenCode Go" }]}
       />,
     );
-    expect(html).toContain("OpenCode Go / Muse Ember 1.1 Free");
+    expect(html).toContain("OpenCode Go");
+    expect(html).toContain("Muse Ember 1.1 Free");
   });
 });

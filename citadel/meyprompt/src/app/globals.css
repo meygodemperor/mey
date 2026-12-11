@@ -146,6 +146,9 @@ body {
 .oc-palette [data-mey-quick-input] { width: 100%; }
 
 .oc-mobile-segments { display: none; }
+.oc-new-wordmark { opacity: 0.16; font-size: 46px; transform: scale(1.7); transform-origin: center; margin-bottom: 72px; pointer-events: none; white-space: nowrap; }
+.oc-new-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.oc-topbar__status-text { white-space: nowrap; }
 @media (max-width: 760px) {
   .oc-mobile-segments {
     display: flex; flex: none;
@@ -159,6 +162,17 @@ body {
   .oc-mobile-segments button[data-active="true"] { color: var(--mey-text); border-bottom-color: var(--mey-text); }
   .oc-card { margin: 0; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; }
   .oc-transcript { padding: 18px 14px 28px; }
+  .mey-model-picker__button { max-width: 44vw; }
+  .mey-model-picker__provider, .mey-model-picker__sep { display: none; }
+  .oc-topbar { overflow-x: auto; scrollbar-width: none; }
+  .oc-topbar::-webkit-scrollbar { display: none; }
+  .oc-settings-grid { min-width: 0; }
+  .oc-settings-grid > * { min-width: 0; }
+  .mey-setting-row { flex-wrap: wrap; row-gap: 6px; }
+  .mey-chat-composer__leading { overflow: hidden; }
   .oc-user-bubble { max-width: 92%; }
   .oc-topbar__tab { max-width: 130px; }
+  .oc-new-wordmark { font-size: 30px; transform: scale(1); margin-bottom: 40px; }
+  .oc-topbar__status-text { display: none; }
+  .oc-topbar-hide-mobile { display: none !important; }
 }

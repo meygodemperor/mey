@@ -21,7 +21,7 @@ export default function HelpPage() {
             through its built-in proxy (credentials held server-side); point it at any other server (local or remote) in{" "}
             <Link href="/settings?tab=server" style={{ color: "var(--mey-accent)" }}>Settings · Server</Link>.
             If your server asks for a password, enter it there too — it is stored only in this browser.
-            When nothing answers, MeyPrompt shows clearly-labelled demo data so the shell stays usable.
+            When the server is unreachable, pages say so and link you to Settings · Server — MeyPrompt never shows invented data.
           </p>
         </MeyCard>
 

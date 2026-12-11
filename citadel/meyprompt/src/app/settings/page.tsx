@@ -11,7 +11,6 @@ import {
   listSessions, loadOr, loadPrefs, loadServerSettings, savePrefs, saveServerSettings,
   type MeyPromptPrefs, type ModelInfo, type ProjectInfo, type ProviderInfo, type ServerInfo, type SessionInfo,
 } from "@/lib/opencode";
-import { FIXTURE_MODELS, FIXTURE_PROJECTS, FIXTURE_PROVIDERS, FIXTURE_SESSIONS } from "@/lib/fixtures";
 import { formatNumber } from "@/lib/format";
 
 const TABS: Array<{ id: string; label: string; icon: MeyIconName; subtitle: string }> = [
@@ -77,10 +76,10 @@ function SettingsInner() {
   const { mode, supported, setMode } = useMeyMode();
   const [tab, setTab] = useState("preferences");
   const [prefs, setPrefs] = useState<UiPrefs>(DEFAULT_UI);
-  const [providers, setProviders] = useState<ProviderInfo[]>(FIXTURE_PROVIDERS);
-  const [models, setModels] = useState<ModelInfo[]>(FIXTURE_MODELS);
-  const [projects, setProjects] = useState<ProjectInfo[]>(FIXTURE_PROJECTS);
-  const [sessions, setSessions] = useState<SessionInfo[]>(FIXTURE_SESSIONS);
+  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [projects, setProjects] = useState<ProjectInfo[]>([]);
+  const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [info, setInfo] = useState<ServerInfo | null>(null);
   const [mcpServers, setMcpServers] = useState<Array<{ name: string; detail: string }>>([]);
   const [modelQuery, setModelQuery] = useState("");
@@ -101,10 +100,10 @@ function SettingsInner() {
     let alive = true;
     (async () => {
       const [prov, mods, projs, sess, docs] = await Promise.all([
-        loadOr(() => listProviders(), FIXTURE_PROVIDERS),
-        loadOr(() => listModels("/mey"), FIXTURE_MODELS),
-        loadOr(() => listProjects(), FIXTURE_PROJECTS),
-        loadOr(() => listSessions({ limit: 300 }), FIXTURE_SESSIONS),
+        loadOr(() => listProviders(), []),
+        loadOr(() => listModels(), []),
+        loadOr(() => listProjects(), []),
+        loadOr(() => listSessions({ limit: 200 }), []),
         loadOr(() => getConfigDocuments(), []),
       ]);
       if (!alive) return;
@@ -431,16 +430,16 @@ function SettingsInner() {
             <>
               <Card>
                 <MeySettingRow label="Server endpoint" description="Base URL of the OpenCode server. The built-in proxy (/api/oc) connects to MeyAI with server-held credentials; enter a direct URL to override.">
-                  <MeyInput aria-label="Server endpoint" value={serverForm.endpoint} onChange={(e) => setServerForm((f) => ({ ...f, endpoint: e.target.value }))} style={{ minWidth: 260 }} />
+                  <MeyInput aria-label="Server endpoint" value={serverForm.endpoint} onChange={(e) => setServerForm((f) => ({ ...f, endpoint: e.target.value }))} style={{ width: "100%", minWidth: 0 }} />
                 </MeySettingRow>
                 <MeySettingRow label="Username" description="Basic auth username, if your server password uses one">
                   <MeyInput aria-label="Username" value={serverForm.username} onChange={(e) => setServerForm((f) => ({ ...f, username: e.target.value }))} />
                 </MeySettingRow>
-                <MeySettingRow label="Password" description="Server password, stored only in this browser. Leave empty to rely on cached tunnel credentials.">
+                <MeySettingRow label="Password" description="Server password for direct endpoints, stored only in this browser. Leave empty when using the built-in MeyAI proxy.">
                   <MeyInput aria-label="Password" type="password" value={serverForm.password} onChange={(e) => setServerForm((f) => ({ ...f, password: e.target.value }))} />
                 </MeySettingRow>
               </Card>
-              <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+              <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
                 <MeyButton onClick={() => void testConnection()}>Test connection</MeyButton>
                 <MeyButton variant="secondary" onClick={() => { setServerForm({ endpoint: DEFAULT_ENDPOINT, username: "opencode", password: "" }); saveServerSettings({ endpoint: DEFAULT_ENDPOINT, username: "opencode", password: "" }); setTestResult(`Reset to the built-in proxy (MeyAI). Tunnel direct: ${TUNNEL_ENDPOINT}`); }}>
                   Reset to MeyAI proxy

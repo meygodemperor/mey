@@ -8,7 +8,6 @@ import {
   loadOr, loadPrefs, promptSession, runSessionCommand,
   type AgentInfo, type CommandInfo, type ModelInfo, type ProjectInfo, type ProviderInfo,
 } from "@/lib/opencode";
-import { FIXTURE_AGENTS, FIXTURE_COMMANDS, FIXTURE_MODELS, FIXTURE_PROJECTS, FIXTURE_PROVIDERS } from "@/lib/fixtures";
 import { SessionComposer, type ComposerAttachment } from "@/components/SessionComposer";
 
 function baseName(path?: string) {
@@ -17,13 +16,13 @@ function baseName(path?: string) {
 
 export default function NewSessionPage() {
   const router = useRouter();
-  const [projects, setProjects] = useState<ProjectInfo[]>(FIXTURE_PROJECTS);
-  const [projectId, setProjectId] = useState<string>(FIXTURE_PROJECTS[0].id);
+  const [projects, setProjects] = useState<ProjectInfo[]>([]);
+  const [projectId, setProjectId] = useState<string>("");
   const [branch, setBranch] = useState<string>("master");
-  const [providers, setProviders] = useState<ProviderInfo[]>(FIXTURE_PROVIDERS);
-  const [models, setModels] = useState<ModelInfo[]>(FIXTURE_MODELS);
-  const [agents, setAgents] = useState<AgentInfo[]>(FIXTURE_AGENTS);
-  const [commands, setCommands] = useState<CommandInfo[]>(FIXTURE_COMMANDS);
+  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [agents, setAgents] = useState<AgentInfo[]>([]);
+  const [commands, setCommands] = useState<CommandInfo[]>([]);
   const [agent, setAgent] = useState<string>("build");
   const [model, setModel] = useState<MeyModelOption | undefined>(undefined);
   const [live, setLive] = useState(false);
@@ -36,11 +35,11 @@ export default function NewSessionPage() {
     let alive = true;
     (async () => {
       const [projs, prov, mods, ags, cmds] = await Promise.all([
-        loadOr(() => listProjects(), FIXTURE_PROJECTS),
-        loadOr(() => listProviders(), FIXTURE_PROVIDERS),
-        loadOr(() => listModels("/mey"), FIXTURE_MODELS),
-        loadOr(() => listAgents(), FIXTURE_AGENTS),
-        loadOr(() => listCommands(), FIXTURE_COMMANDS),
+        loadOr(() => listProjects(), []),
+        loadOr(() => listProviders(), []),
+        loadOr(() => listModels(), []),
+        loadOr(() => listAgents(), []),
+        loadOr(() => listCommands(), []),
       ]);
       if (!alive) return;
       setProjects(projs.data);
@@ -54,7 +53,7 @@ export default function NewSessionPage() {
       try {
         const vcs = await getVcs(dir);
         if (alive && vcs.branch?.current) setBranch(vcs.branch.current);
-      } catch { /* fixture branch stays */ }
+      } catch { /* keep current branch label */ }
     })();
     return () => { alive = false; };
   }, []);
@@ -72,12 +71,6 @@ export default function NewSessionPage() {
     setError(null);
     setBusy(true);
     try {
-      if (!live) {
-        const sid = `demo-ses-${Date.now()}`;
-        window.dispatchEvent(new CustomEvent("meyprompt:open-tab", { detail: { id: sid, title: trimmed.slice(0, 48) } }));
-        router.push(`/session/${sid}`);
-        return;
-      }
       const created = await createSession({
         agent,
         model: currentModel ? { id: currentModel.id, providerID: currentModel.providerID } : undefined,
@@ -102,7 +95,7 @@ export default function NewSessionPage() {
   return (
     <div className="oc-scroll">
       <div style={{ minHeight: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 20px" }}>
-        <div aria-hidden="true" style={{ opacity: 0.16, fontSize: 46, transform: "scale(1.7)", transformOrigin: "center", marginBottom: 72, pointerEvents: "none" }}>
+        <div aria-hidden="true" className="oc-new-wordmark">
           <MeyWordmark element="prompt" name="Prompt" />
         </div>
         <div style={{ width: "min(720px, 100%)" }}>
@@ -157,13 +150,13 @@ export default function NewSessionPage() {
               <MeyIcon name="branch" size={13} /> {branch}
               <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 4, background: "var(--mey-accent)", display: "inline-block" }} />
             </span>
-            <span className="oc-muted" style={{ marginLeft: "auto", fontFamily: "var(--mey-font-mono, ui-monospace, monospace)", fontSize: 12 }}>
+            <span className="oc-muted oc-new-path" style={{ marginLeft: "auto", fontFamily: "var(--mey-font-mono, ui-monospace, monospace)", fontSize: 12 }}>
               {project?.canonical ?? ""}
             </span>
           </div>
           {!live && (
             <p className="oc-muted" style={{ fontSize: 12, marginTop: 14 }}>
-              Demo mode — sending opens a sample session. Connect your server in Settings · Server.
+              Server unreachable — check Settings · Server, then reload this page.
             </p>
           )}
         </div>

@@ -8,7 +8,6 @@ import {
   deleteSession, listProjects, listSessions, loadOr, renameSession,
   type ProjectInfo, type SessionInfo,
 } from "@/lib/opencode";
-import { FIXTURE_PROJECTS, FIXTURE_SESSIONS } from "@/lib/fixtures";
 import { formatNumber } from "@/lib/format";
 
 function dayKey(ts: number) {
@@ -30,8 +29,8 @@ function projectLabel(p?: ProjectInfo) {
 
 export default function Home() {
   const router = useRouter();
-  const [sessions, setSessions] = useState<SessionInfo[]>(FIXTURE_SESSIONS);
-  const [projects, setProjects] = useState<ProjectInfo[]>(FIXTURE_PROJECTS);
+  const [sessions, setSessions] = useState<SessionInfo[]>([]);
+  const [projects, setProjects] = useState<ProjectInfo[]>([]);
   const [live, setLive] = useState(false);
   const [query, setQuery] = useState("");
   const [projectId, setProjectId] = useState<string | null>(null);
@@ -43,8 +42,8 @@ export default function Home() {
     let alive = true;
     (async () => {
       const [s, p] = await Promise.all([
-        loadOr(() => listSessions({ limit: 300 }), FIXTURE_SESSIONS),
-        loadOr(() => listProjects(), FIXTURE_PROJECTS),
+        loadOr(() => listSessions({ limit: 200 }), []),
+        loadOr(() => listProjects(), []),
       ]);
       if (!alive) return;
       setSessions(s.data);
@@ -87,7 +86,7 @@ export default function Home() {
     setRenaming(null);
     if (!title || title === s.title) return;
     setSessions((prev) => prev.map((x) => (x.id === s.id ? { ...x, title } : x)));
-    if (live) { try { await renameSession(s.id, title); } catch { /* fixture/demo already updated locally */ } }
+    if (live) { try { await renameSession(s.id, title); } catch { /* already updated locally */ } }
   };
 
   const doDelete = async (s: SessionInfo) => {
@@ -165,7 +164,7 @@ export default function Home() {
 
           {!live && (
             <p className="oc-muted" style={{ fontSize: 12, marginBottom: 14 }}>
-              Demo data — the OpenCode server did not answer. Open <Link href="/settings?tab=server" style={{ color: "var(--mey-accent)" }}>Settings · Server</Link> to point MeyPrompt at your server.
+              Couldn&apos;t reach the OpenCode server. Open <Link href="/settings?tab=server" style={{ color: "var(--mey-accent)" }}>Settings · Server</Link> to check the connection.
             </p>
           )}
 
@@ -240,7 +239,7 @@ export default function Home() {
 
           {sessions.length > 0 && (
             <p className="oc-muted" style={{ fontSize: 12, padding: "0 10px" }}>
-              {formatNumber(sessions.length)} sessions{projectId ? ` in ${projectLabel(projectById.get(projectId))}` : ""}.
+              {formatNumber(sessions.length)} {sessions.length === 1 ? "session" : "sessions"}{projectId ? ` in ${projectLabel(projectById.get(projectId))}` : ""}.
             </p>
           )}
         </section>

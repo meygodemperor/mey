@@ -14,6 +14,16 @@ function fmtTitleTime(ts: number) {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}, ${h}:${String(d.getMinutes()).padStart(2, "0")} ${suffix}`;
 }
 
+const TOOL_DISPLAY: Record<string, string> = {
+  read: "Read", write: "Write", edit: "Edit", shell: "Shell", bash: "Shell",
+  execute: "Execute", grep: "Grep", glob: "Glob", task: "Task",
+  webfetch: "Webfetch", websearch: "Websearch", skill: "Skill",
+};
+export function toolDisplayName(name?: string): string {
+  if (!name) return "Tool";
+  return TOOL_DISPLAY[name] ?? name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 export function toolBrief(part: MessagePart): string {
   const input = part.state?.input ?? {};
   const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -67,12 +77,12 @@ function childSessionId(part: MessagePart): string | null {
   const hay = JSON.stringify({ m: part.state?.metadata, input: part.state?.input, output: toolOutputText(part) });
   const match = hay.match(/ses_[A-Za-z0-9_-]+/);
   if (match && (part.name === "task" || hay.includes("subagent"))) return match[0];
-  return typeof candidate === "string" && candidate.startsWith("demo-") ? candidate : null;
+  return null;
 }
 
 function UsedLine({ parts }: { parts: MessagePart[] }) {
   const [open, setOpen] = useState(false);
-  const names = [...new Set(parts.map((p) => p.name ?? "tool"))];
+  const names = [...new Set(parts.map((p) => toolDisplayName(p.name)))];
   const label = parts.length === 1
     ? `Used 1 ${names[0]}`
     : `Used ${parts.length} ${names.join(", ")}`;
@@ -89,7 +99,7 @@ function UsedLine({ parts }: { parts: MessagePart[] }) {
             return (
               <Fragment key={part.id ?? i}>
                 <MeyToolCall
-                  name={part.name ?? "tool"}
+                  name={toolDisplayName(part.name)}
                   brief={toolBrief(part)}
                   status={part.state?.status ?? "completed"}
                   input={toolInputText(part)}

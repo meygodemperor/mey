@@ -15,11 +15,6 @@ import {
   type AgentInfo, type CommandInfo, type DiffFile, type FormInfo, type ModelInfo, type PermissionRequest,
   type ProjectInfo, type ProviderInfo, type SessionInfo, type SessionMessage, type UsageInfo,
 } from "@/lib/opencode";
-import {
-  FIXTURE_AGENTS, FIXTURE_COMMANDS, FIXTURE_DIFF, FIXTURE_FORMS, FIXTURE_MODELS,
-  FIXTURE_PERMISSIONS, FIXTURE_PROVIDERS, FIXTURE_PROJECTS, FIXTURE_USAGE,
-  fixtureMessages, fixtureSession,
-} from "@/lib/fixtures";
 import { formatNumber } from "@/lib/format";
 import { Transcript } from "@/components/Transcript";
 import { SessionComposer, type ComposerAttachment } from "@/components/SessionComposer";
@@ -45,23 +40,23 @@ export default function SessionPage() {
   const params = useParams();
   const id = String(params.id ?? "");
   const router = useRouter();
-  const isDemoId = id.startsWith("demo-");
 
-  const [session, setSession] = useState<SessionInfo | null>(() => (isDemoId ? fixtureSession(id) ?? null : null));
-  const [messages, setMessages] = useState<SessionMessage[]>(() => (isDemoId ? fixtureMessages(id) : []));
-  const [usage, setUsage] = useState<UsageInfo | null>(isDemoId ? FIXTURE_USAGE : null);
-  const [providers, setProviders] = useState<ProviderInfo[]>(isDemoId ? FIXTURE_PROVIDERS : []);
-  const [models, setModels] = useState<ModelInfo[]>(isDemoId ? FIXTURE_MODELS : []);
-  const [agents, setAgents] = useState<AgentInfo[]>(isDemoId ? FIXTURE_AGENTS : []);
-  const [commands, setCommands] = useState<CommandInfo[]>(isDemoId ? FIXTURE_COMMANDS : []);
-  const [projects, setProjects] = useState<ProjectInfo[]>(isDemoId ? FIXTURE_PROJECTS : []);
-  const [diffFiles, setDiffFiles] = useState<DiffFile[]>(isDemoId ? FIXTURE_DIFF : []);
-  const [forms, setForms] = useState<FormInfo[]>(isDemoId ? FIXTURE_FORMS : []);
-  const [permissions, setPermissions] = useState<PermissionRequest[]>(isDemoId ? FIXTURE_PERMISSIONS : []);
+  const [session, setSession] = useState<SessionInfo | null>(null);
+  const [messages, setMessages] = useState<SessionMessage[]>([]);
+  const [usage, setUsage] = useState<UsageInfo | null>(null);
+  const [providers, setProviders] = useState<ProviderInfo[]>([]);
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [agents, setAgents] = useState<AgentInfo[]>([]);
+  const [commands, setCommands] = useState<CommandInfo[]>([]);
+  const [projects, setProjects] = useState<ProjectInfo[]>([]);
+  const [diffFiles, setDiffFiles] = useState<DiffFile[]>([]);
+  const [forms, setForms] = useState<FormInfo[]>([]);
+  const [permissions, setPermissions] = useState<PermissionRequest[]>([]);
   const [inbox, setInbox] = useState<InboxItem[]>([]);
   const [running, setRunning] = useState(false);
-  const [live, setLive] = useState(!isDemoId);
-  const [loaded, setLoaded] = useState(isDemoId);
+  const [live, setLive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panel, setPanel] = useState<"context" | "review" | null>(null);
   const [reviewFile, setReviewFile] = useState<string | null>(null);
@@ -82,7 +77,6 @@ export default function SessionPage() {
   );
 
   const refresh = useCallback(async () => {
-    if (isDemoId) return;
     const [msgs, sess, active, frms, perms, ib] = await Promise.allSettled([
       listMessages(id, { limit: 300 }),
       fetchSessionLive(id),
@@ -97,7 +91,7 @@ export default function SessionPage() {
     if (frms.status === "fulfilled") setForms(frms.value.filter((f) => f.state?.status !== "answered" && f.state?.status !== "cancelled"));
     if (perms.status === "fulfilled") setPermissions(perms.value);
     if (ib.status === "fulfilled") setInbox(ib.value);
-  }, [id, isDemoId]);
+  }, [id]);
 
   async function fetchSessionLive(sid: string): Promise<SessionInfo | null> {
     const { getSession } = await import("@/lib/opencode");
@@ -105,20 +99,19 @@ export default function SessionPage() {
   }
 
   useEffect(() => {
-    if (isDemoId) return;
     let alive = true;
     (async () => {
-      const [sess, prov, mods, ags, cmds, projs] = await Promise.all([
-        loadOr(() => fetchSessionLive(id), fixtureSession(id) ?? ({} as SessionInfo)),
-        loadOr(() => listProviders(), FIXTURE_PROVIDERS),
-        loadOr(() => listModels("/mey"), FIXTURE_MODELS),
-        loadOr(() => listAgents(), FIXTURE_AGENTS),
-        loadOr(() => listCommands(), FIXTURE_COMMANDS),
-        loadOr(() => listProjects(), FIXTURE_PROJECTS),
+      let sessData: SessionInfo | null = null;
+      try { sessData = await fetchSessionLive(id); } catch (e) { if (alive) setLoadError(e instanceof Error ? e.message : String(e)); }
+      const [prov, mods, ags, cmds, projs] = await Promise.all([
+        loadOr(() => listProviders(), []),
+        loadOr(() => listModels(), []),
+        loadOr(() => listAgents(), []),
+        loadOr(() => listCommands(), []),
+        loadOr(() => listProjects(), []),
       ]);
       if (!alive) return;
-      if (sess.data && sess.data.id) setSession(sess.data);
-      setLive(sess.live);
+      if (sessData) { setSession(sessData); setLive(true); }
       setProviders(prov.data);
       setModels(mods.data);
       setAgents(ags.data);
@@ -136,11 +129,10 @@ export default function SessionPage() {
   }, [id]);
 
   useEffect(() => {
-    if (isDemoId) return;
     const unsub = subscribeEvents(() => { void refresh(); });
     const timer = setInterval(() => { void refresh(); }, 4000);
     return () => { unsub(); clearInterval(timer); };
-  }, [id, isDemoId, refresh]);
+  }, [id, refresh]);
 
   useEffect(() => {
     if (session) {
@@ -169,21 +161,6 @@ export default function SessionPage() {
     const command = slash ? commands.find((c) => c.name === slash[1]) : undefined;
     setSending(true);
     try {
-      if (isDemoId || !live) {
-        const userMsg: SessionMessage = {
-          id: `demo-local-${Date.now()}`, type: "user", time: { created: Date.now() },
-          text: trimmed,
-          files: attachments.map((a) => ({ name: a.label, mime: a.mime })),
-        };
-        setMessages((prev) => [...prev, userMsg]);
-        window.setTimeout(() => {
-          setMessages((prev) => [...prev, {
-            id: `demo-local-reply-${Date.now()}`, type: "assistant", time: { created: Date.now() }, agent: session?.agent ?? "build",
-            content: [{ type: "text", text: "Demo mode — connect a real OpenCode server in Settings · Server to run this prompt for real." }],
-          }]);
-        }, 500);
-        return;
-      }
       if (command && slash) {
         await runSessionCommand(id, command.name, slash[2] ?? "");
       } else {
@@ -199,7 +176,6 @@ export default function SessionPage() {
   };
 
   const stop = async () => {
-    if (!live || isDemoId) return;
     try { await interruptSession(id); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
     window.setTimeout(() => void refresh(), 400);
   };
@@ -208,13 +184,11 @@ export default function SessionPage() {
     const answer: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(answers)) answer[k] = v;
     setForms((prev) => prev.filter((f) => f.id !== form.id));
-    if (!live || isDemoId) return;
     try { await replyForm(id, form.id, answer); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   };
 
   const decidePermission = async (req: PermissionRequest, decision: "once" | "always" | "reject") => {
     setPermissions((prev) => prev.filter((p) => p.id !== req.id));
-    if (!live || isDemoId) return;
     try { await replyPermission(id, req.id, decision); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   };
 
@@ -234,7 +208,7 @@ export default function SessionPage() {
 
   const doDelete = async () => {
     setMenuOpen(false);
-    if (live && !isDemoId) { try { await deleteSession(id); } catch { /* navigate anyway */ } }
+    try { await deleteSession(id); } catch { /* navigate anyway */ }
     router.push("/");
   };
 
@@ -249,8 +223,23 @@ export default function SessionPage() {
     assistant: messages.filter((m) => m.type === "assistant").length,
   }), [messages]);
 
-  if (!loaded || !session) {
+  if (!loaded) {
     return <div className="oc-scroll"><p className="oc-muted" style={{ padding: 32 }}>Loading session…</p></div>;
+  }
+  if (!session) {
+    return (
+      <div className="oc-scroll">
+        <div style={{ maxWidth: 520, margin: "10vh auto 0", padding: "0 24px" }}>
+          <h1 style={{ fontSize: 16, fontWeight: 700 }}>Couldn&apos;t load this session</h1>
+          <p className="oc-muted" style={{ fontSize: 13.5, lineHeight: 1.6 }}>
+            {loadError ?? "The server did not return this session."} Check the connection in{" "}
+            <Link href="/settings?tab=server" style={{ color: "var(--mey-accent)" }}>Settings · Server</Link>, then{" "}
+            <button type="button" onClick={() => window.location.reload()} style={{ background: "none", border: 0, color: "var(--mey-accent)", font: "inherit", cursor: "pointer", padding: 0 }}>try again</button>.
+          </p>
+          <p style={{ marginTop: 18 }}><Link href="/" style={{ color: "var(--mey-text)" }}>← All sessions</Link></p>
+        </div>
+      </div>
+    );
   }
 
   const title = session.title || "New session";
@@ -263,7 +252,7 @@ export default function SessionPage() {
           <span className="oc-topbar__chip" aria-hidden="true">{projLabel.charAt(0).toUpperCase()}</span>
           <span className="oc-muted">{projLabel}</span>
           <span className="oc-muted" aria-hidden="true">/</span>
-          <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</span>
+          <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{title}</span>
           <div style={{ position: "relative" }}>
             <button type="button" className="oc-topbar__icon" aria-label="More options" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
               <MeyIcon name="ellipsis" size={15} />
@@ -277,7 +266,7 @@ export default function SessionPage() {
             )}
           </div>
           <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 12 }}>
-            {!live && <span className="oc-muted" style={{ fontSize: 11.5 }}>Demo data</span>}
+            {!live && <span className="oc-muted" style={{ fontSize: 11.5 }}>Offline</span>}
             <MeyUsageMeter used={usedTokens} limit={limitTokens} />
             <button type="button" className="oc-topbar__icon" aria-pressed={panel === "context"} title="Session details" aria-label="Toggle session context" onClick={() => setPanel(panel === "context" ? null : "context")}>
               <MeyIcon name="dot" size={15} />
@@ -324,7 +313,7 @@ export default function SessionPage() {
                 {inbox.map((item) => (
                   <span key={item.id} className="oc-file-chip">
                     Queued: {(item.payload?.text ?? item.type ?? "message").slice(0, 48)}
-                    <button type="button" aria-label="Remove queued message" onClick={async () => { setInbox((p) => p.filter((x) => x.id !== item.id)); if (live && !isDemoId) { try { await removeInboxItem(id, item.id); } catch { /* local only */ } } }} style={{ border: 0, background: "none", color: "inherit", cursor: "pointer", marginLeft: 4 }}>×</button>
+                    <button type="button" aria-label="Remove queued message" onClick={async () => { setInbox((p) => p.filter((x) => x.id !== item.id)); try { await removeInboxItem(id, item.id); } catch { /* local only */ } }} style={{ border: 0, background: "none", color: "inherit", cursor: "pointer", marginLeft: 4 }}>×</button>
                   </span>
                 ))}
               </div>
@@ -374,13 +363,13 @@ export default function SessionPage() {
               showAgent={prefs.showAgent}
               onAgentChange={async (agentId) => {
                 setSession((prev) => (prev ? { ...prev, agent: agentId } : prev));
-                if (live && !isDemoId) { try { await setSessionAgent(id, agentId); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } }
+                try { await setSessionAgent(id, agentId); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
               }}
               models={modelOptions}
               modelValue={session.model?.id}
               onModelChange={async (m) => {
                 setSession((prev) => (prev ? { ...prev, model: { id: m.id, providerID: m.providerID } } : prev));
-                if (live && !isDemoId) { try { await setSessionModel(id, { id: m.id, providerID: m.providerID }); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } }
+                try { await setSessionModel(id, { id: m.id, providerID: m.providerID }); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
               }}
               commands={commands}
               atItems={atItems}
@@ -489,7 +478,7 @@ export default function SessionPage() {
           )}
         </aside>
       )}
-      <style>{`@media (max-width: 760px) { .oc-side-panel { position: fixed; inset: 0; z-index: 60; width: 100% !important; } }`}</style>
+      <style>{`@media (max-width: 760px) { .oc-side-panel { position: fixed; inset: 0; z-index: 60; width: 100% !important; max-width: 100% !important; } }`}</style>
     </div>
   );
 }
