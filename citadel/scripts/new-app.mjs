@@ -2,7 +2,7 @@
 /**
  * Scaffold a new Mey app from templates/app.
  *
- *   node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--workbench] [--appmap]
+ *   node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--workbench] [--appmap] [--seat]
  *
  * <slug> is the bare name without the Mey prefix (e.g. `hero` -> dir
  * `meyhero`, package `@meyhero/app`, display `MeyHero`). Steps:
@@ -26,8 +26,13 @@ const slugArg = args.find((a) => !a.startsWith("--"));
 const themeArg = args.includes("--theme") ? args[args.indexOf("--theme") + 1] : "porcelain";
 const workbench = args.includes("--workbench");
 const appmap = args.includes("--appmap");
+const seat = args.includes("--seat");
 if (workbench && appmap) {
   console.error("✗ --workbench and --appmap are different shells — pick one.");
+  process.exit(1);
+}
+if (seat && (workbench || appmap)) {
+  console.error("✗ --seat installs its own AppShell (AppSeatNav) — pick one shell variant: --seat, --workbench, or --appmap.");
   process.exit(1);
 }
 const { themes: PACKS } = await import(join(root, "meymatrix/ui/mey.manifest.mjs"));
@@ -47,13 +52,13 @@ const PACK_BG = packBgLiteral();
 const dirArg = args.includes("--dir") ? args[args.indexOf("--dir") + 1] : undefined;
 
 if (!slugArg || !/^[a-z][a-z0-9-]*$/.test(slugArg)) {
-  console.error("usage: node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>]");
+  console.error("usage: node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--seat|--workbench|--appmap]");
   process.exit(1);
 }
 
 const slug = slugArg.replace(/^mey/, "");
 if (!slug) {
-  console.error("usage: node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>]  (slug must name something after the Mey prefix)");
+  console.error("usage: node scripts/new-app.mjs <slug> [--theme <pack>] [--dir <name>] [--seat|--workbench|--appmap]  (slug must name something after the Mey prefix)");
   process.exit(1);
 }
 const pascal = slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
@@ -318,6 +323,428 @@ if (appmap) {
     "",
   ].join("\n").replaceAll("__THEME__", themeArg);
   writeFileSync(join(dest, "src/components/AppShell.tsx"), shell);
+}
+
+/* Seat variant: login-gated seats modelled on MeyAvatar's wiring —
+ * proxy guard (updateSession + PROTECTED_PREFIXES), auth callback +
+ * Google starter + login/signup pages, guarded prefixes mirrored into
+ * src/lib/pwa.ts with a seat-first start URL, a /dashboard landing stub,
+ * and a seat AppShell whose nav slot is AppSeatNav (full seven-eye row;
+ * never hand-roll nav, never subset the row, never !important the dock).
+ * Default (non-seat) output above is unchanged. */
+if (seat) {
+  const SEAT_PREFIXES = ["/dashboard"];
+  const writeSeatFile = (rel, content) => {
+    const p = join(dest, rel);
+    mkdirSync(dirname(p), { recursive: true });
+    writeFileSync(p, content.endsWith("\n") ? content : content + "\n");
+    console.log(`✓ seat: ${rel}`);
+  };
+
+  writeSeatFile("src/proxy.ts", `import { NextResponse, type NextRequest } from "next/server";
+import { updateSession } from "@meymatrix/supabase/server";
+
+/**
+ * Seat pages need a Mey account; the landing stays public. Session
+ * cookies refresh on every route — the guard below only redirects.
+ * Keep PROTECTED_PREFIXES in sync with MEY_GUARDED_PREFIXES in
+ * src/lib/pwa.ts — both lists guard the same seats.
+ */
+const PROTECTED_PREFIXES = ${JSON.stringify(SEAT_PREFIXES)};
+
+export default async function proxy(request: NextRequest) {
+  const { response, user } = await updateSession(request);
+  const { pathname } = request.nextUrl;
+  const guarded = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  if (guarded && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    // Keep the full incoming path (query included) so a re-login returns
+    // to the exact seat, not just its pathname.
+    url.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(url);
+  }
+  return response;
+}
+
+export const config = {
+  // _next/webpack-hmr carries the dev websocket — it must never hit the auth
+  // proxy or the HMR connection wedges.
+  matcher: ["/((?!_next/static|_next/image|_next/webpack-hmr|favicon.ico|.*\\\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map)$).*)"],
+};
+`);
+
+  writeSeatFile("src/lib/auth.ts", `/**
+ * Re-export of the kit helper with this app's seat default (${SEAT_PREFIXES[0]}).
+ * New code may import \`safeNextPath\` from \`@meymatrix/auth/client\`
+ * directly and pass the fallback explicitly.
+ */
+import { safeNextPath as kitSafeNextPath } from "@meymatrix/auth/client";
+
+export function safeNextPath(value: string | null, fallback = "${SEAT_PREFIXES[0]}"): string {
+  return kitSafeNextPath(value, fallback);
+}
+`);
+
+  writeSeatFile("src/app/auth/callback/route.ts", `import { NextResponse, type NextRequest } from "next/server";
+import { createServerSupabaseClient } from "@meymatrix/supabase/server";
+import { safeNextPath } from "@/lib/auth";
+
+/**
+ * Email-confirmation and OAuth landing: Supabase redirects here with a
+ * \`code\` (or provider \`error\` params), we exchange the code for a session
+ * and send the user on to their \`next\` page. Failures redirect to login
+ * with a distinct \`error\` code (\`provider\` | \`exchange\` | \`confirm\`) plus a
+ * server-side log line, so the cause is diagnosable from the terminal.
+ */
+export async function GET(request: NextRequest) {
+  // Next dev builds request.url from the listen address (0.0.0.0), not the
+  // Host the phone sent — so the origin comes from the headers instead,
+  // which keeps the landing address right on prod, localhost, and LAN.
+  const url = new URL(request.url);
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
+  const proto =
+    request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "") ?? "http";
+  const origin = proto + "://" + host;
+  const next = safeNextPath(url.searchParams.get("next"));
+
+  const providerError = url.searchParams.get("error");
+  if (providerError) {
+    console.error(
+      "[auth/callback] provider refused: " + providerError + " — " + (url.searchParams.get("error_description") ?? "no description"),
+    );
+    return NextResponse.redirect(
+      origin + "/login?error=provider&next=" + encodeURIComponent(next),
+    );
+  }
+
+  const code = url.searchParams.get("code");
+  if (code) {
+    const client = await createServerSupabaseClient();
+    const { error } = await client.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(origin + next);
+    console.error("[auth/callback] code exchange failed: " + error.message);
+    return NextResponse.redirect(
+      origin + "/login?error=exchange&next=" + encodeURIComponent(next),
+    );
+  }
+
+  console.error("[auth/callback] hit with no code and no provider error");
+  return NextResponse.redirect(origin + "/login?error=confirm");
+}
+`);
+
+  writeSeatFile("src/app/auth/google/route.ts", `import { createHash, randomBytes } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/auth";
+
+/**
+ * Google sign-in starter. Builds the Supabase authorize URL on the server
+ * (PKCE verifier + S256 challenge via Node crypto) and stores the verifier
+ * in the exact cookie the \`/auth/callback\` exchange reads back — so the
+ * phone needs no scripts, no WebCrypto, and no hydration for this tap.
+ * Works from any origin (prod domain, localhost, LAN IP) because the
+ * return address is derived from the incoming request. Requires Google
+ * OAuth enabled on the shared Supabase project.
+ */
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
+  const proto =
+    request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "") ?? "http";
+  const origin = proto + "://" + host;
+  const next = safeNextPath(url.searchParams.get("next"));
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl) {
+    return NextResponse.redirect(origin + "/login?error=provider&next=" + encodeURIComponent(next));
+  }
+  const ref = new URL(supabaseUrl).hostname.split(".")[0];
+
+  // High-entropy verifier (unreserved chars only, per RFC 7636) + S256 challenge.
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+
+  // Same cookie the Supabase server client reads in /auth/callback:
+  // \`sb-<ref>-auth-token-code-verifier\`, JSON-wrapped exactly as the
+  // SDK writes it (its reader JSON-parses and drops anything else).
+  // Short-lived, host-only (no Domain so it stays on this origin),
+  // Lax so the top-level return trip carries it. No Secure flag — the
+  // dev server runs over plain http on the LAN.
+  const callback = new URL("/auth/callback", origin);
+  callback.searchParams.set("next", next);
+  const authorize = new URL(supabaseUrl + "/auth/v1/authorize");
+  authorize.searchParams.set("provider", "google");
+  authorize.searchParams.set("redirect_to", callback.toString());
+  authorize.searchParams.set("code_challenge", challenge);
+  authorize.searchParams.set("code_challenge_method", "s256");
+
+  const response = NextResponse.redirect(authorize.toString());
+  response.cookies.set("sb-" + ref + "-auth-token-code-verifier", JSON.stringify(verifier), {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 300,
+  });
+  return response;
+}
+`);
+
+  writeSeatFile("src/components/auth/AuthForm.tsx", `"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
+import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { safeNextPath } from "@/lib/auth";
+
+/**
+ * The shared account form — login or signup against the one Supabase
+ * project. Signup confirms by email: with confirmation on, the user gets a
+ * check-your-inbox notice and returns through \`/auth/callback\`.
+ */
+export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const router = useRouter();
+  const search = useSearchParams();
+  const next = safeNextPath(search.get("next"));
+  const urlError = search.get("error");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [checkInbox, setCheckInbox] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      if (mode === "login") {
+        const { error: signInError } = await signInWithPassword(email, password);
+        if (signInError) throw signInError;
+        router.push(next);
+        router.refresh();
+      } else {
+        const redirectTo = window.location.origin + "/auth/callback?next=" + encodeURIComponent(next);
+        const { data, error: signUpError } = await signUpWithPassword(email, password, redirectTo);
+        if (signUpError) throw signUpError;
+        if (data.session) {
+          router.push(next);
+          router.refresh();
+        } else {
+          setCheckInbox(true);
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (checkInbox) {
+    return (
+      <div className="rounded border p-6" style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)" }}>
+        <p className="text-lg font-semibold">Check your inbox.</p>
+        <p className="mt-2 text-sm opacity-80">
+          We sent a confirmation link to <strong>{email}</strong>. Follow it to finish creating your
+          account — then you are in.
+        </p>
+      </div>
+    );
+  }
+
+  const other =
+    mode === "login"
+      ? { href: "/signup?next=" + encodeURIComponent(next), label: "New here? Create an account." }
+      : { href: "/login?next=" + encodeURIComponent(next), label: "Have an account? Log in." };
+
+  return (
+    <form onSubmit={onSubmit} className="grid gap-4">
+      {/* Plain server-started link: navigates even with no scripts running. */}
+      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        Continue with Google
+      </MeyButton>
+      <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
+        <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
+        or continue with email
+        <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
+      </div>
+      <div className="grid gap-1.5">
+        <MeyLabel htmlFor="mey-email">Email</MeyLabel>
+        <MeyInput
+          id="mey-email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={busy}
+          placeholder="you@example.com"
+        />
+      </div>
+      <div className="grid gap-1.5">
+        <MeyLabel htmlFor="mey-password">Password</MeyLabel>
+        <MeyInput
+          id="mey-password"
+          type="password"
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          required
+          minLength={6}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={busy}
+          placeholder="••••••••"
+        />
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm font-medium">
+          {error}
+        </p>
+      ) : urlError ? (
+        <p role="alert" className="text-sm font-medium">
+          {urlError === "provider"
+            ? "The sign-in provider refused the request. Check the provider setup, then try again."
+            : urlError === "exchange"
+              ? "The provider sent you back but the session could not be completed. Try again — if it persists, the app log has the cause."
+              : "That sign-in link is missing or expired. Try again."}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <MeyButton type="submit" size="lg" disabled={busy}>
+          {busy ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
+        </MeyButton>
+        <Link href={other.href} className="text-sm underline underline-offset-4">
+          {other.label}
+        </Link>
+      </div>
+    </form>
+  );
+}
+`);
+
+  const loginPage = (mode) => {
+    const isLogin = mode === "login";
+    return `import type { Metadata } from "next";
+import { Suspense } from "react";
+import { MeyPageChrome } from "@meymatrix/ui";
+import AuthForm from "@/components/auth/AuthForm";
+
+export const metadata: Metadata = {
+  title: "${isLogin ? "Log in" : "Create account"}",
+  description: "${isLogin ? `Log in to your ${display} account to enter the seats.` : `Create your ${display} account — one account across every Mey app.`}",
+  alternates: { canonical: "${isLogin ? "/login" : "/signup"}" },
+  robots: { index: false, follow: true },
+};
+
+export default function ${isLogin ? "LoginPage" : "SignupPage"}() {
+  return (
+    <>
+      <MeyPageChrome fullBleed hideNav />
+      <section className="grid min-h-dvh place-items-center px-4 py-12">
+        <div
+          className="w-full max-w-md rounded border p-8 shadow-sm"
+          style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)" }}
+        >
+          <p className="text-xs font-semibold tracking-widest uppercase opacity-60">Mey account</p>
+          <h1 className="mt-2 text-3xl font-bold">${isLogin ? "Log <em>in.</em>" : "Become <em>one of us.</em>"}</h1>
+          <p className="mt-3 text-sm opacity-80">
+            ${isLogin ? "The seats beyond the landing are for account holders. Log in — you return to where you were headed." : "One account across every Mey app. Create it here — it takes an email and a password."}
+          </p>
+          <div className="mt-8">
+            <Suspense>
+              <AuthForm mode="${mode}" />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+`;
+  };
+  writeSeatFile("src/app/login/page.tsx", loginPage("login"));
+  writeSeatFile("src/app/signup/page.tsx", loginPage("signup"));
+
+  writeSeatFile("src/app/dashboard/page.tsx", `import { MeyCard } from "@meymatrix/ui";
+
+/**
+ * The first seat page (behind the proxy guard) and the PWA start URL.
+ * Replace this stub with the app's real landing seat.
+ */
+export default function DashboardPage() {
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-16">
+      <MeyCard>
+        <h1 className="text-3xl font-bold">You are in.</h1>
+        <p className="mt-2">
+          This seat is behind login (src/proxy.ts + MEY_GUARDED_PREFIXES in
+          src/lib/pwa.ts — keep both lists in sync). Replace this stub with
+          the real first seat page.
+        </p>
+      </MeyCard>
+    </div>
+  );
+}
+`);
+
+  /* Guarded prefixes + seat-first start URL in the PWA identity. */
+  {
+    const pwaPath = join(dest, "src/lib/pwa.ts");
+    let pwa = readFileSync(pwaPath, "utf8");
+    pwa = pwa
+      .replace('startUrl: "/"', `startUrl: "${SEAT_PREFIXES[0]}"`)
+      .replace(
+        /\/\*\* Routes behind login\.[\s\S]*?delete this \(and the\n\s*\* guarded copy in src\/proxy\.ts\) or keep it in sync when adding auth\. \*\//,
+        `/** Seat routes behind login online — and behind a local session offline.\n * Keep in sync with PROTECTED_PREFIXES in src/proxy.ts — both lists guard\n * the same seats. */`,
+      )
+      .replace("export const MEY_GUARDED_PREFIXES: string[] = [];", `export const MEY_GUARDED_PREFIXES = ${JSON.stringify(SEAT_PREFIXES)};`);
+    writeFileSync(pwaPath, pwa);
+    console.log("✓ seat: src/lib/pwa.ts guarded prefixes + startUrl");
+  }
+
+  /* Seat AppShell: nav slot is AppSeatNav (full seven-eye row). Fill its
+   * hrefs/labels maps in src/components/AppSeatNav.tsx defaults or via
+   * props here — never hand-roll a nav bar, never subset the row. */
+  writeSeatFile("src/components/AppShell.tsx", `"use client";
+
+import type { ReactNode } from "react";
+import { MeyShell } from "@meymatrix/ui";
+import { SITE } from "@/lib/site";
+import { AppSeatNav } from "./AppSeatNav";
+import MeyPwaMount from "./pwa/MeyPwaMount";
+
+/**
+ * AppShell (seat variant) — theme scope + the axial seat nav. The nav
+ * slot is AppSeatNav: a MeyAxialNav (origin="sun") with the FULL
+ * seven-eye row. Fill its hrefs/labels maps with this app's direction
+ * pages; never hand-roll a nav bar, never subset the row, and never
+ * override dock positioning with !important CSS.
+ *
+ * Guarded seat routes live behind login via src/proxy.ts; keep its
+ * PROTECTED_PREFIXES in sync with MEY_GUARDED_PREFIXES in src/lib/pwa.ts.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <MeyShell
+      theme="${themeArg}"
+      pwa={<MeyPwaMount />}
+      nav={() => <AppSeatNav />}
+      footer={() => (
+        <footer className="px-6 py-6 text-sm opacity-70">
+          <p>{SITE.name} — a Mey enterprise.</p>
+        </footer>
+      )}
+    >
+      {children}
+    </MeyShell>
+  );
+}
+`);
+  console.log(`✓ seat wiring installed (guarded: ${SEAT_PREFIXES.join(", ")}) — fill AppSeatNav hrefs/labels + expand both guarded lists together.`);
 }
 
 /* Emblem icons: extract the bound element's geometry + pack ground color

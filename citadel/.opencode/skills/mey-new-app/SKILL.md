@@ -10,12 +10,17 @@ metadata:
 1. Run the generator (ask first — it writes files and edits workspace wiring):
 
    ```sh
-   node scripts/new-app.mjs <slug> [--theme <pack>] [--workbench]
+   node scripts/new-app.mjs <slug> [--theme <pack>] [--workbench|--seat|--appmap]
    ```
 
    `--workbench` scaffolds a full-bleed editor frame (EditorShell +
    Workbench + activity/status bars, no nav/footer/PWA banner) instead
    of the marketing shell — use it for tool/editor-shaped apps.
+   `--seat` installs MeyAvatar-modelled seat wiring after the normal
+   copy: `src/proxy.ts` guard, `/login` + `/signup`, `/auth/callback` +
+   `/auth/google`, guarded prefixes mirrored into `src/lib/pwa.ts`
+   (seat-first start URL), a `/dashboard` stub, and a seat AppShell
+   mounting `AppSeatNav`. Default (non-seat) output is unchanged.
 
    `<slug>` is the bare name (`hero` → `meyhero/`, `@meyhero/app`).
    It allocates the next free odd port, copies `templates/app`, replaces
@@ -30,9 +35,18 @@ metadata:
 
 3. Choose the variant (see `templates/app/README.md`):
    - **static**: default as generated. No auth.
-   - **seat**: copy `src/proxy.ts` from meyavatar (`updateSession` +
-     guarded prefixes kept in sync with `src/lib/pwa.ts`), add auth routes.
+   - **seat**: `--seat` (above) — proxy + auth routes + guarded prefixes
+     land modelled on MeyAvatar (`updateSession`, `PROTECTED_PREFIXES`
+     kept in sync with `MEY_GUARDED_PREFIXES` in `src/lib/pwa.ts`).
+     Expand BOTH guarded lists together when adding seat routes; fill
+     `AppSeatNav`'s `hrefs`/`labels` maps with the app's pages.
    - **appliance**: no login; owner client server-side (meychess pattern).
+
+   **Nav law (all variants):** never hand-roll nav bars — mount
+   `AppSeatNav`/`MeyAxialNav` and fill its maps; never subset the
+   seven-eye origin row (a missing entry renders a dead button); never
+   override dock positioning with `!important` CSS — re-voice through
+   theme tokens.
 
 4. Pick the theme pack: `theme=` in `AppShell.tsx` + matching
    `@import "@meymatrix/ui/themes/<pack>"` in `globals.css`. For a bespoke

@@ -10,8 +10,10 @@ import MeyPwaMount from "./pwa/MeyPwaMount";
  * layout. Swap the pack by changing `theme` and the matching
  * `@import "@meymatrix/ui/themes/<pack>"` in globals.css.
  *
- * Static variant: no auth, no proxy. Seat variant: add src/proxy.ts
- * (see meyavatar) and the @meymatrix/auth wiring.
+ * Static variant: no auth, no proxy. Seat variant: scaffold with
+ * `node scripts/new-app.mjs <slug> --seat` — the generator installs
+ * src/proxy.ts, the auth routes, guarded prefixes, and a seat AppShell
+ * whose nav slot is AppSeatNav (full seven-eye row; never hand-roll nav).
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (

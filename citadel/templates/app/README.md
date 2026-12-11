@@ -9,9 +9,18 @@ port, domain and theme pack.
 - **static** (default here): public marketing/info app. No auth, no proxy.
   Delete `src/lib/pwa.ts` guarded prefixes is unnecessary — the PWA shell
   still ships (manifest + worker + offline page), which is fine for static.
-- **seat**: add `src/proxy.ts` (copy meyavatar's — `updateSession` +
-  `PROTECTED_PREFIXES` kept in sync with `MEY_GUARDED_PREFIXES` in
-  `src/lib/pwa.ts`), auth routes, and `@meymatrix/auth` client wiring.
+- **seat**: scaffold with `node scripts/new-app.mjs <slug> --seat` — the
+  generator installs `src/proxy.ts` (modelled on MeyAvatar's —
+  `updateSession` + `PROTECTED_PREFIXES` kept in sync with
+  `MEY_GUARDED_PREFIXES` in `src/lib/pwa.ts`), the `/login` + `/signup`
+  pages, the `/auth/callback` + `/auth/google` routes, a `/dashboard`
+  start page + guarded start URL, and a seat AppShell whose nav slot is
+  `AppSeatNav`. Default (non-seat) output is unchanged.
+  - **Nav law:** never hand-roll nav bars — mount `AppSeatNav` (a
+    `MeyAxialNav`, `origin="sun"`) and fill its `hrefs`/`labels` maps;
+    never subset the seven-eye row (missing entries render as dead
+    buttons); never override dock positioning with `!important` CSS —
+    re-voice through theme tokens.
 - **appliance**: single-operator (like MeyChess). No login UI; server-side
   owner client. Keep the PWA wiring, drop auth entirely.
 
