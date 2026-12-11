@@ -1,0 +1,71 @@
+@layer theme, base, components, utilities;
+
+/* MeyTabs — extracted from controls.css (round 7) so pack voices in
+ * @layer mey.theme can actually reach tab chrome: controls.css stays
+ * unlayered by documented decision (MeyAvatar pipeline), which made
+ * every direct tabs override silently lose. Values unchanged. */
+@layer components {
+.mey-tabs {
+  --mey-tabs-bg: var(--muted, #262626);
+  --mey-tabs-line: var(--border, rgba(255, 255, 255, 0.1));
+  --mey-tabs-ink: var(--muted-foreground, #a3a3a3);
+  --mey-tabs-ink-hover: var(--foreground, #fafafa);
+  --mey-tabs-active: var(--color-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 14%, var(--background, #0a0a0a));
+  --mey-tabs-active-line: color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent);
+  --mey-control-ring: var(--color-accent);
+  --mey-control-radius: var(--radius-md, 0.375rem);
+
+.mey-tabs__list {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--mey-tabs-line, var(--border, rgba(255, 255, 255, 0.1)));
+  border-radius: var(--radius-lg, 0.5rem);
+  background: var(--mey-tabs-bg, var(--muted, #262626));
+}
+
+.mey-tabs__trigger {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
+  background: transparent;
+  color: var(--mey-tabs-ink, var(--muted-foreground, #a3a3a3));
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background var(--mey-duration, 150ms) ease,
+    color var(--mey-duration, 150ms) ease,
+    border-color var(--mey-duration, 150ms) ease;
+}
+
+.mey-tabs__trigger:hover {
+  color: var(--mey-tabs-ink-hover, var(--foreground, #fafafa));
+}
+
+.mey-tabs__trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 35%, transparent);
+}
+
+.mey-tabs__trigger[data-state="active"] {
+  border-color: var(--mey-tabs-active-line, color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 30%, transparent));
+  background: var(--mey-tabs-active-bg, color-mix(in srgb, var(--mey-tabs-active, var(--color-accent)) 14%, var(--background, #0a0a0a)));
+  color: var(--mey-tabs-active, var(--color-accent));
+}
+
+.mey-tabs__content {
+  margin-top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-tabs__trigger {
+    transition: none;
+  }
+}
+}

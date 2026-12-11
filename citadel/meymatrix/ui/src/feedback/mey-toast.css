@@ -1,0 +1,83 @@
+@layer theme, base, components, utilities;
+
+/* MeyToasts — bottom-right notification stack. Slots:
+   --mey-toast-bg/-line/-ink/-ink-muted/-radius */
+.mey-toasts {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + var(--mey-wallpaper-inset, 0px));
+  z-index: var(--mey-z-toast, 80);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+}
+
+.mey-toast {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--mey-toast-line, var(--mey-line-strong, #3c3c3c));
+  border-left: 3px solid var(--mey-toast-accent, var(--mey-info, #3794ff));
+  border-radius: var(--mey-toast-radius, 5px);
+  background: var(--mey-toast-bg, var(--mey-overlay, #252526));
+  color: var(--mey-toast-ink, var(--mey-text, #cccccc));
+  box-shadow: var(--mey-shadow, 0 8px 32px rgba(0, 0, 0, 0.5));
+}
+
+.mey-toast[data-tone="success"] {
+  --mey-toast-accent: var(--mey-success, #89d185);
+}
+
+.mey-toast[data-tone="warning"] {
+  --mey-toast-accent: var(--mey-warning, #cca700);
+}
+
+.mey-toast[data-tone="error"] {
+  --mey-toast-accent: var(--mey-danger, #f14c4c);
+}
+
+.mey-toast__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-top: 1px;
+  color: var(--mey-toast-accent);
+}
+
+.mey-toast__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mey-toast__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mey-toast__message {
+  font-size: 12.5px;
+  color: var(--mey-toast-ink-muted, var(--mey-text-muted, #8b8b8b));
+}
+
+.mey-toast__close {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.mey-toast__close:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}

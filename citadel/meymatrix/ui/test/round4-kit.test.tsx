@@ -208,3 +208,120 @@ describe("MeyConsole label opt-out", () => {
     expect(html).toContain("careful");
   });
 });
+
+import { MeyIcon } from "../src/icons/MeyIcon";
+import { MeyKbd, MeyKbdSequence } from "../src/controls/MeyKbd";
+import { MeyStatusBarItem } from "../src/editor/MeyStatusBar";
+import { MeyQuickInput } from "../src/editor/MeyQuickInput";
+import { MeyTitleBar, MeyTitleBarNav } from "../src/editor/MeyTitleBar";
+import { MeyBreadcrumb } from "../src/editor/MeyBreadcrumb";
+import { MeyMinimap } from "../src/editor/MeyMinimap";
+import { MeyTerminal } from "../src/editor/MeyTerminal";
+import { MeyMenu } from "../src/editor/MeyMenu";
+import { MeySettingRow } from "../src/editor/MeySettingRow";
+import { MeyToasts } from "../src/feedback/MeyToasts";
+
+describe("round7 editor primitives", () => {
+  it("MeyIcon renders named glyph with data attr", () => {
+    const html = renderToStaticMarkup(<MeyIcon name="sourceControl" size={24} />);
+    expect(html).toContain('data-mey-icon="sourceControl"');
+    expect(html).toContain('width="24"');
+  });
+
+  it("MeyKbdSequence renders one chip per key", () => {
+    const html = renderToStaticMarkup(<MeyKbdSequence keys="Ctrl+Shift+P" />);
+    expect((html.match(/<kbd/g) ?? []).length).toBe(3);
+    expect(renderToStaticMarkup(<MeyKbd>Esc</MeyKbd>)).toContain("Esc");
+  });
+
+  it("MeyStatusBarItem renders span without onClick, button with", () => {
+    expect(renderToStaticMarkup(<MeyStatusBarItem>Ln 1</MeyStatusBarItem>)).toContain("<span");
+    expect(renderToStaticMarkup(<MeyStatusBarItem onClick={() => {}}>main</MeyStatusBarItem>)).toContain("<button");
+  });
+
+  it("MeyQuickInput lists items with hints and sections", () => {
+    const html = renderToStaticMarkup(
+      <MeyQuickInput
+        items={[
+          { id: "a", label: "App.tsx", hint: "src / App.tsx", section: "Files" },
+          { id: "b", label: "File: Save", hint: "Ctrl+S", section: "Commands" },
+        ]}
+        onSelect={() => {}}
+      />,
+    );
+    expect(html).toContain('data-mey-quickinput-item="a"');
+    expect(html).toContain("Files");
+    expect(html).toContain("Commands");
+  });
+
+  it("MeyTitleBar lays out lead/center/actions; nav pair renders", () => {
+    const html = renderToStaticMarkup(
+      <MeyTitleBar lead={<MeyTitleBarNav />} center="Search" actions={<span>gear</span>} />,
+    );
+    expect(html).toContain("mey-titlebar__lead");
+    expect(html).toContain("mey-titlebar__center");
+    expect(html).toContain("Go Back");
+  });
+
+  it("MeyBreadcrumb marks the last segment active", () => {
+    const html = renderToStaticMarkup(
+      <MeyBreadcrumb items={[{ id: "1", label: "src" }, { id: "2", label: "App.tsx" }]} />,
+    );
+    expect(html).toContain("data-active");
+    expect(html).toContain("App.tsx");
+  });
+
+  it("MeyMinimap renders one bar per line + viewport", () => {
+    const html = renderToStaticMarkup(
+      <MeyMinimap content={"a\nb\nc"} viewport={{ start: 0, end: 0.5 }} />,
+    );
+    expect((html.match(/mey-minimap__bar/g) ?? []).length).toBe(3);
+    expect(html).toContain("mey-minimap__viewport");
+  });
+
+  it("MeyTerminal renders initial lines", () => {
+    const html = renderToStaticMarkup(<MeyTerminal initialLines={["hello"]} />);
+    expect(html).toContain("hello");
+    expect(html).toContain("data-mey-terminal");
+  });
+
+  it("MeyMenu renders items, separators, danger tone", () => {
+    const html = renderToStaticMarkup(
+      <MeyMenu
+        items={[
+          { id: "open", label: "Open" },
+          { id: "sep", separator: true },
+          { id: "del", label: "Delete", danger: true, hint: "Del" },
+        ]}
+        onSelect={() => {}}
+      />,
+    );
+    expect(html).toContain('data-mey-menu-item="open"');
+    expect(html).toContain("mey-menu__sep");
+    expect(html).toContain("data-danger");
+  });
+
+  it("MeySettingRow renders label, description, control", () => {
+    const html = renderToStaticMarkup(
+      <MeySettingRow label="Editor: Minimap" description="Show it.">toggle</MeySettingRow>,
+    );
+    expect(html).toContain("Editor: Minimap");
+    expect(html).toContain("Show it.");
+    expect(html).toContain("toggle");
+  });
+
+  it("MeyToasts renders items with tone; empty renders nothing", () => {
+    const html = renderToStaticMarkup(
+      <MeyToasts items={[{ id: "1", title: "Saved", message: "Done.", tone: "success" }]} onDismiss={() => {}} />,
+    );
+    expect(html).toContain('data-tone="success"');
+    expect(renderToStaticMarkup(<MeyToasts items={[]} onDismiss={() => {}} />)).toBe("");
+  });
+
+  it("MeyEditorTabs preview tabs render data-preview", () => {
+    const html = renderToStaticMarkup(
+      <MeyEditorTabs tabs={[{ id: "a", label: "draft.ts", preview: true }]} activeId="a" />,
+    );
+    expect(html).toContain("data-preview");
+  });
+});

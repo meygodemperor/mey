@@ -228,6 +228,26 @@ export {
   MeyEditorTabs,
   type MeyEditorTabsProps,
   type MeyEditorTab,
+  MeyQuickInput,
+  type MeyQuickInputProps,
+  type MeyQuickItem,
+  MeyTitleBar,
+  MeyTitleBarButton,
+  MeyTitleBarNav,
+  type MeyTitleBarProps,
+  type MeyTitleBarButtonProps,
+  MeyBreadcrumb,
+  type MeyBreadcrumbProps,
+  type MeyBreadcrumbItem,
+  MeyMinimap,
+  type MeyMinimapProps,
+  MeyTerminal,
+  type MeyTerminalProps,
+  MeyMenu,
+  type MeyMenuProps,
+  type MeyMenuItem,
+  MeySettingRow,
+  type MeySettingRowProps,
 } from "./editor";
 export {
   MeyTreeView,
@@ -259,7 +279,11 @@ export {
   type MeyErrorImplProps,
   type MeyActionEnvelope,
 } from "./feedback";
-export { MeyEmpty, type MeyEmptyProps, type MeyEmptyImplProps } from "./feedback";
+export { MeyEmpty, type MeyEmptyProps, type MeyEmptyImplProps, MeyToasts,
+  type MeyToastsProps,
+  type MeyToastItem,
+  type MeyToastTone,
+} from "./feedback";
 export {
   MeyCustomizeProvider,
   useMeyCustomize,

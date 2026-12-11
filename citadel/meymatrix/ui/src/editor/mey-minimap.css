@@ -1,0 +1,43 @@
+@layer theme, base, components, utilities;
+
+/* MeyMinimap — scaled line bars beside the source surface. Slots:
+   --mey-minimap-w/-opacity */
+.mey-minimap {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--mey-minimap-w, 74px);
+  overflow: hidden;
+  padding: 6px 6px;
+  user-select: none;
+}
+
+.mey-minimap__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+}
+
+.mey-minimap__line {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-height: 0;
+}
+
+.mey-minimap__bar {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  opacity: var(--mey-minimap-opacity, 0.6);
+}
+
+.mey-minimap__viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid color-mix(in srgb, var(--mey-text, #cccccc) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--mey-text, #cccccc) 18%, transparent);
+  background: color-mix(in srgb, var(--mey-text, #cccccc) 5%, transparent);
+  pointer-events: none;
+}

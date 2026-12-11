@@ -1,0 +1,33 @@
+@layer theme, base, components, utilities;
+
+/* MeySettingRow — label + description + control row (settings UIs). */
+.mey-setting-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 0;
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+}
+
+.mey-setting-row__text {
+  min-width: 0;
+}
+
+.mey-setting-row__label {
+  display: block;
+  font-size: 13px;
+  color: var(--mey-text, #cccccc);
+}
+
+.mey-setting-row__description {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mey-text-muted, #8b8b8b);
+}
+
+.mey-setting-row__control {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}

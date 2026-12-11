@@ -521,6 +521,32 @@
         }
       ]
     },
+    "MeyBreadcrumb": {
+      "file": "src/editor/MeyBreadcrumb.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyBreadcrumbItem[]"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyBugTicket": {
       "file": "src/chat/MeyBugTicket.tsx",
       "extends": [
@@ -2335,6 +2361,42 @@
         }
       ]
     },
+    "MeyMenu": {
+      "file": "src/editor/MeyMenu.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyMenuItem[]"
+        },
+        {
+          "name": "onSelect",
+          "optional": false,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "onClose",
+          "optional": true,
+          "type": "() => void"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyMessageBubble": {
       "file": "src/chat/MeyMessageBubble.tsx",
       "extends": [
@@ -2389,6 +2451,45 @@
           "optional": false,
           "type": "MeyMiniMandalaItem[]",
           "description": "Per-eye bottom tags."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyMinimap": {
+      "file": "src/editor/MeyMinimap.tsx",
+      "props": [
+        {
+          "name": "content",
+          "optional": false,
+          "type": "string",
+          "description": "Source text to miniaturize (line count drives the bars)."
+        },
+        {
+          "name": "viewport",
+          "optional": true,
+          "type": "{ start: number; end: number }",
+          "description": "Visible window as fractions of total height (0–1)."
+        },
+        {
+          "name": "onSeek",
+          "optional": true,
+          "type": "(ratio: number) => void",
+          "description": "Fires with the clicked height fraction (0–1) for scroll-to."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
         },
         {
           "name": "style",
@@ -2952,6 +3053,58 @@
         }
       ]
     },
+    "MeyQuickInput": {
+      "file": "src/editor/MeyQuickInput.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyQuickItem[]"
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "prefix",
+          "optional": true,
+          "type": "string",
+          "description": "Mode prefix glyph shown before the input (VS Code: \">\")."
+        },
+        {
+          "name": "initialQuery",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onSelect",
+          "optional": false,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "onClose",
+          "optional": true,
+          "type": "() => void"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyRailNav": {
       "file": "src/nav/MeyRailNav.tsx",
       "props": [
@@ -3127,6 +3280,39 @@
           "optional": true,
           "type": "boolean",
           "description": "When set, the delete button asks once more before firing onDelete."
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeySettingRow": {
+      "file": "src/editor/MeySettingRow.tsx",
+      "props": [
+        {
+          "name": "label",
+          "optional": false,
+          "type": "ReactNode",
+          "description": "Setting name, sentence-case as written (never micro-label caps)."
+        },
+        {
+          "name": "description",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Optional explanatory line under the label."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "The control (switch, select, input…) seated at the right."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
         },
         {
           "name": "style",
@@ -3796,6 +3982,56 @@
         }
       ]
     },
+    "MeyTerminal": {
+      "file": "src/editor/MeyTerminal.tsx",
+      "props": [
+        {
+          "name": "initialLines",
+          "optional": true,
+          "type": "string[]",
+          "description": "Initial scrollback lines (uncontrolled)."
+        },
+        {
+          "name": "prompt",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Prompt glyph/node before the input"
+        },
+        {
+          "name": "onCommand",
+          "optional": true,
+          "type": "(command: string) => string[] | void",
+          "description": "Fires with the entered command; returned lines append to the log"
+        },
+        {
+          "name": "onSubmit",
+          "optional": true,
+          "type": "(command: string) => void",
+          "description": "Fires for every submitted command (even without output lines)."
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyTextarea": {
       "file": "src/controls/MeyTextarea.tsx",
       "extends": [
@@ -3886,6 +4122,82 @@
           "optional": true,
           "type": "number",
           "description": "Depth (em) of the mark's extruded \"chisel\" — the Twitch-style blocky 3D side"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyTitleBar": {
+      "file": "src/editor/MeyTitleBar.tsx",
+      "props": [
+        {
+          "name": "lead",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Left group (layout menu, back/forward…)."
+        },
+        {
+          "name": "center",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Centered slot (command-center pill, workspace title…)."
+        },
+        {
+          "name": "actions",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Right group (layout toggles, gear…)."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the banner landmark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyToasts": {
+      "file": "src/feedback/MeyToasts.tsx",
+      "props": [
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyToastItem[]"
+        },
+        {
+          "name": "onDismiss",
+          "optional": false,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "timeout",
+          "optional": true,
+          "type": "number",
+          "description": "Auto-dismiss after ms; 0 disables"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name"
         },
         {
           "name": "className",

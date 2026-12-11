@@ -1,0 +1,81 @@
+@layer theme, base, components, utilities;
+
+/* MeyMenu — anchored action menu panel. Slots:
+   --mey-menu-bg/-line/-ink/-ink-muted/-active-bg/-active-ink/-danger/-radius */
+.mey-menu {
+  position: absolute;
+  z-index: var(--mey-z-overlay, 70);
+  min-width: 220px;
+  max-width: 320px;
+  padding: 4px;
+  border: 1px solid var(--mey-menu-line, var(--mey-line-strong, #3c3c3c));
+  border-radius: var(--mey-menu-radius, 5px);
+  background: var(--mey-menu-bg, var(--mey-overlay, #252526));
+  color: var(--mey-menu-ink, var(--mey-text, #cccccc));
+  box-shadow: var(--mey-shadow, 0 8px 32px rgba(0, 0, 0, 0.55));
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  font-size: 13px;
+}
+
+.mey-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  padding: 5px 8px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mey-menu__item[data-danger] {
+  color: var(--mey-menu-danger, var(--mey-danger, #f14c4c));
+}
+
+.mey-menu__item[data-active] {
+  background: var(--mey-menu-active-bg, var(--mey-accent, #007fd4));
+  color: var(--mey-menu-active-ink, var(--mey-accent-ink, #ffffff));
+}
+
+.mey-menu__item[data-danger][data-active] {
+  background: var(--mey-menu-danger, var(--mey-danger, #f14c4c));
+  color: #ffffff;
+}
+
+.mey-menu__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.mey-menu__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mey-menu__hint {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--mey-menu-ink-muted, var(--mey-text-muted, #8b8b8b));
+}
+
+.mey-menu__item[data-active] .mey-menu__hint {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.mey-menu__sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--mey-menu-line, var(--mey-line, #2b2b2b));
+}

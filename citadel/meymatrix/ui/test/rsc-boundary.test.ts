@@ -21,7 +21,9 @@ function tsxFiles(dir: string): string[] {
  * file, bump this number in the same commit with a reason. When you make a
  * file server-safe, drop the directive and lower it.
  */
-const CLIENT_FILE_BUDGET = 84;
+// 84 → 89 in loop round 7 batch B: MeyQuickInput, MeyTerminal, MeyMenu,
+// MeyToasts (stateful/effects) and MeyEditorTabs (overflow measurement).
+const CLIENT_FILE_BUDGET = 89;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

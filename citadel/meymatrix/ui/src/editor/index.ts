@@ -8,3 +8,10 @@ export { MeyInspector, MeyInspectorImpl, type MeyInspectorProps, type MeyInspect
 export { MeyConsole, MeyConsoleImpl, type MeyConsoleProps, type MeyConsoleImplProps, type MeyConsoleRow, type MeyConsoleSeverity } from "./MeyConsole";
 export { MeyStatusBar, MeyStatusBarItem, type MeyStatusBarProps, type MeyStatusBarItemProps } from "./MeyStatusBar";
 export { MeyEditorTabs, type MeyEditorTabsProps, type MeyEditorTab } from "./MeyEditorTabs";
+export { MeyQuickInput, type MeyQuickInputProps, type MeyQuickItem } from "./MeyQuickInput";
+export { MeyTitleBar, MeyTitleBarButton, MeyTitleBarNav, type MeyTitleBarProps, type MeyTitleBarButtonProps } from "./MeyTitleBar";
+export { MeyBreadcrumb, type MeyBreadcrumbProps, type MeyBreadcrumbItem } from "./MeyBreadcrumb";
+export { MeyMinimap, type MeyMinimapProps } from "./MeyMinimap";
+export { MeyTerminal, type MeyTerminalProps } from "./MeyTerminal";
+export { MeyMenu, type MeyMenuProps, type MeyMenuItem } from "./MeyMenu";
+export { MeySettingRow, type MeySettingRowProps } from "./MeySettingRow";

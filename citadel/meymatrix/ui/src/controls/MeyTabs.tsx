@@ -16,7 +16,7 @@ import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
 import { useMeyElementTheme } from "../brand/MeyMode";
-import "./controls.css";
+import "./mey-tabs.css";
 
 interface MeyTabsContextValue {
   value: string;

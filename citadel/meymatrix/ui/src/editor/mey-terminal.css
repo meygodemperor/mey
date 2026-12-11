@@ -1,0 +1,59 @@
+@layer theme, base, components, utilities;
+
+/* MeyTerminal — sample shell surface. Slots:
+   --mey-term-ink/-prompt/-placeholder/-selection-bg */
+.mey-terminal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 8px;
+  background: transparent;
+  color: var(--mey-term-ink, var(--mey-text, #cccccc));
+  font-family: var(--mey-font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.mey-terminal__log {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mey-terminal__line {
+  min-height: 1em;
+}
+
+.mey-terminal__form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding-top: 2px;
+}
+
+.mey-terminal__prompt {
+  flex: 0 0 auto;
+  color: var(--mey-term-prompt, var(--mey-info, #3794ff));
+  user-select: none;
+}
+
+.mey-terminal__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.mey-terminal__input::placeholder {
+  color: var(--mey-term-placeholder, var(--mey-text-muted, #5a5a5a));
+}
+
+.mey-terminal__input::selection {
+  background: var(--mey-term-selection-bg, color-mix(in srgb, var(--mey-accent, #007fd4) 40%, transparent));
+}

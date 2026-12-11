@@ -1,0 +1,55 @@
+@layer theme, base, components, utilities;
+
+/* MeyTitleBar — the editor's top chrome. Slots:
+   --mey-titlebar-h/-bg/-line */
+.mey-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  height: var(--mey-titlebar-h, 35px);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--mey-titlebar-line, var(--mey-line, #2b2b2b));
+  background: var(--mey-titlebar-bg, var(--mey-surface-muted, #181818));
+  color: var(--mey-titlebar-ink, var(--mey-text, #cccccc));
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  user-select: none;
+}
+
+.mey-titlebar__lead,
+.mey-titlebar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.mey-titlebar__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 16px;
+}
+
+.mey-titlebar__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.mey-titlebar__btn:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.mey-titlebar__btn[aria-pressed="true"] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}

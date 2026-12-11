@@ -8,16 +8,44 @@
   align-items: stretch;
   flex: 0 0 auto;
   height: var(--mey-editortabs-h, 35px);
-  overflow-x: auto;
-  overflow-y: hidden;
   background: var(--mey-editortabs-bg, var(--mey-surface, #252526));
   border-bottom: 1px solid var(--mey-editortabs-line, var(--mey-line, #2b2b2b));
   user-select: none;
+}
+
+.mey-editortabs__scroller {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: none;
 }
 
-.mey-editortabs::-webkit-scrollbar {
+.mey-editortabs__scroller::-webkit-scrollbar {
   display: none;
+}
+
+.mey-editortabs__scrollbtn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--mey-editortabs-ink, var(--mey-text-muted, #8b8b8b));
+  cursor: pointer;
+}
+
+.mey-editortabs__scrollbtn:hover {
+  color: var(--mey-editortabs-ink-active, var(--mey-text, #cccccc));
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.mey-editortabs__tab[data-preview] .mey-editortabs__label {
+  font-style: italic;
 }
 
 .mey-editortabs__tab {

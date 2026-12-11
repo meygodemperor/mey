@@ -1,0 +1,60 @@
+@layer theme, base, components, utilities;
+
+/* MeyBreadcrumb — path segments under the tab strip. Slots:
+   --mey-breadcrumb-h/-ink/-ink-active/-hover-bg */
+.mey-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  height: var(--mey-breadcrumb-h, 22px);
+  padding: 0 12px;
+  overflow: hidden;
+  color: var(--mey-breadcrumb-ink, var(--mey-text-muted, #8b8b8b));
+  font-family: var(--mey-font-body, system-ui, sans-serif);
+  font-size: 12.5px;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.mey-breadcrumb__sep {
+  display: inline-flex;
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+
+.mey-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  padding: 1px 4px;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+}
+
+button.mey-breadcrumb__item {
+  cursor: pointer;
+}
+
+button.mey-breadcrumb__item:hover {
+  background: var(--mey-breadcrumb-hover-bg, color-mix(in srgb, var(--mey-breadcrumb-ink, var(--mey-text-muted, #8b8b8b)) 12%, transparent));
+  color: var(--mey-breadcrumb-ink-active, var(--mey-text, #cccccc));
+}
+
+.mey-breadcrumb__item[data-active] {
+  color: var(--mey-breadcrumb-ink-active, var(--mey-text, #cccccc));
+  cursor: default;
+}
+
+.mey-breadcrumb__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}

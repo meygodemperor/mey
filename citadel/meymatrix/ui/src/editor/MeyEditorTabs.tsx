@@ -1,4 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { MeyIcon } from "../icons/MeyIcon";
 import "./mey-editor-tabs.css";
 
 /** One open editor tab. */
@@ -11,6 +14,8 @@ export interface MeyEditorTab {
   dirty?: boolean;
   /** Pinned tabs always show close and never preview-replace. */
   pinned?: boolean;
+  /** Preview (italic) tab — transient until activated/edited. */
+  preview?: boolean;
 }
 
 export interface MeyEditorTabsProps {
@@ -43,6 +48,31 @@ export function MeyEditorTabs({
   className,
   style,
 }: MeyEditorTabsProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const measure = () => {
+      setCanLeft(el.scrollLeft > 4);
+      setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      ro.disconnect();
+    };
+  }, [tabs.length]);
+
+  const scrollBy = (dir: 1 | -1) => {
+    listRef.current?.scrollBy({ left: dir * 160, behavior: "smooth" });
+  };
+
   return (
     <div
       data-mey-editortabs
@@ -51,6 +81,17 @@ export function MeyEditorTabs({
       className={["mey-editortabs", className].filter(Boolean).join(" ")}
       style={style}
     >
+      {canLeft && (
+        <button
+          type="button"
+          aria-label="Scroll Tabs Left"
+          className="mey-editortabs__scrollbtn"
+          onClick={() => scrollBy(-1)}
+        >
+          <MeyIcon name="chevronLeft" size={14} />
+        </button>
+      )}
+      <div ref={listRef} className="mey-editortabs__scroller">
       {tabs.map((tab) => {
         const active = tab.id === activeId;
         return (
@@ -60,6 +101,7 @@ export function MeyEditorTabs({
             data-active={active || undefined}
             data-dirty={tab.dirty || undefined}
             data-pinned={tab.pinned || undefined}
+            data-preview={tab.preview || undefined}
           >
             <button
               type="button"
@@ -69,6 +111,12 @@ export function MeyEditorTabs({
               data-mey-editortabs-main={tab.id}
               className="mey-editortabs__main"
               onClick={() => onSelect?.(tab.id)}
+              onAuxClick={(e) => {
+                if (e.button === 1) {
+                  e.preventDefault();
+                  onClose?.(tab.id);
+                }
+              }}
             >
               {tab.icon != null && (
                 <span className="mey-editortabs__icon" aria-hidden="true">
@@ -95,6 +143,17 @@ export function MeyEditorTabs({
           </div>
         );
       })}
+      </div>
+      {canRight && (
+        <button
+          type="button"
+          aria-label="Scroll Tabs Right"
+          className="mey-editortabs__scrollbtn"
+          onClick={() => scrollBy(1)}
+        >
+          <MeyIcon name="chevronRight" size={14} />
+        </button>
+      )}
     </div>
   );
 }
