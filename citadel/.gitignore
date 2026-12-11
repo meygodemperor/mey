@@ -34,3 +34,5 @@ meymatrix/dev/public/inspire/*/
 !meymatrix/dev/public/inspire/README.md
 
 .visual/
+
+.dev-servers/

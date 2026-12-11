@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+/**
+ * dev — one-dev-server-at-a-time manager for the citadel workspace.
+ *
+ * Why: each `next dev` holds its own Turbopack cache + watcher graph in
+ * memory; three concurrent app servers were visibly choking this machine
+ * (loop rounds 7-9). Multi-zone/multi-app single-process serving would
+ * need a workspace restructure (see drawer plan), so until then the
+ * discipline is: ONE workspace dev server at a time, started/stopped
+ * through here so it's always tracked and killable.
+ *
+ *   node scripts/dev.mjs                 # status table (app, port, pid)
+ *   node scripts/dev.mjs start <slug>    # start if nothing else is running
+ *   node scripts/dev.mjs stop <slug>     # stop a server THIS tool started
+ *   node scripts/dev.mjs stop-all        # stop tool-started servers only
+ *
+ * Slugs: projects.tsv rows (avatar, gateway, chess, delta, halo, ember…)
+ * plus `matrix` for meymatrix/dev. Servers started elsewhere (agent
+ * shells, manual nohup) are reported but never killed by this tool.
+ * Pids/logs live in .dev-servers/ (gitignored).
+ */
+import { spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const stateDir = join(root, ".dev-servers");
+
+function readText(p) {
+  try { return readFileSync(p, "utf8"); } catch { return ""; }
+}
+
+function apps() {
+  const rows = readFileSync(join(root, "scripts/projects.tsv"), "utf8")
+    .split("\n").filter((l) => l && !l.startsWith("#"))
+    .map((l) => { const [slug, dir] = l.split("\t"); return { slug, dir }; });
+  rows.push({ slug: "matrix", dir: "meymatrix/dev" });
+  return rows.map((a) => {
+    const pkg = JSON.parse(readText(join(root, a.dir, "package.json")) || "{}");
+    const m = (pkg.scripts?.dev ?? "").match(/--port\s+(\d+)/);
+    return { ...a, port: m ? Number(m[1]) : null };
+  });
+}
+
+function listening() {
+  const byPort = new Map();
+  try {
+    const out = execFileSync("ss", ["-ltnp"], { encoding: "utf8" });
+    for (const line of out.split("\n")) {
+      const m = line.match(/:(\d+)\s+\*:\*.*pid=(\d+)/);
+      if (m) byPort.set(Number(m[1]), m[2]);
+    }
+  } catch { /* ss unavailable */ }
+  return byPort;
+}
+
+function readState(slug) {
+  const p = join(stateDir, `${slug}.pid`);
+  return existsSync(p) ? Number(readText(p).trim()) : null;
+}
+
+function status() {
+  const live = listening();
+  const rows = apps().map((a) => {
+    const pid = a.port ? live.get(a.port) : undefined;
+    const tracked = readState(a.slug);
+    return { ...a, pid: pid ?? null, trackedByTool: tracked !== null && String(tracked) === pid };
+  });
+  for (const r of rows) {
+    console.log(`${r.pid ? "●" : "○"} ${r.slug.padEnd(10)} :${r.port ?? "—"}  ${r.dir}${r.pid ? `  pid ${r.pid}${r.trackedByTool ? " (this tool)" : ""}` : ""}`);
+  }
+  const running = rows.filter((r) => r.pid);
+  console.log(`\n${running.length} dev server(s) listening.`);
+  return rows;
+}
+
+const [cmd, arg] = process.argv.slice(2);
+
+if (!cmd || cmd === "status") {
+  status();
+} else if (cmd === "start") {
+  const all = apps();
+  const target = all.find((a) => a.slug === arg);
+  if (!target) {
+    console.error(`unknown app "${arg}" — known: ${all.map((a) => a.slug).join(", ")}`);
+    process.exit(1);
+  }
+  const live = listening();
+  const busy = all.filter((a) => a.port && live.has(a.port));
+  if (busy.length) {
+    console.error(`refusing to start ${arg}: already listening — ${busy.map((b) => `${b.slug} :${b.port} pid ${live.get(b.port)}`).join(", ")}`);
+    console.error(`stop them first (kill the pid, or node scripts/dev.mjs stop <slug> if this tool started them), then retry.`);
+    process.exit(1);
+  }
+  if (!target.port) {
+    console.error(`${arg} has no --port in its dev script; start it manually.`);
+    process.exit(1);
+  }
+  mkdirSync(stateDir, { recursive: true });
+  const logPath = join(stateDir, `${arg}.log`);
+  const child = spawn("pnpm", [`dev:${arg === "matrix" ? "matrix" : arg}`], {
+    cwd: root,
+    detached: true,
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  child.stderr.on("data", (d) => {
+    try { writeFileSync(logPath, d, { flag: "a" }); } catch { /* logging is best-effort */ }
+  });
+  child.unref();
+  writeFileSync(join(stateDir, `${arg}.pid`), String(child.pid));
+  console.log(`started ${arg} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
+  console.log(`stop with: node scripts/dev.mjs stop ${arg}`);
+} else if (cmd === "stop" || cmd === "stop-all") {
+  const slugs = cmd === "stop-all" ? apps().map((a) => a.slug) : [arg];
+  let stopped = 0;
+  for (const slug of slugs) {
+    const pid = readState(slug);
+    if (!pid) continue;
+    try {
+      process.kill(pid, "SIGTERM");
+      stopped += 1;
+      console.log(`stopped ${slug} (pid ${pid})`);
+    } catch {
+      console.log(`${slug}: pid ${pid} already gone`);
+    }
+    rmSync(join(stateDir, `${slug}.pid`), { force: true });
+  }
+  if (!stopped) console.log("nothing tool-started is running (servers started elsewhere are left alone — stop by pid from `node scripts/dev.mjs`).");
+} else {
+  console.error(`usage: node scripts/dev.mjs [status] | start <slug> | stop <slug> | stop-all`);
+  process.exit(1);
+}
