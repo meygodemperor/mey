@@ -10,15 +10,23 @@ metadata:
 1. Run the generator (ask first — it writes files and edits workspace wiring):
 
    ```sh
-   node scripts/new-app.mjs <slug> [--theme <pack>]
+   node scripts/new-app.mjs <slug> [--theme <pack>] [--workbench]
    ```
+
+   `--workbench` scaffolds a full-bleed editor frame (EditorShell +
+   Workbench + activity/status bars, no nav/footer/PWA banner) instead
+   of the marketing shell — use it for tool/editor-shaped apps.
 
    `<slug>` is the bare name (`hero` → `meyhero/`, `@meyhero/app`).
    It allocates the next free odd port, copies `templates/app`, replaces
    name/port/theme tokens, adds the `pnpm-workspace.yaml` member, a
    `projects.tsv` row, and a root `dev:<slug>` script.
 
-2. `pnpm install`, then `pnpm dev:<slug>` and eyeball the page.
+2. `pnpm install`, then check ports before starting anything
+   (`ss -ltnp | grep -E ':(3105|311[0-9])'` — one dev server at a time
+   on this machine; stop showcase/helper servers first), then
+   `pnpm dev:<slug>`, curl-wait for 200, and screenshot the page
+   before building on it.
 
 3. Choose the variant (see `templates/app/README.md`):
    - **static**: default as generated. No auth.

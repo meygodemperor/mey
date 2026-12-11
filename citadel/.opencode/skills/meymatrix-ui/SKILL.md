@@ -27,12 +27,23 @@ first; never restate component lists from memory — they drift.
    fork a Mey component for a look — voices live in theme packs.
 6. **Validate before finishing:** `mey_validate` (whole kit) or
    `mey_validate <file>` for one file. Fix every issue it reports.
+   For themes also run `mey_pack_check <id>` (completeness, contrast,
+   voice coverage). For anything visual, screenshot it — validate
+   checks contracts, only screenshots judge looks. Theme iteration
+   surface: `/showcase/theme-check?theme=<id>&mode=<mode>` in the dev
+   showcase (every component as a fixture, Inspire panel on top).
+   If a tool you expect is missing from your catalog (stale session),
+   drive the server directly: pipe JSON-RPC lines to
+   `node meymatrix/ui/scripts/mcp-server.mjs`.
 
 ## Creating things
 
 - New component → skill `mey-new-component`
+- New element/eye → skill `mey-new-element`
 - New app → skill `mey-new-app`
 - New theme (design + implement) → skill `mey-theme-design`
+- Recreate a reference site's look → skill `mey-recreate`
+- Reviewing a builder sub-agent's finished work → skill `mey-design-review`
 
 ## Hard rules
 

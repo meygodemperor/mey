@@ -28,7 +28,7 @@ Remote is `origin`, branch `master`. Agents never add/remove remotes, switch bra
 ## Squash and sync
 
 - Before gated push, agent-made unpushed commits may squash silently into scoped commits. Never squash user-authored or pushed work.
-- Deploy is sync boundary: tree must be clean — commit, push, then `scripts/deploy.sh`.
+- Deploy is sync boundary: tree must be clean — commit, push, then `citadel/scripts/deploy.sh`.
 
 ## Never without explicit confirmation
 

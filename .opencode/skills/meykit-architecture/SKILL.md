@@ -29,7 +29,7 @@ templates/app (starter, not a workspace member)
 
 ## Agent tooling (MCP)
 
-`citadel/.opencode/` wires a local `meymatrix` MCP server (`tools.meymatrix.*`): component/theme/token lookups, paste-ready usage, contract validation, theme drafting, and generator tools (approval-gated). Consult it before writing UI — it derives every answer from the manifest, so it cannot drift. Skills: `meymatrix-ui` (everyday use), `mey-new-app`, `mey-new-component`, `mey-theme-design` (all explicit-only). Commands: `/mey-component`, `/mey-theme`, `/mey-app`, `/mey-audit`, `/mey-usage`.
+`citadel/.opencode/` wires a local `meymatrix` MCP server (`tools.meymatrix.*`): component/theme/token lookups, paste-ready usage, contract validation, theme drafting, and generator tools (approval-gated). Consult it before writing UI — it derives every answer from the manifest, so it cannot drift. Skills: `meymatrix-ui` (advertised router), `mey-new-app`, `mey-new-component`, `mey-new-element`, `mey-theme-design`, `mey-recreate`, `mey-design-review` (others explicit-only — load by reading `.opencode/skills/<name>/SKILL.md`, relative to the citadel root). Kit sessions should open in `/mey/citadel` so citadel skills resolve.
 
 Direction is one-way: kit ← apps. Apps never import each other.
 

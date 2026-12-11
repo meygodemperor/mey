@@ -53,6 +53,36 @@ a temporary loop-test app unless the owner keeps it.
    report remaining known deltas either way, including fidelity
    ceilings (unavailable fonts, walled reference, asset-less areas
    where photography carries the original design).
+
+## Delegation pattern (when a sub-agent builds it)
+
+Give the builder a **user-style brief** (what they want, how it should
+feel — no protocol scaffolding; ground rules are implicit in the
+workspace) and require self-iteration: it screenshots every page,
+fixes what it sees, and only hands back when verified visually.
+One server at a time on this machine: check `ss -ltnp` before starting
+dev servers, stop helper/showcase servers first, and NEVER auto-restart
+a server the coordinator shut down. After handoff the coordinator
+reviews (skill `mey-design-review`) — it does not iterate fixes itself.
+
+## Screenshot artifacts vs real defects
+
+| Symptom | Artifact or bug? |
+|---|---|
+| Black frames mid-scroll | Occluded/background tab not repainting — focus the tab, retake viewport shot; confirm via DOM probe (computed styles) before calling it a bug |
+| Fixed nav duplicated mid-page | Full-page stitching — capture viewport-by-viewport on scroll |
+| Tab/nav highlight lags content | Capture taken during navigation — wait for a content string first |
+| Eye blink mid-capture, transient overlays | Retake; don't chase |
+| Dev badge ("N") in frame | Template sets `devIndicators: false`; if present you're on a stale template |
+
+Capture at desktop width AND one 390px mobile pass in round 1 (not
+round 3 — layout truncation found late is the expensive kind).
+
+## Data single-source rule
+
+All copy numbers (counts, percents, totals) are derived from the one
+data module at render — never re-typed in prose. Screenshot rounds
+catch drift (5/7 vs 6/7 lit stations) only after it ships.
 8. **Keep or delete, explicitly.** Kit components/packs/fixes stay.
    The recreation app is deleted unless the owner directs keeping it
    running (then: commit it, leave its server stopped-or-running as

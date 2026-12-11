@@ -9,7 +9,7 @@ Every app that installs the PWA kit is installable and works offline (static-var
 
 `@meymatrix/pwa` owns the kit: installability, sync engine with mirrors and op outbox, flush triggers, and push. App owns store declarations and push/pull mapping.
 
-## Wire a new app — MeyAvatar is the reference; new apps start from `templates/app`
+## Wire a new app — MeyAvatar is the reference; new apps start from `citadel/templates/app`
 
 1. `workspace:*` dep plus `transpilePackages`
 2. Icons via `pwa/scripts/gen-icons.mjs` (or an app-local generator, e.g. meychess `gen_icons.py`)

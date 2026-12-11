@@ -72,10 +72,27 @@ ships packs that silently render generic tokens (rounds 1–6 evidence).
 9. **Sign-off:** pack_check ok, both-mode matrix screenshots reviewed,
    `gen:check` + typecheck green, fonts loaded or fallback deliberate.
 
+## Cascade law (learned the hard way, Rounds 7-8)
+
+Layered sheets (button/card/editor family, `mey-tabs.css`) accept pack
+direct-property voices — `@layer mey.theme` wins. **controls.css is
+deliberately unlayered** (MeyAvatar pipeline NOTE at its head):
+direct-property voices against `.mey-input/.mey-label/.mey-switch/
+.mey-tag…` silently lose. For those surfaces voice via slot vars
+(`--mey-control-*`, inherited or `cssVars` at the call site) or write
+the voice rule **unlayered after the layer block** (porcelain
+precedent). `mey_pack_check` warns on direct overrides in that set —
+the warning is heuristic; `--mey-label` font props are the known
+false-positive family (labels take fonts from `--mey-font-label`).
+
 ## Honest scope notes (learned the hard way)
 
 - Token completeness ≠ look. A pack can pass every token check and
   still render like the generic element — voices are the look.
+- Screenshot **light mode first** when the pack is dual-mode: dark-mode
+  defects announce themselves; light-mode defects (dark nav bars,
+  washed source tokens, amber-on-cream contrast) hide until checked.
+  Round 8 found its light-mode nav bug only because light was checked.
 - `mey_validate` checks tokens/registration/imports; it does not look
   at pixels. `mey_pack_check` scores the pack; only screenshots judge it.
 - Element nav voices (bar background/font) live in `builtin.ts` element

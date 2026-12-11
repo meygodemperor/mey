@@ -9,6 +9,16 @@ Mey projects and enterprises — citadel, abyss, and anything that comes after.
 
 Details live in project skills under `.opencode/skills/`. This file keeps guards + pointers only.
 
+**Citadel kit skills** live in `/mey/citadel/.opencode/skills/`
+(`meymatrix-ui` advertised; `mey-new-app`, `mey-new-component`,
+`mey-new-element`, `mey-theme-design`, `mey-recreate`,
+`mey-design-review` explicit) — they only resolve in sessions opened
+under `/mey/citadel`. From a `/mey` session, read them by path. Kit
+facts also live in the `meymatrix` MCP (`tools.meymatrix.*`); when a
+tool you expect is missing from your catalog, the session's tool list
+is stale — drive the server directly over stdio
+(`node meymatrix/ui/scripts/mcp-server.mjs`, newline JSON-RPC).
+
 - Brand voice → `@mey-brand-law`
 - Workspace / kit boundary → `@meykit-architecture`
 - PWA offline / sync / push → `@mey-pwa-sync`

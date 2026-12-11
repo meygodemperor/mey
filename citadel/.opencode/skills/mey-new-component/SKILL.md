@@ -13,18 +13,23 @@ metadata:
 2. **Scaffold** (write tool — approval required):
 
    ```
-   mey_new_component { name: "<PascalCase>", category: "control|surface|nav|identity|ambient|pattern|workbench|editor" }
+   mey_new_component { name: "<PascalCase>", category: "control|surface|nav|identity|ambient|pattern|workbench|editor|icon" }
    ```
 
    Creates `src/components/Mey<Name>.tsx`, `src/components/mey-<kebab>.css`
    with the slot header, a manifest entry, and regenerates keys/docs.
 
 3. **Fill the contract:** the scaffold now emits the current architecture —
-   server-safe (no `"use client"` unless hooks/browser APIs arrive), no
-   `element` prop (themes carry identity via ambient `data-mey-theme`),
+   no `element` prop (themes carry identity via ambient `data-mey-theme`),
    `data-mey-<kebab>` root + `data-part` hooks, slot CSS re-derived from L2
    (`--mey-<kebab>-*`) in `@layer components` with the layer-order
    declaration first. No color utilities in markup; Tailwind for layout only.
+   **Client or server?** If the component takes callbacks (onChange,
+   onSelect, onSeek…) or renders buttons with internal handlers, it MUST
+   be a client component (`"use client"` + bump the RSC budget in
+   test/rsc-boundary.test.ts with a reason) — as a server component its
+   handlers fail serialization across client boundaries at runtime.
+   Anchors/presentational-only = server-safe.
 
 4. **No forks for looks.** If variants need a voice, that's theme-pack CSS
    under `[data-mey-theme]` — not a second component file.
@@ -35,4 +40,7 @@ metadata:
    - `pnpm --filter @meymatrix/ui typecheck`
    - add a behavior test in `test/` next to the sibling suites.
 
-6. Add an explorer stub if the component is user-facing (dev showcase).
+6. Add a fixture for it on the theme-check page
+   (`meymatrix/dev/src/app/showcase/theme-check/page.tsx`, in its
+   category section; interactive ones belong in `demos.tsx`) so every
+   future pack gets screenshot-checked against it automatically.
