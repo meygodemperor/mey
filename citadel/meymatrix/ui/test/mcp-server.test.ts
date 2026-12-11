@@ -29,6 +29,8 @@ interface McpResult {
   voice?: Record<string, string>;
   fonts?: { loaded: string[]; missing: string[] };
   inspire?: { urls: string[]; images: string[] };
+  candidates?: Record<string, { value: string }>;
+  draftParams?: Record<string, string>;
   tools?: string[];
   icons?: string[];
   checklist?: string;
@@ -284,5 +286,27 @@ describe("mey_context / mey_kit_map / crib draft", () => {
     const res = await call("mey_theme_draft", { id: "cribx2", crib: "geist", accent: "#ff8800" });
     expect(res.css ?? "").toContain("crib: geist");
     expect(res.css ?? "").toContain("#ff8800");
+  });
+});
+
+describe("mey_theme_import", () => {
+  it("extracts mapped token candidates from a fixture site", async () => {
+    const { createServer } = await import("node:http");
+    const html = `<html><head><meta name="theme-color" content="#101828"><link rel="stylesheet" href="/s.css"></head><body style="font-family:Inter,sans-serif">x</body></html>`;
+    const css = `:root{--bg:#101828;--accent:#ff8800;--text:#e8eefc;--weird-thing:1px} body{font-family:"Space Grotesk",sans-serif}`;
+    const srv = createServer((req, res) => {
+      if (req.url === "/s.css") { res.setHeader("content-type", "text/css"); res.end(css); }
+      else { res.setHeader("content-type", "text/html"); res.end(html); }
+    });
+    await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
+    try {
+      const port = (srv.address() as { port: number }).port;
+      const res = await call("mey_theme_import", { url: `http://127.0.0.1:${port}/` });
+      expect(res.candidates?.["--mey-accent"]?.value).toBe("#ff8800");
+      expect(res.candidates?.["--mey-bg"]?.value).toBe("#101828");
+      expect(res.draftParams?.accent).toBe("#ff8800");
+    } finally {
+      srv.close();
+    }
   });
 });

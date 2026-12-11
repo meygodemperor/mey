@@ -958,6 +958,26 @@ function kitMap() {
   };
 }
 
+/** Shared harvester: palette/type hints from a page's HTML (+ fetched CSS). */
+function harvestHints(html) {
+  const themeColor = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']+)["']/i)?.[1] ?? null;
+  const hexes = [...html.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toLowerCase());
+  const counts = {};
+  for (const h of hexes) counts[h] = (counts[h] ?? 0) + 1;
+  const topColors = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([value, n]) => ({ value, occurrences: n }));
+  const fonts = [...new Set([...html.matchAll(/font-family:\s*([^;]{1,80})/gi)].map((m) => m[1].trim()))].slice(0, 6);
+  const cssVars = {};
+  for (const m of html.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]{1,80});/gi)) {
+    if (!(m[1] in cssVars)) cssVars[m[1]] = m[2].trim();
+  }
+  return { themeColor, topColors, fonts, cssVars };
+}
+
+async function fetchText(url, ms = 8000) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(ms), redirect: "follow" });
+  return { status: res.status, text: (await res.text()).slice(0, 600_000) };
+}
+
 /** Fetch reference sites and harvest machine-readable palette/type hints. */
 async function inspire(a = {}) {
   const urls = [...(a.urls ?? [])].map(String).filter(Boolean).slice(0, 5);
@@ -965,23 +985,84 @@ async function inspire(a = {}) {
   const results = [];
   for (const url of urls) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "follow" });
-      const html = (await res.text()).slice(0, 400_000);
-      const themeColor = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']+)["']/i)?.[1] ?? null;
-      const varDecls = [...html.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]{1,60});/gi)].slice(0, 24).map((m) => `${m[1]}: ${m[2].trim()}`);
-      const hexes = [...html.matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) => m[0].toLowerCase());
-      const counts = {};
-      for (const h of hexes) counts[h] = (counts[h] ?? 0) + 1;
-      const topColors = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([value, n]) => ({ value, occurrences: n }));
-      const fonts = [...new Set([...html.matchAll(/font-family:\s*([^;]{1,80})/gi)].map((m) => m[1].trim()))].slice(0, 6);
-      results.push({ url, status: res.status, themeColor, topColors, fonts, cssVars: varDecls });
+      const { status, text: html } = await fetchText(url);
+      const hints = harvestHints(html);
+      results.push({ url, status, themeColor: hints.themeColor, topColors: hints.topColors, fonts: hints.fonts, cssVars: Object.entries(hints.cssVars).slice(0, 24).map(([k, v]) => `${k}: ${v}`) });
     } catch (err) {
       results.push({ url, error: String(err?.message ?? err) });
     }
   }
   return {
     results,
-    note: "Hints only — eyeball the real thing via screenshots (drop PNGs in meymatrix/dev/public/inspire/<pack>/) and draft tokens from evidence, then mey_theme_draft { inspire: { urls } }.",
+    note: "Hints only — eyeball the real thing via screenshots (drop PNGs in meymatrix/dev/public/inspire/<pack>/) and draft tokens from evidence, then mey_theme_draft { inspire: { urls } }. For direct token extraction use mey_theme_import.",
+  };
+}
+
+const IMPORT_NAME_MAP = [
+  [/^--mey-/i, (name) => name.toLowerCase()],
+  [/bg|background|canvas/i, () => "--mey-bg"],
+  [/surface|card|panel|raised/i, () => "--mey-surface"],
+  [/muted|sunken|recessed|subtle/i, () => "--mey-surface-muted"],
+  [/overlay|popover|menu|dropdown|modal/i, () => "--mey-overlay"],
+  [/border|line|divider|outline|stroke/i, () => "--mey-line"],
+  [/text|foreground|ink|color-text/i, () => "--mey-text"],
+  [/accent|primary|brand|link|cta/i, () => "--mey-accent"],
+  [/danger|error/i, () => "--mey-danger"],
+  [/success/i, () => "--mey-success"],
+  [/warning/i, () => "--mey-warning"],
+  [/info/i, () => "--mey-info"],
+  [/ring|focus/i, () => "--mey-ring"],
+];
+
+/**
+ * Import candidate tokens straight from a live site's stylesheets:
+ * fetch the page + up to 3 linked CSS files, harvest custom properties,
+ * and map them onto L2 names (exact --mey-* wins, then name heuristics).
+ */
+async function themeImport(a = {}) {
+  const url = String(a.url ?? "");
+  if (!/^https?:\/\//.test(url)) return { error: "url required (http(s)://…)" };
+  let page;
+  try {
+    page = await fetchText(url);
+  } catch (err) {
+    return { error: `fetch failed: ${String(err?.message ?? err)}` };
+  }
+  const cssTexts = [page.text];
+  const hrefs = [...page.text.matchAll(/<link[^>]+href=["']([^"']+\.css[^"']*)["']/gi)].map((m) => m[1]).slice(0, 3);
+  for (const href of hrefs) {
+    try {
+      const abs = new URL(href, url).href;
+      cssTexts.push((await fetchText(abs)).text);
+    } catch { /* one bad stylesheet never sinks the import */ }
+  }
+  const merged = harvestHints(cssTexts.join("\n"));
+  const candidates = {};
+  const unmapped = [];
+  for (const [name, value] of Object.entries(merged.cssVars)) {
+    const hit = IMPORT_NAME_MAP.find(([re]) => re.test(name));
+    if (!hit) { if (unmapped.length < 16) unmapped.push(name); continue; }
+    const token = hit[1](name);
+    if (!(token in candidates)) candidates[token] = { value, from: name, confidence: token === name.toLowerCase() ? "exact" : "heuristic" };
+  }
+  const draftParams = {};
+  const DRAFT_KEY = { "--mey-bg": "bg", "--mey-surface": "surface", "--mey-surface-muted": "surfaceMuted", "--mey-line": "line", "--mey-line-strong": "lineStrong", "--mey-text": "text", "--mey-text-muted": "textMuted", "--mey-accent": "accent", "--mey-accent-ink": "accentInk", "--mey-danger": "danger", "--mey-success": "success", "--mey-warning": "warning", "--mey-info": "info" };
+  for (const [tok, c] of Object.entries(candidates)) if (DRAFT_KEY[tok]) draftParams[DRAFT_KEY[tok]] = c.value;
+  const fontHint = {};
+  for (const stack of merged.fonts) {
+    if (/mono|code/i.test(stack) && !fontHint.fontMono) fontHint.fontMono = stack;
+    else if (/display|black|heading/i.test(stack) && !fontHint.fontHeading) fontHint.fontHeading = stack;
+    else if (!fontHint.fontBody) fontHint.fontBody = stack;
+  }
+  return {
+    url,
+    status: page.status,
+    candidates,
+    draftParams,
+    fonts: { stacks: merged.fonts, ...fontHint },
+    topColors: merged.topColors,
+    unmappedVars: unmapped,
+    note: "Candidate tokens only — confirm by eye on theme-check (both modes) before wiring. Feed draftParams into mey_theme_draft (add id/identity/modes), or hand-pick from candidates.",
   };
 }
 
@@ -994,6 +1075,7 @@ const TOOLS = [
   { name: "mey_context", description: "Orientation bundle for a task shape (element | theme | app | component): checklist + neighbour sources + registration points in one call. Use FIRST on a fresh task instead of cat-dumping repo files.", inputSchema: { type: "object", properties: { task: { type: "string" }, crib: { type: "string" } }, required: ["task"] }, run: (a) => kitContext(a) },
   { name: "mey_kit_map", description: "Whole-kit map in one call: components by category, themes, elements+accents, icon names, tool names. Use when orienting fresh or unsure what exists.", inputSchema: { type: "object", properties: {} }, run: () => kitMap() },
   { name: "mey_inspire", description: "Fetch 1-5 reference sites and harvest palette/type hints (theme-color, frequent hexes, CSS vars, font stacks) for a theme draft. Pair with PNG screenshots in public/inspire/<pack>/.", inputSchema: { type: "object", properties: { urls: { type: "array", items: { type: "string" } } }, required: ["urls"] }, run: (a) => inspire(a) },
+  { name: "mey_theme_import", description: "Extract candidate L2 tokens from a live site stylesheets (custom properties + palette/font harvesting, name-mapped to --mey-* with draft params). Use when a user points at a site whose tokens should seed a new pack.", inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] }, run: (a) => themeImport(a) },
   { name: "mey_tokens", description: "The canonical L2 token schema (names, descriptions, wildcards, required set).", inputSchema: { type: "object", properties: {} }, run: () => ({ tokens: tokenSpecs, wildcards: wildcardSpecs, required: requiredTokens }) },
   { name: "mey_usage", description: "A paste-ready usage snippet for a component, optionally inside a MeyTheme scope.", inputSchema: { type: "object", properties: { name: { type: "string" }, theme: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name, a.theme ?? "porcelain") },
   { name: "mey_starter", description: "The canonical new-app starter set: globals.css contract, transpilePackages config, shell wrapper.", inputSchema: { type: "object", properties: {} }, run: () => starter() },
