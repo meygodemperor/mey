@@ -1,0 +1,34 @@
+{
+  "name": "@meyheroix/app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MeyHeroix \u2014 the impact social network. Deeds, Support/Inspired, challenges and a ledger-minted Impact Score. Built on @meymatrix/ui (pow pack, burst element).",
+  "scripts": {
+    "dev": "next dev --port 3123",
+    "build": "next build",
+    "start": "next start --port 3123",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meymatrix/auth": "workspace:*",
+    "@meymatrix/font": "workspace:*",
+    "@meymatrix/pwa": "workspace:*",
+    "@meymatrix/supabase": "workspace:*",
+    "@meymatrix/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.119.0",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

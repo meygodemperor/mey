@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — its voice (button/card/control chrome) lives here. */
+@import "@meymatrix/ui/themes/pow";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
+   (offline, auth) drop the shell nav/clearance. Avatar carries its own
+   nav-clearance variant in its globals; these generic rules cover the
+   template shell shape (nav slot + <main id="mey-main">). */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* MeyHeroix comic flourishes (app-level, theme-bound via pow tokens). */
+/* Light-mode gold deepens at app level so gold type (eyebrows, board
+ * numbers, links) stays AA on cream paper; the pack tokens are untouched. */
+[data-mey-mode="light"] {
+  --mey-accent2: #8a5a00;
+}
+.hx-ground {
+  background-color: var(--mey-bg);
+  background-image: radial-gradient(rgba(255, 248, 236, 0.16) 1.6px, transparent 1.7px);
+  background-size: 14px 14px;
+}
+[data-mey-mode="light"] .hx-ground {
+  background-image: radial-gradient(rgba(176, 26, 36, 0.10) 1.6px, transparent 1.7px);
+}
+.hx-ground-deep {
+  background-color: var(--mey-surface);
+  background-image: radial-gradient(rgba(255, 179, 0, 0.14) 1.6px, transparent 1.7px);
+  background-size: 16px 16px;
+}
+[data-mey-mode="light"] .hx-ground-deep {
+  background-color: var(--mey-surface-muted);
+  background-image: radial-gradient(rgba(176, 26, 36, 0.12) 1.6px, transparent 1.7px);
+}
+.hx-headline {
+  font-family: var(--mey-font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  transform: skewX(-4deg);
+}
+.hx-rail {
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.hx-rail::-webkit-scrollbar {
+  display: none;
+}
+.hx-rail > * {
+  scroll-snap-align: start;
+}
+.hx-panel {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 18px;
+  box-shadow: var(--mey-shadow);
+}
+[data-mey-mode="light"] .hx-panel {
+  border-color: var(--mey-text);
+}
+
+/* The axial nav IS the nav bar, at the kit's default posture (MeyAvatar
+ * pattern): floating top bar on desktop, bottom dock on mobile. Content
+ * reserves the matching space — top on desktop, bottom on mobile (the
+ * wallpaper inset rides along so the dock never hides under the tray). */
+.hx-content {
+  padding-bottom: calc(8.5rem + var(--mey-wallpaper-inset, 0px));
+}
+@media (min-width: 640px) {
+  .hx-content {
+    padding-top: 9.5rem;
+    padding-bottom: 0;
+  }
+}
+[data-mey-shell]:has([data-full-bleed]) .hx-content {
+  padding-top: 0;
+  padding-bottom: 0;
+}
