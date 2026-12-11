@@ -53,7 +53,14 @@ metadata:
    jsDelivr GitHub mirror (`countriesV3.1.json`), Frankfurter v1.
    Every external card fails soft to its own unavailable state.
 
-7. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
+7. **Action navbar pattern (owner rule, from MeyAvatar):** use the
+   kit's `MeyAxialNav` — the centre/front item carries the bottom
+   tag plate under its eye, every flank is plain text below its eye.
+   Never hand-roll a nav bar, and never put a tag/button plate under
+   every item. Flanks link via `hrefs` (+ `LinkComponent` for
+   next/link); only the centre is voiced as the tag.
+
+8. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
    The template declares `@supabase/supabase-js` — if typecheck says
    TS2307 for it, `pnpm install` was skipped, not a template gap.
 
