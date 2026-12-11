@@ -1,8 +1,9 @@
 /* @font — the Mey faces. One import wires every brand voice.
  *
- * Minimal set: only what Mey components render today (button type +
- * cult frieze). Body faces (Space Grotesk, Figtree, Chakra Petch) land
- * with the type system. Dev consumes this via `@import "@meymatrix/font/css"`.
+ * Faces every Mey voice may name: Rajdhani, Oswald, Space Grotesk,
+ * Chakra Petch, the neutral grotesk (Inter 100–700 — the reference-grade
+ * substitute packs name), plus vendored display faces below.
+ * Dev consumes this via `@import "@meymatrix/font/css"`.
  */
 @import "@fontsource/rajdhani/700.css";
 @import "@fontsource/oswald/400.css";
@@ -14,6 +15,13 @@
 @import "@fontsource/space-grotesk/500.css";
 @import "@fontsource/space-grotesk/600.css";
 @import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/inter/100.css";
+@import "@fontsource/inter/200.css";
+@import "@fontsource/inter/300.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 @import "@fontsource/chakra-petch/400.css";
 @import "@fontsource/chakra-petch/500.css";
 @import "@fontsource/chakra-petch/600.css";

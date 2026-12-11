@@ -350,6 +350,9 @@ importers:
       '@fontsource/chakra-petch':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/inter':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/noto-sans-egyptian-hieroglyphs':
         specifier: ^5.3.0
         version: 5.3.0
@@ -701,6 +704,10 @@ packages:
 
   /@fontsource/chakra-petch@5.3.0:
     resolution: {integrity: sha512-QZvbM/q2R6n1pg2x+TJPftZmBNS+ADU37L4Z4L/6UJIz+JZ/SRaEf8usPFRiP7Ht28sIideMu/Bm1SnGlSrwNw==}
+    dev: false
+
+  /@fontsource/inter@5.3.1:
+    resolution: {integrity: sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==}
     dev: false
 
   /@fontsource/noto-sans-egyptian-hieroglyphs@5.3.0:
