@@ -233,7 +233,7 @@ const INITIAL_CHANGES: ChangeRow[] = [
   { path: "package.json", status: "M" },
 ];
 
-export function ScmView({ onScmBadgeChange }: SidebarProps) {
+export function ScmView({ onScmBadgeChange, onToast }: SidebarProps) {
   const [message, setMessage] = useState("");
   const [changes, setChanges] = useState<ChangeRow[]>(INITIAL_CHANGES);
   const [lastCommit, setLastCommit] = useState<string | null>(null);
@@ -244,6 +244,7 @@ export function ScmView({ onScmBadgeChange }: SidebarProps) {
     setChanges([]);
     setMessage("");
     onScmBadgeChange(0);
+    onToast?.(`Committed “${message.trim()}”`, "success");
   };
 
   return (
@@ -270,19 +271,16 @@ export function ScmView({ onScmBadgeChange }: SidebarProps) {
             {lastCommit ? `No changes. Committed “${lastCommit}”.` : "No changes."}
           </p>
         ) : (
-          <ul className="space-y-0.5">
-            {changes.map((c) => (
-              <li key={c.path} className="flex items-center gap-2 rounded-[3px] px-1.5 py-[3px] text-[13px] text-[#cccccc] hover:bg-white/5">
-                <span
-                  aria-hidden="true"
-                  className={c.status === "M" ? "w-4 text-center font-semibold text-[#e2c08d]" : "w-4 text-center font-semibold text-[#89d185]"}
-                >
-                  {c.status}
-                </span>
-                <span className="truncate">{c.path}</span>
-              </li>
-            ))}
-          </ul>
+          <MeyTreeView
+            label="Changes"
+            items={changes.map((c) => ({
+              id: c.path,
+              label: c.path,
+              badge: (
+                <span style={{ color: c.status === "M" ? "#e2c08d" : "#89d185" }}>{c.status}</span>
+              ),
+            }))}
+          />
         )}
       </div>
       <div>
@@ -349,16 +347,20 @@ const EXTENSIONS = [
   { id: "caret", name: "Caret Themes", publisher: "caretco", downloads: "96k", rating: "4.9", size: "188", desc: "A family of calm, high-contrast editor themes.", chip: "CT", color: "#ce9178" },
 ] as const;
 
-export function ExtensionsView(_props: SidebarProps) {
+export function ExtensionsView({ onToast }: SidebarProps) {
   const [query, setQuery] = useState("");
   const [installed, setInstalled] = useState<Set<string>>(new Set(["caret"]));
   const shown = EXTENSIONS.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()));
 
-  const toggle = (id: string) =>
+  const toggle = (ext: (typeof EXTENSIONS)[number]) =>
     setInstalled((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(ext.id)) {
+        next.delete(ext.id);
+      } else {
+        next.add(ext.id);
+        onToast?.(`Installed ${ext.name}`, "success");
+      }
       return next;
     });
 
@@ -393,11 +395,11 @@ export function ExtensionsView(_props: SidebarProps) {
               </p>
             </div>
             {installed.has(ext.id) ? (
-              <MeyButton variant="ghost" size="sm" onClick={() => toggle(ext.id)} aria-label={`Uninstall ${ext.name}`}>
+              <MeyButton variant="ghost" size="sm" onClick={() => toggle(ext)} aria-label={`Uninstall ${ext.name}`}>
                 Installed
               </MeyButton>
             ) : (
-              <MeyButton variant="default" size="sm" onClick={() => toggle(ext.id)} aria-label={`Install ${ext.name}`}>
+              <MeyButton variant="default" size="sm" onClick={() => toggle(ext)} aria-label={`Install ${ext.name}`}>
                 Install
               </MeyButton>
             )}
