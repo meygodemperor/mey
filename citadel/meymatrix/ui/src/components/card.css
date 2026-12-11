@@ -1,3 +1,9 @@
+/* Layer order must be declared before Tailwind's preflight wins the
+ * first-mention race: theme < base < components < utilities. Without
+ * this, `base` (preflight button reset) can sort after `components`
+ * and silently override component backgrounds. */
+@layer theme, base, components, utilities;
+
 /* MeyCard — the generic elemental frame, slotted (phase 2 pilot).
  *
  * The look lives here in CSS slots; the markup carries no color utilities.
@@ -19,7 +25,7 @@
     );
     --mey-card-line-hover: var(--mey-accent, var(--primary, #737373));
     --mey-card-radius: var(--mey-radius-lg, var(--card-radius, 0.5rem));
-    --mey-card-pad: var(--mey-space-5, 1.5rem);
+    --mey-card-pad: var(--mey-space-5, 1.75rem);
     --mey-card-shadow: var(--mey-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.3));
 
     background: var(--mey-card-bg);

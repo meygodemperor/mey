@@ -1,14 +1,23 @@
+/* Layer order must be declared before Tailwind's preflight wins the
+ * first-mention race: theme < base < components < utilities. Without
+ * this, `base` (preflight button reset) can sort after `components`
+ * and silently override component backgrounds. */
+@layer theme, base, components, utilities;
+
 /**
  * Mey chat primitives — the comic plate voice for agent conversations:
- * ink edges, hard offset shadows, accent plates. Slot vars fall back to
- * the MeyAvatar palette so the pieces read correctly inside any shell
- * that defines --color-av-* tokens.
+ * ink edges, hard offset shadows, accent plates. Slot vars derive from
+ * the theme's L2 tokens (--mey-accent/-text/-surface…) so the pieces
+ * follow any theme pack; the MeyAvatar palette (--color-av-*) remains
+ * only as a last-resort fallback for unscoped renders.
  */
 @layer components {
   :where([data-mey-chat]) {
-    --mey-chat-accent: var(--color-av-accent, var(--mey-element-accent, #ff4400));
-    --mey-chat-ink: var(--color-av-ink, var(--mey-text, #1a0b0b));
-    --mey-chat-paper: var(--color-av-paper, var(--mey-surface, #faf8f6));
+    --mey-chat-accent: var(--mey-accent, var(--color-av-accent, #ff4400));
+    --mey-chat-ink: var(--mey-text, var(--color-av-ink, #1a0b0b));
+    --mey-chat-paper: var(--mey-surface, var(--color-av-paper, #faf8f6));
+    --mey-chat-paper-2: var(--mey-surface-muted, var(--color-av-paper-2, #f3efe9));
+    --mey-chat-danger: var(--mey-danger, #dc2626);
     --mey-chat-line: color-mix(in srgb, var(--mey-chat-ink) 48%, transparent);
     --mey-chat-hard: 4px 4px 0 0 var(--mey-chat-ink);
     color: var(--mey-chat-ink);
@@ -35,8 +44,9 @@
   }
   /* Agent turns ride plain with an accent bar — like OpenCode's own
      transcript — instead of a boxy plate; the cards carry the chrome. */
-  /* A bubble holding a mini mandala takes the full chat width. */
-  .mey-chat-bubble--assistant:has(.mey-mini-mandala) {
+  /* A bubble holding a mini mandala or bug ticket takes the full chat width. */
+  .mey-chat-bubble--assistant:has(.mey-mini-mandala),
+  .mey-chat-bubble--assistant:has(.mey-bug-ticket) {
     width: 100%;
     max-width: 100%;
   }
@@ -58,7 +68,7 @@
     border: 2px solid color-mix(in srgb, var(--mey-chat-ink) 55%, transparent);
     border-radius: 1rem;
     padding: 0.8rem 1rem;
-    background: var(--color-av-paper-2, var(--mey-chat-paper));
+    background: var(--mey-chat-paper-2);
     box-shadow: 2px 2px 0 0 var(--mey-chat-ink);
   }
   .mey-tool-card__head {
@@ -109,7 +119,7 @@
     align-items: stretch;
     border: 2px solid var(--mey-chat-ink);
     border-radius: 1rem;
-    background: var(--color-av-paper-2, var(--mey-chat-paper));
+    background: var(--mey-chat-paper-2);
     box-shadow: 3px 3px 0 0 var(--mey-chat-ink);
     margin-bottom: 0.85rem;
   }
@@ -164,7 +174,7 @@
   }
   .mey-session-row__delete--confirm {
     opacity: 1;
-    color: #dc2626;
+    color: var(--mey-chat-danger);
     font-size: 12px;
     font-weight: 700;
   }

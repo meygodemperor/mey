@@ -103,6 +103,7 @@
 /* Card voice — the comic keyline card, ported 1:1 from
  * avatar.css .mey-card--avatar. */
 [data-mey-theme="porcelain"] [data-mey-card] {
+  --mey-card-pad: 2rem;
   --mey-card-bg: #ffffff;
   --mey-card-ink: #1a0b0b;
   --mey-card-radius: var(--card-radius, 12px);

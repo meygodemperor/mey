@@ -1,3 +1,9 @@
+/* Layer order must be declared before Tailwind's preflight wins the
+ * first-mention race: theme < base < components < utilities. Without
+ * this, `base` (preflight button reset) can sort after `components`
+ * and silently override component backgrounds. */
+@layer theme, base, components, utilities;
+
 /* MeyButton — the slotted look contract (phase 2 pilot).
  *
  * The look lives HERE, in CSS slots; Tailwind utilities keep owning layout

@@ -46,7 +46,7 @@ function MeyToolCallCardImpl({ element, title, status, brief, input, result, cla
     marginLeft: "1rem",
     marginRight: "1rem",
     maxWidth: "30rem",
-    background: "var(--color-av-paper-2, var(--mey-chat-paper))",
+    background: "var(--mey-chat-paper-2)",
     boxShadow: "2px 2px 0 0 var(--mey-chat-ink)",
   };
   return (

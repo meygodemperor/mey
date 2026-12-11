@@ -125,7 +125,7 @@ function MeyBugTicketImpl({
         border: "2px solid var(--mey-chat-ink)",
         borderRadius: "1rem",
         padding: "0.7rem 0.95rem",
-        background: "var(--color-av-paper-2, var(--mey-chat-paper))",
+        background: "var(--mey-chat-paper-2)",
         boxShadow: "3px 3px 0 0 var(--mey-chat-accent)",
         ...style,
       }}

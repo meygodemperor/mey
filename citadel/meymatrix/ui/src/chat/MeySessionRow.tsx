@@ -51,8 +51,8 @@ function MeySessionRowImpl({ element, title, meta, active, onSelect, onDelete, c
         borderRadius: "1rem",
         marginBottom: "0.85rem",
         background: active
-          ? "color-mix(in srgb, var(--mey-chat-accent) 9%, var(--color-av-paper-2, var(--mey-chat-paper)))"
-          : "var(--color-av-paper-2, var(--mey-chat-paper))",
+          ? "color-mix(in srgb, var(--mey-chat-accent) 9%, var(--mey-chat-paper-2))"
+          : "var(--mey-chat-paper-2)",
         boxShadow: active ? "4px 4px 0 0 var(--mey-chat-accent)" : "3px 3px 0 0 var(--mey-chat-ink)",
         ...style,
       }}

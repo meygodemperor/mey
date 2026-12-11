@@ -38,6 +38,14 @@ describe("slotted MeyButton (phase 2 pilot)", () => {
     }
   });
 
+  it("declares the cascade layer order before Tailwind preflight can win it", () => {
+    // Regression: without the declaration, `base` (preflight button reset)
+    // sorts after `components` and transparent <button> backgrounds win.
+    for (const file of ["../src/components/mey-button.css", "../src/components/card.css"]) {
+      expect(read(file)).toContain("@layer theme, base, components, utilities;");
+    }
+  });
+
   it("publishes its slot contract in the stylesheet", () => {
     const css = read("../src/components/mey-button.css");
     for (const slot of [
