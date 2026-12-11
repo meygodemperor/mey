@@ -12,6 +12,7 @@
     justify-content: space-between;
     gap: var(--mey-pageheader-gap) 1.5rem;
   }
+  .mey-page-header__eye { display: inline-flex; align-items: center; flex: none; }
   .mey-page-header__text {
     display: grid;
     gap: 0.5rem;

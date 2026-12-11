@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   MeyButton, MeyDiffView, MeyIcon, MeyQuestionCard, MeyUsageMeter,
   formatCompactCount, type MeyModelOption, type MeyQuestion,
+  formatNumber,
 } from "@meymatrix/ui";
 import {
   deleteSession, exportSession, getSessionUsage, interruptSession, listAgents, listCommands,
@@ -15,7 +16,6 @@ import {
   type AgentInfo, type CommandInfo, type DiffFile, type FormInfo, type ModelInfo, type PermissionRequest,
   type ProjectInfo, type ProviderInfo, type SessionInfo, type SessionMessage, type UsageInfo,
 } from "@/lib/opencode";
-import { formatNumber } from "@/lib/format";
 import { Transcript } from "@/components/Transcript";
 import { SessionComposer, type ComposerAttachment } from "@/components/SessionComposer";
 
@@ -373,6 +373,7 @@ export default function SessionPage() {
               }}
               commands={commands}
               atItems={atItems}
+              onAttachRejected={(files) => setError(`${files.map((f) => f.name).join(", ")} too large to attach inline (4 MB cap).`)}
             />
           </div>
         </div>

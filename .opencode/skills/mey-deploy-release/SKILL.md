@@ -42,3 +42,31 @@ Teardown of a loop app: delete tables (mey-supabase skill), remove
 the DNS record (Cloudflare API DELETE on the zone record — dns.sh is
 create/repair only), then `vercel project remove <name>` (pipe a
 single `printf 'y\n'` — a `yes` loop spins the prompt renderer).
+
+## Verify after deploy (round 11)
+
+- Judge a fresh deploy only after clearing the service worker
+  (unregister + caches.delete, then reload) — a stale SW can serve
+  the previous bundle and frame the "new" deploy as broken.
+- Screenshot the production URL (browse tool) desktop + 390px
+  before declaring done; note the deployment URL from deploy.sh.
+
+## Credential provisioning for agent-server apps (round 11)
+
+Apps that talk to a credentialed OpenCode server (e.g. MeyAI on the
+VPS) hold credentials server-side only:
+
+- Read the password by script, never by eye: pipe the server
+  process env (or its service.json) through stdin into a small
+  python script that writes `.env.local` (gitignored) and sets
+  Vercel env via REST — values are never printed or pasted in chat.
+- Env naming: `OPENCODE_PASSWORD`, `OPENCODE_USERNAME` (default
+  `opencode`), `OPENCODE_UPSTREAM` (base URL).
+- The app proxies via `/api/oc/[...path]` (see meyprompt) so the
+  browser never sees the password; direct-endpoint override stays
+  available in app settings for local/tunnel servers.
+- Auth modes cheat sheet: same-origin cached Basic works only for
+  same-origin fetches; cross-origin needs the Authorization header
+  (preflight is fine, but `credentials:'include'` additionally
+  requires Access-Control-Allow-Credentials, which OpenCode does
+  not send — expect TypeError, not 401, when it is missing).

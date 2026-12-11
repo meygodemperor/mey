@@ -33,3 +33,8 @@ it is the contract). Fast path:
 6. **Test pins:** elements count, brand count, gateway seatless list,
    glyph drawn list — the compiler/tests name them; fix in the same
    commit. Run `gen` + typecheck + ui tests before calling it done.
+
+Fast path (round 11): `node scripts/new-element.mjs <id> --label <Label>
+--accent <#hex> [--glyph "<path>"]` performs all registrations + test
+pins (skeleton geometry included). Run it first, then design the real
+surround; the manual checklist below remains the contract it encodes.

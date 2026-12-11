@@ -117,6 +117,7 @@ export default function NewSessionPage() {
             onModelChange={(m) => setModel(m)}
             commands={commands}
             atItems={agents.filter((a) => a.mode === "subagent").map((a) => ({ id: a.id, label: a.id, description: a.description }))}
+            onAttachRejected={(files) => setError(`${files.map((f) => f.name).join(", ")} too large to attach inline (4 MB cap).`)}
           />
           <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 12, fontSize: 12.5 }}>
             <div style={{ position: "relative" }}>

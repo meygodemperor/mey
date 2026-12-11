@@ -101,3 +101,25 @@ catch drift (5/7 vs 6/7 lit stations) only after it ships.
 - Backgrounds: if the reference uses photography/objects as the rich
   element, our CSS/SVG stand-ins must be honest diagrams, not gradient
   blobs pretending to be content.
+
+## Round 11 additions (from the MeyPrompt build trace)
+
+- **Snapshot → act in ONE execute call.** Browse refs expire on any
+  page change; splitting snapshot/click across calls failed twice
+  in round 10. Chain navigate/snapshot/act/verify inside a single
+  Code Mode script.
+- **wait_for app-shaped text only** (fixture headings, pack labels,
+  real content) — generic waits ("Mey") burned 60s timeouts.
+  First-compile servers need patience budget, planned not polled.
+- **390px overflow probe** (mobile round gate, replaces the deleted
+  visual-check for this class): at 390px emulation per route, eval
+  `document.documentElement.scrollWidth > innerWidth + 1` and list
+  elements whose rect extends past the viewport. Any hit = defect
+  (the R9 homepage-shift class, found by screenshot in R10).
+- **Save capture PNGs as files** (`screenshot { path }`) into
+  `meymatrix/dev/public/inspire/<pack>/` for references and
+  `meymatrix/dev/public/inspire/<pack>/` fixtures — side-by-side
+  fidelity needs both sets on disk, not inline views.
+- **Kill dev servers by pid only** (from `dev.mjs status` output) —
+  pattern kills (`pkill -f`) match your own shell command string
+  and have killed deploy shells mid-run.

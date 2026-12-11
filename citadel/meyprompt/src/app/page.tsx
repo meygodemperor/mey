@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MeyIcon } from "@meymatrix/ui";
+import { MeyIcon, formatNumber } from "@meymatrix/ui";
 import {
   deleteSession, listProjects, listSessions, loadOr, renameSession,
   type ProjectInfo, type SessionInfo,
 } from "@/lib/opencode";
-import { formatNumber } from "@/lib/format";
 
 function dayKey(ts: number) {
   const d = new Date(ts);

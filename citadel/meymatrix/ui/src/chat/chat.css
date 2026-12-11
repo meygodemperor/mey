@@ -377,4 +377,9 @@
     .mey-chat-composer__input { font-size: 16px; }
   }
 
+  @media (max-width: 760px) {
+    .mey-model-picker__provider, .mey-model-picker__sep { display: none; }
+    .mey-model-picker__button { max-width: 44vw; }
+  }
+
 }

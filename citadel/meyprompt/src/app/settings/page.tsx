@@ -5,13 +5,13 @@ import Link from "next/link";
 import {
   MeyButton, MeyCard, MeyEye, MeyIcon, MeyInput, MeySelect, MeySettingRow, MeySwitch,
   MeyWordmark, useMeyMode, type MeyIconName,
+  formatNumber,
 } from "@meymatrix/ui";
 import {
   DEFAULT_ENDPOINT, TUNNEL_ENDPOINT, getConfigDocuments, getServerInfo, listModels, listProjects, listProviders,
   listSessions, loadOr, loadPrefs, loadServerSettings, savePrefs, saveServerSettings,
   type MeyPromptPrefs, type ModelInfo, type ProjectInfo, type ProviderInfo, type ServerInfo, type SessionInfo,
 } from "@/lib/opencode";
-import { formatNumber } from "@/lib/format";
 
 const TABS: Array<{ id: string; label: string; icon: MeyIconName; subtitle: string }> = [
   { id: "preferences", label: "Preferences", icon: "gear", subtitle: "Customize preferences and theme and default behavior" },

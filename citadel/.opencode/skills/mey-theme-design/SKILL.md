@@ -100,3 +100,12 @@ false-positive family (labels take fonts from `--mey-font-label`).
 - New element + pack together: follow `meymatrix/ui/docs/ELEMENT-CREATION.md`
   and prefer the generated token bag (`PACK_LEGACY_TOKENS`) over a
   hand-mirrored one.
+
+## Round 11 additions
+
+- After `mey_new_theme`, register in one step:
+  `node scripts/new-theme.mjs <id> --identity <element>` (manifest +
+  package export + builtin entry + gen). Hand-editing those four
+  places caused three sequential test failures in round 10.
+- Draft crib clones now rename selectors + substitute per mode block
+  and self-warn on contrast — still run pack_check before wiring.

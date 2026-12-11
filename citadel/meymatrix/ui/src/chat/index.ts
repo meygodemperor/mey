@@ -21,7 +21,7 @@ export {
   type MeyQuestionOption,
 } from "./MeyQuestionCard";
 export { MeyTodoPanel, type MeyTodoPanelProps, type MeyTodoPanelImplProps, type MeyTodoItem, type MeyTodoStatus } from "./MeyTodoPanel";
-export { MeyUsageMeter, formatCompactCount, type MeyUsageMeterProps, type MeyUsageMeterImplProps } from "./MeyUsageMeter";
+export { MeyUsageMeter, formatCompactCount, formatNumber, formatDateShort, type MeyUsageMeterProps, type MeyUsageMeterImplProps } from "./MeyUsageMeter";
 export { MeyModelPicker, type MeyModelPickerProps, type MeyModelPickerImplProps, type MeyModelOption } from "./MeyModelPicker";
 export {
   MeyPermissionCard,

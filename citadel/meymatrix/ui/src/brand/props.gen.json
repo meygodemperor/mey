@@ -2990,6 +2990,18 @@
       "file": "src/components/MeyPageHeader.tsx",
       "props": [
         {
+          "name": "eye",
+          "optional": true,
+          "type": "MeyCoreElement",
+          "description": "Element whose eye pairs with the title (left of the text block)"
+        },
+        {
+          "name": "eyeSize",
+          "optional": true,
+          "type": "number",
+          "description": "Eye size in px (default 40)."
+        },
+        {
           "name": "kicker",
           "optional": true,
           "type": "ReactNode",

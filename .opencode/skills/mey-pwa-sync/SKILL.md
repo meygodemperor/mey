@@ -32,3 +32,23 @@ Every app that installs the PWA kit is installable and works offline (static-var
 - VAPID ecosystem env: `NEXT_PUBLIC_MEY_PUSH_VAPID_PUBLIC`, `MEY_PUSH_VAPID_PRIVATE`
 
 Per table: `createMeySyncedStore`, push/pull against Supabase, register once via `registerMeyFlush`.
+
+## App-frame contract (round 11 — the "it's an app, not a page" rules)
+
+Installed PWAs must behave like apps, not documents:
+
+- **Document lock**: `html, body { overscroll-behavior: none; }` and
+  the app frame at `100dvh` with `overflow: hidden`; inner regions
+  own scrolling with `overscroll-behavior: contain`. Kit:
+  `<MeyShell frame="app">` (MeyEditorShell precedent).
+- **No iOS focus zoom**: text controls render at ≥16px on coarse
+  pointers (`@media (pointer: coarse)` in controls.css/chats;
+  opt out per-control with `.mey-control-dense`). Sub-16px inputs
+  make Safari zoom on focus AND stay zoomed after blur.
+- **Viewport**: `viewportFit: "cover"` + `interactiveWidget:
+  "resizes-content"` so safe-area insets apply and the keyboard
+  resizes content instead of overlaying it.
+- **Safe areas**: fixed-bottom surfaces (composers, FABs, banners)
+  pad by `env(safe-area-inset-bottom)`; top chrome by inset-top.
+- Template globals ship the lock by default; scrolling marketing
+  pages opt out explicitly.

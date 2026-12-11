@@ -11,6 +11,7 @@
  * Run:  node scripts/mcp-server.mjs        (stdio)
  * Wire: citadel/.opencode/opencode.json   (local server "meymatrix")
  */
+import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -376,11 +377,7 @@ function validate(file) {
   } catch { /* package.json unreadable — gen/test layers will surface it */ }
   // Font-load warnings: pack font families nobody loads fall back silently.
   try {
-    const fontCss = readFileSync(join(citadelRoot, "meymatrix/font/css.css"), "utf8");
-    const loaded = new Set();
-    const famName = { "chakra-petch": "Chakra Petch", "oswald": "Oswald", "space-grotesk": "Space Grotesk", "rajdhani": "Rajdhani", "permanent-marker": "Permanent Marker", "noto-sans-egyptian-hieroglyphs": "Noto Sans Egyptian Hieroglyphs" };
-    for (const m of fontCss.matchAll(/@fontsource\/([a-z0-9-]+)/g)) loaded.add(famName[m[1]] ?? m[1]);
-    for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
+    const loaded = loadedFontFamilies();
     for (const [id, t] of Object.entries(themes)) {
       const cssPath = join(uiRoot, t.css);
       if (!existsSync(cssPath)) continue;
@@ -396,7 +393,16 @@ function validate(file) {
       }
     }
   } catch { /* font package unreadable — warning only */ }
-  return { ok: issues.length === 0, issues, ...(warnings.length ? { warnings } : {}), generatedFrom };
+  return {
+    ok: issues.length === 0,
+    issues,
+    ...(warnings.length ? { warnings } : {}),
+    generatedFrom,
+    // Host MCP catalogs freeze at session start: agents compare this
+    // hash/count against their visible tools to self-detect staleness
+    // (then use the stdio fallback recipe from the meymatrix-ui skill).
+    catalog: { tools: TOOLS.length, hash: createHash("sha256").update(TOOLS.map((t) => t.name).join(",")).digest("hex").slice(0, 12) },
+  };
 }
 
 const starter = () => {
@@ -566,20 +572,61 @@ function themeDraft(a = {}) {
     const cribCssPath = join(uiRoot, cribPack.css);
     if (!existsSync(cribCssPath)) return { error: `crib pack css missing at ${cribPack.css}` };
     let css = readFileSync(cribCssPath, "utf8");
-    const subs = {};
-    for (const [k, tok] of Object.entries(TOKEN_FOR)) if (a[k] !== undefined) subs[tok] = a[k];
-    for (const prefix of ["light", "dark"]) {
-      const picked = pickMode(prefix);
-      for (const [tok, val] of Object.entries(picked)) subs[tok] = val;
+    // Per-block substitution (round 11 fix): the old flat map let the
+    // last mode processed overwrite every block, and the crib's
+    // [data-mey-theme] selector was never renamed to the new pack.
+    const genericSubs = {};
+    for (const [k, tok] of Object.entries(TOKEN_FOR)) if (a[k] !== undefined) genericSubs[tok] = a[k];
+    if (a.accent) genericSubs["--mey-accent"] = a.accent;
+    if (a.ring) genericSubs["--mey-ring"] = a.ring;
+    if (a.accent2) genericSubs["--mey-accent2"] = a.accent2;
+    if (a.radiusMd) genericSubs["--mey-radius-md"] = a.radiusMd;
+    if (a.fontHeading) genericSubs["--mey-font-heading"] = a.fontHeading;
+    if (a.fontBody) genericSubs["--mey-font-body"] = a.fontBody;
+    if (a.fontLabel) genericSubs["--mey-font-label"] = a.fontLabel;
+    const modeSubs = { light: pickMode("light"), dark: pickMode("dark") };
+    const cribCanonical = cribPack.modes[0];
+    const applySubs = (segment, subs) => {
+      let out = segment;
+      for (const [tok, val] of Object.entries(subs)) {
+        out = out.replace(new RegExp(`(${tok.replace(/-/g, "\\-")}:\\s*)[^;]+;`, "g"), `$1${val};`);
+      }
+      return out;
+    };
+    const headerRe = new RegExp(`\\[data-mey-theme="${a.crib}"\\](\\[data-mey-mode="([a-z]+)"\\])?`, "g");
+    let rebuilt = "";
+    let lastIdx = 0;
+    let m;
+    const blockTokens = {};
+    while ((m = headerRe.exec(css)) !== null) {
+      const blockEnd = css.indexOf("\n}", m.index);
+      if (blockEnd === -1) break;
+      const mode = m[2] ?? cribCanonical;
+      const subsHere = { ...genericSubs, ...(modeSubs[mode] ?? {}) };
+      rebuilt += css.slice(lastIdx, m.index);
+      const header = m[0].replace(`data-mey-theme="${a.crib}"`, `data-mey-theme="${id}"`);
+      const segment = css.slice(m.index + m[0].length, blockEnd);
+      const substituted = applySubs(segment, subsHere);
+      rebuilt += header + substituted;
+      const toks = {};
+      for (const dm of substituted.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) toks[dm[1]] = dm[2].trim();
+      blockTokens[mode] = { ...(blockTokens[mode] ?? {}), ...toks };
+      lastIdx = blockEnd;
     }
-    if (a.accent) subs["--mey-accent"] = a.accent;
-    if (a.ring) subs["--mey-ring"] = a.ring;
-    if (a.accent2) subs["--mey-accent2"] = a.accent2;
-    if (a.radiusMd) subs["--mey-radius-md"] = a.radiusMd;
-    for (const [tok, val] of Object.entries(subs)) {
-      css = css.replace(new RegExp(`(${tok.replace(/-/g, "\\-")}:\\s*)[^;]+;`, "g"), `$1${val};`);
+    rebuilt += css.slice(lastIdx);
+    css = rebuilt
+      .replaceAll(`data-mey-theme="${a.crib}"`, `data-mey-theme="${id}"`)
+      .replaceAll(`.${a.crib}-`, `.${id}-`);
+    const subs = { ...genericSubs, ...modeSubs.light, ...modeSubs.dark };
+    const cribWarnings = [];
+    for (const mode of Object.keys(blockTokens)) {
+      const vals = blockTokens[mode];
+      for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-source-fn", "--mey-bg"], ["--mey-source-string", "--mey-bg"]]) {
+        const ratio = contrastRatio(vals[fgTok], vals[bgTok]);
+        if (ratio !== null && ratio < 4.5) cribWarnings.push(`${mode} mode: ${fgTok} on ${bgTok} is ${ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1) — pack_check will fail this pair`);
+      }
     }
-    const cribHeader = `/* crib: ${a.crib} — structure + voices cloned, tokens substituted (${Object.keys(subs).join(", ") || "none"}) */`;
+    const cribHeader = `/* crib: ${a.crib} — structure + voices cloned, tokens substituted per mode (${Object.keys(subs).join(", ") || "none"}) */`;
     const full = (inspireHeader ? inspireHeader + "\n" : "") + cribHeader + "\n" + css;
     return {
       id,
@@ -588,13 +635,14 @@ function themeDraft(a = {}) {
       crib: a.crib,
       ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
       css: full.endsWith("\n") ? full : full + "\n",
-      note: "Crib clone: voices/structure from the crib pack verbatim — retune per-mode values by hand where the crib's modes differ from yours, then mey_new_theme + gen + mey_pack_check.",
+      ...(cribWarnings.length ? { warnings: cribWarnings } : {}),
+      note: "Crib clone: selectors renamed to the new pack, tokens substituted per mode block. Retune values pack_check flags, then mey_new_theme + gen + mey_pack_check.",
     };
   }
   const warnings = [];
   for (const mode of modes) {
     const vals = valuesFor(mode);
-    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"]]) {
+    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-source-plain", "--mey-bg"], ["--mey-source-key", "--mey-bg"], ["--mey-source-string", "--mey-bg"], ["--mey-source-fn", "--mey-bg"]]) {
       const ratio = contrastRatio(vals[fgTok], vals[bgTok]);
       if (ratio !== null && ratio < 4.5) {
         warnings.push(`${mode} mode: ${fgTok} on ${bgTok} is ${ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1)`);
@@ -861,6 +909,9 @@ function packCheck(id) {
     return m === "dark" ? !Object.keys(dark).length : !Object.keys(light).length;
   });
   const overrideWarnings = unlayeredOverrideWarnings(cssText);
+  if (voice.chat === "voiced" && !/mey-permission-card|mey-composer|mey-chat-composer/.test(cssText)) {
+    overrideWarnings.push("chat is voiced but no permission/composer surface is — transcript cards will inherit the base chat voice (often the avatar comic plate); voice .mey-permission-card / .mey-chat-composer for a coherent chat family");
+  }
   const inspireRefs = [...cssText.matchAll(/\/\* inspire(-ref)?: ([^*]+) \*\//g)].map((m) => m[2].trim());
   for (const ref of inspireRefs) {
     if (/^https?:\/\//.test(ref)) continue;
@@ -914,7 +965,11 @@ function kitContext(a = {}) {
       task,
       crib,
       requiredTokens,
-      cribCss: readSlice(join(uiRoot, themes[crib].css), 0, 400),
+      cribCss: (() => {
+        const full = readFileSync(join(uiRoot, themes[crib].css), "utf8");
+        const lines = full.split("\n").length;
+        return lines <= 700 ? full : readSlice(join(uiRoot, themes[crib].css), 0, 400) + "\n/* …truncated: read the full pack for its voice rules… */";
+      })(),
       packCheck: `mey_pack_check ${crib} shows the target shape (completeness, contrast, voice coverage)`,
       note: "Draft with mey_theme_draft { crib } to clone structure+voices, then mey_new_theme, gen, builtin bag wiring (delta pattern in builtin.ts), and screenshot both modes on /showcase/theme-check?theme=<id>&mode=<mode>.",
     };
@@ -967,10 +1022,15 @@ function harvestHints(html) {
   const topColors = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([value, n]) => ({ value, occurrences: n }));
   const fonts = [...new Set([...html.matchAll(/font-family:\s*([^;]{1,80})/gi)].map((m) => m[1].trim()))].slice(0, 6);
   const cssVars = {};
+  const varCounts = {};
   for (const m of html.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]{1,80});/gi)) {
     if (!(m[1] in cssVars)) cssVars[m[1]] = m[2].trim();
   }
-  return { themeColor, topColors, fonts, cssVars };
+  for (const m of html.matchAll(/--[a-z0-9-]+/gi)) varCounts[m[0]] = (varCounts[m[0]] ?? 0) + 1;
+  const rankedVars = Object.fromEntries(
+    Object.entries(cssVars).sort((x, y) => (varCounts[y[0]] ?? 0) - (varCounts[x[0]] ?? 0)).slice(0, 80),
+  );
+  return { themeColor, topColors, fonts, cssVars: rankedVars };
 }
 
 async function fetchText(url, ms = 8000) {

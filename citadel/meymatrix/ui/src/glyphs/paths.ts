@@ -1,4 +1,6 @@
-/** Hand-drawn glyph paths — generated from /mey/abyss/glyphs.svg, do not edit.
+/** Hand-drawn glyph paths — originally generated from /mey/abyss/glyphs.svg,
+ * hand-maintained since: new elements append their entry here by hand
+ * (see ELEMENT-CREATION.md). Edit freely; keep the em-square coords.
  * Local coords: em square 0..1000, baseline y=800, cap y=200.
  * Rendered as GLYPH_STROKE-unit strokes (fill none, round caps/joins).
  * Empty strings are undrawn — they fill in as each glyph lands. *

@@ -24,6 +24,28 @@ export interface MeyUsageMeterImplProps extends MeyUsageMeterProps {
   element: MeyElement;
 }
 
+/** Manual thousands grouping — never toLocaleString(named locale):
+ * slim Node ICU builds throw on locales like "en_ZA" (round 8/9 lesson). */
+export function formatNumber(n: number): string {
+  const sign = n < 0 ? "-" : "";
+  const digits = String(Math.abs(Math.trunc(n)));
+  let out = "";
+  for (let i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 === 0) out += ",";
+    out += digits[i];
+  }
+  return sign + out;
+}
+
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Deterministic "D Mon YYYY" — locale-free so SSR/client agree. */
+export function formatDateShort(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+}
+
 export function formatCompactCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, "")}k`;
@@ -55,7 +77,7 @@ function MeyUsageMeterImpl({ element, used, limit, label, showPercent, className
       style={{ ...theme.vars, ...style }}
       data-mey-chat
       data-element={element}
-      title={`${Math.round(used).toLocaleString("en-US")} / ${Math.round(limit).toLocaleString("en-US")} (${Math.round(pct)}%)`}
+      title={`${formatNumber(Math.round(used))} / ${formatNumber(Math.round(limit))} (${Math.round(pct)}%)`}
     >
       <svg className="mey-usage-meter__ring" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style={ringStyle}>
         <circle cx="9" cy="9" r={r} fill="none" strokeWidth="2" className="mey-usage-meter__track" />

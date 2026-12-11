@@ -103,6 +103,32 @@ while IFS= read -r pkgdir; do
   copy_pkg "$ROOT/$pkgdir" "$BUNDLE/$pkgdir"
 done < "$BUNDLE/.closure.txt"
 
+# Self-bootstrap (rounds 9+11 lesson): a bare API-created project has
+# framework/rootDirectory null and deploys an EMPTY static shell
+# ("No Next.js version detected"). Ensure both before deploying.
+python3 - "$PROJECT_ID" "$ORG_ID" "$APP_REL" <<'DEPLOYPYEOF'
+import json, os, sys, urllib.request
+pid, team, root_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+token = os.environ.get("VERCEL_TOKEN", "")
+if not token:
+    print("  ! VERCEL_TOKEN unset - cannot verify project settings"); sys.exit(0)
+def call(method, path, body=None):
+    req = urllib.request.Request(f"https://api.vercel.com{path}", method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode() or "{}")
+try:
+    proj = call("GET", f"/v9/projects/{pid}?teamId={team}")
+    if proj.get("framework") != "nextjs" or proj.get("rootDirectory") != root_dir:
+        call("PATCH", f"/v9/projects/{pid}?teamId={team}", {"framework": "nextjs", "rootDirectory": root_dir})
+        print(f"  bootstrapped project settings: framework=nextjs rootDirectory={root_dir}")
+    else:
+        print(f"  project settings ok (nextjs, rootDirectory={root_dir})")
+except Exception as e:
+    print(f"  ! project-settings check failed ({e}) - continuing", file=sys.stderr)
+DEPLOYPYEOF
+
 echo "▸ deploying to Vercel (production)"
 cd "$BUNDLE"
 npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

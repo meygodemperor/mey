@@ -16,6 +16,9 @@ geometry (eye surround, glyph, theme slot); a **wordmark-only** element
    - `SHAPE_D`: surround path in shared-frame coordinates (origin-centred,
      eye spans x −111…111, y −59…59; shapes range roughly ±160).
      The eye is drawn on top — design what peeks out around it.
+     Winding matters: an inner counter-shape (hole) must reverse
+     winding or the fill-rule must be evenodd — same-direction inner
+     shapes fill solid (round 9 ember octagon, found via screenshot).
    - `VIEW_BOX`: reuse `"air"`'s frame string exactly so the eye renders
      at the shared size (`EMBLEM_EYE_WIDTH = 222`).
    - `TIGHT_VIEW_BOX`: bounding box of shape+eye for hero/crop use.

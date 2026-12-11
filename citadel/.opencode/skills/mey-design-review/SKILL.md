@@ -48,3 +48,11 @@ owner's call.
 4. Recommended next brief (what a fixer agent should do), in plain
    user language — plus what to keep/delete/decide. Then stop:
    no fix iteration from the coordinator seat.
+
+## Copy-register scan (round 11, from R9 slop verdict)
+
+- Repeated-phrase scan: grep the app's copy sources for sentences
+  repeated across pages (the R9 tell was one template phrase ×3
+  pages). Concrete, specific copy passes; rhythmic filler fails.
+- Numbers in copy must be derived from data (single-source), never
+  typed twice (also in mey-recreate).

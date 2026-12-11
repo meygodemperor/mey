@@ -129,7 +129,10 @@ function skillLint() {
         if (!/^(meymatrix\/|templates\/|scripts\/|\.opencode\/|meyavatar\/|meydelta\/|docs\/)/.test(ref)) continue;
         if (ref.includes("*") || ref.includes("<")) continue;
         const clean = ref.replace(/[.,;:]+$/, "");
-        if (!existsSync(join(base, clean))) warnings.push(`skill ${entry.name}: referenced path missing: ${clean}`);
+        // Root (/mey) skills legitimately cite citadel-relative paths like
+        // scripts/deploy.sh — accept a hit under any candidate base.
+        const bases = [...new Set([base, root, join(root, "..")])];
+        if (!bases.some((b) => existsSync(join(b, clean)))) warnings.push(`skill ${entry.name}: referenced path missing: ${clean}`);
       }
     }
   }
@@ -205,6 +208,20 @@ for (const app of apps) {
 for (const w of skillLint()) {
   totalWarnings += 1;
   console.log(`! skill: ${w}`);
+}
+function genCheck() {
+  try {
+    execFileSync("node", [join(root, "meymatrix/ui/scripts/gen.mjs"), "--check"], {
+      cwd: join(root, "meymatrix/ui"), timeout: 90_000, stdio: "pipe",
+    });
+    return [];
+  } catch {
+    return ["generated artifacts stale (meymatrix/ui gen --check failed) — run: pnpm --filter @meymatrix/ui gen, then commit the regenerated files"];
+  }
+}
+for (const i of genCheck()) {
+  totalIssues += 1;
+  console.log(`✖ gen: ${i}`);
 }
 for (const i of catalogCheck()) {
   totalIssues += 1;
