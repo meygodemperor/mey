@@ -188,6 +188,7 @@ function Frame({
       data-mey-shell
       data-element={element}
       data-mey-theme={theme}
+      data-mey-mode={mode}
       data-mey-motion={motion}
       className={["relative min-h-screen", className].filter(Boolean).join(" ")}
       style={{

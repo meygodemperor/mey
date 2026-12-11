@@ -541,6 +541,12 @@
           "description": "End-of-row slot (e.g"
         },
         {
+          "name": "centerTagCssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "CSS custom properties for the centre MeyEyeTag, applied after its inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice the centre tag plate with"
+        },
+        {
           "name": "LinkComponent",
           "optional": true,
           "type": "ComponentType<MeyNavLinkProps>",
@@ -4644,7 +4650,7 @@
     "MeyTextarea": {
       "file": "src/controls/MeyTextarea.tsx",
       "extends": [
-        "Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, \"className\" | \"style\">"
+        "TextareaHTMLAttributes<HTMLTextAreaElement>"
       ],
       "props": [
         {

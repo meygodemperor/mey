@@ -99,6 +99,21 @@ describe("MeyShell theme fallbacks", () => {
     expect(html).toContain("Neutral");
   });
 
+  it("stamps data-mey-mode from the bound pack's canonical mode (light flips it)", () => {
+    const light = renderToStaticMarkup(
+      <MeyShell theme="paper">
+        <p>Paper</p>
+      </MeyShell>,
+    );
+    expect(light).toContain('data-mey-mode="light"');
+    const dark = renderToStaticMarkup(
+      <MeyShell theme="geist">
+        <p>Geist</p>
+      </MeyShell>,
+    );
+    expect(dark).toContain('data-mey-mode="dark"');
+  });
+
   it("unknown theme falls back instead of stamping a bogus element", () => {
     const html = renderToStaticMarkup(
       <MeyShell theme="bogus-pack">

@@ -26,7 +26,14 @@
   --mey-switch-thumb-on: var(--primary-foreground, var(--background, #0a0a0a));
   --mey-control-ink: var(--foreground, #fafafa);
 }
-.mey-label { --mey-control-ink: var(--foreground, #fafafa); }
+.mey-label {
+  --mey-control-ink: var(--foreground, #fafafa);
+  --mey-label-font-family: var(--font-label, var(--font-heading, system-ui, sans-serif));
+  --mey-label-font-size: 0.6875rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.08em;
+  --mey-label-text-transform: uppercase;
+}
 .mey-tag { --mey-tag-outline-ink: var(--foreground, #fafafa); }
 .mey-tag--default {
   --mey-tag-ink: var(--color-accent);
@@ -74,12 +81,12 @@
 .mey-label {
   display: block;
   color: var(--mey-control-ink, var(--foreground, #fafafa));
-  font-family: var(--font-label, var(--font-heading, system-ui, sans-serif));
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--mey-label-font-family, var(--font-label, var(--font-heading, system-ui, sans-serif)));
+  font-size: var(--mey-label-font-size, 0.6875rem);
+  font-weight: var(--mey-label-font-weight, 600);
+  letter-spacing: var(--mey-label-letter-spacing, 0.08em);
   line-height: 1.2;
-  text-transform: uppercase;
+  text-transform: var(--mey-label-text-transform, uppercase);
 }
 
 .mey-textarea {

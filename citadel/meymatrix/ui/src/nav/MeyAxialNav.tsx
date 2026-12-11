@@ -92,6 +92,10 @@ export interface MeyAxialNavProps {
   label?: string;
   /** End-of-row slot (e.g. a mode toggle). Follows the last eye. */
   rightSlot?: ReactNode;
+  /** CSS custom properties for the centre MeyEyeTag, applied after its
+   * inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice
+   * the centre tag plate without literal-hex CSS overrides. */
+  centerTagCssVars?: CSSProperties;
   /** Framework link (e.g. next/link). Defaults to a plain anchor. */
   LinkComponent?: ComponentType<MeyNavLinkProps>;
   /** In-flow instead of fixed. Pages pass nothing (fixed top bar / bottom
@@ -143,6 +147,7 @@ export function MeyAxialNavImpl({
   emblem,
   label = "Axial navigation",
   rightSlot,
+  centerTagCssVars,
   LinkComponent = AnchorLink,
   inline,
   className,
@@ -203,6 +208,7 @@ export function MeyAxialNavImpl({
       variant={centerVariant}
       size={element === "fire" ? "lg" : "md"}
       rotate={element === "fire" ? -2 : 0}
+      cssVars={centerTagCssVars}
       className="mey-axial-nav__center-tag"
     >
       {centerLabel}

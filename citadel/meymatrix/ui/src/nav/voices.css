@@ -34,25 +34,13 @@
     display: inline-block;
   }
 
-  /* ---------- Standard page-title box (base voice) ----------
-   * Every flank's label rides a straight box in the ACCENT OF THE ELEMENT
-   * VOICING THE BAR (the site element) — `--color-accent`, set by
-   * themeVarsFor on the header. So MeyMatrix (shadow) is always its accent and
-   * MeyAgency (fire) always red, regardless of which seat is selected.
-   * Branded voices (agency, avatar) re-skin below and are excluded here. */
-  .mey-axial-nav:not(.mey-axial-nav--fire):not(.mey-axial-nav--sun) .mey-nav-label {
-    /* Mode-aware accent: --mey-accent tracks the ambient mode's primary,
-     * so dual-mode bars keep AA label plates in light mode too (the static
-     * --color-accent seed can wash out on dawn surfaces). */
-    --mey-nav-plate-accent: var(--mey-accent, var(--color-accent, var(--foreground)));
-    padding: 0.1em 0.5em;
-    white-space: nowrap;
-    color: var(--mey-nav-plate-ink, var(--mey-nav-plate-accent));
-    background: var(--mey-nav-plate-bg, color-mix(in srgb, var(--mey-nav-plate-accent) 12%, var(--background, #0e0a03)));
-    border: 2px solid var(--mey-nav-plate-accent);
-    border-radius: 3px;
-    box-shadow: 3px 3px 0 color-mix(in srgb, var(--mey-nav-plate-accent) 40%, transparent);
-  }
+  /* ---------- Flank labels are plain text (all voices) ----------
+   * Owner display rule: only the centre item carries the bottom tag
+   * plate (the MeyEyeTag on the enthroned eye). Every flank label is
+   * plain text below its eye in every voice — the base voice used to
+   * plate every flank, and the fire voice spell-plated its flanks;
+   * both plates are gone. The shared label typography above is the
+   * whole flank-label look; the centre tag keeps its plates below. */
 }
 
 /* ---------- Centre title tag (MeyEyeTag) ----------
@@ -145,32 +133,10 @@
     margin-bottom: -16px;
   }
 }
-/* ---------- Flank labels as spell-name plates (desktop only) ----------
- * The comic tagbox look (cf. MeySpellButton's base tag): rotated accent
- * fill, ink border, hard offset shadow. Left flanks lean left, right
- * flanks lean right. Plates ride up over the eye (z-index above it).
- * Below sm the labels are hidden by core anyway — and no plates at all. */
+/* Flank labels are plain text in the fire voice too (owner display
+ * rule: only the centre item carries the bottom tag plate — the old
+ * rotated spell-name flank plates are gone). */
 @media (min-width: 640px) {
-  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-left > span:last-child,
-  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-right > span:last-child {
-    display: inline-block;
-    position: relative;
-    /* Plates ride ABOVE the eyes, sitting lower under them. */
-    z-index: 2;
-    margin-top: 4px;
-    padding: 0.1em 0.5em;
-    /* Unselected skin: black plate, accent letters. */
-    background: #1a0b0b;
-    color: var(--primary);
-    border: 2px solid var(--primary);
-    box-shadow: 3px 3px 0 color-mix(in srgb, var(--primary) 40%, transparent);
-  }
-  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-left > span:last-child {
-    transform: rotate(-2deg);
-  }
-  .mey-axial-nav--fire > nav > div > .mey-nav-item--flank-right > span:last-child {
-    transform: rotate(2deg);
-  }
   /* ---------- Center eye, enthroned size (desktop) ---------- */
   .mey-axial-nav--fire > nav > .mey-nav-item--center {
     width: 8.5rem;

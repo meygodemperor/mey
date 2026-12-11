@@ -8,7 +8,7 @@ import { resolveMeyComponent } from "../brand/registry";
 import { useMeyElementTheme } from "../brand/MeyMode";
 import "./controls.css";
 
-export interface MeyTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style"> {
+export interface MeyTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** Element whose accent frames the field. Falls back to MeyProvider. */
   element?: MeyElement;
   /** Extra CSS custom properties applied to the root. */
@@ -17,8 +17,6 @@ export interface MeyTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAr
 
 export interface MeyTextareaImplProps extends MeyTextareaProps {
   element: MeyElement;
-  className?: string;
-  style?: CSSProperties;
 }
 
 /** MeyTextarea — the elemental multiline field. Native `<textarea>` under the hood. */
