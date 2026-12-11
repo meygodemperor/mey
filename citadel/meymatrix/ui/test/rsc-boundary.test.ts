@@ -27,7 +27,10 @@ function tsxFiles(dir: string): string[] {
 // MeyTitleBar, MeyStatusBar take callbacks/render buttons — as server
 // components their internal handlers cannot serialize across client
 // boundaries (theme-check page proved it at runtime).
-const CLIENT_FILE_BUDGET = 93;
+// 93 → 101 in loop round 10: MeyChatComposer, MeyToolCall, MeyDiffView,
+// MeyMarkdown, MeyQuestionCard, MeyTodoPanel, MeyUsageMeter,
+// MeyModelPicker — the OpenCode-replica chat set (all interactive/stateful).
+const CLIENT_FILE_BUDGET = 101;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

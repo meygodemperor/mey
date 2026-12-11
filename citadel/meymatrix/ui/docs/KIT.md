@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-81 components across the manifest. `unresolved` = no
+89 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -19,11 +19,13 @@ still override it.
 | MeyButton | control | stable | button | components/mey-button.css |  |
 | MeyCalendarPicker | control | stable | — | — |  |
 | MeyCard | surface | stable | card | components/card.css |  |
+| MeyChatComposer | pattern | stable | — | chat/chat.css |  |
 | MeyComposer | pattern | stable | — | chat/chat.css |  |
 | MeyConsole | workbench | stable | — | — |  |
 | MeyCountdown | surface | stable | countdown | components/countdown.css |  |
 | MeyDatePicker | control | stable | — | — |  |
 | MeyDialog | surface | stable | dialog | components/mey-dialog.css |  |
+| MeyDiffView | pattern | stable | — | chat/chat.css |  |
 | MeyDivider | surface | stable | divider | components/surfaces.css |  |
 | MeyDockNav | nav | stable | nav | nav/mey-dock-nav.css |  |
 | MeyEditableList | surface | stable | editable-list | — |  |
@@ -46,10 +48,12 @@ still override it.
 | MeyLandingHero | pattern | stable | — | components/MeyLandingHero.css |  |
 | MeyLogo | identity | stable | — | — | yes |
 | MeyMap | pattern | stable | — | map/map.css |  |
+| MeyMarkdown | pattern | stable | — | chat/chat.css |  |
 | MeyMenu | workbench | stable | — | editor/mey-menu.css |  |
 | MeyMessageBubble | pattern | stable | — | chat/chat.css |  |
 | MeyMiniMandala | pattern | stable | — | chat/chat.css |  |
 | MeyMinimap | workbench | stable | — | editor/mey-minimap.css |  |
+| MeyModelPicker | pattern | stable | — | chat/chat.css |  |
 | MeyNav | nav | stable | nav | nav/nav.css |  |
 | MeyOgCard | pattern | stable | og | — |  |
 | MeyOutline | workbench | stable | — | — |  |
@@ -57,6 +61,7 @@ still override it.
 | MeyPane | workbench | stable | — | — |  |
 | MeyPermissionCard | pattern | stable | — | chat/chat.css |  |
 | MeyQR | pattern | stable | qr | — |  |
+| MeyQuestionCard | pattern | stable | — | chat/chat.css |  |
 | MeyQuickInput | workbench | stable | — | editor/mey-quick-input.css |  |
 | MeyRailNav | nav | stable | nav | nav/mey-rail-nav.css |  |
 | MeyReviewList | control | stable | — | — |  |
@@ -82,9 +87,12 @@ still override it.
 | MeyTitle | identity | stable | — | — |  |
 | MeyTitleBar | workbench | stable | — | editor/mey-title-bar.css |  |
 | MeyToasts | pattern | stable | — | feedback/mey-toast.css |  |
+| MeyTodoPanel | pattern | stable | — | chat/chat.css |  |
+| MeyToolCall | pattern | stable | — | chat/chat.css |  |
 | MeyToolCallCard | pattern | stable | — | chat/chat.css |  |
 | MeyTreeView | workbench | stable | — | — | yes |
 | MeyUnveilCountdown | editor | stable | meycult | — | yes |
+| MeyUsageMeter | pattern | stable | — | chat/chat.css |  |
 | MeyVerdict | surface | stable | verdict | — |  |
 | MeyViewport | workbench | stable | — | — |  |
 | MeyWordmark | identity | stable | wordmark | wordmark/wordmark.css |  |

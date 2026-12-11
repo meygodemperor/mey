@@ -811,6 +811,107 @@
         }
       ]
     },
+    "MeyChatComposer": {
+      "file": "src/chat/MeyChatComposer.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onSelect\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Controlled text"
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(value: string) => void"
+        },
+        {
+          "name": "onSend",
+          "optional": true,
+          "type": "(text: string) => void",
+          "description": "Enter (without Shift) submits the current text."
+        },
+        {
+          "name": "onStop",
+          "optional": true,
+          "type": "() => void",
+          "description": "When set and busy, the trailing button becomes a stop control."
+        },
+        {
+          "name": "busy",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "leading",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Footer-left slot (attach, agent picker, model picker…)."
+        },
+        {
+          "name": "trailing",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Footer-right slot; replaces the default send/stop button."
+        },
+        {
+          "name": "attachments",
+          "optional": true,
+          "type": "MeyChatComposerAttachment[]"
+        },
+        {
+          "name": "onRemoveAttachment",
+          "optional": true,
+          "type": "(id: string) => void"
+        },
+        {
+          "name": "slashItems",
+          "optional": true,
+          "type": "MeyChatComposerMenuItem[]",
+          "description": "Slash-command candidates for a leading `/query`."
+        },
+        {
+          "name": "onSlashSelect",
+          "optional": true,
+          "type": "(item: MeyChatComposerMenuItem) => void"
+        },
+        {
+          "name": "atItems",
+          "optional": true,
+          "type": "MeyChatComposerMenuItem[]",
+          "description": "Mention candidates for a trailing `@query` (files, agents…)."
+        },
+        {
+          "name": "onAtSelect",
+          "optional": true,
+          "type": "(item: MeyChatComposerMenuItem) => void"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
     "MeyComposer": {
       "file": "src/chat/MeyComposer.tsx",
       "extends": [
@@ -1077,6 +1178,38 @@
           "name": "children",
           "optional": false,
           "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyDiffView": {
+      "file": "src/chat/MeyDiffView.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "diff",
+          "optional": false,
+          "type": "string",
+          "description": "Unified diff text (`---`/`+++`/`@@` hunks)."
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string",
+          "description": "Optional file label shown in the header bar."
+        },
+        {
+          "name": "maxLines",
+          "optional": true,
+          "type": "number",
+          "description": "Cap rendered rows (head/tail kept)."
         }
       ]
     },
@@ -2411,6 +2544,26 @@
         }
       ]
     },
+    "MeyMarkdown": {
+      "file": "src/chat/MeyMarkdown.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "text",
+          "optional": false,
+          "type": "string",
+          "description": "Markdown source (assistant text)"
+        }
+      ]
+    },
     "MeyMenu": {
       "file": "src/editor/MeyMenu.tsx",
       "props": [
@@ -2566,6 +2719,46 @@
           "name": "children",
           "optional": false,
           "type": "ReactNode"
+        }
+      ]
+    },
+    "MeyModelPicker": {
+      "file": "src/chat/MeyModelPicker.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDivElement>, \"onChange\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "models",
+          "optional": false,
+          "type": "MeyModelOption[]"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Selected model id."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(model: MeyModelOption) => void"
+        },
+        {
+          "name": "placeholder",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean"
         }
       ]
     },
@@ -3145,6 +3338,40 @@
           "optional": true,
           "type": "CSSProperties",
           "description": "Frame styles (the QR surface itself owns `style`)."
+        }
+      ]
+    },
+    "MeyQuestionCard": {
+      "file": "src/chat/MeyQuestionCard.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "questions",
+          "optional": false,
+          "type": "MeyQuestion[]"
+        },
+        {
+          "name": "onAnswer",
+          "optional": true,
+          "type": "(answers: Record<string, string | string[]>) => void"
+        },
+        {
+          "name": "onSkip",
+          "optional": true,
+          "type": "() => void"
+        },
+        {
+          "name": "submitLabel",
+          "optional": true,
+          "type": "string"
         }
       ]
     },
@@ -4333,6 +4560,78 @@
         }
       ]
     },
+    "MeyTodoPanel": {
+      "file": "src/chat/MeyTodoPanel.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLDivElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "todos",
+          "optional": false,
+          "type": "MeyTodoItem[]"
+        },
+        {
+          "name": "title",
+          "optional": true,
+          "type": "string"
+        }
+      ]
+    },
+    "MeyToolCall": {
+      "file": "src/chat/MeyToolCall.tsx",
+      "extends": [
+        "Omit<HTMLAttributes<HTMLDetailsElement>, \"title\">"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "name",
+          "optional": false,
+          "type": "string",
+          "description": "Tool name as invoked (read, bash, task, webfetch…)."
+        },
+        {
+          "name": "brief",
+          "optional": true,
+          "type": "string",
+          "description": "One-line human brief (file path, command head, task text…)."
+        },
+        {
+          "name": "status",
+          "optional": true,
+          "type": "MeyToolCallStatus"
+        },
+        {
+          "name": "input",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Invocation payload — string renders in a mono block."
+        },
+        {
+          "name": "output",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Tool output — string renders in a mono block."
+        },
+        {
+          "name": "defaultOpen",
+          "optional": true,
+          "type": "boolean"
+        }
+      ]
+    },
     "MeyToolCallCard": {
       "file": "src/chat/MeyToolCallCard.tsx",
       "extends": [
@@ -4448,6 +4747,44 @@
           "optional": true,
           "type": "string",
           "description": "Where \"enter\" CTAs point"
+        }
+      ]
+    },
+    "MeyUsageMeter": {
+      "file": "src/chat/MeyUsageMeter.tsx",
+      "extends": [
+        "HTMLAttributes<HTMLSpanElement>"
+      ],
+      "props": [
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Element brand — voices the plate"
+        },
+        {
+          "name": "used",
+          "optional": false,
+          "type": "number",
+          "description": "Tokens (or any unit) currently used."
+        },
+        {
+          "name": "limit",
+          "optional": false,
+          "type": "number",
+          "description": "Context limit in the same unit."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Override the compact label (default derives from `used`)."
+        },
+        {
+          "name": "showPercent",
+          "optional": true,
+          "type": "boolean",
+          "description": "Show the percentage instead of the compact count."
         }
       ]
     },
