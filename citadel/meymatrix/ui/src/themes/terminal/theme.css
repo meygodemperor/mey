@@ -396,3 +396,21 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
+
+/* chat primitives: retire the comic plate shadow under the terminal voice */
+[data-mey-theme="terminal"] .mey-permission-card {
+  border: 1px solid var(--mey-line-strong);
+  border-radius: var(--mey-radius-md);
+  background: var(--mey-surface-muted);
+  box-shadow: none;
+}
+[data-mey-theme="terminal"] .mey-chat-bubble--user {
+  background: var(--mey-highlight);
+  color: var(--mey-highlight-ink);
+  border: 1px solid var(--mey-line);
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+[data-mey-theme="terminal"] .mey-chat-bubble--assistant {
+  border-left-color: var(--mey-accent);
+}

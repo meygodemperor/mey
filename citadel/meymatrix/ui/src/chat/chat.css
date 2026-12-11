@@ -242,7 +242,8 @@
   }
   .mey-chat-composer__input::placeholder { color: var(--mey-text-muted); }
   .mey-chat-composer__footer { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.45rem; }
-  .mey-chat-composer__leading { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .mey-chat-composer__leading { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; }
+  .mey-chat-composer__leading > * { min-width: 0; }
   .mey-chat-composer__trailing { display: flex; align-items: center; margin-left: auto; }
   .mey-chat-composer__send, .mey-chat-composer__stop {
     width: 28px; height: 28px; border-radius: 8px; border: 0; cursor: pointer;
@@ -346,7 +347,7 @@
 
   /* Model picker */
   .mey-model-picker { position: relative; }
-  .mey-model-picker__button { display: inline-flex; align-items: center; gap: 0.45rem; background: none; border: 0; color: var(--mey-text-muted); font: inherit; font-size: 13px; cursor: pointer; padding: 0.3rem 0.4rem; border-radius: 8px; max-width: 320px; }
+  .mey-model-picker__button { display: inline-flex; align-items: center; gap: 0.45rem; background: none; border: 0; color: var(--mey-text-muted); font: inherit; font-size: 13px; cursor: pointer; padding: 0.3rem 0.4rem; border-radius: 8px; max-width: 320px; min-width: 0; }
   .mey-model-picker__button:hover { color: var(--mey-text); background: color-mix(in srgb, var(--mey-text) 8%, transparent); }
   .mey-model-picker__button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mey-model-picker__pop { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 40; width: 300px; max-width: 86vw; background: var(--mey-overlay, var(--mey-surface)); border: 1px solid var(--mey-line-strong, var(--mey-line)); border-radius: var(--mey-radius-md, 0.75rem); box-shadow: var(--mey-shadow, 0 12px 32px rgba(0,0,0,0.35)); padding: 6px; }

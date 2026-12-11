@@ -1,0 +1,164 @@
+@import "tailwindcss";
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — its voice (button/card/control chrome) lives here. */
+@import "@meymatrix/ui/themes/terminal";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
+   (offline, auth) drop the shell nav/clearance. Avatar carries its own
+   nav-clearance variant in its globals; these generic rules cover the
+   template shell shape (nav slot + <main id="mey-main">). */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* ---- MeyPrompt: OpenCode v2 frame (measured from the reference) ---- */
+html, body { height: 100%; }
+body {
+  background: var(--mey-bg);
+  color: var(--mey-text);
+  font-family: var(--mey-font-body, Inter, system-ui, sans-serif);
+  font-size: 13px;
+}
+.oc-app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--mey-bg);
+  color: var(--mey-text);
+}
+.oc-topbar {
+  height: 38px; flex: none;
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 10px;
+  color: var(--mey-text-muted);
+}
+.oc-topbar__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px; border: 0; background: none;
+  color: var(--mey-text-muted); cursor: pointer; text-decoration: none; flex: none;
+}
+.oc-topbar__icon:hover { color: var(--mey-text); background: color-mix(in srgb, var(--mey-text) 8%, transparent); }
+.oc-topbar__tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 8px; border-radius: 7px; max-width: 220px;
+  color: var(--mey-text-muted); text-decoration: none; font-size: 12.5px; flex: none;
+}
+.oc-topbar__tab:hover { color: var(--mey-text); }
+.oc-topbar__tab[data-active="true"] { color: var(--mey-text); background: color-mix(in srgb, var(--mey-text) 10%, transparent); }
+.oc-topbar__tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-topbar__tab-close { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 1px; font-size: 13px; line-height: 1; opacity: 0.6; }
+.oc-topbar__tab-close:hover { opacity: 1; }
+.oc-topbar__chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border-radius: 4px; flex: none;
+  font-size: 9px; font-weight: 700; line-height: 1;
+  background: color-mix(in srgb, var(--mey-text) 22%, transparent); color: var(--mey-text);
+}
+.oc-topbar__status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; flex: none; }
+.oc-topbar__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mey-text-muted); }
+.oc-topbar__dot[data-live="true"] { background: var(--mey-success, #6bd586); }
+.oc-card {
+  flex: 1; min-height: 0;
+  margin: 0 8px 8px;
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.oc-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.oc-muted { color: var(--mey-text-muted); }
+
+/* session transcript */
+.oc-transcript { width: 100%; max-width: 720px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+.oc-user-bubble {
+  align-self: flex-end; max-width: 82%;
+  background: var(--mey-highlight); color: var(--mey-highlight-ink, var(--mey-text));
+  border-radius: 12px; padding: 10px 14px; font-size: 13.5px; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.oc-user-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.oc-file-chip {
+  font-family: var(--mey-font-mono, ui-monospace, monospace); font-size: 11.5px;
+  border: 1px solid var(--mey-line-strong); border-radius: 6px; padding: 2px 7px;
+  background: color-mix(in srgb, var(--mey-text) 6%, transparent);
+}
+.oc-used-line {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 0; padding: 2px 0; cursor: pointer;
+  color: var(--mey-text-muted); font: inherit; font-size: 13px;
+}
+.oc-used-line:hover { color: var(--mey-text); }
+.oc-used-tools { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.oc-reasoning { color: var(--mey-text-muted); font-size: 12.5px; }
+.oc-reasoning summary { cursor: pointer; }
+.oc-synthetic { color: var(--mey-text-muted); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.oc-working { color: var(--mey-text-muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.oc-working-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mey-accent); animation: oc-pulse 1.2s ease-in-out infinite; }
+@keyframes oc-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+/* home session rows */
+.oc-session-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 10px; border-radius: 8px; border: 0; background: none;
+  color: var(--mey-text); font: inherit; text-align: left; cursor: pointer; text-decoration: none;
+}
+.oc-session-row:hover { background: color-mix(in srgb, var(--mey-text) 6%, transparent); }
+.oc-session-row__title { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-session-row__project { color: var(--mey-text-muted); font-size: 12.5px; flex: none; }
+
+/* settings */
+.oc-settings-nav-item {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 7px 10px; border-radius: 8px; border: 0; background: none;
+  color: var(--mey-text-muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.oc-settings-nav-item:hover { color: var(--mey-text); }
+.oc-settings-nav-item[data-active="true"] { color: var(--mey-text); background: color-mix(in srgb, var(--mey-text) 12%, transparent); font-weight: 600; }
+
+/* command palette overlay */
+.oc-palette-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh;
+}
+.oc-palette { width: min(560px, 92vw); }
+.oc-palette [data-mey-quick-input] { width: 100%; }
+
+.oc-mobile-segments { display: none; }
+@media (max-width: 760px) {
+  .oc-mobile-segments {
+    display: flex; flex: none;
+    border-bottom: 1px solid var(--mey-line);
+  }
+  .oc-mobile-segments button {
+    flex: 1; background: none; border: 0; border-bottom: 2px solid transparent;
+    color: var(--mey-text-muted); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 0 7px; cursor: pointer;
+  }
+  .oc-mobile-segments button[data-active="true"] { color: var(--mey-text); border-bottom-color: var(--mey-text); }
+  .oc-card { margin: 0; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; }
+  .oc-transcript { padding: 18px 14px 28px; }
+  .oc-user-bubble { max-width: 92%; }
+  .oc-topbar__tab { max-width: 130px; }
+}
