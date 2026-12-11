@@ -4,11 +4,11 @@ import { ELEMENTS, elementMeta, isMeyCoreElement, isMeyElement, type MeyCoreElem
 describe("ELEMENTS", () => {
   it("holds every element exactly once", () => {
     const ids = ELEMENTS.map((e) => e.id);
-    expect(ids).toHaveLength(17);
-    expect(new Set(ids).size).toBe(17);
+    expect(ids).toHaveLength(16);
+    expect(new Set(ids).size).toBe(16);
     const expected: MeyElement[] = [
       "fire", "earth", "water", "air", "sun", "abyss",
-      "sky", "shadow", "cross", "lightning", "tree", "wheel", "style", "delta", "halo", "ember", "coin",
+      "sky", "shadow", "cross", "lightning", "tree", "wheel", "style", "delta", "halo", "ember",
     ];
     expect([...ids].sort()).toEqual([...expected].sort());
   });

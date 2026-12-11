@@ -66,8 +66,7 @@
     "./icon": "./src/icons/index.ts",
     "./themes/furnace": "./src/themes/furnace/theme.css",
     "./themes/terminal": "./src/themes/terminal/theme.css",
-    "./og": "./src/brand/og.tsx",
-    "./themes/mint": "./src/themes/mint/theme.css"
+    "./og": "./src/brand/og.tsx"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",

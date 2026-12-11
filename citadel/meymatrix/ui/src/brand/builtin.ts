@@ -330,28 +330,6 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Oswald", sans-serif',
     },
   },
-  coin: {
-    element: "coin",
-    label: "Coin",
-    modes: ["dark", "light"],
-    tokens: { ...themedTokens("#d4af37", "#171106").dark, ...PACK_LEGACY_TOKENS.mint.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#7c610c", "#fffaf0").light, ...PACK_LEGACY_TOKENS.mint.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#d4af37",
-      "--color-accent2": "#f0d47a",
-      "--font-heading": '"Space Grotesk", system-ui, sans-serif',
-      "--font-body": '"Inter", system-ui, sans-serif',
-      "--font-logo": '"Chakra Petch", system-ui, sans-serif',
-      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
-      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
-    } as CSSProperties,
-    nav: {
-      background: "rgba(7, 18, 12, 0.92)",
-      backgroundDark: "rgba(7, 18, 12, 0.92)",
-      backgroundLight: "rgba(246, 236, 212, 0.94)",
-      font: '"Space Grotesk", sans-serif',
-    },
-  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

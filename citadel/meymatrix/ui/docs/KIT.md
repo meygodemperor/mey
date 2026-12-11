@@ -115,7 +115,6 @@ still override it.
 | furnace | Furnace | ember | dark, light | base | src/themes/furnace/theme.css | experimental |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | lantern | Lantern | halo | dark, light | base | src/themes/lantern/theme.css | experimental |
-| mint | Mint | coin | dark, light | base | src/themes/mint/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |

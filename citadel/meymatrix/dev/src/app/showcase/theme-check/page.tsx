@@ -108,7 +108,6 @@ import "@meymatrix/ui/themes/way";
 import "@meymatrix/ui/themes/geist";
 import "@meymatrix/ui/themes/lantern";
 import "@meymatrix/ui/themes/furnace";
-import "@meymatrix/ui/themes/mint";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",
@@ -461,8 +460,6 @@ export default async function ThemeCheckPage({
               <div className="flex flex-wrap items-center gap-5">
                 <MeyEye element="sun" size={72} />
                 <MeyEye element="fire" size={72} />
-                <MeyEye element="coin" size={72} crop label="Coin struck eye" />
-                <MeyGlyph element="coin" size={48} />
                 <MeyGlyph element="water" size={48} />
                 <MeyEyeTag>Fixture tag</MeyEyeTag>
               </div>
