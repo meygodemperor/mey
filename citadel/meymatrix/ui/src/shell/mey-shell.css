@@ -1,0 +1,46 @@
+/* MeyShell — iOS Safari bottom-bar backing (opt-in via `iosBacking`).
+ *
+ * Safari 26/27's floating Liquid Glass URL bar is translucent and
+ * samples fixed elements that touch the bottom edge across most
+ * of the width for its tint (research: 1ar.io Safari 26/27 fixes;
+ * WebKit bug 302272, working as designed). Without a backing at
+ * the edge, scrolled page content shows through below a bottom
+ * dock and reads broken. This plate sits at shell level — above
+ * the ambient stage (z-0), below the content wrapper (z-10) — so
+ * it solidifies only the BACKGROUND below the dock zone and can
+ * never paint over content or move the nav (a plate nested inside
+ * the nav's own stacking context does exactly that; learned the
+ * hard way). Gated to iOS WebKit (`-webkit-touch-callout` exists
+ * only there; every iOS browser is WebKit with the same bar) —
+ * no other browser/device renders it. Host apps also need
+ * viewport-fit=cover + an explicit html/body background
+ * (starter contract) for the tint sampling to resolve.
+ *
+ * Round 18: reintroduced ONLY behind MeyShell's off-by-default
+ * `iosBacking` prop (the div renders only when the prop is set);
+ * the flat-solid final form of the Round 17 plate (77ff1ee).
+ * Slots: --mey-shell-ios-backing-h (default calc below),
+ * --mey-shell-ios-backing-opacity: 1. */
+.mey-shell-ios-backing {
+  display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+  .mey-shell-ios-backing {
+    /* Flat solid plate for exactly the below-dock zone (dock gap +
+     * safe area + Safari bar height): no gradient anywhere in it.
+     * The fade above the navbar is the axial nav's own fade, as on
+     * other devices. Height stays in the layout's bottom zone only,
+     * behind the content wrapper, so it can never cover content. */
+    background-color: var(--background);
+    opacity: var(--mey-shell-ios-backing-opacity, 1);
+    bottom: 0;
+    display: block;
+    height: var(--mey-shell-ios-backing-h, calc(2rem + env(safe-area-inset-bottom, 0px) + 56px));
+    left: 0;
+    pointer-events: none;
+    position: fixed;
+    right: 0;
+    z-index: 1;
+  }
+}

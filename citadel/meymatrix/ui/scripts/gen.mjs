@@ -97,9 +97,9 @@ paints over the whole page); shell-level placement only. The backing
 renders only on iOS WebKit, gated by @supports (-webkit-touch-callout:
 none) — Chrome and emulators cannot trigger that gate (desktop
 computed style shows the plate inert), so it can only be verified in
-real iOS WebKit. Current state: the plate was removed entirely by
-owner call (revert 19068ae, back to previous behaviour); the stack
-above is the contract any reintroduction must keep.
+real iOS WebKit. Current state: the plate is opt-in via MeyShell's
+\`iosBacking\` prop and absent by default (not enabled for MeyAvatar);
+the stack above is the contract it keeps when enabled.
 `;
 
 /* ---------- props extraction (TS interfaces -> props.gen.json) ---------- */

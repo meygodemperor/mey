@@ -12,6 +12,7 @@ import {
   type MeyCustomizeConfig,
 } from "../customize/MeyCustomizeProvider";
 import { MeyBackground, type MeyBackgroundLayer } from "../background/MeyBackground";
+import "./mey-shell.css";
 
 /** API handed to the nav/footer slots. */
 export interface MeyShellApi {
@@ -52,6 +53,10 @@ export interface MeyShellProps {
   skipLink?: boolean;
   /** PWA wiring node (e.g. the host app's register component). */
   pwa?: ReactNode;
+  /** Opt-in iOS Safari bottom-bar backing plate (z-1, WebKit-gated
+   * flat solid below the dock zone — see mey-shell.css). Default
+   * off = no plate rendered, exactly the pre-Round-17 behaviour. */
+  iosBacking?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -62,6 +67,12 @@ export interface MeyShellProps {
  * Scopes the element's theme (cssVars), paints the ambient background, renders
  * the skip link + nav/main/footer landmarks, and — given a `config` — installs
  * the theme engine. A `pwa` node is rendered as-is.
+ *
+ * Z-stack (lowest to highest): ambient stage (MeyBackground) z-0 <
+ * iOS Safari bottom-bar backing plate z-1 (only with `iosBacking`,
+ * off by default) < content wrapper z-10 < dock/nav z-50. The
+ * backing solidifies only the background below the dock zone and
+ * can never paint over content or move the nav.
  */
 /** Warn once per process when the deprecated `element` prop is used. */
 let warnedElementProp = false;
@@ -166,6 +177,7 @@ function Frame({
   main = true,
   skipLink = true,
   pwa,
+  iosBacking = false,
   className,
   children,
 }: FrameProps) {
@@ -221,6 +233,10 @@ function Frame({
         </a>
       )}
       {ambient}
+      {/* iOS Safari bottom-bar backing: shell-level plate between the
+          ambient stage and the content wrapper (see mey-shell.css).
+          Renders only when `iosBacking` is set — off by default. */}
+      {iosBacking ? <div className="mey-shell-ios-backing" data-mey-ios-backing aria-hidden="true" /> : null}
       <div className="relative z-10">
         {nav?.(api)}
         {main ? <main id="mey-main">{children}</main> : <div id="mey-main">{children}</div>}

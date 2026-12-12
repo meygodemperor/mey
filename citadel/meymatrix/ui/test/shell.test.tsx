@@ -81,6 +81,22 @@ describe("MeyShell", () => {
     expect(html).not.toContain("mey-avatar-caption");
   });
 
+  it("iosBacking plate renders only when opted in (default off)", () => {
+    const off = renderToStaticMarkup(
+      <MeyShell element="sun">
+        <p>Plain</p>
+      </MeyShell>,
+    );
+    expect(off).not.toContain("mey-shell-ios-backing");
+    const on = renderToStaticMarkup(
+      <MeyShell element="sun" iosBacking>
+        <p>Plated</p>
+      </MeyShell>,
+    );
+    expect(on).toContain("mey-shell-ios-backing");
+    expect(on).toContain("data-mey-ios-backing");
+  });
+
   it("lets the element background override win over a passed node in a configured shell", () => {
     const config: MeyCustomizeConfig = {
       ...CONFIG,

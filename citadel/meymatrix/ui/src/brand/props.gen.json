@@ -547,6 +547,12 @@
           "description": "CSS custom properties for the centre MeyEyeTag, applied after its inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice the centre tag plate without literal-hex CSS overrides."
         },
         {
+          "name": "centerTagRotate",
+          "optional": true,
+          "type": "number",
+          "description": "Rotation (deg) forwarded to the centre MeyEyeTag's rotate prop (sets --mey-eye-tag-tilt)"
+        },
+        {
           "name": "LinkComponent",
           "optional": true,
           "type": "ComponentType<MeyNavLinkProps>",
@@ -3185,6 +3191,18 @@
           "description": "Right-aligned actions (buttons, tabs, search…)."
         },
         {
+          "name": "align",
+          "optional": true,
+          "type": "\"left\" | \"center\"",
+          "description": "Horizontal alignment of the whole block"
+        },
+        {
+          "name": "accentLine",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Accent rule content under the title (a node, or true for a bare rule)."
+        },
+        {
           "name": "className",
           "optional": true,
           "type": "string"
@@ -3990,6 +4008,12 @@
           "optional": true,
           "type": "ReactNode",
           "description": "PWA wiring node (e.g"
+        },
+        {
+          "name": "iosBacking",
+          "optional": true,
+          "type": "boolean",
+          "description": "Opt-in iOS Safari bottom-bar backing plate (z-1, WebKit-gated flat solid below the dock zone — see mey-shell.css)"
         },
         {
           "name": "className",
