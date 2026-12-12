@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — its voice (button/card/control chrome) lives here. */
+@import "@meymatrix/ui/themes/orrery";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
+   (offline, auth) drop the shell nav/clearance. Avatar carries its own
+   nav-clearance variant in its globals; these generic rules cover the
+   template shell shape (nav slot + <main id="mey-main">). */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* ---- MeyMultiverse: the orbital instrument plate ---- */
+html { background: #101c2c; }
+[data-mey-theme="orrery"] { background: var(--mey-bg); }
+
+.mm-page { max-width: 72rem; margin-inline: auto; padding: 1.5rem 1rem 7rem; display: grid; gap: 1.25rem; }
+@media (min-width: 768px) { .mm-page { padding: 2.25rem 1.5rem 7rem; } }
+
+.mm-plate {
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line-strong);
+  box-shadow: inset 0 0 0 4px var(--mey-bg), inset 0 0 0 5px var(--mey-line);
+  padding: 1.1rem 1.15rem;
+}
+.mm-plate-label {
+  display: flex; align-items: center; gap: .7rem;
+  font-family: var(--mey-font-label); font-size: .68rem; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--mey-accent);
+  margin: 0 0 .8rem;
+}
+.mm-rule { flex: 1; height: 1px; background: var(--mey-line-strong); min-width: 1.5rem; }
+.mm-eyebrow {
+  font-family: var(--mey-font-label); font-size: .7rem; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase; color: var(--mey-accent2); margin: 0 0 .35rem;
+}
+.mm-seat-title {
+  font-family: var(--mey-font-heading); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.05; margin: 0;
+}
+.mm-name { font-family: Georgia, "Times New Roman", serif; }
+.mm-nums { font-family: var(--mey-font-mono); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.mm-muted { color: var(--mey-text-muted); }
+.mm-lede { max-width: 42rem; margin-top: .5rem; }
+.mm-link { color: var(--mey-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.mm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--mey-line); }
+.mm-stat { padding: .7rem .8rem .2rem 0; border-right: 1px solid var(--mey-line); padding-right: .8rem; margin-right: .8rem; }
+.mm-stat:last-child { border-right: 0; }
+.mm-stat dt { font-family: var(--mey-font-label); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mey-text-muted); }
+.mm-stat dd { margin: .15rem 0 0; font-family: var(--mey-font-mono); font-variant-numeric: tabular-nums; font-size: 1.05rem; color: var(--mey-text); }
+
+.mm-empty { border: 1px dashed var(--mey-line-strong); padding: 1.1rem 1.15rem; background: var(--mey-bg); }
+.mm-empty h3 { margin: .2rem 0 .4rem; font-family: var(--mey-font-heading); letter-spacing: .04em; text-transform: uppercase; }
+
+.mm-field { display: grid; gap: .35rem; }
+.mm-select {
+  width: 100%; min-height: 2.5rem; padding: .45rem .6rem;
+  background: var(--mey-surface); color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong); border-radius: .25rem;
+  font-family: var(--mey-font-body); font-size: .95rem;
+}
+@media (pointer: coarse) { .mm-select { font-size: 16px; } }
+.mm-form-grid { display: grid; gap: .9rem; }
+@media (min-width: 720px) { .mm-form-grid.cols-2 { grid-template-columns: 1fr 1fr; } .mm-form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } }
+.mm-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.mm-rowline { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: baseline; }
+.mm-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* Ruled chart-paper tint (flat, printed — never a gradient wash). */
+.mm-ruled {
+  background-image:
+    linear-gradient(var(--mey-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mey-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Revolving chart stage. */
+.mm-chart { position: relative; display: grid; justify-items: center; gap: .4rem; margin: 0; pointer-events: none; }
+.mm-chart-svg { width: min(78vw, 34rem); height: auto; opacity: .9; }
+.mm-chart-spin { transform-origin: 280px 280px; animation: mm-spin 150s linear infinite; }
+.mm-chart-spin-rev { transform-origin: 280px 280px; animation: mm-spin-rev 95s linear infinite; }
+@keyframes mm-spin { to { transform: rotate(360deg); } }
+@keyframes mm-spin-rev { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .mm-chart-spin, .mm-chart-spin-rev { animation: none; } }
+.mm-plate-caption {
+  display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: center;
+  font-family: var(--mey-font-label); font-size: .66rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--mey-accent);
+}
+
+/* Seat mandala fixed stage + spacer (MeyAvatar seat pattern). */
+.seat-tabs-fixed { position: fixed; top: 1rem; left: 0; right: 0; z-index: 80; pointer-events: none; }
+.seat-tabs-fixed > * { pointer-events: auto; }
+.seat-tabs-spacer { height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.25rem); }
+@media (min-width: 640px) {
+  .seat-tabs-fixed { top: 7.6rem; }
+  [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] { top: calc(7.6rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem); }
+}
+.mm-selector-pad { padding-top: clamp(13rem, 38dvh, 21rem); }
+
+/* Checker findings — the ONLY vermilion surface in the app (red pencil). */
+.mm-finding {
+  border: 1px solid var(--mey-danger);
+  border-left-width: 5px;
+  background: color-mix(in srgb, var(--mey-danger) 9%, var(--mey-surface));
+  padding: .8rem 1rem;
+}
+.mm-finding p { margin: 0; color: color-mix(in srgb, var(--mey-danger) 45%, var(--mey-text)); }
+.mm-finding .mm-finding-rule { font-family: var(--mey-font-label); font-size: .66rem; letter-spacing: .2em; color: var(--mey-danger); }
+
+.mm-overage {
+  border: 1px solid var(--mey-line-strong); border-left: 5px solid var(--mey-accent2);
+  background: var(--mey-surface-muted); padding: .7rem 1rem;
+}
+.mm-card-img { width: 100%; max-width: 22rem; height: auto; border: 1px solid var(--mey-line-strong); background: var(--mey-surface-muted); }
+.mm-graph-svg { width: 100%; height: auto; }
+
