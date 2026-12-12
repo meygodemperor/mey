@@ -8,6 +8,7 @@ import { formatDateLong, type MeyGatewayElement } from "@meymatrix/ui";
 import { GATEWAY_ORDER } from "@meymatrix/ui";
 import type { MeyQuestAwardRow } from "./quests";
 import { meyDayKey, meyToday, type MeyTranscendRow } from "./transcend";
+import { calendarFromIsoDay, formatCalendarDate, formatCalendarShort } from "./calendar";
 
 /** The rolling window — 33 days of the board, today pinned at the edge.
  * Sized to fit the container on desktop; phones pass a smaller count that
@@ -67,14 +68,17 @@ export function meyDayDoneElements(
   return GATEWAY_ORDER.filter((element) => done.has(element));
 }
 
-/** Human label for a day key — "Sunday, 22 November 2026" (kit
- * formatter, noon-anchored so the local day key never shifts). */
+/** Human label for a day key, in the SA calendar — "6 Bodhi, Skyday · 1 SA".
+ * Falls back to the traditional long form for malformed keys. */
 export function meyDayLabel(day: string): string {
-  return formatDateLong(`${day}T12:00:00`);
+  const cal = calendarFromIsoDay(day);
+  return cal ? formatCalendarDate(cal) : formatDateLong(`${day}T12:00:00`);
 }
 
-/** Short label for a day card — "Sun 22 Nov". */
+/** Short label for a day card — SA short form ("6 Bodhi 1 SA"). */
 export function meyDayCardLabel(day: string): string {
+  const cal = calendarFromIsoDay(day);
+  if (cal) return formatCalendarShort(cal);
   return meyDayDate(day).toLocaleDateString("en-ZA", {
     weekday: "short",
     day: "numeric",
@@ -85,6 +89,8 @@ export function meyDayCardLabel(day: string): string {
 /** Month tick for a day key — the short month ("Nov") on its first day,
  * null otherwise. The heatmap's top row shows where each month begins. */
 export function meyDayMonthTick(day: string): string | null {
+  const cal = calendarFromIsoDay(day);
+  if (cal) return cal.day === 1 ? cal.monthName.split(" ")[0] : null;
   const date = meyDayDate(day);
   return date.getDate() === 1
     ? (date.toLocaleDateString("en-ZA", { month: "short" }) ?? null)

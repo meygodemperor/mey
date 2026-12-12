@@ -19,6 +19,7 @@ import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { meyTranscendStore } from "@/lib/transcend";
 import { meyScoreElement, meyScoreGrade, meyQuestAwardsStore } from "@/lib/quests";
 import { meyDayLabel, meyDayScore } from "@/lib/citadel";
+import { calendarFromIsoDay, formatCalendarShort } from "@/lib/calendar";
 
 /** Fit the whole mandala inside the nav-safe part of the viewport. */
 const GATEWAY_ASPECT = GATEWAY_UNITS.w / GATEWAY_UNITS.h;
@@ -72,6 +73,11 @@ export default function CitadelDayStage({ day }: { day: string }) {
       style={{ WebkitTapHighlightColor: "transparent" }}
     >
       <div className="pointer-events-none absolute inset-x-0 top-24 flex flex-col items-center sm:top-44">
+        {calendarFromIsoDay(day) ? (
+          <span className="av-kicker-tight pointer-events-auto mb-2">
+            {formatCalendarShort(calendarFromIsoDay(day)!)}
+          </span>
+        ) : null}
         <button
           type="button"
           aria-expanded={breakdownOpen}

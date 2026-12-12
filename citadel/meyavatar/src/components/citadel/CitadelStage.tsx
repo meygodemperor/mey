@@ -372,14 +372,14 @@ function CitadelDayCard({
          * eyes wrap still start level with their neighbor's. */}
         <div className="flex h-full min-w-0 flex-col gap-2">
           <div className="flex min-w-0 items-center justify-between gap-3">
-            <p className="m-0 flex min-w-0 items-baseline gap-2 font-heading text-lg leading-none font-bold">
-              {meyDayCardLabel(day)}
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="av-kicker-tight m-0">{meyDayCardLabel(day)}</span>
               {day === today && (
                 <MeyEyeTag element="sun" variant="accent" size="sm" className="shrink-0">
                   Today
                 </MeyEyeTag>
               )}
-            </p>
+            </span>
             <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="md" className="shrink-0">
               <span className="font-heading text-xl leading-none font-bold">{grade}</span>
             </MeyEyeTag>
