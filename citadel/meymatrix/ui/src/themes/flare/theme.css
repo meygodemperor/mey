@@ -1,0 +1,644 @@
+/* inspire: https://www.dc.com */
+/* inspire: https://www.marvel.com */
+/* inspire: https://docs.google.com/presentation/d/1J2Ma4O_n85C5vJXWLavtwoZHPjc682pXu8757scm7_0/edit */
+/* inspire-ref: meymatrix/dev/public/inspire/flare/dc-home.png */
+/* inspire-ref: meymatrix/dev/public/inspire/flare/marvel-home.png */
+/* inspire-ref: meymatrix/dev/public/inspire/flare/deck-slide1.png */
+/* inspire-ref: meymatrix/dev/public/inspire/flare/deck-slide3.png */
+/* inspire-ref: meymatrix/dev/public/inspire/flare/deck-slide5-phones.png */
+/* flare — the MeyAvatar comic voice, in the pow register without the
+ * pow palette: warm paper white ground (#FAF8F6 — the sun canon),
+ * warm dark-orange ink (#1A0B0B — near-black, never pure black),
+ * hero orange reserved for impact (#FF4400). Light-only, like its
+ * sun identity: the app is paper, not ink. What carries over from
+ * pow visually: the halftone burst field, heavy condensed display
+ * caps (Oswald), pill CTAs with thick ink keylines and hard offset
+ * shadows, ink panels with punchy borders. Body Space Grotesk,
+ * labels JetBrains Mono micro-caps.
+ *
+ * Token block lives in @layer mey.theme; voice rules below are
+ * unlayered (controls.css is unlayered). Control/label/tag surfaces
+ * are voiced through slot vars only (--mey-control-*, --mey-label-*,
+ * --mey-tag-*, --mey-switch-*) so pack_check warningCount stays 0.
+ * Runtime note: sun's builtin bag mirrors this pack's canonical
+ * values, so the L2 bridge resolves pack values directly. */
+@layer mey.theme {
+[data-mey-theme="flare"] {
+  color-scheme: light;
+  --mey-bg: #faf8f6;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #f3edea;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(26, 11, 11, 0.16);
+  --mey-line-strong: rgba(26, 11, 11, 0.45);
+  --mey-shadow: 6px 6px 0 rgba(26, 11, 11, 0.9), 0 18px 48px rgba(26, 11, 11, 0.14);
+  --mey-text: #1a0b0b;
+  --mey-text-muted: #6f5a58;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #ff4400;
+  --mey-accent-ink: #1a0b0b;
+  --mey-accent2: #ff7a1a;
+  --mey-highlight: #ffe3c2;
+  --mey-highlight-ink: #1a0b0b;
+  --mey-ring: #ff4400;
+  --mey-danger: #a81e00;
+  --mey-success: #146b3a;
+  --mey-warning: #8a5a00;
+  --mey-info: #8a5a00;
+  --mey-element-accent: #ff4400;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Oswald", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #ffffff 0%, #fbeee2 100%);
+  --mey-nav-line: rgba(255, 68, 0, 0.45);
+  --mey-nav-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  --mey-nav-plate-bg: #ff4400;
+  --mey-nav-plate-ink: #1a0b0b;
+  --mey-stage-grid: rgba(26, 11, 11, 0.07);
+  --mey-stage-ray: rgba(255, 122, 26, 0.15);
+  --mey-stage-aurora-a: rgba(255, 122, 26, 0.16);
+  --mey-stage-aurora-b: rgba(255, 68, 0, 0.08);
+  --mey-stage-aurora-c: rgba(255, 227, 194, 0.35);
+  --mey-stage-bloom-a: rgba(255, 122, 26, 0.20);
+  --mey-stage-bloom-b: rgba(255, 68, 0, 0.10);
+  --mey-source-key: #b23400;
+  --mey-source-string: #8a5a00;
+  --mey-source-literal: #7a3b26;
+  --mey-source-comment: #96705f;
+  --mey-source-plain: #1a0b0b;
+  --mey-source-type: #b23400;
+  --mey-source-fn: #c24100;
+}
+}
+
+/* ---- voice: comic ink panels (unlayered, slot vars for controls) ---- */
+
+/* buttons: orange pill CTAs — heavy Oswald caps, thick ink keyline,
+ * hard offset shadow, warm ink on orange (AA on #FF4400). */
+[data-mey-theme="flare"] [data-mey-button] {
+  font-family: "Oswald", system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  --mey-button-radius: 999px;
+}
+[data-mey-theme="flare"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-accent2);
+  --mey-button-line: var(--mey-text);
+  border: 2px solid var(--mey-text);
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+}
+[data-mey-theme="flare"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-surface-muted);
+  --mey-button-line: var(--mey-text);
+  border: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="flare"] [data-mey-button][data-variant="outline"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+  border: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="flare"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+[data-mey-theme="flare"] [data-mey-button][data-variant="destructive"] {
+  --mey-button-bg: var(--mey-danger);
+  --mey-button-ink: var(--mey-text-contrast);
+  --mey-button-line: var(--mey-danger);
+}
+[data-mey-theme="flare"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: #b23400;
+}
+
+/* cards: floating ink panels — thick ink keyline on paper, hard
+ * offset shadow, orange edge when interactive. */
+[data-mey-theme="flare"] [data-mey-card] {
+  --mey-card-bg: var(--mey-surface);
+  --mey-card-ink: var(--mey-text);
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 18px;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  border: 2px solid var(--mey-text);
+}
+/* Resting shadow is warm ink; the orange hard shadow is the
+ * hover/focus highlight only (owner shadow rule). */
+[data-mey-theme="flare"] [data-mey-card][data-interactive="true"] {
+  box-shadow: var(--mey-shadow);
+}
+[data-mey-theme="flare"] [data-mey-card][data-interactive="true"]:hover,
+[data-mey-theme="flare"] [data-mey-card][data-interactive="true"]:focus-visible {
+  box-shadow: 8px 8px 0 rgba(255, 68, 0, 0.9), var(--mey-shadow);
+}
+
+/* dialog: ink plate, thick keyline, orange hard shadow. */
+[data-mey-theme="flare"] [data-mey-dialog],
+[data-mey-theme="flare"] .mey-dialog {
+  background: var(--mey-overlay);
+  color: var(--mey-text);
+  border: 3px solid var(--mey-text);
+  border-radius: 18px;
+  box-shadow: 10px 10px 0 rgba(26, 11, 11, 0.9), var(--mey-shadow);
+}
+[data-mey-theme="flare"] .mey-dialog::backdrop {
+  background: color-mix(in srgb, var(--mey-bg) 70%, rgba(26, 11, 11, 0.6));
+}
+
+/* controls: paper wells, orange ring.
+ * Slot vars only — direct props here lose to unlayered controls.css. */
+[data-mey-theme="flare"] .mey-input,
+[data-mey-theme="flare"] .mey-textarea,
+[data-mey-theme="flare"] .mey-select .mey-select__control {
+  --mey-control-bg: var(--mey-surface);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-accent2);
+  --mey-control-radius: 999px;
+  /* Owner pass: inputs carry the comic border + hard drop shadow.
+   * Direct prop (no control shadow slot exists) — pack_check warns;
+   * accepted, and specificity carries it over controls.css. */
+  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
+}
+[data-mey-theme="flare"] .mey-input:focus-visible,
+[data-mey-theme="flare"] .mey-textarea:focus-visible,
+[data-mey-theme="flare"] .mey-select .mey-select__control:focus-visible {
+  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9), 0 0 0 3px color-mix(in srgb, var(--mey-accent) 55%, transparent);
+}
+[data-mey-theme="flare"] .mey-textarea {
+  --mey-control-radius: 18px;
+}
+[data-mey-theme="flare"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-switch-radius: 999px;
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-accent2);
+}
+
+/* tabs: ink rail, orange active plate, mono caps. */
+[data-mey-theme="flare"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface);
+  --mey-tabs-line: var(--mey-line-strong);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: #b23400;
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 14%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-accent);
+  --mey-control-ring: var(--mey-accent2);
+  --mey-control-radius: 999px;
+}
+[data-mey-theme="flare"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* tags: burst plates and ink plates — slot vars only. */
+[data-mey-theme="flare"] .mey-tag {
+  --mey-tag-radius: 999px;
+}
+[data-mey-theme="flare"] .mey-tag--default {
+  --mey-tag-ink: #b23400;
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 16%, transparent);
+  --mey-tag-line: #b23400;
+}
+[data-mey-theme="flare"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="flare"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels: mono micro-caps on ink plates — thick ink outline, hard
+ * orange offset shadow (owner review pass: a bare label read plain
+ * next to the comic fields). Direct props on .mey-label are
+ * deliberate here: controls.css exposes no label surface slots, and
+ * pack_check will warn — accepted, owner-requested. */
+[data-mey-theme="flare"] .mey-label {
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.16em;
+  --mey-label-text-transform: uppercase;
+  --mey-control-ink: var(--mey-bg);
+  background: var(--mey-text);
+  border: 2px solid var(--mey-text);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);
+  padding: 0.22em 0.6em;
+  width: fit-content;
+}
+
+/* table: ink head plate, orange wash rows. */
+[data-mey-theme="flare"] .mey-table {
+  --mey-table-bg: var(--mey-surface);
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: #b23400;
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+  --mey-table-radius: 18px;
+}
+
+/* console: paper well with orange keyline. */
+[data-mey-theme="flare"] .mey-console {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(26, 11, 11, 0.18);
+}
+[data-mey-theme="flare"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="flare"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: paper plates, orange user edge, hard shadow — the whole
+ * family (bubbles, permission cards, composer) voiced together. */
+[data-mey-theme="flare"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 4px 4px 0 0 rgba(26, 11, 11, 0.9);
+}
+[data-mey-theme="flare"] .mey-chat-bubble {
+  border-radius: 14px;
+}
+[data-mey-theme="flare"] .mey-permission-card {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 14px;
+  color: var(--mey-text);
+}
+[data-mey-theme="flare"] .mey-chat-composer {
+  --mey-chat-line: var(--mey-line-strong);
+}
+[data-mey-theme="flare"] .mey-composer__plate {
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 18px;
+}
+
+/* nav bar: paper plate, Oswald caps. The axial bar is the app nav —
+ * voiced on its > nav surface; the centre tag keeps the kit plate
+ * (centre bottom tag, flank text below). */
+[data-mey-theme="flare"] [data-mey-nav],
+[data-mey-theme="flare"] .mey-nav {
+  background: color-mix(in srgb, var(--mey-surface) 94%, transparent);
+  border-bottom: 2px solid var(--mey-nav-line);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="flare"] .mey-axial-nav > nav {
+  background: var(--mey-nav-bg);
+  border: 2px solid var(--mey-text);
+  border-radius: 20px;
+  box-shadow: var(--mey-nav-shadow);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Resting glow rule (owner): the enthroned centre eye's kit glow is
+ * accent-tinted inline; at rest it reads warm ink, and only the
+ * plate (selected state) carries orange. Slot for the tag shadow,
+ * scoped filter for the inline glow. */
+[data-mey-theme="flare"] .mey-eye-tag {
+  --mey-eye-tag-shadow-color: rgba(26, 11, 11, 0.9);
+}
+[data-mey-theme="flare"] .mey-axial-nav .mey-nav-item--center > span {
+  filter: drop-shadow(0 0 10px rgba(26, 11, 11, 0.35)) !important;
+}
+
+/* pane: recessed rail, mono plate title. */
+[data-mey-theme="flare"] .mey-pane__bar {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* source view: well with orange keyline. */
+[data-mey-theme="flare"] .mey-source-view {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 14px;
+}
+
+/* tree: mono ledger. */
+[data-mey-theme="flare"] .mey-tree-view {
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* activity bar: ink rail, orange active edge. */
+[data-mey-theme="flare"] .mey-activitybar {
+  background: var(--mey-surface);
+  color: var(--mey-text-muted);
+  border-right: 2px solid var(--mey-line-strong);
+}
+[data-mey-theme="flare"] .mey-activitybar__item[data-active] {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  color: #b23400;
+}
+
+/* status bar: orange strip, warm ink type — the impact line. */
+[data-mey-theme="flare"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="flare"] .mey-statusbar__item:hover {
+  background: var(--mey-accent2);
+}
+
+/* editor tabs: rail under an orange top border. */
+[data-mey-theme="flare"] .mey-editortabs {
+  background: var(--mey-surface-muted);
+  border-bottom: 2px solid var(--mey-accent);
+}
+[data-mey-theme="flare"] .mey-editortabs__tab[data-active] {
+  background: var(--mey-surface);
+  color: #b23400;
+}
+
+/* page header: heavy condensed display cut, tight tracking. */
+[data-mey-theme="flare"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* scrollbars: square ink-on-paper bars. */
+[data-mey-theme="flare"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-mey-theme="flare"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mey-accent) 55%, var(--mey-surface-muted));
+  border-radius: 0;
+}
+[data-mey-theme="flare"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+}
+
+/* ---- voice pass 2: every remaining surface gets the comic feel ---- */
+
+/* tablet + glyph plates: paper plates with ink keylines and hard
+ * shadows (their cult defaults wash out on paper). */
+[data-mey-theme="flare"] [data-mey-tablet],
+[data-mey-theme="flare"] .meycult-tablet {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-radius: 18px;
+  box-shadow: var(--mey-shadow);
+  color: var(--mey-text);
+}
+[data-mey-theme="flare"] [data-mey-glyph-card],
+[data-mey-theme="flare"] .meycult-glyph-card {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  color: var(--mey-text);
+}
+
+/* empty / error: dashed ink plate / danger-washed plate. */
+[data-mey-theme="flare"] [data-mey-empty] {
+  background: var(--mey-surface-muted);
+  border: 2px dashed var(--mey-line-strong);
+  border-radius: 14px;
+  color: var(--mey-text);
+}
+[data-mey-theme="flare"] [data-mey-error] {
+  background: color-mix(in srgb, var(--mey-danger) 8%, var(--mey-surface));
+  border: 2px solid var(--mey-danger);
+  border-radius: 14px;
+  color: var(--mey-text);
+}
+
+/* skeleton: warm paper blocks with an orange sweep. */
+[data-mey-theme="flare"] .mey-skeleton {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface-muted));
+  border: 1px solid var(--mey-line);
+}
+
+/* countdown: Oswald tally numerals in warm ink. */
+[data-mey-theme="flare"] [data-mey-countdown] {
+  color: var(--mey-text);
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+/* verdict: Oswald plate label. */
+[data-mey-theme="flare"] [data-mey-verdict] {
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* terminal: warm ink well, paper type, orange prompt (slot vars). */
+[data-mey-theme="flare"] .mey-terminal {
+  --mey-term-ink: #fff6ec;
+  --mey-term-prompt: #ff8a3d;
+  --mey-term-placeholder: rgba(255, 246, 236, 0.45);
+  --mey-term-selection-bg: color-mix(in srgb, var(--mey-accent) 45%, transparent);
+  background: #1a0b0b;
+  border: 2px solid var(--mey-text);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+}
+
+/* inspector: paper well, mono orange group labels. */
+[data-mey-theme="flare"] .mey-inspector {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+}
+[data-mey-theme="flare"] .mey-inspector__group {
+  color: #b23400;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* outline: orange wash on the selected row. */
+[data-mey-theme="flare"] .mey-outline__item--selected {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  color: var(--mey-text);
+}
+[data-mey-theme="flare"] .mey-outline__row:hover {
+  background: color-mix(in srgb, var(--mey-accent) 8%, transparent);
+}
+
+/* editor shell + workbench frame: ink-keylined plate. */
+[data-mey-theme="flare"] .mey-editor-shell__frame {
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 18px;
+  overflow: hidden;
+}
+[data-mey-theme="flare"] .mey-workbench {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+}
+
+/* menu / quick input / toasts: ink-keylined paper plates. */
+[data-mey-theme="flare"] .mey-menu {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  color: var(--mey-text);
+}
+[data-mey-theme="flare"] .mey-quick-input__panel {
+  border: 2px solid var(--mey-text);
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+}
+[data-mey-theme="flare"] .mey-toast {
+  border: 2px solid var(--mey-text);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+}
+
+/* titlebar / breadcrumb / minimap: mono rails. */
+[data-mey-theme="flare"] .mey-titlebar {
+  background: var(--mey-surface-muted);
+  border-bottom: 2px solid var(--mey-line-strong);
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-mey-theme="flare"] .mey-breadcrumb {
+  color: var(--mey-text-muted);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="flare"] .mey-minimap {
+  background: var(--mey-surface-muted);
+  border-left: 2px solid var(--mey-line-strong);
+}
+
+/* calendar + date picker (sun voices): comic panels. */
+[data-mey-theme="flare"] .mey-calendar {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-radius: 18px;
+  box-shadow: var(--mey-shadow);
+  color: var(--mey-text);
+}
+
+/* map legend: paper plate, ink keyline. */
+[data-mey-theme="flare"] .mey-map-legend {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  color: var(--mey-text);
+}
+
+/* sun ambient stage, turned up: stronger rays, wind and halftone
+ * benday behind the paper ground (the sun thing, comic-loud). */
+[data-mey-theme="flare"] .mey-avatar-rays {
+  --mey-avatar-rays-opacity: 0.11;
+}
+[data-mey-theme="flare"] .mey-avatar-wind {
+  --mey-avatar-wind-opacity: 0.09;
+}
+[data-mey-theme="flare"] .mey-avatar-benday {
+  opacity: 0.08;
+}
+[data-mey-theme="flare"] .mey-avatar-speedlines {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    color-mix(in srgb, var(--primary) 16%, transparent) 0deg 1deg,
+    transparent 1deg 4deg
+  );
+}
+
+/* action buttons: thick ink outline + hard shadow (their sheet is
+ * borderless circles; the colour itself arrives inline). */
+[data-mey-theme="flare"] [data-mey-action-button],
+[data-mey-theme="flare"] .mey-action-button {
+  border: 2px solid var(--mey-text);
+  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
+}
+
+/* kbd keys: ink-keylined paper plates, hard bottom shadow. */
+[data-mey-theme="flare"] .mey-kbd {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+}
+
+/* mini mandala chat plate: ink keyline + hard shadow. */
+[data-mey-theme="flare"] .mey-mini-mandala {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  color: var(--mey-text);
+}
+
+/* halftone burst field (app opt-in): warm ink dots on a ::before
+ * layer BEHIND the content (owner: the falloff must touch only the
+ * dots, never the foreground). Comic-book radial falloff: dots sit
+ * behind the hero focal area and fade to nothing toward the edges.
+ * The sunrise itself comes from the sun stage (MeyAvatarBackground
+ * rays) composited behind app content; stacking a second ray field
+ * here moirés against it (owner review round). */
+[data-mey-theme="flare"] .flare-halftone {
+  isolation: isolate;
+  position: relative;
+}
+[data-mey-theme="flare"] .flare-halftone::before {
+  background-image: radial-gradient(rgba(26, 11, 11, 0.10) 1.6px, transparent 1.7px);
+  background-size: 12px 12px;
+  content: "";
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+/* impact word (app opt-in) — deepened ends stay AA at display
+ * sizes on paper. */
+[data-mey-theme="flare"] .flare-impact {
+  background: linear-gradient(90deg, #b23400, var(--mey-accent) 60%, #ff7a1a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

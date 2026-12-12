@@ -68,6 +68,7 @@
     "./themes/terminal": "./src/themes/terminal/theme.css",
     "./themes/study": "./src/themes/study/theme.css",
     "./themes/pow": "./src/themes/pow/theme.css",
+    "./themes/flare": "./src/themes/flare/theme.css",
     "./themes/struggle": "./src/themes/struggle/theme.css",
     "./og": "./src/brand/og.tsx"
   },

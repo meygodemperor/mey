@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useMeyCustomizeOptional } from "../../customize/MeyCustomizeProvider";
 import type { MeyBackgroundImplProps } from "../../background/MeyBackground";
 import { motionOn } from "../../background/motion";
-import { elementAccent, themeVarsFor } from "../../brand/MeyMode";
+import { elementAccent, themeVarsFor, useMeyMode } from "../../brand/MeyMode";
 import MeyAvatarPrintField from "./MeyAvatarPrintField";
 import "./avatar.css";
 
@@ -55,6 +55,10 @@ function burstPoints(radius: number, inner: number): string {
  * one is mounted; otherwise renders the canonical MeyAvatar mix standalone.
  */
 export default function MeyAvatarBackground({ element, contained, className, style }: MeyBackgroundImplProps) {
+  /* The stage follows the ambient mode (like the generic fallback):
+   * sun is dual-mode via its flare dark bag, and a hardcoded light
+   * token set would paint the paper ground over a dark-mode page. */
+  const { mode } = useMeyMode();
   const theme = useMeyCustomizeOptional()?.theme;
   const fx: string[] = theme?.effects ?? [...SUN_BACKGROUND_EFFECTS];
   const den = theme?.density ?? 66;
@@ -85,7 +89,7 @@ export default function MeyAvatarBackground({ element, contained, className, sty
     <div
       className={["mey-avatar-stage", className].filter(Boolean).join(" ")}
       style={{
-        ...themeVarsFor(element, "light"),
+        ...themeVarsFor(element, mode),
         ...(contained ? { position: "absolute", height: "100%" } : null),
         ...style,
       }}

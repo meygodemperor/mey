@@ -445,6 +445,29 @@ export const PACK_LEGACY_TOKENS: Record<
       "--radius": "0.75rem"
     }
   },
+  "flare": {
+    "canonical": {
+      "--background": "#faf8f6",
+      "--foreground": "#1a0b0b",
+      "--card": "#ffffff",
+      "--card-foreground": "#1a0b0b",
+      "--popover": "#ffffff",
+      "--popover-foreground": "#1a0b0b",
+      "--primary": "#ff4400",
+      "--primary-foreground": "#1a0b0b",
+      "--secondary": "#f3edea",
+      "--secondary-foreground": "#1a0b0b",
+      "--muted": "#f3edea",
+      "--muted-foreground": "#6f5a58",
+      "--accent": "#ffe3c2",
+      "--accent-foreground": "#1a0b0b",
+      "--destructive": "#a81e00",
+      "--border": "rgba(26, 11, 11, 0.16)",
+      "--input": "rgba(26, 11, 11, 0.45)",
+      "--ring": "#ff4400",
+      "--radius": "0.75rem"
+    }
+  },
   "struggle": {
     "canonical": {
       "--background": "#140309",

@@ -111,6 +111,7 @@ import "@meymatrix/ui/themes/lantern";
 import "@meymatrix/ui/themes/furnace";
 import "@meymatrix/ui/themes/study";
 import "@meymatrix/ui/themes/pow";
+import "@meymatrix/ui/themes/flare";
 import "@meymatrix/ui/themes/struggle";
 
 export const metadata: Metadata = {
@@ -229,7 +230,33 @@ export default async function ThemeCheckPage({
   const mode = pack.modes.includes(modeParam as "dark" | "light") ? (modeParam as "dark" | "light") : pack.modes[0];
 
   return (
-    <main data-theme-check className="mx-auto max-w-6xl px-4 py-8">
+    /* The selected pack owns the page ground too (paper for light
+     * packs, ink for dark) — wrapping <main> in MeyTheme lets the
+     * ground resolve the pack's bg token instead of the showcase
+     * shell's dark chrome. Packs with a halftone plate class
+     * (pow/flare: `.<id>-halftone`) get the dot field on the ground. */
+    <MeyTheme theme={pack.id} mode={mode}>
+    <main
+      data-theme-check
+      className={`w-full ${pack.id}-halftone`}
+      style={{
+        backgroundColor: "var(--mey-bg)",
+        color: "var(--mey-text)",
+        /* Flare's sunrise composite for the showcase ground: the sun
+         * stage rays + glow the app shell provides in situ. */
+        ...(pack.id === "flare"
+          ? {
+              /* Sunrise layers only — the dots come from the pack's
+               * .flare-halftone ::before (masked there, behind the
+               * content; a mask on <main> itself would fade the
+               * fixtures too). */
+              backgroundImage:
+                "repeating-conic-gradient(from 0deg at 50% -12%, rgba(255,68,0,0.13) 0deg 6deg, transparent 6deg 12deg), radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255,122,26,0.22), transparent 65%)",
+            }
+          : {}),
+      }}
+    >
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <header className="mb-6">
         {!cleanShot && <h1 className="mb-1 text-2xl font-semibold">Theme check — {pack.id} · {mode}</h1>}
         {!cleanShot && <p className="mb-4 max-w-3xl text-sm opacity-70">
@@ -275,7 +302,6 @@ export default async function ThemeCheckPage({
       <InspirePanel theme={pack.id} files={listInspireFiles(pack.id)} initialUrls={initialRefs} />
 
       {a11y === "1" && <A11yOverlay />}
-      <MeyTheme theme={pack.id} mode={mode}>
         <div className="flex flex-col gap-12">
           <Section title="Controls" id="controls">
             <Fixture name="MeyButton variants + sizes">
@@ -433,11 +459,11 @@ export default async function ThemeCheckPage({
               <MeyNav
                 sticky={false}
                 items={[
-                  { label: "Watch", href: "#" },
-                  { label: "Drills", href: "#" },
-                  { label: "Signals", href: "#" },
+                  { label: "Watch", href: "#watch" },
+                  { label: "Drills", href: "#drills" },
+                  { label: "Signals", href: "#signals" },
                 ]}
-                activeHref="#"
+                activeHref="#watch"
                 rightSlot={<MeyButton size="sm">Join</MeyButton>}
               />
             </Fixture>
@@ -447,9 +473,9 @@ export default async function ThemeCheckPage({
             <Fixture name="MeyRailNav (fixed rail — renders at viewport edge)">
               <MeyRailNav
                 items={[
-                  { label: "Sun", href: "#", element: "sun" },
-                  { label: "Fire", href: "#", element: "fire" },
-                  { label: "Air", href: "#", element: "air" },
+                  { label: "Sun", href: "#rail-sun", element: "sun" },
+                  { label: "Fire", href: "#rail-fire", element: "fire" },
+                  { label: "Air", href: "#rail-air", element: "air" },
                 ]}
               />
               <p className="text-sm opacity-70">Look at the left viewport edge.</p>
@@ -457,8 +483,8 @@ export default async function ThemeCheckPage({
             <Fixture name="MeyDockNav (fixed dock — renders at viewport bottom)">
               <MeyDockNav
                 items={[
-                  { label: "Sun", href: "#", element: "sun" },
-                  { label: "Fire", href: "#", element: "fire" },
+                  { label: "Sun", href: "#dock-sun", element: "sun" },
+                  { label: "Fire", href: "#dock-fire", element: "fire" },
                 ]}
               />
               <p className="text-sm opacity-70">Look at the bottom viewport edge.</p>
@@ -510,7 +536,7 @@ export default async function ThemeCheckPage({
             <Fixture name="MeyLandingHero">
               <MeyLandingHero
                 title={<span>Fixture hero</span>}
-                subtitle={<p>Hero pattern fixture line.</p>}
+                subtitle={<span className="block">Hero pattern fixture line.</span>}
                 actions={<MeyButton>Primary action</MeyButton>}
               />
             </Fixture>
@@ -821,12 +847,13 @@ export default async function ThemeCheckPage({
             </Fixture>
           </Section>
         </div>
-      </MeyTheme>
 
       <footer className="mt-12 border-t pt-4 text-xs opacity-60">
         Theme-check fixture — generic kit surfaces only. Panes with fixed positioning (rail/dock/FAB)
         render at the viewport edges authentically.
       </footer>
+    </div>
     </main>
+    </MeyTheme>
   );
 }

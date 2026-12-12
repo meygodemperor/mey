@@ -124,7 +124,7 @@ export function AxialDemo() {
       origin="sun"
       value={value}
       onChange={setValue}
-      hrefs={{ sun: "#", fire: "#", air: "#", water: "#", earth: "#", sky: "#", abyss: "#" }}
+      hrefs={{ sun: "#demo-sun", fire: "#demo-fire", air: "#demo-air", water: "#demo-water", earth: "#demo-earth", sky: "#demo-sky", abyss: "#demo-abyss" }}
       labels={{ sun: "Watch", fire: "Drills", air: "Signals", water: "Crew", earth: "Stations", sky: "Council", abyss: "Campaigns" }}
     />
   );
