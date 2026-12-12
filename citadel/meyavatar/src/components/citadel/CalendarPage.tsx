@@ -62,7 +62,8 @@ export default function CalendarPage() {
         next={{ label: "History", href: "/citadel/history" }}
       />
       <section className="av-section-tight calendar-page-lock">
-        <div className="av-container grid gap-6">
+        <div className="av-container">
+          <div className="mx-auto grid w-full max-w-3xl gap-6">
           <SaMonthTitle
             year={viewYear}
             monthIndex={viewMonth}
@@ -104,6 +105,7 @@ export default function CalendarPage() {
                 {GREGORIAN_FORMAT.format(dateFromCalendar(selected.year, selected.monthIndex, selected.day))}
               </p>
             </div>
+          </div>
           </div>
         </div>
       </section>
