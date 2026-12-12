@@ -106,8 +106,8 @@ export default function FestivalPage() {
         </div>
       </section>
 
-      <Tickets />
       <Practical />
+      <Tickets />
       <Faq />
       <Closing />
     </>

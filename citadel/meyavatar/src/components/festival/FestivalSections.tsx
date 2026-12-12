@@ -176,7 +176,7 @@ function slotTag(slot: Slot) {
 
 export function Stage() {
   return (
-    <section id="stage" className="av-section" aria-labelledby="stage-title">
+    <section id="stage" className="av-section av-night border-y-[3px] border-av-ink" aria-labelledby="stage-title">
       <div className="av-container">
         <SectionHead
           kicker="Stage"
@@ -258,7 +258,9 @@ export function Tickets() {
     >
       <div className="av-container grid grid-cols-[1.15fr_0.85fr] items-center gap-[clamp(1.6rem,4vw,3rem)] max-[900px]:grid-cols-1">
         <div>
-          <p className="av-kicker">Tickets</p>
+          <p className="av-kicker" style={{ boxShadow: "3px 3px 0 #ffffff" }}>
+            Tickets
+          </p>
           <h2 id="tickets-title" className="av-h2 [&_em]:text-av-ink">
             One day. <em>One pass.</em>
           </h2>
