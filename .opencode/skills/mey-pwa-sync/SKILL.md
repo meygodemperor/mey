@@ -52,3 +52,23 @@ Installed PWAs must behave like apps, not documents:
   pad by `env(safe-area-inset-bottom)`; top chrome by inset-top.
 - Template globals ship the lock by default; scrolling marketing
   pages opt out explicitly.
+
+## MeyShell z-stack + iOS backing (Round 17)
+
+- **Stack, lowest to highest:** ambient stage (`MeyBackground`, z-0)
+  < iOS Safari bottom-bar backing plate (z-1) < content wrapper
+  (z-10) < dock/nav (z-50). The backing solidifies only the
+  background below the dock zone; above the stage, below content,
+  it can never paint over content or move the nav.
+- **Never nest the backing inside the nav's own stacking context.**
+  That was the Round 17 failure: a plate nested in the nav paints
+  over the whole page. Shell-level placement only.
+- **The backing renders only on iOS WebKit**, gated by
+  `@supports (-webkit-touch-callout: none)` (every iOS browser is
+  WebKit with the same floating bar). **Chrome and emulators cannot
+  trigger that gate** — on desktop the plate's computed style is
+  inert (`content: none`-class off state), so never sign the plate
+  off from desktop/emulator captures; it needs real iOS WebKit.
+- Current state: the owner removed the plate entirely (revert
+  `19068ae`, back to previous behaviour). The stack + gate rules
+  above are the contract any reintroduction must keep verbatim.

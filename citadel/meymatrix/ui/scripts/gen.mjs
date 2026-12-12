@@ -84,6 +84,22 @@ ${Object.keys(manifestExports)
     return `| ${name} | ${e.kind} | @meymatrix/ui${e.subpath ? "/" + e.subpath : ""} |`;
   })
   .join("\n")}
+
+## MeyShell z-stack (stage / iOS backing / content / dock)
+
+Lowest to highest: ambient stage (MeyBackground) z-0 < iOS Safari
+bottom-bar backing plate z-1 < content wrapper z-10 < dock/nav z-50.
+The backing solidifies only the background below the dock zone — above
+the stage and below content it can never paint over content or move
+the nav. Never nest the backing plate inside the nav's own stacking
+context: that was the Round 17 failure (a plate nested in the nav
+paints over the whole page); shell-level placement only. The backing
+renders only on iOS WebKit, gated by @supports (-webkit-touch-callout:
+none) — Chrome and emulators cannot trigger that gate (desktop
+computed style shows the plate inert), so it can only be verified in
+real iOS WebKit. Current state: the plate was removed entirely by
+owner call (revert 19068ae, back to previous behaviour); the stack
+above is the contract any reintroduction must keep.
 `;
 
 /* ---------- props extraction (TS interfaces -> props.gen.json) ---------- */
