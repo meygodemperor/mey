@@ -371,7 +371,11 @@ function validate(file) {
       continue;
     }
     for (const name of Object.keys(themeCssVars(cssPath))) {
-      if (!isL2Token(name) && !DECLARED_SLOTS.has(name)) {
+      if (name.startsWith(`--${id}-`) || name.startsWith(`--mey-${id}-`)) {
+        // Pack-namespaced private vars are the pack's own implementation
+        // detail (e.g. --flare-r1 pool radii) — warn-note, never an error.
+        warnings.push(`theme ${id} declares pack-private token ${name} (namespaced private var — allowed, not portable)`);
+      } else if (!isL2Token(name) && !DECLARED_SLOTS.has(name)) {
         push(`theme ${id} declares non-schema token ${name}`);
       }
     }
@@ -428,6 +432,20 @@ function validate(file) {
       }
     }
   } catch { /* font package unreadable — warning only */ }
+  // Fixture coverage: a manifest component nobody mentions on the
+  // theme-check page/demos has no visual fixture (warning, not error).
+  try {
+    const tcDir = join(citadelRoot, "meymatrix/dev/src/app/showcase/theme-check");
+    const tcText = ["page.tsx", "demos.tsx"].map((f) => {
+      const p = join(tcDir, f);
+      return existsSync(p) ? readFileSync(p, "utf8") : "";
+    }).join("\n");
+    if (tcText) {
+      for (const name of Object.keys(entries).sort()) {
+        if (!tcText.includes(name)) warnings.push(`component ${name} has no theme-check fixture mention (meymatrix/dev theme-check page/demos)`);
+      }
+    }
+  } catch { /* theme-check page unreadable — warning only */ }
   return {
     ok: issues.length === 0,
     issues,
@@ -470,6 +488,32 @@ function contrastRatio(a, b) {
   if (x === null || y === null) return null;
   const [hi, lo] = x > y ? [x, y] : [y, x];
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/** The 10 WCAG pairs pack_check scores — drafts reuse the same list so a
+ * draft's contrast table and the pack's verdict never disagree. */
+const CONTRAST_PAIRS = [
+  ["--mey-text", "--mey-bg"],
+  ["--mey-text", "--mey-surface"],
+  ["--mey-text-muted", "--mey-bg"],
+  ["--mey-accent-ink", "--mey-accent"],
+  ["--mey-highlight-ink", "--mey-highlight"],
+  ["--mey-source-plain", "--mey-bg"],
+  ["--mey-source-key", "--mey-bg"],
+  ["--mey-source-string", "--mey-bg"],
+  ["--mey-source-type", "--mey-bg"],
+  ["--mey-source-fn", "--mey-bg"],
+];
+
+function contrastTable(vals) {
+  return CONTRAST_PAIRS.map(([fg, bg]) => {
+    const ratio = contrastRatio(vals[fg], vals[bg]);
+    return {
+      pair: `${fg} on ${bg}`,
+      ratio: ratio === null ? null : Number(ratio.toFixed(2)),
+      pass: ratio === null ? null : ratio >= 4.5,
+    };
+  });
 }
 
 function themeDraft(a = {}) {
@@ -543,6 +587,9 @@ function themeDraft(a = {}) {
     "--mey-font-heading": v("fontHeading", '"Inter", system-ui, sans-serif'),
     "--mey-font-body": v("fontBody", '"Inter", system-ui, sans-serif'),
     "--mey-font-label": v("fontLabel", v("fontHeading", '"Inter", system-ui, sans-serif')),
+    "--mey-font-logo": v("fontLogo", v("fontHeading", '"Inter", system-ui, sans-serif')),
+    "--mey-font-hero": v("fontHero", v("fontHeading", '"Inter", system-ui, sans-serif')),
+    "--mey-font-mono": v("fontMono", "ui-monospace, monospace"),
   };
   const dark = {
     "--mey-bg": "#0a0a0a",
@@ -593,6 +640,9 @@ function themeDraft(a = {}) {
     if (a.fontHeading) out["--mey-font-heading"] = a.fontHeading;
     if (a.fontBody) out["--mey-font-body"] = a.fontBody;
     if (a.fontLabel) out["--mey-font-label"] = a.fontLabel;
+    if (a.fontLogo) out["--mey-font-logo"] = a.fontLogo;
+    if (a.fontHero) out["--mey-font-hero"] = a.fontHero;
+    if (a.fontMono) out["--mey-font-mono"] = a.fontMono;
     return out;
   };
   const lightBlock = extra({ ...light, ...pickMode("light") });
@@ -609,6 +659,9 @@ function themeDraft(a = {}) {
     "--mey-font-heading": v("fontHeading", '"Inter", system-ui, sans-serif'),
     "--mey-font-body": v("fontBody", '"Inter", system-ui, sans-serif'),
     "--mey-font-label": v("fontLabel", v("fontHeading", '"Inter", system-ui, sans-serif')),
+    "--mey-font-logo": v("fontLogo", v("fontHeading", '"Inter", system-ui, sans-serif')),
+    "--mey-font-hero": v("fontHero", v("fontHeading", '"Inter", system-ui, sans-serif')),
+    "--mey-font-mono": v("fontMono", "ui-monospace, monospace"),
   });
   // Canonical = modes[0]. Its values go in the plain [data-mey-theme] block
   // under its own color-scheme (dark-first packs like neutral/vapor depend
@@ -643,9 +696,10 @@ function themeDraft(a = {}) {
     // Main (unprefixed) palette params voice ONE block only (round 13:
     // they were copied into every block, clobbering the other mode's
     // values). Round 14: that target is the caller's modes[0] when modes
-    // were passed, else the crib's canonical block — the plain
-    // [data-mey-theme] block stays structurally crib-canonical either
-    // way (returned as canonicalMode, with a warning on mismatch).
+    // were passed, else the crib's canonical block. Round 18: a requested
+    // modes[0] that differs from the crib's canonical mode rewrites the
+    // plain block to carry it (body swap below); a crib with no such
+    // mode block hard-errors.
     // Accent/radius/fonts are global unless a per-mode param
     // (lightAccent, darkBg, …) overrides them in that mode's block.
     const paletteSubs = {};
@@ -657,9 +711,35 @@ function themeDraft(a = {}) {
     if (a.fontHeading) globalSubs["--mey-font-heading"] = a.fontHeading;
     if (a.fontBody) globalSubs["--mey-font-body"] = a.fontBody;
     if (a.fontLabel) globalSubs["--mey-font-label"] = a.fontLabel;
+    if (a.fontLogo) globalSubs["--mey-font-logo"] = a.fontLogo;
+    if (a.fontHero) globalSubs["--mey-font-hero"] = a.fontHero;
+    if (a.fontMono) globalSubs["--mey-font-mono"] = a.fontMono;
     const modeSubs = { light: pickMode("light"), dark: pickMode("dark") };
     const cribCanonical = cribPack.modes[0];
     const paletteTarget = a.modes?.length ? modes[0] : cribCanonical;
+    // Round 18: honour a requested modes[0] as canonical by swapping the
+    // plain token block's body with the requested mode's block body (the
+    // plain block then carries the requested mode's values + its own
+    // color-scheme; the mode block carries the crib-canonical values).
+    // When the crib has no such block this is unanswerable — hard-error
+    // instead of silently voicing the wrong block (the Round 14 warning
+    // this replaces).
+    let effectiveCanonical = cribCanonical;
+    const doSwap = paletteTarget !== cribCanonical;
+    if (doSwap) {
+      const hasBlock = (re) => {
+        const mm = re.exec(css);
+        if (!mm) return false;
+        const open = css.indexOf("{", mm.index);
+        return open >= 0 && css.indexOf("\n}", open) >= 0;
+      };
+      const plainOk = hasBlock(new RegExp(`\\[data-mey-theme="${a.crib}"\\]\\s*\\{`));
+      const targetOk = hasBlock(new RegExp(`\\[data-mey-theme="${a.crib}"\\]\\[data-mey-mode="${paletteTarget}"\\]\\s*\\{`));
+      if (!plainOk || !targetOk) {
+        return { error: `crib "${a.crib}" has no ${paletteTarget} token block to make canonical (crib modes: ${cribPack.modes.join(", ")}) — omit modes, request modes starting with "${cribCanonical}", or crib a dual-mode pack` };
+      }
+      effectiveCanonical = paletteTarget;
+    }
     const subsForMode = (mode) => {
       const modeSub = modeSubs[mode] ?? {};
       const subs = { ...(mode === paletteTarget ? paletteSubs : {}), ...globalSubs, ...modeSub };
@@ -674,8 +754,16 @@ function themeDraft(a = {}) {
     };
     const applySubs = (segment, subs) => {
       let out = segment;
+      const isTokenBlock = /^\s*\{/.test(segment);
       for (const [tok, val] of Object.entries(subs)) {
-        out = out.replace(new RegExp(`(${tok.replace(/-/g, "\\-")}:\\s*)[^;]+;`, "g"), `$1${val};`);
+        const re = new RegExp(`(${tok.replace(/-/g, "\\-")}:\\s*)[^;]+;`, "g");
+        if (re.test(out)) {
+          out = out.replace(re, `$1${val};`);
+        } else if (isTokenBlock) {
+          // Crib block lacks this token (e.g. geist has no --mey-font-mono):
+          // insert it so caller fonts actually land instead of vanishing.
+          out = out.replace(/^(\s*\{\n)/, `$1  ${tok}: ${val};\n`);
+        }
       }
       return out;
     };
@@ -703,6 +791,35 @@ function themeDraft(a = {}) {
     css = rebuilt
       .replaceAll(`data-mey-theme="${a.crib}"`, `data-mey-theme="${id}"`)
       .replaceAll(`.${a.crib}-`, `.${id}-`);
+    // Round 18 swap (post-substitution): bodies were voiced under their
+    // original headers; exchanging the plain and requested-mode token
+    // block bodies makes the requested mode canonical in the plain
+    // block (color-scheme travels with the body).
+    if (doSwap) {
+      const findBlock = (re) => {
+        const mm = re.exec(css);
+        if (!mm) return null;
+        const open = css.indexOf("{", mm.index);
+        const close = css.indexOf("\n}", open);
+        return open < 0 || close < 0 ? null : { start: mm.index, open, close };
+      };
+      const plainB = findBlock(new RegExp(`\\[data-mey-theme="${id}"\\]\\s*\\{`));
+      const targetB = findBlock(new RegExp(`\\[data-mey-theme="${id}"\\]\\[data-mey-mode="${paletteTarget}"\\]\\s*\\{`));
+      if (plainB && targetB) {
+        const first = plainB.start < targetB.start ? plainB : targetB;
+        const second = plainB.start < targetB.start ? targetB : plainB;
+        const firstBody = css.slice(first.open, first.close);
+        const secondBody = css.slice(second.open, second.close);
+        css = css.slice(0, first.open) + secondBody + css.slice(first.close, second.open) + firstBody + css.slice(second.close);
+        // The secondary header must name the OTHER mode now (its body is
+        // the former canonical values).
+        const secHeaderRe = new RegExp(`(\\[data-mey-theme="${id}"\\])\\[data-mey-mode="${paletteTarget}"\\](\\s*\\{)`);
+        css = css.replace(secHeaderRe, `$1[data-mey-mode="${cribCanonical}"]$2`);
+        const swapToks = blockTokens[cribCanonical];
+        blockTokens[cribCanonical] = blockTokens[paletteTarget];
+        blockTokens[paletteTarget] = swapToks;
+      }
+    }
     // Rename the crib pack id/label inside comments too (selectors above;
     // the provenance header added below keeps the crib name on purpose).
     const cribLabel = cribPack.label;
@@ -727,25 +844,24 @@ function themeDraft(a = {}) {
     );
     const subs = { ...paletteSubs, ...globalSubs, ...modeSubs.light, ...modeSubs.dark };
     const cribWarnings = [];
-    if (paletteTarget !== cribCanonical) {
-      cribWarnings.push(`requested modes[0] "${paletteTarget}" differs from crib "${a.crib}" canonical "${cribCanonical}" — main palette params voiced the ${paletteTarget} block; the plain [data-mey-theme] block stays ${cribCanonical}-canonical and returned modes are the crib's — check which block is canonical before trusting light values`);
-    }
+    const cribContrast = {};
     for (const mode of Object.keys(blockTokens)) {
-      const vals = blockTokens[mode];
-      for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-source-fn", "--mey-bg"], ["--mey-source-string", "--mey-bg"]]) {
-        const ratio = contrastRatio(vals[fgTok], vals[bgTok]);
-        if (ratio !== null && ratio < 4.5) cribWarnings.push(`${mode} mode: ${fgTok} on ${bgTok} is ${ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1) — pack_check will fail this pair`);
+      const table = contrastTable(blockTokens[mode]);
+      cribContrast[mode] = table;
+      for (const entry of table) {
+        if (entry.pass === false) cribWarnings.push(`${mode} mode: ${entry.pair} is ${entry.ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1) — pack_check will fail this pair`);
       }
     }
-    const lbw = lightBgWarning(css, cribCanonical);
+    const lbw = lightBgWarning(css, effectiveCanonical);
     if (lbw) cribWarnings.push(lbw);
     const cribHeader = `/* crib: ${a.crib} — structure + voices cloned, tokens substituted per mode (${Object.keys(subs).join(", ") || "none"}) */`;
     const full = (inspireHeader ? inspireHeader + "\n" : "") + cribHeader + "\n" + css;
     return {
       id,
       identity,
-      modes: cribPack.modes,
-      canonicalMode: cribCanonical,
+      modes: paletteTarget !== cribCanonical && a.modes?.length ? modes : cribPack.modes,
+      canonicalMode: effectiveCanonical,
+      contrast: cribContrast,
       crib: a.crib,
       ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
       css: full.endsWith("\n") ? full : full + "\n",
@@ -754,12 +870,13 @@ function themeDraft(a = {}) {
     };
   }
   const warnings = [];
+  const contrast = {};
   for (const mode of modes) {
-    const vals = valuesFor(mode);
-    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-source-plain", "--mey-bg"], ["--mey-source-key", "--mey-bg"], ["--mey-source-string", "--mey-bg"], ["--mey-source-fn", "--mey-bg"]]) {
-      const ratio = contrastRatio(vals[fgTok], vals[bgTok]);
-      if (ratio !== null && ratio < 4.5) {
-        warnings.push(`${mode} mode: ${fgTok} on ${bgTok} is ${ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1)`);
+    const table = contrastTable(valuesFor(mode));
+    contrast[mode] = table;
+    for (const entry of table) {
+      if (entry.pass === false) {
+        warnings.push(`${mode} mode: ${entry.pair} is ${entry.ratio.toFixed(2)}:1 (WCAG AA needs 4.5:1)`);
       }
     }
   }
@@ -770,6 +887,7 @@ function themeDraft(a = {}) {
     identity,
     modes,
     canonicalMode: canonical,
+    contrast,
     ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
     css: (inspireHeader ? inspireHeader + "\n" : "") + parts.join("\n\n") + "\n",
     ...(warnings.length ? { warnings } : {}),
@@ -787,8 +905,11 @@ function newTheme(a = {}) {
   if (!a.css.includes(`[data-mey-theme="${id}"]`)) {
     return { error: `css must declare a [data-mey-theme="${id}"] block` };
   }
-  const badTokens = [...new Set([...a.css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((mm) => mm[1]))].filter(
-    (n) => !isL2Token(n) && !DECLARED_SLOTS.has(n),
+  const declaredTokens = [...new Set([...a.css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((mm) => mm[1]))];
+  const isPrivateToken = (n) => n.startsWith(`--${id}-`) || n.startsWith(`--mey-${id}-`);
+  const privateTokens = declaredTokens.filter(isPrivateToken);
+  const badTokens = declaredTokens.filter(
+    (n) => !isPrivateToken(n) && !isL2Token(n) && !DECLARED_SLOTS.has(n),
   );
   if (badTokens.length) return { error: `css declares unknown tokens: ${badTokens.join(", ")} (schema: src/tokens.ts)` };
   mkdirSync(dir, { recursive: true });
@@ -821,6 +942,7 @@ function newTheme(a = {}) {
   }
   return {
     written,
+    ...(privateTokens.length ? { warnings: [`pack-private tokens allowed (namespaced, not portable): ${privateTokens.join(", ")}`] } : {}),
     next: [
       "run: pnpm --filter @meymatrix/ui gen",
       "import it in the app: @import \"@meymatrix/ui/themes/" + id + "\" and bind theme=\"" + id + "\" on MeyShell",
@@ -946,6 +1068,12 @@ const VOICE_SURFACES = [
   ["activitybar", [".mey-activitybar"]],
   ["statusbar", [".mey-statusbar"]],
   ["editortabs", [".mey-editortabs"]],
+  ["tablet", ["[data-mey-tablet]", ".meycult-tablet"]],
+  ["glyph", ["[data-mey-glyph-card]", ".meycult-glyph-card", ".mey-glyph-card"]],
+  ["terminal", [".mey-terminal"]],
+  ["inspector", [".mey-inspector"]],
+  ["calendar", [".mey-calendar", "[data-mey-calendar]"]],
+  ["composer", [".mey-chat-composer", ".mey-composer__plate", ".mey-composer"]],
 ];
 
 /** Surfaces whose kit CSS is deliberately unlayered (controls.css NOTE):
@@ -953,8 +1081,55 @@ const VOICE_SURFACES = [
  * voice them with slots or inline cssVars instead. */
 const UNLAYERED_SURFACE_CLASSES = [".mey-input", ".mey-textarea", ".mey-select__control", ".mey-select", ".mey-switch", ".mey-label", ".mey-tag"];
 
+/** Brace-matched @layer block ranges [start, end) — a pack rule inside
+ * one loses to the unlayered controls.css regardless of specificity. */
+function layerRanges(cssText) {
+  const ranges = [];
+  let at = 0;
+  while (true) {
+    const i = cssText.indexOf("@layer", at);
+    if (i < 0) break;
+    at = i + 6;
+    const open = cssText.indexOf("{", i);
+    if (open < 0) continue;
+    // `@layer a, b;` (order declaration) has no block — the next "{"
+    // belongs to a later rule; only treat as a block when no ";" intervenes.
+    if (cssText.slice(i, open).includes(";")) continue;
+    let depth = 0;
+    let end = -1;
+    for (let j = open; j < cssText.length; j++) {
+      if (cssText[j] === "{") depth++;
+      else if (cssText[j] === "}" && --depth === 0) { end = j + 1; break; }
+    }
+    if (end > 0) ranges.push([i, end]);
+  }
+  return ranges;
+}
+
+/** Rough (a,b,c) specificity of one selector: ids / classes+attrs+pseudo-
+ * classes / elements+pseudo-elements. :where() contents count 0. */
+function selectorSpecificity(sel) {
+  const noWhere = sel.replace(/:where\([^)]*\)/g, "");
+  const a = (noWhere.match(/#[a-zA-Z0-9_-]+/g) ?? []).length;
+  const b =
+    (noWhere.match(/\.[a-zA-Z0-9_-]+/g) ?? []).length +
+    (noWhere.match(/\[[^\]]*\]/g) ?? []).length +
+    (noWhere.match(/:(?!:)[a-z-]+(\([^)]*\))?/g) ?? []).length;
+  const c = (noWhere.match(/(^|[\s>+~])([a-zA-Z][a-zA-Z0-9]*|::[a-z-]+)/g) ?? []).length;
+  return [a, b, c];
+}
+
+function specLess(x, y) {
+  for (let k = 0; k < 3; k++) {
+    if (x[k] !== y[k]) return x[k] < y[k];
+  }
+  return false;
+}
+
 function unlayeredOverrideWarnings(cssText) {
   const warnings = [];
+  const ranges = layerRanges(cssText);
+  const inLayer = (pos) => ranges.some(([s, e]) => pos >= s && pos < e);
   for (const cls of UNLAYERED_SURFACE_CLASSES) {
     let at = 0;
     while (true) {
@@ -965,10 +1140,25 @@ function unlayeredOverrideWarnings(cssText) {
       if (open < 0) continue;
       const close = cssText.indexOf("}", open);
       if (close < 0) continue;
+      // Selector text for this rule: back to the previous "}" (or a
+      // enclosing block's "{"), then keep the comma-part holding cls.
+      let selStart = cssText.lastIndexOf("}", i);
+      const braceBefore = cssText.lastIndexOf("{", i);
+      if (braceBefore > selStart) selStart = braceBefore;
+      const selectorText = cssText.slice(selStart + 1, open);
+      const part = selectorText.split(",").find((p) => p.includes(cls)) ?? selectorText;
+      // Round 18 cascade model: pack CSS is imported after controls.css,
+      // so an UNLAYERED rule at equal-or-higher specificity than the base
+      // class rule (0,1,0) wins — no warning. Warn only when the
+      // declaration actually loses: the rule sits inside @layer (layered
+      // sheets lose to unlayered at any specificity), or its selector
+      // is strictly less specific than the base rule.
+      const loses = inLayer(selStart) || specLess(selectorSpecificity(part), [0, 1, 0]);
+      if (!loses) continue;
       const body = cssText.slice(open + 1, close);
       for (const decl of body.split(";")) {
-        const m = decl.match(/^\s*([a-z-]+)\s*:/);
-        if (m && !m[1].startsWith("--")) {
+        const m = decl.match(/^\s*([a-z-]+)\s*:([^;]*)/);
+        if (m && !m[1].startsWith("--") && !m[2].includes("!important")) {
           warnings.push(`direct "${m[1]}" on ${cls} loses to unlayered controls.css — use a slot var or cssVars`);
         }
       }
@@ -1001,7 +1191,7 @@ function packCheck(id) {
     const vars = resolvedFor(mode);
     completeness[mode] = requiredTokens.filter((tok) => !(tok in vars));
     const fails = [];
-    for (const [fgTok, bgTok] of [["--mey-text", "--mey-bg"], ["--mey-text", "--mey-surface"], ["--mey-text-muted", "--mey-bg"], ["--mey-accent-ink", "--mey-accent"], ["--mey-highlight-ink", "--mey-highlight"], ["--mey-source-plain", "--mey-bg"], ["--mey-source-key", "--mey-bg"], ["--mey-source-string", "--mey-bg"], ["--mey-source-type", "--mey-bg"], ["--mey-source-fn", "--mey-bg"]]) {
+    for (const [fgTok, bgTok] of CONTRAST_PAIRS) {
       const ratio = contrastRatio(vars[fgTok], vars[bgTok]);
       if (ratio !== null && ratio < 4.5) fails.push(`${fgTok} on ${bgTok} = ${ratio.toFixed(2)}:1`);
     }
@@ -1057,6 +1247,7 @@ function packCheck(id) {
     fonts: { loaded: [...packFamilies].filter((f) => loaded.has(f)), missing: missingFonts },
     ...(inspireRefs.length ? { inspire: inspireRefs } : {}),
     warningCount: overrideWarnings.length,
+    clean: ok && overrideWarnings.length === 0,
     ...(overrideWarnings.length ? { warnings: overrideWarnings } : {}),
     registration: { manifest: true, cssFile: existsSync(cssPath), packageExport: pkgExport },
   };
@@ -1267,7 +1458,7 @@ const TOOLS = [
   { name: "mey_usage", description: "A paste-ready usage snippet for a component, optionally inside a MeyTheme scope.", inputSchema: { type: "object", properties: { name: { type: "string" }, theme: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name, a.theme ?? "porcelain") },
   { name: "mey_starter", description: "The canonical new-app starter set: globals.css contract, transpilePackages config, shell wrapper.", inputSchema: { type: "object", properties: {} }, run: () => starter() },
   { name: "mey_validate", description: "Contract checks: manifest/gen freshness, base completeness, theme token allowlist; optionally lint one file.", inputSchema: { type: "object", properties: { file: { type: "string" } } }, run: (a) => validate(a?.file) },
-  { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, lightBg: { type: "string" }, lightSurface: { type: "string" }, lightText: { type: "string" }, lightTextMuted: { type: "string" }, lightAccent: { type: "string" }, lightAccentInk: { type: "string" }, darkBg: { type: "string" }, darkSurface: { type: "string" }, darkSurfaceMuted: { type: "string" }, darkLine: { type: "string" }, darkText: { type: "string" }, darkTextMuted: { type: "string" }, darkAccent: { type: "string" }, darkAccent2: { type: "string" }, darkAccentInk: { type: "string" }, darkHighlight: { type: "string" }, darkDanger: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" }, crib: { type: "string", description: "Existing pack id to clone structure+voices from, substituting provided tokens." }, inspire: { type: "object", description: "Reference inspiration: existing-site URLs and/or PNG screenshot paths (e.g. public/inspire/<id>/shot.png). Carried into the draft CSS header.", properties: { urls: { type: "array", items: { type: "string" } }, images: { type: "array", items: { type: "string" } } } }, inspireUrls: { type: "array", items: { type: "string" } }, inspireImages: { type: "array", items: { type: "string" } } }, required: ["id"] }, run: (a) => themeDraft(a) },
+  { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, lightBg: { type: "string" }, lightSurface: { type: "string" }, lightText: { type: "string" }, lightTextMuted: { type: "string" }, lightAccent: { type: "string" }, lightAccentInk: { type: "string" }, darkBg: { type: "string" }, darkSurface: { type: "string" }, darkSurfaceMuted: { type: "string" }, darkLine: { type: "string" }, darkText: { type: "string" }, darkTextMuted: { type: "string" }, darkAccent: { type: "string" }, darkAccent2: { type: "string" }, darkAccentInk: { type: "string" }, darkHighlight: { type: "string" }, darkDanger: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" }, fontLogo: { type: "string" }, fontHero: { type: "string" }, fontMono: { type: "string" }, crib: { type: "string", description: "Existing pack id to clone structure+voices from, substituting provided tokens." }, inspire: { type: "object", description: "Reference inspiration: existing-site URLs and/or PNG screenshot paths (e.g. public/inspire/<id>/shot.png). Carried into the draft CSS header.", properties: { urls: { type: "array", items: { type: "string" } }, images: { type: "array", items: { type: "string" } } } }, inspireUrls: { type: "array", items: { type: "string" } }, inspireImages: { type: "array", items: { type: "string" } } }, required: ["id"] }, run: (a) => themeDraft(a) },
   { name: "mey_new_theme", description: "WRITE: create src/themes/<id>/theme.css from approved draft CSS. Requires approval.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, css: { type: "string" } }, required: ["id", "css"] }, run: (a) => newTheme(a) },
   { name: "mey_new_component", description: "WRITE: scaffold a component (tsx + slot css + manifest entry + regenerate). Requires approval.", inputSchema: { type: "object", properties: { name: { type: "string" }, category: { type: "string" } }, required: ["name"] }, run: (a) => newComponent(a) },
 ];

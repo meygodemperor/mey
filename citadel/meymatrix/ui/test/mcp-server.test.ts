@@ -42,6 +42,8 @@ interface McpResult {
   propsInterfaceTruncated?: boolean;
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
+  clean?: boolean;
+  contrast?: Record<string, Array<{ pair: string; ratio: number | null; pass: boolean | null }>>;
 }
 
 let proc: ChildProcess;
@@ -321,16 +323,36 @@ describe("mey_pack_check", () => {
     expect(res.warnings ?? []).toEqual([]);
   });
 
-  it("furnace/terminal labels converted; ok stays completeness+contrast (round 16 fix-5 decision)", async () => {
+  it("furnace/terminal: scoped unlayered directs no longer warn; ok stays completeness+contrast (round 18)", async () => {
     for (const id of ["furnace", "terminal"]) {
       const res = await call("mey_pack_check", { id });
       expect((res.warnings ?? []).join(" ")).not.toContain(".mey-label");
-      // Warnings remain (control-radius directs outside the label fix)
-      // and must NOT flip ok — the stricter rule was measured and
-      // reverted; warningCount is the visibility channel.
-      expect(res.warningCount).toBeGreaterThan(0);
+      // Their control rules are `[data-mey-theme] .mey-input` — higher
+      // specificity than the base class rule and unlayered, so they
+      // WIN the cascade (round 18 warning model). ok semantics stay
+      // completeness+contrast; `clean` is the warning-free channel.
+      expect((res.warnings ?? []).join(" ")).not.toContain('direct "border-radius"');
       expect(res.ok).toBe(true);
     }
+    const terminal = await call("mey_pack_check", { id: "terminal" });
+    expect(terminal.warningCount).toBe(0);
+    expect(terminal.clean).toBe(true);
+    const furnace = await call("mey_pack_check", { id: "furnace" });
+    expect(furnace.ok).toBe(true);
+    expect(furnace.clean).toBe(false); // chat-voices-without-composer warning remains
+  });
+
+  it("flare is clean (ok + warningCount 0) after slot migration (round 18)", async () => {
+    const res = await call("mey_pack_check", { id: "flare" });
+    expect(res.ok).toBe(true);
+    expect(res.warningCount).toBe(0);
+    expect(res.clean).toBe(true);
+    expect(res.voice?.tablet).toBe("voiced");
+    expect(res.voice?.glyph).toBe("voiced");
+    expect(res.voice?.terminal).toBe("voiced");
+    expect(res.voice?.inspector).toBe("voiced");
+    expect(res.voice?.calendar).toBe("voiced");
+    expect(res.voice?.composer).toBe("voiced");
   });
 });
 
@@ -432,9 +454,10 @@ describe("mey_context / mey_kit_map / crib draft", () => {
     expect(css).not.toContain("/* pow");
   });
 
-  it("crib draft honours requested modes[0] for main palette params, warns on canonical mismatch (round 14)", async () => {
-    // geist is dark-canonical; requesting light-first must voice the
-    // main bg/text params into the LIGHT block, not the dark plain block.
+  it("crib draft honours requested modes[0] as canonical via block swap (round 18)", async () => {
+    // geist is dark-canonical; requesting light-first must make the
+    // PLAIN block light (its values + color-scheme), with the former
+    // canonical values demoted to the dark mode block.
     const res = await call("mey_theme_draft", {
       id: "cribx14",
       crib: "geist",
@@ -443,16 +466,47 @@ describe("mey_context / mey_kit_map / crib draft", () => {
       text: "#111111",
     });
     const css = res.css ?? "";
-    expect(res.canonicalMode).toBe("dark");
-    expect((res.warnings ?? []).join(" ")).toContain("canonical");
-    const lightIdx = css.indexOf('[data-mey-theme="cribx14"][data-mey-mode="light"]');
-    expect(lightIdx).toBeGreaterThanOrEqual(0);
-    const lightBlock = css.slice(lightIdx, css.indexOf("\n}", lightIdx));
-    expect(lightBlock).toContain("--mey-bg: #fafafa");
-    expect(lightBlock).toContain("--mey-text: #111111");
+    expect(res.error).toBeUndefined();
+    expect(res.canonicalMode).toBe("light");
+    expect(res.modes).toEqual(["light", "dark"]);
     const canonIdx = css.indexOf('[data-mey-theme="cribx14"] {');
     const canonBlock = css.slice(canonIdx, css.indexOf("\n}", canonIdx));
-    expect(canonBlock).not.toContain("#fafafa");
+    expect(canonBlock).toContain("color-scheme: light");
+    expect(canonBlock).toContain("--mey-bg: #fafafa");
+    expect(canonBlock).toContain("--mey-text: #111111");
+    const darkIdx = css.indexOf('[data-mey-theme="cribx14"][data-mey-mode="dark"]');
+    expect(darkIdx).toBeGreaterThanOrEqual(0);
+    const darkBlock = css.slice(darkIdx, css.indexOf("\n}", darkIdx));
+    expect(darkBlock).toContain("color-scheme: dark");
+    expect(darkBlock).not.toContain("#fafafa");
+  });
+
+  it("crib draft hard-errors when the crib has no block for requested modes[0] (round 18)", async () => {
+    const res = await call("mey_theme_draft", {
+      id: "cribnope18",
+      crib: "brutal",
+      modes: ["light", "dark"],
+    });
+    expect(res.error).toContain("no light token block");
+  });
+
+  it("draft stamps fontLogo/fontHero/fontMono and returns the 10-pair contrast table (round 18)", async () => {
+    const res = await call("mey_theme_draft", {
+      id: "fontx18",
+      modes: ["light", "dark"],
+      fontLogo: '"Oswald", sans-serif',
+      fontHero: '"Oswald", sans-serif',
+      fontMono: '"JetBrains Mono", monospace',
+    });
+    expect(res.css ?? "").toContain('--mey-font-logo: "Oswald", sans-serif');
+    expect(res.css ?? "").toContain('--mey-font-hero: "Oswald", sans-serif');
+    expect(res.css ?? "").toContain('--mey-font-mono: "JetBrains Mono", monospace');
+    expect(res.contrast?.light).toHaveLength(10);
+    expect(res.contrast?.dark).toHaveLength(10);
+    expect(res.contrast?.light?.[0]?.pair).toContain("--mey-text on --mey-bg");
+    const crib = await call("mey_theme_draft", { id: "fontcrib18", crib: "geist", fontMono: '"JetBrains Mono", monospace' });
+    expect(crib.css ?? "").toContain('--mey-font-mono: "JetBrains Mono", monospace');
+    expect(Object.keys(crib.contrast ?? {}).length).toBeGreaterThan(0);
   });
 });
 
