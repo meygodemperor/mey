@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MeyBackground } from "../src/background/MeyBackground";
@@ -22,6 +23,51 @@ describe("MeyBackground layers", () => {
       </MeyProvider>,
     );
     expect(plain).not.toContain("data-mey-layer");
+  });
+
+  it("halftone layer renders only when requested (round 17)", () => {
+    const withHalftone = renderToStaticMarkup(
+      <MeyProvider element="water">
+        <MeyBackground layers={["halftone"]} />
+      </MeyProvider>,
+    );
+    expect(withHalftone).toContain('data-mey-layer="halftone"');
+    expect(withHalftone).toContain("mey-stage__layer--halftone");
+    const plain = renderToStaticMarkup(
+      <MeyProvider element="water">
+        <MeyBackground />
+      </MeyProvider>,
+    );
+    expect(plain).not.toContain("halftone");
+  });
+
+  it("sun stage renders the halftone layer only when requested, default stage unchanged (round 17)", async () => {
+    const { MeyModeProvider } = await import("../src/brand/MeyMode");
+    const renderSun = (layers?: Array<"halftone">) =>
+      renderToStaticMarkup(
+        <MeyProvider element="sun">
+          <MeyModeProvider>
+            <MeyBackground element="sun" {...(layers ? { layers } : {})} />
+          </MeyModeProvider>
+        </MeyProvider>,
+      );
+    expect(renderSun(["halftone"])).toContain('data-mey-layer="halftone"');
+    expect(renderSun()).not.toContain('data-mey-layer="halftone"');
+    expect(renderSun()).not.toContain("mey-stage__layer--halftone");
+  });
+
+  it("halftone CSS is tokenised and OFF by default (opacity fallback 0, round 17)", () => {
+    const css = readFileSync(new URL("../src/background/background.css", import.meta.url), "utf8");
+    expect(css).toContain(".mey-stage__layer--halftone");
+    expect(css).toContain("opacity: var(--mey-stage-halftone-opacity, 0);");
+    expect(css).toContain("--mey-stage-halftone-dot");
+    expect(css).toContain("--mey-stage-halftone-dot-size");
+    expect(css).toContain("--mey-stage-halftone-gap");
+    for (const n of [1, 2, 3, 4]) {
+      expect(css).toContain(`--mey-stage-halftone-pool-${n}-center`);
+      expect(css).toContain(`--mey-stage-halftone-pool-${n}-size`);
+    }
+    expect(css).toContain("mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size");
   });
 });
 

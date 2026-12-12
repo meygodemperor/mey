@@ -238,6 +238,26 @@
   opacity: var(--mey-stage-grain-opacity);
   mix-blend-mode: overlay;
 }
+/* Halftone pool layer — tokenised dot pools behind a radial mask fade
+ * (Round 17; lifts the flare .flare-halftone composite into the kit
+ * stage so apps stop hand-rolling dot fields in globals.css).
+ * OFF unless --mey-stage-halftone-opacity is set: the var() fallback
+ * is 0, so requesting the layer alone paints nothing and existing
+ * consumers render byte-identically. Slots (defaults mirror the
+ * flare burst field): --mey-stage-halftone-opacity,
+ * --mey-stage-halftone-dot, --mey-stage-halftone-dot-size,
+ * --mey-stage-halftone-gap, and per-pool
+ * --mey-stage-halftone-pool-{1..4}-center / -size. Static layer —
+ * reduced-motion safe by construction. */
+.mey-stage__layer--halftone {
+  background-image: radial-gradient(var(--mey-stage-halftone-dot, rgba(26, 11, 11, 0.15)) var(--mey-stage-halftone-dot-size, 2.2px), transparent calc(var(--mey-stage-halftone-dot-size, 2.2px) + 0.1px));
+  background-size: var(--mey-stage-halftone-gap, 14px) var(--mey-stage-halftone-gap, 14px);
+  opacity: var(--mey-stage-halftone-opacity, 0);
+  -webkit-mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size, 570px) at var(--mey-stage-halftone-pool-1-center, 20% 20%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-2-size, 540px) at var(--mey-stage-halftone-pool-2-center, 82% 28%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-3-size, 555px) at var(--mey-stage-halftone-pool-3-center, 30% 68%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-4-size, 510px) at var(--mey-stage-halftone-pool-4-center, 78% 78%), black 0%, transparent 78%);
+  mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size, 570px) at var(--mey-stage-halftone-pool-1-center, 20% 20%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-2-size, 540px) at var(--mey-stage-halftone-pool-2-center, 82% 28%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-3-size, 555px) at var(--mey-stage-halftone-pool-3-center, 30% 68%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-4-size, 510px) at var(--mey-stage-halftone-pool-4-center, 78% 78%), black 0%, transparent 78%);
+  mask-composite: add;
+  -webkit-mask-composite: source-over;
+}
 @media (prefers-reduced-motion: reduce) {
   .mey-stage__layer--rays,
   .mey-stage__layer--confetti,

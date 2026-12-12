@@ -17,7 +17,8 @@ export type MeyBackgroundLayer =
   | "contours"
   | "waves"
   | "blooms"
-  | "grain";
+  | "grain"
+  | "halftone";
 
 export interface MeyBackgroundProps {
   /** Element brand — selects the ambient implementation. Falls back to MeyProvider. */

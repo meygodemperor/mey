@@ -6,6 +6,7 @@ import type { MeyBackgroundImplProps } from "../../background/MeyBackground";
 import { motionOn } from "../../background/motion";
 import { elementAccent, themeVarsFor, useMeyMode } from "../../brand/MeyMode";
 import MeyAvatarPrintField from "./MeyAvatarPrintField";
+import "../../background/background.css";
 import "./avatar.css";
 
 /* Sun's MeyBackground re-build, in the MeyAvatar comic-print voice. Transplanted
@@ -54,7 +55,7 @@ function burstPoints(radius: number, inner: number): string {
  * canvas with letterpress rain + Kirby crackle. Reads the customize engine when
  * one is mounted; otherwise renders the canonical MeyAvatar mix standalone.
  */
-export default function MeyAvatarBackground({ element, contained, className, style }: MeyBackgroundImplProps) {
+export default function MeyAvatarBackground({ element, contained, layers, className, style }: MeyBackgroundImplProps) {
   /* The stage follows the ambient mode (like the generic fallback):
    * sun is dual-mode via its flare dark bag, and a hardcoded light
    * token set would paint the paper ground over a dark-mode page. */
@@ -110,6 +111,13 @@ export default function MeyAvatarBackground({ element, contained, className, sty
       )}
       {fx.includes("speedlines") && <div className="mey-avatar-speedlines" style={froze} />}
       {fx.includes("benday") && <div className="mey-avatar-benday" style={froze} />}
+      {/* Halftone pools (Round 17 kit layer): rendered only when the
+          halftone effect/layer is requested AND paints only when
+          --mey-stage-halftone-opacity is set (CSS fallback 0), so the
+          default sun stage is unchanged. */}
+      {(fx.includes("halftone") || layers?.includes("halftone")) && (
+        <div className="mey-stage__layer mey-stage__layer--halftone" data-mey-layer="halftone" />
+      )}
       {fx.includes("burst") && (
         <>
           <svg className="mey-avatar-burst" style={froze} viewBox="0 0 100 100">
