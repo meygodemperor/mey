@@ -58,7 +58,7 @@ export function CosplayComps() {
   return (
     <section
       id="cosplay"
-      className="av-section av-night av-dots border-y-[3px] border-av-ink"
+      className="av-section av-night border-y-[3px] border-av-ink"
       aria-labelledby="cosplay-title"
     >
       <div className="av-container">
@@ -253,7 +253,7 @@ export function Tickets() {
   return (
     <section
       id="tickets"
-      className="av-section av-dots-ink border-y-[3px] border-av-ink bg-av-accent text-av-ink"
+      className="av-section border-y-[3px] border-av-ink bg-av-accent text-av-ink"
       aria-labelledby="tickets-title"
     >
       <div className="av-container grid grid-cols-[1.15fr_0.85fr] items-center gap-[clamp(1.6rem,4vw,3rem)] max-[900px]:grid-cols-1">
@@ -344,9 +344,8 @@ export function Practical() {
 export function Faq() {
   return (
     <section id="questions" className="av-section" aria-labelledby="questions-title">
-      <div className="av-container grid grid-cols-1 items-start gap-[clamp(1.4rem,4vw,3rem)] min-[900px]:grid-cols-[0.8fr_1.2fr]">
+      <div className="av-container">
         <SectionHead
-          align="left"
           kicker="Questions"
           id="questions-title"
           title={
@@ -355,7 +354,7 @@ export function Faq() {
             </>
           }
         />
-        <div className="border-t-2 border-av-ink">
+        <div className="mx-auto max-w-[52rem] border-t-2 border-av-ink">
           {FAQ.map((item) => (
             <details key={item.q} className="group border-b border-av-line">
               <summary className="flex cursor-pointer items-center justify-between gap-4 px-[0.1rem] py-[0.9rem] font-heading text-[0.95rem] font-bold tracking-[0.02em] uppercase [&::-webkit-details-marker]:hidden">
@@ -383,7 +382,7 @@ export function Faq() {
 export function Closing() {
   return (
     <section
-      className="av-section av-night av-dots border-y-[3px] border-av-ink"
+      className="av-section av-night border-y-[3px] border-av-ink"
       aria-labelledby="closing-title"
     >
       <div className="av-container grid grid-cols-[1.3fr_0.7fr] items-center gap-[clamp(1.6rem,4vw,3rem)] max-[900px]:grid-cols-1">

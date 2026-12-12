@@ -8,7 +8,7 @@ import { FESTIVAL, FESTIVAL_DAY, PILLARS, festivalDayLabel } from "@/lib/festiva
 export function WhatItIs() {
   return (
     <section
-      className="av-section av-night av-dots"
+      className="av-section av-night"
       aria-labelledby="what-title"
 
     >
@@ -81,7 +81,7 @@ export function WhatsOn() {
 export function NextFestival() {
   return (
     <section
-      className="av-section av-dots-ink border-y-[3px] border-av-ink bg-av-accent text-av-ink"
+      className="av-section border-y-[3px] border-av-ink bg-av-accent text-av-ink"
       aria-labelledby="next-title"
 
     >

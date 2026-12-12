@@ -99,18 +99,42 @@ html, body { overscroll-behavior: none; }
  * halftone stage — dots on their own fixed layer behind the shell
  * content (above the sun stage, below every page), radial falloff
  * centred in the viewport so edges stay clean. The mask touches
- * only this layer, never the foreground. Scoped to the outer
- * shell (direct body child) so nested shells don't double it. */
-body > [data-mey-shell]::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.20) 1.6px, transparent 1.7px);
-  background-size: 12px 12px;
+ * only this layer, never the foreground. Scoped to the innermost
+ * shell so nested shells (countdown) don't double it. */
+/* iOS Safari bottom bar (owner): the URL bar is transparent, so
+ * scrolled content peeks through below the mobile dock and the
+ * abrupt end of the fade gradient reads broken. A solid paper
+ * strip under the dock (mobile only, dock z-50 above it) makes
+ * everything below the nav bar read as the page ground. */
+@media (max-width: 639px) {
+  [data-mey-shell]:not(:has([data-mey-shell]))::after {
+    background: var(--mey-bg);
+    bottom: 0;
+    content: "";
+    height: calc(2rem + env(safe-area-inset-bottom, 0px) + 1px);
+    left: 0;
+    pointer-events: none;
+    position: fixed;
+    right: 0;
+    z-index: 45;
+  }
+}
+
+[data-mey-shell]:not(:has([data-mey-shell]))::before {
+  background-image: radial-gradient(rgba(26, 11, 11, 0.15) 2.2px, transparent 2.3px);
+  background-size: 14px 14px;
   content: "";
   inset: 0;
-  -webkit-mask-image: radial-gradient(circle at 50% 28%, black 0%, transparent 70%);
-  mask-image: radial-gradient(circle at 50% 28%, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
+  mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
+  mask-composite: add;
+  -webkit-mask-composite: source-over;
   pointer-events: none;
   position: fixed;
-  z-index: 0;
+  /* Above the ambient sun stage (z-0, opaque paper fill) and below
+   * the shell content wrapper (z-10): dots composite over the
+   * stage without ever touching foreground content. */
+  z-index: 1;
 }
 
 html {
@@ -517,33 +541,6 @@ section[id] {
   box-shadow: 3px 3px 0 var(--color-av-ink);
 }
 
-/* Dot fields on their own layer behind the content (owner: the
- * falloff touches only the dots, never the foreground). av-dots =
- * paper dots for night plates; av-dots-ink = warm ink dots for
- * paper/orange plates. Both fade out radially from hero centre. */
-.av-dots,
-.av-dots-ink {
-  isolation: isolate;
-  position: relative;
-}
-.av-dots::before,
-.av-dots-ink::before {
-  background-size: 14px 14px;
-  content: "";
-  inset: 0;
-  -webkit-mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
-  mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
-  pointer-events: none;
-  position: absolute;
-  z-index: -1;
-}
-.av-dots::before {
-  background-image: radial-gradient(rgba(250, 248, 246, 0.18) 1.6px, transparent 1.7px);
-}
-.av-dots-ink::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.20) 1.6px, transparent 1.7px);
-}
-
 /* Burst plate — the deck starburst as a clip shape for date stamps
  * and impact numerals (pair with bg-av-accent + ink text). */
 @utility av-burst {
@@ -567,5 +564,12 @@ section[id] {
   }
   50% {
     color: var(--color-av-accent-2);
+  }
+}
+
+@media (max-width: 639px) {
+  [data-mey-shell]:not(:has([data-mey-shell]))::before {
+    -webkit-mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
+    mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
   }
 }

@@ -597,7 +597,7 @@
   --mey-avatar-wind-opacity: 0.09;
 }
 [data-mey-theme="flare"] .mey-avatar-benday {
-  opacity: 0.12;
+  opacity: 0.20;
 }
 [data-mey-theme="flare"] .mey-avatar-speedlines {
   background: repeating-conic-gradient(
@@ -648,12 +648,14 @@
   position: relative;
 }
 [data-mey-theme="flare"] .flare-halftone::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.20) 1.6px, transparent 1.7px);
-  background-size: 12px 12px;
+  background-image: radial-gradient(rgba(26, 11, 11, 0.15) 2.2px, transparent 2.3px);
+  background-size: 14px 14px;
   content: "";
   inset: 0;
-  -webkit-mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
-  mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
+  mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
+  mask-composite: add;
+  -webkit-mask-composite: source-over;
   pointer-events: none;
   position: absolute;
   z-index: -1;
@@ -666,4 +668,11 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@media (max-width: 639px) {
+  [data-mey-theme="flare"] .flare-halftone::before {
+    -webkit-mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
+    mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
+  }
 }
