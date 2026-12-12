@@ -74,6 +74,43 @@ Signatures first — wrong argument names fail silently or confusingly:
   header/footer controls, scope it or use `>> nth=0` — strict-mode
   selector errors on nav + dock twins are ambient, not defects.
 
+## Browse batch discipline (Round 17 — quantified)
+
+Round 17 trace evidence: mega-sweeps burned **368s + 310s**, **59 single
+PNG reads cost 5.7 min**, a **40-inline-screenshot flood** was the
+counter-example batch, and two mid-work `handoff`s lost **26.9 min**.
+Batch lanes therefore work probe-first and sheet-first:
+
+- **Probe-first sweeps before any screenshots.** Across every route,
+  run computed-style/DOM evals first — horizontal overflow
+  (`document.documentElement.scrollWidth > innerWidth + 1`), the
+  `[data-mey-theme]` attr + mode, shadow/contrast computed values on
+  the surfaces under review. Screenshot only the failures plus hero
+  shots; a clean probe sweep means most pages need no pixels at all.
+- **Contact sheets for batches.** Save batch shots to paths, montage
+  with `node scripts/contact-sheet.mjs <files|dirs> --out sheet.png
+  --cols 4` (citadel root), and read **one sheet per page-set** —
+  never dozens of single PNG reads. Path-saved screenshots are for
+  feeding a contact sheet.
+- **Path-less inline returns: ≤3 shots per execute, hard cap.**
+  The 40-inline flood is the counter-example: beyond 3, save to
+  paths and go through the contact sheet instead.
+- **Preflight every batch loop.** One test shot + a tab-liveness
+  assert (`eval` returning e.g. `document.title` /
+  `[data-mey-theme]` presence) BEFORE any loop — this kills the
+  absolute-path-write and tab-gone batch losses where a whole sweep
+  ran against a dead/gone tab and nobody looked until the end.
+- **Theme-check: anchor-scroll, don't re-navigate.** Load
+  `/showcase/theme-check?theme=<id>&mode=<mode>` once with
+  `waitUntil: "load"` + `wait_for` on the `[data-mey-theme]` selector
+  (not a settle wait), then `scrollIntoView()` the `#<slug>` anchor
+  on the already-loaded page per section. Re-navigating per section
+  re-pays load + mode-flip races for zero new information.
+- **Notify-and-continue, don't block on `handoff`.** Capture →
+  `notify_phone` → keep working. Reserve `handoff` for true stop
+  points (a login/2FA only the owner can do). Round 17 lost 26.9 min
+  to two mid-work handoffs that a notification would have covered.
+
 ## Nav checks (when the app uses MeyAxialNav/MeyNav)
 
 - Every eye/link present, hrefs correct, labels page-named.

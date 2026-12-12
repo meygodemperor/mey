@@ -34,6 +34,19 @@ rules from that sheet, restated because theme loops keep breaking them:
   captures from click-then-navigate races: the screenshot raced the mode
   flip and faithfully recorded the wrong mode. Click → snapshot/eval
   assert (e.g. `data-mey-mode`, a computed token) → navigate/capture.
+- **Anchor-scroll theme-check, don't re-navigate per section
+  (Round 17).** Load the theme-check page once (`waitUntil: "load"` +
+  `wait_for` the `[data-mey-theme]` selector, not a settle wait), then
+  `scrollIntoView()` each `#<slug>` anchor on the already-loaded page.
+  Batch section shots into a contact sheet
+  (`node scripts/contact-sheet.mjs … --out sheet.png`, citadel root) —
+  one read per page-set, path-less inline returns capped at ≤3 per
+  execute, and probe overflow/theme via eval before shooting at all.
+- **Notify-and-continue instead of blocking `handoff` mid-loop
+  (Round 17).** Capture → `notify_phone` → keep working; `handoff`
+  only at true stop points (logins/2FA). Two mid-work handoffs cost
+  Round 17 26.9 min. Preflight any batch: one test shot + tab-liveness
+  assert before the loop.
 
 ## The loop
 
@@ -82,7 +95,10 @@ rules from that sheet, restated because theme loops keep breaking them:
    pinned at the top of the same page. Screenshot **both modes**,
    section by section (browse discipline above: path-less captures, new
    tab per origin, confirm the flipped mode via eval/snapshot before
-   capturing; each fixture also has a `#<slug>` anchor on the page). Defect list: contrast at brightest crossing,
+   capturing; each fixture also has a `#<slug>` anchor on the page —
+   scroll to it on the loaded page (`scrollIntoView` via eval) instead
+   of re-navigating per section, with `waitUntil: "load"` +
+   `wait_for` `[data-mey-theme]` on first load). Defect list: contrast at brightest crossing,
    unvoiced surfaces rendering generic, type/radius mismatches vs the
    brief. Adjust tokens/voices, re-check with `mey_pack_check`,
    re-screenshot. Two clean passes = done. (`/showcase/pack-preview`
