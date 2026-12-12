@@ -590,20 +590,31 @@
 /* sun ambient stage, turned up: stronger rays, wind and halftone
  * benday behind the paper ground (the sun thing, comic-loud). */
 [data-mey-theme="flare"] .mey-avatar-rays {
-  --mey-avatar-rays-opacity: 0.07;
+  --mey-avatar-rays-opacity: 0.14;
 }
 [data-mey-theme="flare"] .mey-avatar-wind {
-  --mey-avatar-wind-opacity: 0.05;
+  --mey-avatar-wind-opacity: 0.08;
 }
 [data-mey-theme="flare"] .mey-avatar-benday {
   opacity: 0.20;
 }
 [data-mey-theme="flare"] .mey-avatar-speedlines {
+  /* Layer enlarged (owner: rays 50% longer) so the fade completes
+   * well inside the layer — rays reach further without any
+   * straight corner cut from the rotating square's edge. */
+  inset: -90%;
   background: repeating-conic-gradient(
     from 0deg at 50% 50%,
-    color-mix(in srgb, var(--primary) 8%, transparent) 0deg 1deg,
+    color-mix(in srgb, var(--primary) 14%, transparent) 0deg 1deg,
     transparent 1deg 4deg
   );
+  -webkit-mask-image: radial-gradient(circle, transparent 12%, black 58%, transparent 85%);
+  mask-image: radial-gradient(circle, transparent 12%, black 58%, transparent 85%);
+}
+[data-mey-theme="flare"] .mey-avatar-rays {
+  /* Longer reach to match (owner: rays 50% longer). */
+  -webkit-mask-image: radial-gradient(ellipse 130% 90% at 50% 0%, black 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 130% 90% at 50% 0%, black 0%, transparent 75%);
 }
 
 /* action buttons: thick ink outline + hard shadow (their sheet is
