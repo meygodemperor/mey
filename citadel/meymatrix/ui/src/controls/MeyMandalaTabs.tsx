@@ -28,10 +28,12 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { cn } from "../cn";
 import type { MeyCoreElement } from "../elements";
@@ -107,6 +109,8 @@ export function MeyMandalaTabs({
 }: MeyMandalaTabsProps) {
   const cardRef = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const baseId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const stageId = `${baseId}-stage`;
 
   const seated = useMemo(() => new Set(seatedElements(origin)), [origin]);
   const seatedTabs = useMemo(() => tabs.filter((t) => seated.has(t.element)), [tabs, seated]);
@@ -205,6 +209,43 @@ export function MeyMandalaTabs({
     [tabByElement],
   );
 
+  // Seat buttons announce their tab's words (not "Mark <element>") and the
+  // selected tab's seat carries aria-selected + the roving tab stop.
+  const seatLabel = useCallback(
+    (element: MeyCoreElement) =>
+      tabByElement.get(element as MeyGatewayElement)?.label ?? `Mark ${element}`,
+    [tabByElement],
+  );
+  const seatSelected = useCallback(
+    (element: MeyCoreElement) =>
+      tabByElement.get(element as MeyGatewayElement)?.value === selected?.value,
+    [tabByElement, selected],
+  );
+
+  // Arrow/Home/End roving across the enabled seats in the expanded stage,
+  // mirroring MeyTabsTrigger: focus only (Enter/Space on a seat picks it,
+  // exactly like a native tab button click). From the stage itself (the
+  // landing focus on open) Right/Down start at the first seat, Left/Up at
+  // the last — never a dead key. Escape stays the document-level dismiss.
+  const handleStageKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const root = stageRef.current;
+    if (!root) return;
+    const seats = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("button[data-axial-seat], button[data-gateway-seat]"),
+    ).filter((seat) => !seat.disabled);
+    if (!seats.length) return;
+    const current = seats.indexOf(document.activeElement as HTMLButtonElement);
+    let next = current;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = seats.length - 1;
+    else if (event.key === "ArrowRight" || event.key === "ArrowDown")
+      next = current < 0 ? 0 : (current + 1) % seats.length;
+    else next = current < 0 ? seats.length - 1 : (current - 1 + seats.length) % seats.length;
+    event.preventDefault();
+    seats[next]?.focus();
+  };
+
   // Tags wear the one mandala format — sun solid, every eye alike — so the
   // tab words read as mandala words, not per-eye theme colours.
   const tags = useCallback(
@@ -291,6 +332,7 @@ export function MeyMandalaTabs({
             type="button"
             className="mey-mandala-tabs__card-main"
             aria-expanded={isOpen}
+            aria-controls={isOpen ? stageId : undefined}
             aria-label={`${label}: ${selected.label}`}
             onClick={() => setExpanded(true)}
           >
@@ -319,11 +361,13 @@ export function MeyMandalaTabs({
       {isOpen ? (
         <div
           ref={stageRef}
+          id={stageId}
           className="mey-mandala-tabs__stage"
           data-part="stage"
           role="region"
           aria-label={label}
           tabIndex={-1}
+          onKeyDown={handleStageKeyDown}
         >
           <div
             className="mey-mandala-tabs__mandala"
@@ -335,7 +379,9 @@ export function MeyMandalaTabs({
                 label={`${label} — the way mandala`}
                 tags={tags}
                 onSeat={handleSeat}
-                seatEnabled={(element) => seatEnabled(element)}
+                seatEnabled={seatEnabled}
+                seatLabel={seatLabel}
+                seatSelected={seatSelected}
               />
             ) : (
               <MeyAxial
@@ -345,6 +391,8 @@ export function MeyMandalaTabs({
                 tags={tags}
                 onSeat={handleSeat}
                 seatEnabled={seatEnabled}
+                seatLabel={seatLabel}
+                seatSelected={seatSelected}
               />
             )}
           </div>

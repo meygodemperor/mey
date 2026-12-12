@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   AXIAL_NUDGE,
   AXIAL_POSITIONS,
   AXIAL_SLOTS,
   AXIAL_UNITS,
   AXIAL_ORIGINS,
+  MeyAxial,
   axialEyeWidth,
 } from "../src/axial";
 
@@ -86,5 +89,47 @@ describe("AXIAL_UNITS", () => {
     for (const px of [222, 444, 888]) {
       expect(axialEyeWidth(px) * w).toBeCloseTo(px, 9);
     }
+  });
+});
+
+describe("MeyAxial seatEnabled/seatLabel/seatSelected", () => {
+  const seatTag = (html: string, element: string) =>
+    html.match(new RegExp(`<button[^>]*data-axial-seat="${element}"[^>]*>`))?.[0] ?? "";
+
+  it("renders only enabled seats as buttons; disabled seats stay bare divs", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyAxial, { onSeat: () => {}, seatEnabled: (el) => el === "water" }),
+    );
+    expect(seatTag(html, "water")).toBeTruthy();
+    expect(seatTag(html, "sun")).toBe("");
+    expect(html).toContain('data-axial-seat="sun"');
+    expect(html).not.toMatch(/<button[^>]*data-axial-seat="fire"/);
+  });
+
+  it("defaults seat names to Mark <element> with no tab semantics", () => {
+    const html = renderToStaticMarkup(createElement(MeyAxial, { onSeat: () => {} }));
+    expect(seatTag(html, "water")).toContain('aria-label="Mark water"');
+    expect(html).not.toContain('role="tab"');
+    expect(html).not.toContain("aria-selected");
+  });
+
+  it("seatLabel names the buttons; seatSelected adds tab semantics + roving stop", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyAxial, {
+        onSeat: () => {},
+        seatEnabled: (el) => el === "water" || el === "sky",
+        seatLabel: (el) => (el === "water" ? "Journal" : "Mandala"),
+        seatSelected: (el) => el === "sky",
+      }),
+    );
+    const water = seatTag(html, "water");
+    const sky = seatTag(html, "sky");
+    expect(water).toContain('aria-label="Journal"');
+    expect(water).toContain('role="tab"');
+    expect(water).toContain('aria-selected="false"');
+    expect(water).toContain('tabindex="-1"');
+    expect(sky).toContain('aria-label="Mandala"');
+    expect(sky).toContain('aria-selected="true"');
+    expect(sky).toContain('tabindex="0"');
   });
 });

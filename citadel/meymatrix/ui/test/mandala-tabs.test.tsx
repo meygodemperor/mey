@@ -94,4 +94,50 @@ describe("MeyMandalaTabs", () => {
     const html = renderToStaticMarkup(<MeyMandalaTabs tabs={[]} />);
     expect(html).toBe("");
   });
+
+  it("seat buttons carry tab labels, aria-selected and the roving stop", () => {
+    const html = renderToStaticMarkup(
+      <MeyMandalaTabs tabs={TABS} value="journal" defaultOpen origin="sun" />,
+    );
+    const seatTag = (element: string) =>
+      html.match(new RegExp(`<button[^>]*data-axial-seat="${element}"[^>]*>`))?.[0] ?? "";
+    const water = seatTag("water"); // selected tab (value=journal)
+    const sky = seatTag("sky");
+    expect(water).toContain('aria-label="Journal"');
+    expect(water).toContain('role="tab"');
+    expect(water).toContain('aria-selected="true"');
+    expect(water).toContain('tabindex="0"');
+    expect(sky).toContain('aria-label="Mandala"');
+    expect(sky).toContain('aria-selected="false"');
+    expect(sky).toContain('tabindex="-1"');
+    // Tab words replace the generic seat names entirely.
+    expect(html).not.toContain('aria-label="Mark water"');
+    expect(html).not.toContain('aria-label="Mark sky"');
+  });
+
+  it("way gateway seats carry tab labels and the selected stop too", () => {
+    const html = renderToStaticMarkup(
+      <MeyMandalaTabs tabs={TABS} value="mandala" defaultOpen origin="way" />,
+    );
+    const sky = html.match(/<button[^>]*data-gateway-seat="sky"[^>]*>/)?.[0] ?? "";
+    expect(sky).toContain('aria-label="Mandala"');
+    expect(sky).toContain('aria-selected="true"');
+    expect(sky).toContain('tabindex="0"');
+  });
+
+  it("links the card button to the stage by id while open", () => {
+    const html = renderToStaticMarkup(
+      <MeyMandalaTabs tabs={TABS} value="journal" defaultOpen origin="sun" />,
+    );
+    const controls = html.match(/aria-controls="([^"]+)"/)?.[1];
+    expect(controls).toBeTruthy();
+    expect(controls).toContain("-stage");
+    expect(html).toContain(`id="${controls}"`);
+  });
+
+  it("omits aria-controls while closed (the stage is unmounted)", () => {
+    const html = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="journal" />);
+    expect(html).not.toContain("aria-controls");
+    expect(html).not.toContain('data-part="stage"');
+  });
 });

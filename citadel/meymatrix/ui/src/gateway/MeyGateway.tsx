@@ -218,6 +218,14 @@ export interface MeyGatewayProps {
    * mandalas where only some eyes are options. Default: every seat
    * interactive. */
   seatEnabled?: (element: MeyGatewayElement) => boolean;
+  /** Accessible name for a seat button. Default: `Mark <element>`.
+   * Mandala tab pickers pass the tab's label here. */
+  seatLabel?: (element: MeyGatewayElement) => string;
+  /** When provided, seat buttons take tab semantics: `role="tab"`,
+   * `aria-selected` from this predicate, and roving tabindex (selected
+   * seat 0, the rest -1) for Arrow/Home/End navigation by the container.
+   * Absent = plain buttons, no tab semantics. */
+  seatSelected?: (element: MeyGatewayElement) => boolean;
 }
 
 /** MeyGateway — the seated eyes in mandala origination, or the same seats as
@@ -234,6 +242,8 @@ export function MeyGateway({
   onSeat,
   onSeatHold,
   seatEnabled,
+  seatLabel,
+  seatSelected,
 }: MeyGatewayProps) {
   const { x: bx, y: by, w: bw, h: bh } = glyph ? GATEWAY_GLYPH_UNITS : GATEWAY_UNITS;
   const itemW = ((glyph ? GATEWAY_GLYPH_SLOT : FRAME_WU) / bw) * 100;
@@ -353,12 +363,16 @@ export function MeyGateway({
             )}
           </>
         );
+        const seatIsSelected = seatSelected?.(element);
         return (onSeat || onSeatHold) && (!seatEnabled || seatEnabled(element)) ? (
           <button
             key={element}
             type="button"
             data-gateway-seat={element}
-            aria-label={`Mark ${element}`}
+            aria-label={seatLabel?.(element) ?? `Mark ${element}`}
+            {...(seatSelected
+              ? { role: "tab", "aria-selected": !!seatIsSelected, tabIndex: seatIsSelected ? 0 : -1 }
+              : {})}
             onPointerDown={() => {
               heldRef.current = false;
               cancelHold();

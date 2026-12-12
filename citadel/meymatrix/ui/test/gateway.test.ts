@@ -166,3 +166,47 @@ describe("MeyGateway glyph", () => {
     expect(html).not.toContain("mey-glyph");
   });
 });
+
+describe("MeyGateway seatEnabled/seatLabel/seatSelected", () => {
+  // eslint-disable-next-line prefer-regex-literals
+  const seatTag = (html: string, element: string) =>
+    html.match(new RegExp(`<button[^>]*data-gateway-seat="${element}"[^>]*>`))?.[0] ?? "";
+
+  it("renders only enabled seats as buttons; disabled seats stay bare divs", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyGateway, { width: 444, onSeat: () => {}, seatEnabled: (el) => el === "sky" }),
+    );
+    expect(seatTag(html, "sky")).toBeTruthy();
+    expect(seatTag(html, "sun")).toBe("");
+    expect(html).toContain('data-gateway-seat="sun"');
+    expect(html).not.toMatch(/<button[^>]*data-gateway-seat="water"/);
+  });
+
+  it("defaults seat names to Mark <element> with no tab semantics", () => {
+    const html = renderToStaticMarkup(createElement(MeyGateway, { width: 444, onSeat: () => {} }));
+    expect(seatTag(html, "water")).toContain('aria-label="Mark water"');
+    expect(html).not.toContain('role="tab"');
+    expect(html).not.toContain("aria-selected");
+  });
+
+  it("seatLabel names the buttons; seatSelected adds tab semantics + roving stop", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyGateway, {
+        width: 444,
+        onSeat: () => {},
+        seatEnabled: (el) => el === "water" || el === "sky",
+        seatLabel: (el) => (el === "water" ? "Journal" : "Mandala"),
+        seatSelected: (el) => el === "sky",
+      }),
+    );
+    const water = seatTag(html, "water");
+    const sky = seatTag(html, "sky");
+    expect(water).toContain('aria-label="Journal"');
+    expect(water).toContain('role="tab"');
+    expect(water).toContain('aria-selected="false"');
+    expect(water).toContain('tabindex="-1"');
+    expect(sky).toContain('aria-label="Mandala"');
+    expect(sky).toContain('aria-selected="true"');
+    expect(sky).toContain('tabindex="0"');
+  });
+});
