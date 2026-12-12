@@ -203,6 +203,13 @@ export function MeyAxialCarousel({
     if (e.key === "ArrowRight") go(1);
   };
 
+  // Container height fits the enthroned eye: centerPupil eyes are square
+  // boxes, so enthroned height = slot width (track 88% / 7) × side
+  // padding (76%) × selected scale, +6% breathing — no redundant space
+  // above or below it, and the eye is never clipped. An explicit caller
+  // height still wins via ...style.
+  const enthronedHeightFrac = (0.88 / 7) * 0.76 * SELECTED_SCALE * 1.06;
+
   return (
     <div
       role="region"
@@ -210,7 +217,15 @@ export function MeyAxialCarousel({
       tabIndex={0}
       onKeyDown={onKey}
       className={className}
-      style={{ position: "relative", height: "16rem", overflow: "hidden", outline: "none", ...style }}
+      style={{
+        position: "relative",
+        // Aspect-fit only when the caller gave no explicit height (with
+        // both, aspect-ratio would derive a bogus width from the height).
+        ...(style?.height ? {} : { aspectRatio: `1 / ${enthronedHeightFrac.toFixed(4)}` }),
+        overflow: "visible",
+        outline: "none",
+        ...style,
+      }}
     >
       <span className="sr-only" aria-live="polite">
         {items[selected]}
@@ -258,6 +273,8 @@ export function MeyAxialCarousel({
               <MeyEye
                 element={element}
                 fluid
+                crop
+                centerPupil
                 emblem={emblem}
                 topTag={tagSlots?.topTag}
                 bottomTag={tagSlots?.bottomTag}

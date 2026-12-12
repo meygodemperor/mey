@@ -34,21 +34,23 @@
 }
 .mey-label {
   --mey-control-ink: var(--foreground, #fafafa);
-  --mey-label-font-family: var(--font-label, var(--font-heading, system-ui, sans-serif));
-  --mey-label-font-size: 0.6875rem;
-  --mey-label-font-weight: 600;
-  --mey-label-letter-spacing: 0.08em;
+  --mey-label-font-family: var(--font-heading, var(--font-label, system-ui, sans-serif));
+  --mey-label-font-size: 0.78rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.22em;
   --mey-label-text-transform: uppercase;
-  /* Surface slots (Round 17): packs voice a label plate (flare's ink
-   * pill) through these instead of direct props that lose to this
-   * unlayered sheet (pack_check warns on those). Defaults are exactly
-   * the previous computed values for a bare block label. */
-  --mey-label-bg: transparent;
-  --mey-label-border: none;
-  --mey-label-radius: 0;
-  --mey-label-shadow: none;
-  --mey-label-padding: 0;
-  --mey-label-width: auto;
+  /* Kicker plate by default (the login eyebrow voice): ink plate,
+   * paper text, hard accent shadow, slight tilt. Surface slots let
+   * packs re-voice the plate through tokens instead of direct props
+   * that lose to this unlayered sheet (pack_check warns on those). */
+  --mey-label-bg: var(--mey-text, #1a0b0b);
+  --mey-label-color: var(--mey-bg, var(--background, #faf8f6));
+  --mey-label-border: 2px solid var(--mey-text, #1a0b0b);
+  --mey-label-radius: 0.375rem;
+  --mey-label-shadow: 3px 3px 0 var(--mey-accent, var(--color-accent, #ff4400));
+  --mey-label-padding: 0.25rem 0.7rem;
+  --mey-label-width: fit-content;
+  --mey-label-rotate: -1deg;
 }
 .mey-tag { --mey-tag-outline-ink: var(--foreground, #fafafa); }
 .mey-tag--default {
@@ -103,13 +105,14 @@
   border-radius: var(--mey-label-radius, 0);
   box-shadow: var(--mey-label-shadow, none);
   padding: var(--mey-label-padding, 0);
-  color: var(--mey-control-ink, var(--foreground, #fafafa));
-  font-family: var(--mey-label-font-family, var(--font-label, var(--font-heading, system-ui, sans-serif)));
-  font-size: var(--mey-label-font-size, 0.6875rem);
-  font-weight: var(--mey-label-font-weight, 600);
-  letter-spacing: var(--mey-label-letter-spacing, 0.08em);
+  color: var(--mey-label-color, var(--mey-control-ink, var(--foreground, #fafafa)));
+  font-family: var(--mey-label-font-family, var(--font-heading, var(--font-label, system-ui, sans-serif)));
+  font-size: var(--mey-label-font-size, 0.78rem);
+  font-weight: var(--mey-label-font-weight, 700);
+  letter-spacing: var(--mey-label-letter-spacing, 0.22em);
   line-height: 1.2;
   text-transform: var(--mey-label-text-transform, uppercase);
+  transform: rotate(var(--mey-label-rotate, -1deg));
 }
 
 .mey-textarea {

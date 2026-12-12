@@ -32,6 +32,16 @@ export interface MeyEyeProps {
    * canvas — removes the maximum-canvas margin for hero / standalone use.
    * Default off (gateway/axial rely on the shared frame). */
   crop?: boolean;
+  /** Center the pupil in the eye's box, at a fixed pupil size. The
+   * emblem (crop frame or shared) is scaled so the pupil's diameter is
+   * 31% of the box width on every element, and translated so the
+   * pupil's rest center lands exactly on the box center — every
+   * element's pupil and eye-white render at the same size on the same
+   * point, whatever its surround does, with no shared-frame dead
+   * space. The box aspect becomes square unless `style` overrides it;
+   * size the container (size/fluid + the box height it implies) for
+   * the area the pupil should center in. */
+  centerPupil?: boolean;
   /** Surround fill override. Falls back to the element's hand-authored accent. */
   accent?: string;
   /** Per-part fills for a multi-part surround, keyed by part name (e.g.
@@ -61,6 +71,7 @@ export function MeyEye({
   fluid = false,
   emblem = false,
   crop = false,
+  centerPupil = false,
   accent,
   partFills,
   eyeFill,
@@ -212,6 +223,56 @@ export function MeyEye({
     };
   }, [emblem, element, spec.pupil.cx, spec.pupil.cy, maxTravel, vbw, vbx, vby, blinkId]);
 
+  // centerPupil: the pupil's rest center as fractions of the drawn frame.
+  const pupilFrac = centerPupil
+    ? { x: (spec.pupil.cx - vbx) / vbw, y: (spec.pupil.cy - vby) / vbh }
+    : null;
+
+  const artwork = (
+    <>
+      <svg viewBox={frame} width="100%" height="100%" style={{ overflow: "visible" }}>
+        {spec.parts ? (
+          spec.parts.map((part) => (
+            <path
+              key={part.name}
+              className="mey-eye-part"
+              data-part={part.name}
+              d={part.d}
+              fill={partFills?.[part.name] ?? fill}
+              fillRule="evenodd"
+            />
+          ))
+        ) : (
+          <path id="shape" d={spec.shape} fill={fill} />
+        )}
+        <g className={blinkClass}>
+          <path id="eye" d={spec.eye} fill={eyeFill ?? "#ffffff"} />
+        </g>
+        <g className={blinkClass}>
+          <g ref={pupilRef}>
+            <circle
+              id="pupil"
+              cx={spec.pupil.cx}
+              cy={spec.pupil.cy}
+              r={spec.pupil.r}
+              fill="#030d07"
+            />
+          </g>
+        </g>
+      </svg>
+      {topTag != null && (
+        <span className="mey-eye__tag mey-eye__tag--top" aria-hidden="true">
+          {topTag}
+        </span>
+      )}
+      {bottomTag != null && (
+        <span className="mey-eye__tag mey-eye__tag--bottom" aria-hidden="true">
+          {bottomTag}
+        </span>
+      )}
+    </>
+  );
+
   return (
     <MeyEyeElementProvider value={element}>
       <div
@@ -227,59 +288,44 @@ export function MeyEye({
                 ({ width: `${pxWidth}px`, maxWidth: "100%", "--eye-w": `${pxWidth}px` } as CSSProperties)
               : {}),
           ...responsiveVars,
-          aspectRatio: `${vbw} / ${vbh}`,
+          aspectRatio: centerPupil ? "1 / 1" : `${vbw} / ${vbh}`,
           ...glowVar,
           ...tagVars,
           ...eyeUnit,
+          ...(pupilFrac
+            ? ({
+                "--eye-pupil-x": pupilFrac.x.toFixed(4),
+                "--eye-pupil-y": pupilFrac.y.toFixed(4),
+                "--eye-frame-ratio": (vbh / vbw).toFixed(4),
+              } as CSSProperties)
+            : {}),
           ...style,
         }}
         role="img"
         aria-label={label ?? (emblem ? `Mey${element} emblem` : `Mey${element} watchful eye`)}
       >
-        <svg viewBox={frame} width="100%" height="100%" style={{ overflow: "visible" }}>
-          {spec.parts ? (
-            spec.parts.map((part) => (
-              <path
-                key={part.name}
-                className="mey-eye-part"
-                data-part={part.name}
-                d={part.d}
-                fill={partFills?.[part.name] ?? fill}
-                fillRule="evenodd"
-              />
-            ))
-          ) : (
-            <path id="shape" d={spec.shape} fill={fill} />
-          )}
-          <g className={blinkClass}>
-            <path id="eye" d={spec.eye} fill={eyeFill ?? "#ffffff"} />
-          </g>
-          <g className={blinkClass}>
-            <g ref={pupilRef}>
-              <circle
-                id="pupil"
-                cx={spec.pupil.cx}
-                cy={spec.pupil.cy}
-                r={spec.pupil.r}
-                fill="#030d07"
-              />
-            </g>
-          </g>
-        </svg>
+        {pupilFrac ? (
+          <div
+            className="mey-eye__pupil-centered"
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              // Scale by pupil, not emblem: pupil diameter = 31% of box width.
+              width: `${((0.31 * vbw) / (2 * spec.pupil.r)) * 100}%`,
+              aspectRatio: `${vbw} / ${vbh}`,
+              transform: `translate(${(-pupilFrac.x * 100).toFixed(4)}%, ${(-pupilFrac.y * 100).toFixed(4)}%)`,
+            }}
+          >
+            {artwork}
+          </div>
+        ) : (
+          artwork
+        )}
         {!emblem && (
           <style>{`.${blinkId} { transform-box: fill-box; transform-origin: center; animation: ${blinkId} 4.6s infinite; animation-delay: ${blinkDelay}; }
         @keyframes ${blinkId} { 0%, 93%, 100% { transform: scaleY(1); } 95%, 96% { transform: scaleY(0.08); } }
         @media (prefers-reduced-motion: reduce) { .${blinkId} { animation: none; } }`}</style>
-        )}
-        {topTag != null && (
-          <span className="mey-eye__tag mey-eye__tag--top" aria-hidden="true">
-            {topTag}
-          </span>
-        )}
-        {bottomTag != null && (
-          <span className="mey-eye__tag mey-eye__tag--bottom" aria-hidden="true">
-            {bottomTag}
-          </span>
         )}
       </div>
     </MeyEyeElementProvider>

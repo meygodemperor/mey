@@ -213,6 +213,11 @@ export interface MeyGatewayProps {
   onSeat?: (element: MeyGatewayElement) => void;
   /** Called on long-press instead of `onSeat` — no dialog, direct action. */
   onSeatHold?: (element: MeyGatewayElement) => void;
+  /** Gate which seats render as buttons when `onSeat`/`onSeatHold` is
+   * present. Seats returning false render bare (presentational divs) — for
+   * mandalas where only some eyes are options. Default: every seat
+   * interactive. */
+  seatEnabled?: (element: MeyGatewayElement) => boolean;
 }
 
 /** MeyGateway — the seated eyes in mandala origination, or the same seats as
@@ -228,6 +233,7 @@ export function MeyGateway({
   style,
   onSeat,
   onSeatHold,
+  seatEnabled,
 }: MeyGatewayProps) {
   const { x: bx, y: by, w: bw, h: bh } = glyph ? GATEWAY_GLYPH_UNITS : GATEWAY_UNITS;
   const itemW = ((glyph ? GATEWAY_GLYPH_SLOT : FRAME_WU) / bw) * 100;
@@ -347,7 +353,7 @@ export function MeyGateway({
             )}
           </>
         );
-        return onSeat || onSeatHold ? (
+        return (onSeat || onSeatHold) && (!seatEnabled || seatEnabled(element)) ? (
           <button
             key={element}
             type="button"

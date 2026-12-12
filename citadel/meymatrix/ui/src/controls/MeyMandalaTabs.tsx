@@ -1,0 +1,352 @@
+/**
+ * MeyMandalaTabs — a tab strip that opens as its mandala.
+ *
+ * Minimized, it is a little card at the top of its page: the selected
+ * tab's eye small and centered on its own row, its name below — comic
+ * framed, hard line and shadow. Open, it takes full
+ * priority of the screen between the nav bars within the same page —
+ * not an overlay and not a different page, just the mandala (sun/
+ * lightning axials, way gateway) over the app's normal ambient
+ * background. Only eyes named by a tab
+ * wear a bottom tag and take picks — every other eye renders bare.
+ * Picking a tagged eye selects that tab and returns to the normal page,
+ * settled back to the card.
+ *
+ * Routing rule: expanded tabs always live on their own page, and every
+ * pick navigates to a different page. Apps drive it controlled — the
+ * card routes to the selector page (a sub-route of the section, the
+ * pattern used here), and each pick routes to its tab's page. Left
+ * uncontrolled, expansion happens in place as a standalone default.
+ */
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { cn } from "../cn";
+import type { MeyCoreElement } from "../elements";
+import { AXIAL_ORIGINS, AXIAL_UNITS, MeyAxial, type MeyAxialOrigin } from "../axial/MeyAxial";
+import { GATEWAY_ORDER, GATEWAY_UNITS, MeyGateway, type MeyGatewayElement } from "../gateway/MeyGateway";
+import { MeyEye } from "../eye/MeyEye";
+import { MeyEyeTag } from "../eye/MeyEyeTag";
+import { MeyActionButton } from "../components/MeyActionButton";
+import "./mey-mandala-tabs.css";
+
+/** The three mandala origins a tab strip can open as. */
+export type MeyMandalaTabsOrigin = MeyAxialOrigin | "way";
+
+/** One selectable eye. `element` must seat in the component's origin. */
+export interface MeyMandalaTab {
+  /** Value passed to `onValueChange` — matches the caller's content/route. */
+  value: string;
+  /** The seated eye this tab rides. */
+  element: MeyGatewayElement;
+  /** Bottom-tag words and the minimized card's name. */
+  label: string;
+}
+
+export interface MeyMandalaTabsProps {
+  /** Which mandala opens: sun/lightning axials, or the way gateway. Default "sun". */
+  origin?: MeyMandalaTabsOrigin;
+  /** The selectable eyes. Eyes without a tab render bare and take no picks. */
+  tabs: MeyMandalaTab[];
+  /** Controlled selected tab value. */
+  value?: string;
+  /** Uncontrolled initial selected tab value. */
+  defaultValue?: string;
+  /** Fired with the picked tab's value when a tagged eye is picked. */
+  onValueChange?: (value: string) => void;
+  /** Controlled expanded state. */
+  open?: boolean;
+  /** Uncontrolled initial expanded state. */
+  defaultOpen?: boolean;
+  /** Fired when the expanded mandala opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  /** Accessible name for the selector. Default "Mandala tabs". */
+  label?: string;
+  /** Render the minimized card. Default true. The selector page itself
+   * passes false — there, only the mandala page shows, over the app's
+   * own ambient background. */
+  showCard?: boolean;
+  /** Render the previous/next action buttons inside the minimized card,
+   * stepping through the tabs in order. Default true; with fewer than
+   * two tabs they stay visible but disabled and faded. */
+  showArrows?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  /** Extra CSS custom properties applied to the root. */
+  cssVars?: CSSProperties;
+}
+
+function seatedElements(origin: MeyMandalaTabsOrigin): MeyGatewayElement[] {
+  if (origin === "way") return [...GATEWAY_ORDER];
+  return Object.values(AXIAL_ORIGINS[origin]) as MeyGatewayElement[];
+}
+
+/** MeyMandalaTabs — minimized card, expanded mandala tab picker. */
+export function MeyMandalaTabs({
+  origin = "sun",
+  tabs,
+  value,
+  defaultValue,
+  onValueChange,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  label = "Mandala tabs",
+  showCard = true,
+  showArrows = true,
+  className,
+  style,
+  cssVars,
+}: MeyMandalaTabsProps) {
+  const cardRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const seated = useMemo(() => new Set(seatedElements(origin)), [origin]);
+  const seatedTabs = useMemo(() => tabs.filter((t) => seated.has(t.element)), [tabs, seated]);
+  const tabByElement = useMemo(() => {
+    const map = new Map<MeyGatewayElement, MeyMandalaTab>();
+    for (const tab of seatedTabs) {
+      if (!map.has(tab.element)) map.set(tab.element, tab);
+    }
+    return map;
+  }, [seatedTabs]);
+
+  const [internalValue, setInternalValue] = useState(defaultValue ?? tabs[0]?.value ?? "");
+  const resolvedValue = value !== undefined ? value : internalValue;
+  const selected =
+    seatedTabs.find((t) => t.value === resolvedValue) ?? seatedTabs[0] ?? tabs[0];
+
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isOpen = open !== undefined ? open : internalOpen;
+
+  const unseatedKey = tabs
+    .filter((t) => !seated.has(t.element))
+    .map((t) => t.value)
+    .join(",");
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !unseatedKey) return;
+    for (const name of unseatedKey.split(",")) {
+      const tab = tabs.find((t) => t.value === name);
+      if (tab) {
+        console.warn(
+          `MeyMandalaTabs: tab "${tab.value}" (${tab.element}) is not seated in the ${origin} mandala and will not render.`,
+        );
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unseatedKey, origin]);
+
+  const setExpanded = useCallback(
+    (next: boolean) => {
+      if (open === undefined) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [open, onOpenChange],
+  );
+
+  const close = useCallback(() => {
+    setExpanded(false);
+  }, [setExpanded]);
+
+  // Focus rests on the card once the stage unmounts — the card itself is
+  // inert while open, so it cannot take focus until after the close.
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      cardRef.current?.focus({ preventScroll: true });
+    }
+  }, [isOpen]);
+
+  const selectTab = useCallback(
+    (tab: MeyMandalaTab) => {
+      if (value === undefined) setInternalValue(tab.value);
+      onValueChange?.(tab.value);
+      close();
+    },
+    [value, onValueChange, close],
+  );
+
+  // Arrows step through the tabs in tab order, wrapping at both ends.
+  // They only ever change the value — opening/closing stays with the
+  // card (open) and the picks (select).
+  const stepTab = useCallback(
+    (direction: 1 | -1) => {
+      if (seatedTabs.length < 2 || !selected) return;
+      const index = seatedTabs.findIndex((t) => t.value === selected.value);
+      const next = seatedTabs[(index + direction + seatedTabs.length) % seatedTabs.length];
+      if (value === undefined) setInternalValue(next.value);
+      onValueChange?.(next.value);
+    },
+    [seatedTabs, selected, value, onValueChange],
+  );
+
+  const handleSeat = useCallback(
+    (element: MeyCoreElement) => {
+      const tab = tabByElement.get(element as MeyGatewayElement);
+      if (tab) selectTab(tab);
+    },
+    [tabByElement, selectTab],
+  );
+
+  const seatEnabled = useCallback(
+    (element: MeyCoreElement) => tabByElement.has(element as MeyGatewayElement),
+    [tabByElement],
+  );
+
+  // Tags wear the one mandala format — sun solid, every eye alike — so the
+  // tab words read as mandala words, not per-eye theme colours.
+  const tags = useCallback(
+    (element: MeyCoreElement) => {
+      const tab = tabByElement.get(element as MeyGatewayElement);
+      if (!tab) return undefined;
+      return {
+        bottomTag: (
+          <MeyEyeTag element="sun" variant="solid" size="sm">
+            {tab.label}
+          </MeyEyeTag>
+        ),
+      };
+    },
+    [tabByElement],
+  );
+
+  // While expanded the mandala holds the whole screen: the document
+  // holds still, focus lands on it, and Escape acts as back — returning
+  // to the normal page view untouched, same route.
+  useEffect(() => {
+    if (!isOpen) return;
+    const root = document.documentElement;
+    const prevOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    stageRef.current?.focus({ preventScroll: true });
+
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      root.style.overflow = prevOverflow;
+    };
+  }, [isOpen, close]);
+
+  if (tabs.length === 0 || !selected) return null;
+
+  const selectedIndex = seatedTabs.findIndex((t) => t.value === selected.value);
+  const prevTab =
+    seatedTabs.length > 1
+      ? seatedTabs[(selectedIndex - 1 + seatedTabs.length) % seatedTabs.length]
+      : undefined;
+  const nextTab =
+    seatedTabs.length > 1 ? seatedTabs[(selectedIndex + 1) % seatedTabs.length] : undefined;
+
+  const aspect =
+    origin === "way" ? GATEWAY_UNITS.w / GATEWAY_UNITS.h : AXIAL_UNITS.w / AXIAL_UNITS.h;
+  const mandalaWidth = `min(100%, calc((100dvh - var(--mey-mandala-tabs-clear-top, 0px) - var(--mey-mandala-tabs-clear-bottom, 0px)) * ${aspect.toFixed(4)}))`;
+
+  return (
+    <div
+      className={cn("mey-mandala-tabs", className)}
+      style={{ ...cssVars, ...style }}
+      data-mey-mandala-tabs
+      data-origin={origin}
+      data-state={isOpen ? "open" : "closed"}
+    >
+      {showCard ? (
+        <div
+          className="mey-mandala-tabs__card"
+          data-part="card"
+          {...(isOpen ? { inert: true } : {})}
+        >
+          {showArrows ? (
+            <MeyActionButton
+              element="sun"
+              color="sun"
+              icon="arrowLeft"
+              label={prevTab ? `Previous tab: ${prevTab.label}` : "Previous tab"}
+              size="sm"
+              disabled={!prevTab}
+              style={!prevTab ? { opacity: 0.45 } : undefined}
+              onClick={() => stepTab(-1)}
+            />
+          ) : null}
+          <button
+            ref={cardRef}
+            type="button"
+            className="mey-mandala-tabs__card-main"
+            aria-expanded={isOpen}
+            aria-label={`${label}: ${selected.label}`}
+            onClick={() => setExpanded(true)}
+          >
+            <span className="mey-mandala-tabs__card-eye">
+              <span className="mey-mandala-tabs__card-eye-box" aria-hidden="true">
+                <MeyEye element={selected.element} fluid crop centerPupil />
+              </span>
+              <span className="mey-mandala-tabs__card-name">{selected.label}</span>
+            </span>
+          </button>
+          {showArrows ? (
+            <MeyActionButton
+              element="sun"
+              color="sun"
+              icon="arrowRight"
+              label={nextTab ? `Next tab: ${nextTab.label}` : "Next tab"}
+              size="sm"
+              disabled={!nextTab}
+              style={!nextTab ? { opacity: 0.45 } : undefined}
+              onClick={() => stepTab(1)}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {isOpen ? (
+        <div
+          ref={stageRef}
+          className="mey-mandala-tabs__stage"
+          data-part="stage"
+          role="region"
+          aria-label={label}
+          tabIndex={-1}
+        >
+          <div className="mey-mandala-tabs__mandala" style={{ width: mandalaWidth } as CSSProperties}>
+            {origin === "way" ? (
+              <MeyGateway
+                fluid
+                label={`${label} — the way mandala`}
+                tags={tags}
+                onSeat={handleSeat}
+                seatEnabled={(element) => seatEnabled(element)}
+              />
+            ) : (
+              <MeyAxial
+                origin={origin}
+                fluid
+                label={`${label} — the ${origin} axial`}
+                tags={tags}
+                onSeat={handleSeat}
+                seatEnabled={seatEnabled}
+              />
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

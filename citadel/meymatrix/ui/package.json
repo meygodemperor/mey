@@ -46,6 +46,8 @@
     "./select": "./src/controls/MeySelect.tsx",
     "./switch": "./src/controls/MeySwitch.tsx",
     "./tabs": "./src/controls/MeyTabs.tsx",
+    "./mandala-tabs": "./src/controls/MeyMandalaTabs.tsx",
+    "./graph-editor": "./src/tree/MeyGraphEditor.tsx",
     "./tag": "./src/controls/MeyTag.tsx",
     "./meycult": "./src/meycult/index.ts",
     "./map": "./src/map/index.ts",

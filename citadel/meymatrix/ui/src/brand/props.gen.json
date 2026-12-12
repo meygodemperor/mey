@@ -260,6 +260,12 @@
           "optional": true,
           "type": "(element: MeyCoreElement) => void",
           "description": "Called when a seat is picked"
+        },
+        {
+          "name": "seatEnabled",
+          "optional": true,
+          "type": "(element: MeyCoreElement) => boolean",
+          "description": "Gate which seats render as buttons when `onSeat` is present"
         }
       ]
     },
@@ -1704,6 +1710,12 @@
           "description": "Crop to this element's own tight bounding box instead of the shared canvas — removes the maximum-canvas margin for hero / standalone use"
         },
         {
+          "name": "centerPupil",
+          "optional": true,
+          "type": "boolean",
+          "description": "Center the pupil in the eye's box"
+        },
+        {
           "name": "accent",
           "optional": true,
           "type": "string",
@@ -2003,6 +2015,12 @@
           "optional": true,
           "type": "(element: MeyGatewayElement) => void",
           "description": "Called on long-press instead of `onSeat` — no dialog, direct action."
+        },
+        {
+          "name": "seatEnabled",
+          "optional": true,
+          "type": "(element: MeyGatewayElement) => boolean",
+          "description": "Gate which seats render as buttons when `onSeat`/`onSeatHold` is present"
         }
       ]
     },
@@ -2188,6 +2206,63 @@
           "name": "style",
           "optional": true,
           "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyGraphEditor": {
+      "file": "src/tree/MeyGraphEditor.tsx",
+      "props": [
+        {
+          "name": "value",
+          "optional": true,
+          "type": "MeyGraphEditorValue",
+          "description": "Controlled graph value."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "MeyGraphEditorValue",
+          "description": "Uncontrolled initial graph value."
+        },
+        {
+          "name": "onChange",
+          "optional": true,
+          "type": "(value: MeyGraphEditorValue) => void",
+          "description": "Fired live on every mutation (create, edit, drag end, link, delete…)."
+        },
+        {
+          "name": "defaultEye",
+          "optional": true,
+          "type": "MeyGatewayElement",
+          "description": "Eye new cards start with"
+        },
+        {
+          "name": "showPalette",
+          "optional": true,
+          "type": "boolean",
+          "description": "Show the bottom create palette"
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the canvas."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
         }
       ]
     },
@@ -2539,6 +2614,93 @@
           "optional": true,
           "type": "ReactNode",
           "description": "Product lockup — replaces the tagline line when set."
+        }
+      ]
+    },
+    "MeyMandalaTabs": {
+      "file": "src/controls/MeyMandalaTabs.tsx",
+      "props": [
+        {
+          "name": "origin",
+          "optional": true,
+          "type": "MeyMandalaTabsOrigin",
+          "description": "Which mandala opens: sun/lightning axials, or the way gateway"
+        },
+        {
+          "name": "tabs",
+          "optional": false,
+          "type": "MeyMandalaTab[]",
+          "description": "The selectable eyes"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Controlled selected tab value."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string",
+          "description": "Uncontrolled initial selected tab value."
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(value: string) => void",
+          "description": "Fired with the picked tab's value when a tagged eye is picked."
+        },
+        {
+          "name": "open",
+          "optional": true,
+          "type": "boolean",
+          "description": "Controlled expanded state."
+        },
+        {
+          "name": "defaultOpen",
+          "optional": true,
+          "type": "boolean",
+          "description": "Uncontrolled initial expanded state."
+        },
+        {
+          "name": "onOpenChange",
+          "optional": true,
+          "type": "(open: boolean) => void",
+          "description": "Fired when the expanded mandala opens or closes."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the selector"
+        },
+        {
+          "name": "showCard",
+          "optional": true,
+          "type": "boolean",
+          "description": "Render the minimized card"
+        },
+        {
+          "name": "showArrows",
+          "optional": true,
+          "type": "boolean",
+          "description": "Render the previous/next action buttons inside the minimized card, stepping through the tabs in order"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
         }
       ]
     },

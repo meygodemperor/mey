@@ -4,6 +4,8 @@ import { MeyEye } from "../eye/MeyEye";
 import { MeyGateway } from "../gateway/MeyGateway";
 import { MeyAxial, type MeyAxialOrigin } from "../axial/MeyAxial";
 import { MeyAxialCarousel, type MeyAxialCarouselOrigin } from "../carousel/MeyAxialCarousel";
+import { MeyMandalaTabs, type MeyMandalaTabsOrigin } from "../controls/MeyMandalaTabs";
+import { MeyGraphEditor } from "../tree/MeyGraphEditor";
 import { MeyButton, type MeyButtonSize, type MeyButtonVariant } from "../components/MeyButton";
 import { MeyCard } from "../components/MeyCard";
 import { MeyAxialNav } from "../nav/MeyAxialNav";
@@ -280,6 +282,103 @@ export const MEYMATRIX_EXPLORER: MeyExplorerEntry[] = [
         />
       );
     },
+  },
+  {
+    id: "MeyMandalaTabs",
+    name: "MeyMandalaTabs",
+    category: "Components",
+    status: "beta",
+    description:
+      "The tab strip that opens as its mandala. Minimized it is the selected tab's eye and name in a little card; open, the sun/lightning axial or the way gateway fills the viewport and only tab eyes wear bottom tags and take picks.",
+    props: [
+      { name: "origin", type: '"sun" | "lightning" | "way"', default: '"sun"', description: "Which mandala opens.", control: { kind: "select", options: ["sun", "lightning", "way"] } },
+      { name: "tabs", type: "MeyMandalaTab[]", description: "The selectable eyes — value, element and bottom-tag label per tab." },
+      { name: "value", type: "string", description: "Controlled selected tab value." },
+      { name: "defaultValue", type: "string", description: "Uncontrolled initial selected tab value." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Fired when a tagged eye is picked." },
+      { name: "label", type: "string", default: '"Mandala tabs"', description: "Accessible name for the selector." },
+    ],
+    examples: [
+      {
+        title: "Minimized card",
+        description: "The selected tab at rest — tap it in a real page to open the mandala.",
+        render: () => (
+          <MeyMandalaTabs
+            origin="sun"
+            defaultValue="journal"
+            tabs={[
+              { value: "journal", element: "water", label: "Journal" },
+              { value: "mandala", element: "sky", label: "Mandala" },
+            ]}
+          />
+        ),
+      },
+    ],
+    renderTest: (p, onEvent) => (
+      <MeyMandalaTabs
+        key={String(p.origin ?? "sun")}
+        origin={p.origin as MeyMandalaTabsOrigin | undefined}
+        defaultValue="journal"
+        tabs={[
+          { value: "journal", element: "water", label: "Journal" },
+          { value: "mandala", element: "sky", label: "Mandala" },
+        ]}
+        onValueChange={(v) => onEvent?.(`onValueChange(${v})`)}
+      />
+    ),
+  },
+  {
+    id: "MeyGraphEditor",
+    name: "MeyGraphEditor",
+    category: "Components",
+    status: "beta",
+    description:
+      "The drawable block canvas: completed (solid), upcoming (dashed), and mystery (dotted) cards with an eye, title, and description. Click selects with a wobble and a floating menu, hold drags, Link connects two cards. Controlled/uncontrolled value with live onChange.",
+    props: [
+      { name: "value", type: "MeyGraphEditorValue", description: "Controlled graph value (nodes + edges)." },
+      { name: "defaultValue", type: "MeyGraphEditorValue", description: "Uncontrolled initial graph value." },
+      { name: "onChange", type: "(value: MeyGraphEditorValue) => void", description: "Fired live on every mutation." },
+      { name: "defaultEye", type: "MeyGatewayElement", default: '"sun"', description: "Eye new cards start with." },
+      { name: "showPalette", type: "boolean", default: "true", description: "Show the bottom create palette.", control: { kind: "boolean" } },
+      { name: "label", type: "string", description: "Accessible name for the canvas." },
+    ],
+    examples: [
+      {
+        title: "Skill graph",
+        description: "Three block kinds chained — click a card, hold to drag, use the menu to link or edit.",
+        render: () => (
+          <div style={{ height: "22rem" }}>
+            <MeyGraphEditor
+              defaultValue={{
+                nodes: [
+                  { id: "a", kind: "completed", label: "Basics", eye: "sun", description: "Done", x: 22, y: 35 },
+                  { id: "b", kind: "upcoming", label: "Practice", eye: "water", x: 52, y: 62 },
+                  { id: "c", kind: "mystery", label: "Advanced", x: 78, y: 38 },
+                ],
+                edges: [
+                  { from: "a", to: "b" },
+                  { from: "b", to: "c" },
+                ],
+              }}
+            />
+          </div>
+        ),
+      },
+    ],
+    renderTest: (p) => (
+      <div style={{ height: "22rem" }}>
+        <MeyGraphEditor
+          showPalette={p.showPalette as boolean | undefined}
+          defaultValue={{
+            nodes: [
+              { id: "a", kind: "completed", label: "Basics", eye: "sun", description: "Done", x: 26, y: 42 },
+              { id: "b", kind: "upcoming", label: "Next", eye: "earth", x: 68, y: 58 },
+            ],
+            edges: [{ from: "a", to: "b" }],
+          }}
+        />
+      </div>
+    ),
   },
   {
     id: "MeyButton",

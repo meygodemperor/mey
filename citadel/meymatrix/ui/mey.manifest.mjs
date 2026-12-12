@@ -32,6 +32,7 @@ export const entries = {
   MeySelect: { category: "control", subpath: "select", css: "controls/controls.css" },
   MeySwitch: { category: "control", subpath: "switch", css: "controls/controls.css" },
   MeyTabs: { category: "control", subpath: "tabs", css: "controls/mey-tabs.css" },
+  MeyMandalaTabs: { category: "control", subpath: "mandala-tabs", css: "controls/mey-mandala-tabs.css" },
   MeyTag: { category: "control", subpath: "tag", css: "controls/controls.css" },
   MeyStepper: { category: "control" },
   MeyStepSection: { category: "control" },
@@ -122,6 +123,7 @@ export const entries = {
   MeyStatusDot: { category: "pattern", css: "feedback/mey-status-dot.css" },
   MeyOgCard: { category: "pattern", subpath: "og" },
   MeyTreeView: { category: "workbench", unresolved: true },
+  MeyGraphEditor: { category: "workbench", subpath: "graph-editor", css: "tree/mey-graph-editor.css" },
   MeyGraphCanvas: { category: "workbench", unresolved: true },
 
   MeyUnveilCountdown: { category: "editor", subpath: "meycult", unresolved: true },

@@ -174,7 +174,7 @@ export function MeyShrineEyePickerFallback<E extends MeyCoreElement>({
           crop
           label={name}
           bottomTag={
-            <MeyEyeTag element={element} size="sm">
+            <MeyEyeTag element={element} size="sm" style={{ fontSize: "0.65rem" }}>
               {SHRINE_TAG}
             </MeyEyeTag>
           }
@@ -196,7 +196,6 @@ export function MeyShrineEyePickerFallback<E extends MeyCoreElement>({
                 scheduleCommit(eyes[i]);
               }}
               label={label ?? "Entry eye"}
-              style={{ height: "9rem" }}
             />
           </MeyCard>
         </span>

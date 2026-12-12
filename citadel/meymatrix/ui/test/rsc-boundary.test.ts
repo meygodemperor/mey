@@ -34,7 +34,9 @@ function tsxFiles(dir: string): string[] {
 // 102 → 104: MeyAgentPicker, MeyWorkingIndicator (generic AI-interface set).
 // 104 → 105: MeyTranscript (walker + scroll ownership).
 // 105 → 109: MeySessionList, MeyContextPanel, MeyReviewPanel, MeyTabStrip.
-const CLIENT_FILE_BUDGET = 109;
+// 109 → 110: MeyMandalaTabs (open/closed state machine + focus handling).
+// 110 → 111: MeyGraphEditor (selection, drag, link mode, dialog state).
+const CLIENT_FILE_BUDGET = 111;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

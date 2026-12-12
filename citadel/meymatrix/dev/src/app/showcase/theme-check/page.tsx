@@ -39,6 +39,8 @@ import {
   MeyLandingHero,
   MeyMap,
   MeyMapLegend,
+  MeyGraphEditor,
+  MeyMandalaTabs,
   MeyMessageBubble,
   MeyMinimap,
   MeyNav,
@@ -356,6 +358,33 @@ export default async function ThemeCheckPage({
                 <MeyTabsContent value="one">First panel.</MeyTabsContent>
                 <MeyTabsContent value="two">Second panel.</MeyTabsContent>
               </MeyTabs>
+            </Fixture>
+            <Fixture name="MeyMandalaTabs (minimized)">
+              <MeyMandalaTabs
+                origin="sun"
+                defaultValue="journal"
+                tabs={[
+                  { value: "journal", element: "water", label: "Journal" },
+                  { value: "mandala", element: "sky", label: "Mandala" },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyGraphEditor (interactive)">
+              <div style={{ height: "20rem" }}>
+                <MeyGraphEditor
+                  defaultValue={{
+                    nodes: [
+                      { id: "a", kind: "completed", label: "Basics", eye: "sun", description: "Done", x: 24, y: 38 },
+                      { id: "b", kind: "upcoming", label: "Practice", eye: "earth", x: 55, y: 62 },
+                      { id: "c", kind: "mystery", label: "Advanced", x: 80, y: 36 },
+                    ],
+                    edges: [
+                      { from: "a", to: "b" },
+                      { from: "b", to: "c" },
+                    ],
+                  }}
+                />
+              </div>
             </Fixture>
             <Fixture name="MeyTag variants">
               <div className="flex flex-wrap gap-2">

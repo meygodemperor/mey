@@ -106,6 +106,23 @@ describe("MeyGateway tags", () => {
   });
 });
 
+describe("MeyEye centerPupil", () => {
+  it("draws the cropped emblem translated so the pupil centers in a square box", () => {
+    const html = renderToStaticMarkup(<MeyEye element="water" crop centerPupil fluid label="" />);
+    expect(html).toContain("mey-eye__pupil-centered");
+    expect(html).toContain("aspect-ratio:1 / 1");
+    expect(html).toMatch(/transform:translate\(-[\d.]+%, -[\d.]+%\)/);
+    // Pupil fractions exposed for containers that anchor content to the pupil.
+    expect(html).toContain("--eye-pupil-y:");
+    expect(html).toContain("--eye-frame-ratio:");
+  });
+
+  it("off by default — no centered layer, frame aspect kept", () => {
+    const html = renderToStaticMarkup(<MeyEye element="water" crop fluid label="" />);
+    expect(html).not.toContain("mey-eye__pupil-centered");
+  });
+});
+
 describe("MeyEye numeric sizing", () => {
   it("uses a definite px width capped by max-width, never a percentage min() width", () => {
     // A percentage width inside a shrink-to-fit wrapper collapses to 0x0

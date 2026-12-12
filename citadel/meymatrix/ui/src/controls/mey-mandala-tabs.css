@@ -1,0 +1,211 @@
+@layer theme, base, components, utilities;
+
+/* MeyMandalaTabs — a tab strip that opens as its mandala.
+ * Minimized: the selected tab's eye + name in a little card at the top.
+ * Expanded: the mandala (axial for sun/lightning, gateway for way) fills
+ * the viewport minus the nav clearances; only tab eyes wear bottom tags
+ * and take picks. Expanded, the stage takes full priority between the
+ * nav bars — transparent by default, so the app's own ambient
+ * background is the background (apps may fill it via the slot).
+ * Slot contract:
+ * --mey-mandala-tabs-bg/-ink/-line, --mey-mandala-tabs-line-hover,
+ * --mey-mandala-tabs-radius, --mey-mandala-tabs-stage-bg,
+ * --mey-mandala-tabs-shadow, --mey-mandala-tabs-clear-top/-bottom,
+ * --mey-mandala-tabs-card-height. */
+@layer components {
+  .mey-mandala-tabs {
+    --mey-mandala-tabs-bg: var(--mey-surface, var(--card, #141414));
+    --mey-mandala-tabs-ink: var(--mey-text, var(--card-foreground, #fafafa));
+    --mey-mandala-tabs-line: color-mix(
+      in srgb,
+      var(--mey-accent, var(--color-accent, #737373)) 35%,
+      var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)))
+    );
+    --mey-mandala-tabs-line-hover: var(--mey-accent, var(--primary, #737373));
+    --mey-mandala-tabs-radius: var(--mey-radius-lg, var(--radius-lg, 0.5rem));
+    --mey-mandala-tabs-shadow: var(--mey-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.3));
+    --mey-mandala-tabs-stage-bg: transparent;
+    /* Mobile-first clearances for the fixed axial dock; the desktop bar
+     * rides the top instead (see MeyAxialNav responsive seating). */
+    --mey-mandala-tabs-clear-top: 1rem;
+    --mey-mandala-tabs-clear-bottom: calc(5.5rem + var(--mey-wallpaper-inset, 0px));
+    /* One height for every seat page — each eye's cropped height differs,
+     * so the card never sizes to its eye. Width stays content-sized. */
+    --mey-mandala-tabs-card-height: 5.75rem;
+
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (min-width: 640px) {
+    .mey-mandala-tabs {
+      --mey-mandala-tabs-clear-top: 8.5rem;
+      --mey-mandala-tabs-clear-bottom: var(--mey-wallpaper-inset, 0px);
+    }
+    .mey-mandala-tabs__stage {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Minimized on a sub-page: a small rounded box that stays at the top —
+     previous/next action buttons flanking the center (tiny eye over the
+     page title), hard line and hard offset shadow. */
+  .mey-mandala-tabs__card {
+    box-sizing: border-box;
+    height: var(--mey-mandala-tabs-card-height);
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: min(22rem, 100%);
+    padding: 0.25rem 0.75rem 0.375rem;
+    background: var(--mey-mandala-tabs-bg);
+    color: var(--mey-mandala-tabs-ink);
+    border: 2px solid var(--mey-mandala-tabs-ink);
+    border-radius: var(--mey-mandala-tabs-radius);
+    box-shadow: 3px 3px 0 var(--mey-mandala-tabs-ink);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .mey-mandala-tabs__card:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--mey-mandala-tabs-ink);
+  }
+
+  /* Center column: the eye container, with the title tucked under the
+     emblem itself (see card-eye) — tight above and below the eye. */
+  .mey-mandala-tabs__card-main {
+    appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    padding: 0.375rem 0.25rem 0;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .mey-mandala-tabs__card-main:focus-visible {
+    outline: 2px solid var(--mey-mandala-tabs-line-hover);
+    outline-offset: 2px;
+  }
+
+  /* Fixed square container; the cropped eye centers its pupil in it
+     (MeyEye centerPupil), so every seat's pupil lands on the same point.
+     The title tucks directly under the emblem (its bottom edge sits a
+     fixed gap below the svg's own bottom, from the pupil fractions the
+     eye exposes) — no redundant space above or below the eye. */
+  .mey-mandala-tabs__card-eye {
+    position: relative;
+    container-type: size;
+    display: block;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .mey-mandala-tabs__card-eye-box {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .mey-mandala-tabs__card-name {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(
+      50cqh - (1 - var(--eye-pupil-y, 0.5)) * 100cqi * var(--eye-frame-ratio, 1) - 0.25rem -
+        1.65rem
+    );
+    white-space: nowrap;
+    font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  /* Title tucked a fixed gap under each seat eye's own bottom edge
+     (dead space measured in the 44px pupil-centered container):
+     bottom = deadBelow - gap - title height. */
+  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meywater watchful eye"])
+    .mey-mandala-tabs__card-name {
+    bottom: calc(10.2px - 0.25rem - 1.65rem);
+  }
+  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meysky watchful eye"])
+    .mey-mandala-tabs__card-name {
+    bottom: calc(11.4px - 0.25rem - 1.65rem);
+  }
+  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meyabyss watchful eye"])
+    .mey-mandala-tabs__card-name {
+    bottom: calc(2.9px - 0.25rem - 1.65rem);
+  }
+  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meyearth watchful eye"])
+    .mey-mandala-tabs__card-name {
+    bottom: calc(3.8px - 0.25rem - 1.65rem);
+  }
+
+  .mey-mandala-tabs__stage {
+    position: fixed;
+    top: var(--mey-mandala-tabs-clear-top);
+    bottom: var(--mey-mandala-tabs-clear-bottom);
+    inset-inline: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    background: var(--mey-mandala-tabs-stage-bg);
+    overflow: hidden;
+  }
+
+  /* The stage takes focus on open (region landing); its outline is the
+     whole screen box — never paint it. !important because app globals
+     carry an unlayered :focus-visible outline that layered rules lose to. */
+  .mey-mandala-tabs__stage:focus,
+  .mey-mandala-tabs__stage:focus-visible {
+    outline: none !important;
+  }
+
+  .mey-mandala-tabs__mandala {
+    position: relative;
+    z-index: 1;
+    animation: mey-mandala-tabs-in 180ms ease-out;
+  }
+
+  @keyframes mey-mandala-tabs-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Bare seats (eyes with no tab) recede; tab seats stay full presence. */
+  .mey-mandala-tabs__stage div[data-axial-seat],
+  .mey-mandala-tabs__stage div[data-gateway-seat] {
+    opacity: 0.5;
+  }
+
+  .mey-mandala-tabs__stage button[data-axial-seat]:focus-visible,
+  .mey-mandala-tabs__stage button[data-gateway-seat]:focus-visible {
+    outline: 2px solid var(--mey-mandala-tabs-line-hover);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mey-mandala-tabs__mandala {
+      animation: none;
+    }
+    .mey-mandala-tabs__card {
+      transition: none;
+    }
+    .mey-mandala-tabs__card:hover {
+      transform: none;
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-98 components across the manifest. `unresolved` = no
+100 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -40,6 +40,7 @@ still override it.
 | MeyFABSection | pattern | stable | — | fabs/mey-fab-section.css |  |
 | MeyGlyphCard | surface | stable | glyph-card | components/surfaces.css |  |
 | MeyGraphCanvas | workbench | stable | — | — | yes |
+| MeyGraphEditor | workbench | stable | graph-editor | tree/mey-graph-editor.css |  |
 | MeyHeroWordmark | identity | stable | — | wordmark/hero-wordmark.css |  |
 | MeyIcon | icon | stable | icon | — |  |
 | MeyInlineWordmark | identity | stable | — | wordmark/wordmark.css |  |
@@ -50,6 +51,7 @@ still override it.
 | MeyLabel | control | stable | label | controls/controls.css |  |
 | MeyLandingHero | pattern | stable | — | components/MeyLandingHero.css |  |
 | MeyLogo | identity | stable | — | — | yes |
+| MeyMandalaTabs | control | stable | mandala-tabs | controls/mey-mandala-tabs.css |  |
 | MeyMap | pattern | stable | — | map/map.css |  |
 | MeyMarkdown | pattern | stable | — | chat/chat.css |  |
 | MeyMenu | workbench | stable | — | editor/mey-menu.css |  |

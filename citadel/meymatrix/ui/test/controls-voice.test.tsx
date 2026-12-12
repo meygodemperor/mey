@@ -11,13 +11,14 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 describe("label/control shadow slots (round 17)", () => {
   it("controls.css declares the surface slots with neutral defaults and consumes them", () => {
     const css = read("../src/controls/controls.css");
-    // Label surface slots — defaults are the previous computed values.
-    expect(css).toContain("--mey-label-bg: transparent;");
-    expect(css).toContain("--mey-label-border: none;");
-    expect(css).toContain("--mey-label-radius: 0;");
-    expect(css).toContain("--mey-label-shadow: none;");
-    expect(css).toContain("--mey-label-padding: 0;");
-    expect(css).toContain("--mey-label-width: auto;");
+    // Label surface slots — defaults are the kicker plate (ink pill,
+    // hard accent shadow), the login eyebrow voice made default.
+    expect(css).toContain("--mey-label-bg: var(--mey-text, #1a0b0b);");
+    expect(css).toContain("--mey-label-border: 2px solid var(--mey-text, #1a0b0b);");
+    expect(css).toContain("--mey-label-radius: 0.375rem;");
+    expect(css).toContain("--mey-label-shadow: 3px 3px 0 var(--mey-accent, var(--color-accent, #ff4400));");
+    expect(css).toContain("--mey-label-padding: 0.25rem 0.7rem;");
+    expect(css).toContain("--mey-label-width: fit-content;");
     expect(css).toContain("background: var(--mey-label-bg, transparent);");
     expect(css).toContain("border: var(--mey-label-border, none);");
     expect(css).toContain("box-shadow: var(--mey-label-shadow, none);");

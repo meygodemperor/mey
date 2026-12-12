@@ -131,6 +131,10 @@ export interface MeyAxialProps {
   /** Called when a seat is picked. When present, seats render as buttons
    * tagged `data-axial-seat` (same hit-testing contract as the gateway). */
   onSeat?: (element: MeyCoreElement) => void;
+  /** Gate which seats render as buttons when `onSeat` is present. Seats
+   * returning false render bare (presentational divs) — for mandalas where
+   * only some eyes are options. Default: every seat interactive. */
+  seatEnabled?: (element: MeyCoreElement) => boolean;
 }
 
 /** MeyAxial — seven eyes: origin center, sky above, abyss below, four diagonals. */
@@ -144,6 +148,7 @@ export function MeyAxial({
   className,
   style,
   onSeat,
+  seatEnabled,
 }: MeyAxialProps) {
   const seating = AXIAL_ORIGINS[origin];
   const { x: bx, y: by, w: bw, h: bh } = AXIAL_UNITS;
@@ -182,7 +187,7 @@ export function MeyAxial({
             bottomTag={tagSlots?.bottomTag}
           />
         );
-        return onSeat ? (
+        return onSeat && (!seatEnabled || seatEnabled(element)) ? (
           <button
             key={slot}
             type="button"

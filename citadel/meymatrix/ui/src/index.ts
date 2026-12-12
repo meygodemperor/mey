@@ -313,11 +313,17 @@ export {
 export {
   MeyTreeView,
   MeyGraphCanvas,
+  MeyGraphEditor,
   type MeyTreeViewProps,
   type MeyTreeViewItem,
   type MeyGraphCanvasProps,
   type MeyGraphNodeDef,
   type MeyGraphEdgeDef,
+  type MeyGraphEditorProps,
+  type MeyGraphEditorValue,
+  type MeyGraphEditorNode,
+  type MeyGraphEditorEdge,
+  type MeyGraphEditorKind,
 } from "./tree";
 export { MeyShell, type MeyShellProps, type MeyShellApi } from "./shell";
 export { MeyPageChrome, type MeyPageChromeProps } from "./shell";
@@ -449,6 +455,12 @@ export {
   type MeyTabsTriggerProps,
   type MeyTabsContentProps,
   type MeyTabLabelProps,
+} from "./controls";
+export {
+  MeyMandalaTabs,
+  type MeyMandalaTab,
+  type MeyMandalaTabsOrigin,
+  type MeyMandalaTabsProps,
 } from "./controls";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./controls";
 export { MeyKbd, MeyKbdSequence, type MeyKbdSequenceProps } from "./controls";
