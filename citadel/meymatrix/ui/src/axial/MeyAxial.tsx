@@ -135,6 +135,14 @@ export interface MeyAxialProps {
    * returning false render bare (presentational divs) — for mandalas where
    * only some eyes are options. Default: every seat interactive. */
   seatEnabled?: (element: MeyCoreElement) => boolean;
+  /** Accessible name for a seat button. Default: `Mark <element>`.
+   * Mandala tab pickers pass the tab's label here. */
+  seatLabel?: (element: MeyCoreElement) => string;
+  /** When provided, seat buttons take tab semantics: `role="tab"`,
+   * `aria-selected` from this predicate, and roving tabindex (selected
+   * seat 0, the rest -1) for Arrow/Home/End navigation by the container.
+   * Absent = plain buttons, no tab semantics. */
+  seatSelected?: (element: MeyCoreElement) => boolean;
 }
 
 /** MeyAxial — seven eyes: origin center, sky above, abyss below, four diagonals. */
@@ -149,6 +157,8 @@ export function MeyAxial({
   style,
   onSeat,
   seatEnabled,
+  seatLabel,
+  seatSelected,
 }: MeyAxialProps) {
   const seating = AXIAL_ORIGINS[origin];
   const { x: bx, y: by, w: bw, h: bh } = AXIAL_UNITS;
@@ -187,12 +197,16 @@ export function MeyAxial({
             bottomTag={tagSlots?.bottomTag}
           />
         );
+        const seatIsSelected = seatSelected?.(element);
         return onSeat && (!seatEnabled || seatEnabled(element)) ? (
           <button
             key={slot}
             type="button"
             data-axial-seat={element}
-            aria-label={`Mark ${element}`}
+            aria-label={seatLabel?.(element) ?? `Mark ${element}`}
+            {...(seatSelected
+              ? { role: "tab", "aria-selected": !!seatIsSelected, tabIndex: seatIsSelected ? 0 : -1 }
+              : {})}
             onClick={() => onSeat(element)}
             style={{
               ...seatStyle,

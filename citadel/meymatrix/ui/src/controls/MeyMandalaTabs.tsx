@@ -325,7 +325,10 @@ export function MeyMandalaTabs({
           aria-label={label}
           tabIndex={-1}
         >
-          <div className="mey-mandala-tabs__mandala" style={{ width: mandalaWidth } as CSSProperties}>
+          <div
+            className="mey-mandala-tabs__mandala"
+            style={{ width: mandalaWidth, "--mey-mandala-tabs-aspect": aspect.toFixed(4) } as CSSProperties}
+          >
             {origin === "way" ? (
               <MeyGateway
                 fluid

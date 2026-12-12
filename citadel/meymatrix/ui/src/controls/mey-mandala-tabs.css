@@ -39,11 +39,17 @@
 
   @media (min-width: 640px) {
     .mey-mandala-tabs {
-      --mey-mandala-tabs-clear-top: 8.5rem;
+      --mey-mandala-tabs-clear-top: 10.75rem;
       --mey-mandala-tabs-clear-bottom: var(--mey-wallpaper-inset, 0px);
     }
     .mey-mandala-tabs__stage {
       padding-inline: 2rem;
+    }
+    /* Desktop mandala slightly smaller than the full stage budget so it
+       never crowds the tab bar overlaid at the top. */
+    .mey-mandala-tabs__mandala {
+      width: calc((100dvh - var(--mey-mandala-tabs-clear-top, 0px) - var(--mey-mandala-tabs-clear-bottom, 0px)) * var(--mey-mandala-tabs-aspect, 1) * 0.85) !important;
+      max-width: 92%;
     }
   }
 
