@@ -655,7 +655,7 @@
   mask-image: radial-gradient(circle var(--flare-r1, 570px) at var(--flare-x1, 20%) var(--flare-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r2, 540px) at var(--flare-x2, 82%) var(--flare-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r3, 555px) at var(--flare-x3, 30%) var(--flare-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r4, 510px) at var(--flare-x4, 78%) var(--flare-y4, 78%), black 0%, transparent 78%);
   mask-composite: add;
   -webkit-mask-composite: source-over;
-  animation: flare-pool1 13s linear infinite alternate, flare-pool2 17s linear infinite alternate, flare-pool3 11s linear infinite alternate, flare-pool4 19s linear infinite alternate;
+  animation: flare-pool1 2.5s linear infinite alternate, flare-pool2 3.5s linear infinite alternate, flare-pool3 2s linear infinite alternate, flare-pool4 3s linear infinite alternate;
   pointer-events: none;
   position: absolute;
   z-index: -1;
@@ -688,10 +688,10 @@
 @property --flare-y3 { syntax: "<percentage>"; inherits: false; initial-value: 68%; }
 @property --flare-x4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
 @property --flare-y4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
-@keyframes flare-pool1 { from { --flare-x1: 12%; --flare-y1: 14%; } to { --flare-x1: 30%; --flare-y1: 34%; } }
-@keyframes flare-pool2 { from { --flare-x2: 82%; --flare-y2: 20%; } to { --flare-x2: 64%; --flare-y2: 44%; } }
-@keyframes flare-pool3 { from { --flare-x3: 24%; --flare-y3: 62%; } to { --flare-x3: 44%; --flare-y3: 86%; } }
-@keyframes flare-pool4 { from { --flare-x4: 80%; --flare-y4: 74%; } to { --flare-x4: 60%; --flare-y4: 90%; } }
+@keyframes flare-pool1 { from { --flare-x1: 8%; --flare-y1: 10%; } to { --flare-x1: 34%; --flare-y1: 36%; } }
+@keyframes flare-pool2 { from { --flare-x2: 88%; --flare-y2: 18%; } to { --flare-x2: 58%; --flare-y2: 46%; } }
+@keyframes flare-pool3 { from { --flare-x3: 18%; --flare-y3: 60%; } to { --flare-x3: 46%; --flare-y3: 88%; } }
+@keyframes flare-pool4 { from { --flare-x4: 84%; --flare-y4: 72%; } to { --flare-x4: 56%; --flare-y4: 92%; } }
 @media (prefers-reduced-motion: reduce) {
   [data-mey-theme="flare"] .flare-halftone::before { animation: none; }
 }
