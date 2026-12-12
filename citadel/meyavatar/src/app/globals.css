@@ -104,19 +104,23 @@ html, body { overscroll-behavior: none; }
 /* iOS Safari bottom bar (owner): the URL bar is transparent, so
  * scrolled content peeks through below the mobile dock and the
  * abrupt end of the fade gradient reads broken. A solid paper
- * strip under the dock (mobile only, dock z-50 above it) makes
- * everything below the nav bar read as the page ground. */
+ * strip under the dock (mobile only) makes everything below the
+ * nav bar read as the page ground. It must sit BELOW the shell
+ * content wrapper (z-10) — at z-45 it painted over the dock and
+ * cut its bottom edge off; z-1 keeps it under stage content but
+ * over the ambient stage, and the extra height covers the
+ * transparent Safari bar zone behind the dock. */
 @media (max-width: 639px) {
   [data-mey-shell]:not(:has([data-mey-shell]))::after {
     background: var(--mey-bg);
     bottom: 0;
     content: "";
-    height: calc(2rem + env(safe-area-inset-bottom, 0px) + 1px);
+    height: calc((2rem + env(safe-area-inset-bottom, 0px) + 56px) * 4);
     left: 0;
     pointer-events: none;
     position: fixed;
     right: 0;
-    z-index: 45;
+    z-index: 1;
   }
 }
 
