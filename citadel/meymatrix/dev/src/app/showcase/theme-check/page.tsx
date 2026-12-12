@@ -116,6 +116,7 @@ import "@meymatrix/ui/themes/study";
 import "@meymatrix/ui/themes/pow";
 import "@meymatrix/ui/themes/flare";
 import "@meymatrix/ui/themes/struggle";
+import "@meymatrix/ui/themes/orrery";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",

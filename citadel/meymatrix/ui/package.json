@@ -72,6 +72,7 @@
     "./themes/pow": "./src/themes/pow/theme.css",
     "./themes/flare": "./src/themes/flare/theme.css",
     "./themes/struggle": "./src/themes/struggle/theme.css",
+    "./themes/orrery": "./src/themes/orrery/theme.css",
     "./og": "./src/brand/og.tsx"
   },
   "main": "./src/index.ts",

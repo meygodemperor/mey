@@ -151,6 +151,7 @@ export const themes = {
   pow: { label: "Pow", identity: "burst", modes: ["dark","light"], extends: "base", css: "src/themes/pow/theme.css", status: "experimental" },
   flare: { label: "Flare", identity: "sun", modes: ["light"], extends: "base", css: "src/themes/flare/theme.css", status: "experimental" },
   struggle: { label: "Struggle", identity: "abyss", modes: ["dark","light"], extends: "base", css: "src/themes/struggle/theme.css", status: "experimental" },
+  orrery: { label: "Orrery", identity: "orbit", modes: ["dark","light"], extends: "base", css: "src/themes/orrery/theme.css", status: "experimental" },
 };
 
 /**

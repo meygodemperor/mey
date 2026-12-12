@@ -365,6 +365,20 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     } as CSSProperties,
     nav: { background: "rgba(20,6,9,0.92)", backgroundDark: "rgba(20,6,9,0.92)", backgroundLight: "#fff8ec", font: "\"Oswald\", system-ui, sans-serif" },
   },
+  orbit: {
+    element: "orbit",
+    label: "Orrery",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#b08a3e", "#e8eef4").dark, ...PACK_LEGACY_TOKENS.orrery.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#b08a3e", "#1b2a3d").light, ...PACK_LEGACY_TOKENS.orrery.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#b08a3e",
+      "--color-accent2": "#2a7f76",
+      "--mey-nav-line": "rgba(201, 164, 92, 0.3)",
+      "--mey-nav-shadow": "0 12px 40px rgba(2, 8, 20, 0.45)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #182a42 0%, #101c2c 100%)", backgroundDark: "linear-gradient(180deg, #182a42 0%, #101c2c 100%)", backgroundLight: "linear-gradient(180deg, #f8f1de 0%, #ece0c4 100%)", font: "\"Oswald\", \"Arial Narrow\", sans-serif" },
+  },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

@@ -120,6 +120,7 @@ still override it.
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | lantern | Lantern | halo | dark, light | base | src/themes/lantern/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
+| orrery | Orrery | orbit | dark, light | base | src/themes/orrery/theme.css | experimental |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
 | pow | Pow | burst | dark, light | base | src/themes/pow/theme.css | experimental |

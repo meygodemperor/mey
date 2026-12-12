@@ -1,0 +1,185 @@
+/* orrery — the MeyMultiverse orbital-instrument voice: deep blueprint ink
+ * in dark mode, warm chart paper in light mode, brass rules and oxidized
+ * copper-teal as the two inks. Engraved plate captions (IBM Plex Mono,
+ * letterspaced small caps), Oswald headings, Inter body, JetBrains Mono
+ * numerals. Inspire: real brass orrery photography + engraved star
+ * atlases (public/inspire/orrery/orrery-brass.jpg, orrery-lamp.jpg —
+ * Wikimedia Commons), https://en.wikipedia.org/wiki/Orrery.
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered because controls.css is deliberately unlayered and layered
+ * voices against .mey-input/.mey-label would silently lose.
+ * --mey-danger is the engraver's vermilion: checker findings only. */
+@layer mey.theme {
+[data-mey-theme="orrery"] {
+  color-scheme: dark;
+  --mey-bg: #101c2c;
+  --mey-surface: #182a42;
+  --mey-surface-muted: #20344f;
+  --mey-overlay: #1c2f47;
+  --mey-line: rgba(216, 226, 238, 0.22);
+  --mey-line-strong: rgba(201, 164, 92, 0.45);
+  --mey-shadow: 0 16px 48px rgba(2, 8, 20, 0.55);
+  --mey-text: #e8eef4;
+  --mey-text-muted: #a9b8c8;
+  --mey-text-contrast: #101c2c;
+  --mey-accent: #c9a45c;
+  --mey-accent-ink: #101c2c;
+  --mey-accent2: #3aa99b;
+  --mey-highlight: #20344f;
+  --mey-highlight-ink: #e8eef4;
+  --mey-ring: #c9a45c;
+  --mey-danger: #c93a1c;
+  --mey-success: #57c4b5;
+  --mey-warning: #c9a45c;
+  --mey-info: #9fd0c8;
+  --mey-element-accent: #b08a3e;
+  --mey-radius-md: 0.35rem;
+  --mey-font-heading: "Oswald", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #182a42 0%, #101c2c 100%);
+  --mey-nav-line: rgba(201, 164, 92, 0.3);
+  --mey-nav-shadow: 0 12px 40px rgba(2, 8, 20, 0.45);
+}
+
+[data-mey-theme="orrery"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f0e7d3;
+  --mey-surface: #f8f1de;
+  --mey-surface-muted: #ece0c4;
+  --mey-overlay: #f8f1de;
+  --mey-line: rgba(27, 42, 61, 0.24);
+  --mey-line-strong: rgba(134, 102, 42, 0.5);
+  --mey-shadow: 0 16px 48px rgba(74, 60, 20, 0.16);
+  --mey-text: #1b2a3d;
+  --mey-text-muted: #5c5540;
+  --mey-text-contrast: #f8f1de;
+  --mey-accent: #86662a;
+  --mey-accent-ink: #f8f1de;
+  --mey-accent2: #2a7f76;
+  --mey-highlight: #f3e3bd;
+  --mey-highlight-ink: #3a2a12;
+  --mey-ring: #86662a;
+  --mey-danger: #c93a1c;
+  --mey-success: #2a7f76;
+  --mey-warning: #86662a;
+  --mey-info: #1d5b54;
+  --mey-source-key: #064e8f;
+  --mey-source-string: #14632b;
+  --mey-source-literal: #8a4d00;
+  --mey-source-comment: #4d6622;
+  --mey-source-plain: inherit;
+  --mey-source-type: #155e6e;
+  --mey-source-fn: #66501c;
+  --mey-element-accent: #b08a3e;
+  --mey-radius-md: 0.35rem;
+  --mey-font-heading: "Oswald", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #f8f1de 0%, #ece0c4 100%);
+  --mey-nav-line: rgba(134, 102, 42, 0.35);
+  --mey-nav-shadow: 0 10px 30px rgba(74, 60, 20, 0.16);
+}
+}
+
+/* ---- voices: engraved plate, ruled hairlines, tabular numerals ---- */
+[data-mey-theme="orrery"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  --mey-button-radius: 0.3rem;
+}
+[data-mey-theme="orrery"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="orrery"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="orrery"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="orrery"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+[data-mey-theme="orrery"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.35rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+[data-mey-theme="orrery"] .mey-input,
+[data-mey-theme="orrery"] .mey-textarea,
+[data-mey-theme="orrery"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+
+[data-mey-theme="orrery"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+[data-mey-theme="orrery"] .mey-tabs__trigger {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="orrery"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="orrery"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="orrery"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+[data-mey-theme="orrery"] .mey-label {
+  --mey-label-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
+}
+
+[data-mey-theme="orrery"] .mey-table {
+  --mey-table-radius: 0.35rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+[data-mey-theme="orrery"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(1.9rem, 5vw, 3rem);
+}

@@ -26,7 +26,8 @@ export type MeyCoreElement =
   | "halo"
   | "ember"
   | "quill"
-  | "burst";
+  | "burst"
+  | "orbit";
 
 /** Wordmark-only elements — real elements (their own title) that carry NO
  * geometry or theme of their own. `way` = MeyGateway. */
@@ -62,6 +63,7 @@ export const ELEMENTS: MeyElementMeta[] = [
   { id: "ember", label: "Ember", accent: "#ff5a1f" },
   { id: "quill", label: "Quill", accent: "#e8a317" },
   { id: "burst", label: "Burst", accent: "#ffb800" },
+  { id: "orbit", label: "Orbit", accent: "#b08a3e" },
 ];
 
 /** @deprecated `prompt` (Round 10–11): the element was created for

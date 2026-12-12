@@ -97,6 +97,7 @@ export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   ember: { heading: "oswald", body: "inter", logo: "chakra", label: "mono", hero: "oswald", mono: "mono" },
   quill: { heading: "maname", body: "inter", label: "mono", logo: "chakra", mono: "mono" },
   burst: { heading: "oswald", body: "inter", logo: "oswald" },
+  orbit: { heading: "oswald", body: "inter", label: "ibmplexmono", logo: "chakra", mono: "mono" },
 };
 
 /** An element's font map. Unknown / wordmark-only elements resolve generic. */
