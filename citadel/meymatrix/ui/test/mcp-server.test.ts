@@ -307,6 +307,13 @@ describe("mey_pack_check", () => {
     }
   });
 
+  it("flare reaches warningCount 0 after label/control shadow slot migration (round 17)", async () => {
+    const res = await call("mey_pack_check", { id: "flare" });
+    expect(res.ok).toBe(true);
+    expect(res.warningCount).toBe(0);
+    expect(res.warnings ?? []).toEqual([]);
+  });
+
   it("struggle reaches warningCount 0 after label/radius slot conversion (round 16)", async () => {
     const res = await call("mey_pack_check", { id: "struggle" });
     expect(res.ok).toBe(true);

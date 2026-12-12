@@ -18,8 +18,11 @@
  *
  * Token block lives in @layer mey.theme; voice rules below are
  * unlayered (controls.css is unlayered). Control/label/tag surfaces
- * are voiced through slot vars only (--mey-control-*, --mey-label-*,
- * --mey-tag-*, --mey-switch-*) so pack_check warningCount stays 0.
+ * are voiced through slot vars only (--mey-control-* incl.
+ * --mey-control-shadow/-shadow-focus, --mey-label-* incl. the
+ * surface slots --mey-label-bg/-border/-radius/-shadow/-padding/
+ * -width, --mey-tag-*, --mey-switch-*) — slot-only voicing is what
+ * keeps pack_check warningCount at 0 for this pack.
  * Runtime note: sun's builtin bag mirrors this pack's canonical
  * values, so the L2 bridge resolves pack values directly. */
 @layer mey.theme {
@@ -167,15 +170,11 @@
   --mey-control-line: var(--mey-line-strong);
   --mey-control-ring: var(--mey-accent2);
   --mey-control-radius: 999px;
-  /* Owner pass: inputs carry the comic border + hard drop shadow.
-   * Direct prop (no control shadow slot exists) — pack_check warns;
-   * accepted, and specificity carries it over controls.css. */
-  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
-}
-[data-mey-theme="flare"] .mey-input:focus-visible,
-[data-mey-theme="flare"] .mey-textarea:focus-visible,
-[data-mey-theme="flare"] .mey-select .mey-select__control:focus-visible {
-  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9), 0 0 0 3px color-mix(in srgb, var(--mey-accent) 55%, transparent);
+  /* Owner pass: inputs carry the comic border + hard drop shadow,
+   * voiced through the Round 17 shadow slots (resting + focus
+   * composite) instead of direct box-shadow props. */
+  --mey-control-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
+  --mey-control-shadow-focus: 3px 3px 0 rgba(26, 11, 11, 0.9), 0 0 0 3px color-mix(in srgb, var(--mey-accent) 55%, transparent);
 }
 [data-mey-theme="flare"] .mey-textarea {
   --mey-control-radius: 18px;
@@ -237,9 +236,9 @@
 
 /* labels: mono micro-caps on ink plates — thick ink outline, hard
  * orange offset shadow (owner review pass: a bare label read plain
- * next to the comic fields). Direct props on .mey-label are
- * deliberate here: controls.css exposes no label surface slots, and
- * pack_check will warn — accepted, owner-requested. */
+ * next to the comic fields). Voiced through the Round 17 label
+ * surface slots (bg/border/radius/shadow/padding/width) instead of
+ * direct props on .mey-label. */
 [data-mey-theme="flare"] .mey-label {
   --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
   --mey-label-font-size: 0.72rem;
@@ -247,12 +246,12 @@
   --mey-label-letter-spacing: 0.16em;
   --mey-label-text-transform: uppercase;
   --mey-control-ink: var(--mey-bg);
-  background: var(--mey-text);
-  border: 2px solid var(--mey-text);
-  border-radius: 999px;
-  box-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);
-  padding: 0.22em 0.6em;
-  width: fit-content;
+  --mey-label-bg: var(--mey-text);
+  --mey-label-border: 2px solid var(--mey-text);
+  --mey-label-radius: 999px;
+  --mey-label-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);
+  --mey-label-padding: 0.22em 0.6em;
+  --mey-label-width: fit-content;
 }
 
 /* table: ink head plate, orange wash rows. */

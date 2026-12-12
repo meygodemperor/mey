@@ -17,6 +17,12 @@
   --mey-control-ph: var(--muted-foreground, #a3a3a3);
   --mey-control-ring: var(--color-accent);
   --mey-control-radius: var(--radius-md, 0.375rem);
+  /* Shadow slots (Round 17): resting shadow + full focus shadow
+   * (a focus shadow that composes a hard resting shadow with a ring
+   * cannot be expressed by the ring alone). Defaults are exactly the
+   * previous computed values: no resting shadow, ring-only focus. */
+  --mey-control-shadow: none;
+  --mey-control-shadow-focus: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
 }
 .mey-switch {
   --mey-control-line: var(--input, var(--border, rgba(255, 255, 255, 0.15)));
@@ -33,6 +39,16 @@
   --mey-label-font-weight: 600;
   --mey-label-letter-spacing: 0.08em;
   --mey-label-text-transform: uppercase;
+  /* Surface slots (Round 17): packs voice a label plate (flare's ink
+   * pill) through these instead of direct props that lose to this
+   * unlayered sheet (pack_check warns on those). Defaults are exactly
+   * the previous computed values for a bare block label. */
+  --mey-label-bg: transparent;
+  --mey-label-border: none;
+  --mey-label-radius: 0;
+  --mey-label-shadow: none;
+  --mey-label-padding: 0;
+  --mey-label-width: auto;
 }
 .mey-tag { --mey-tag-outline-ink: var(--foreground, #fafafa); }
 .mey-tag--default {
@@ -48,6 +64,7 @@
   border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
   border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
   background: var(--mey-control-bg, color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent));
+  box-shadow: var(--mey-control-shadow, none);
   color: var(--mey-control-ink, var(--foreground, #fafafa));
   padding: 0 0.75rem;
   font-family: var(--font-body, system-ui, sans-serif);
@@ -65,7 +82,7 @@
 .mey-input:focus-visible {
   outline: none;
   border-color: var(--mey-control-ring, var(--color-accent));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
+  box-shadow: var(--mey-control-shadow-focus, 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent));
 }
 
 .mey-input:disabled {
@@ -80,6 +97,12 @@
 
 .mey-label {
   display: block;
+  width: var(--mey-label-width, auto);
+  background: var(--mey-label-bg, transparent);
+  border: var(--mey-label-border, none);
+  border-radius: var(--mey-label-radius, 0);
+  box-shadow: var(--mey-label-shadow, none);
+  padding: var(--mey-label-padding, 0);
   color: var(--mey-control-ink, var(--foreground, #fafafa));
   font-family: var(--mey-label-font-family, var(--font-label, var(--font-heading, system-ui, sans-serif)));
   font-size: var(--mey-label-font-size, 0.6875rem);
@@ -96,6 +119,7 @@
   border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
   border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
   background: var(--mey-control-bg, color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent));
+  box-shadow: var(--mey-control-shadow, none);
   color: var(--mey-control-ink, var(--foreground, #fafafa));
   padding: 0.625rem 0.75rem;
   font-family: var(--font-body, system-ui, sans-serif);
@@ -114,7 +138,7 @@
 .mey-textarea:focus-visible {
   outline: none;
   border-color: var(--mey-control-ring, var(--color-accent));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
+  box-shadow: var(--mey-control-shadow-focus, 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent));
 }
 
 .mey-textarea:disabled {
@@ -135,6 +159,7 @@
   border: 1px solid var(--mey-control-line, var(--input, var(--border, rgba(255, 255, 255, 0.15))));
   border-radius: var(--mey-control-radius, var(--radius-md, 0.375rem));
   background: var(--mey-control-bg, color-mix(in srgb, var(--background, #0a0a0a) 88%, transparent));
+  box-shadow: var(--mey-control-shadow, none);
   color: var(--mey-control-ink, var(--foreground, #fafafa));
   padding: 0 2rem 0 0.75rem;
   font-family: var(--font-body, system-ui, sans-serif);
@@ -149,7 +174,7 @@
 .mey-select__control:focus-visible {
   outline: none;
   border-color: var(--mey-control-ring, var(--color-accent));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent);
+  box-shadow: var(--mey-control-shadow-focus, 0 0 0 2px color-mix(in srgb, var(--mey-control-ring, var(--color-accent)) 25%, transparent));
 }
 
 .mey-select__control:disabled {

@@ -8,6 +8,43 @@ import { MeyTheme } from "../src/brand/MeyTheme";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
+describe("label/control shadow slots (round 17)", () => {
+  it("controls.css declares the surface slots with neutral defaults and consumes them", () => {
+    const css = read("../src/controls/controls.css");
+    // Label surface slots — defaults are the previous computed values.
+    expect(css).toContain("--mey-label-bg: transparent;");
+    expect(css).toContain("--mey-label-border: none;");
+    expect(css).toContain("--mey-label-radius: 0;");
+    expect(css).toContain("--mey-label-shadow: none;");
+    expect(css).toContain("--mey-label-padding: 0;");
+    expect(css).toContain("--mey-label-width: auto;");
+    expect(css).toContain("background: var(--mey-label-bg, transparent);");
+    expect(css).toContain("border: var(--mey-label-border, none);");
+    expect(css).toContain("box-shadow: var(--mey-label-shadow, none);");
+    expect(css).toContain("padding: var(--mey-label-padding, 0);");
+    expect(css).toContain("width: var(--mey-label-width, auto);");
+    // Control shadow slots — resting + focus composite.
+    expect(css).toContain("--mey-control-shadow: none;");
+    expect(css).toContain("box-shadow: var(--mey-control-shadow, none);");
+    expect(css).toContain("--mey-control-shadow-focus:");
+    expect(css).toContain("box-shadow: var(--mey-control-shadow-focus,");
+  });
+
+  it("flare voices label plates and control shadows through the slots, not direct props", () => {
+    const css = read("../src/themes/flare/theme.css");
+    expect(css).toContain("--mey-label-bg: var(--mey-text);");
+    expect(css).toContain("--mey-label-border: 2px solid var(--mey-text);");
+    expect(css).toContain("--mey-label-radius: 999px;");
+    expect(css).toContain("--mey-label-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);");
+    expect(css).toContain("--mey-label-padding: 0.22em 0.6em;");
+    expect(css).toContain("--mey-label-width: fit-content;");
+    expect(css).toContain("--mey-control-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);");
+    expect(css).toContain("--mey-control-shadow-focus: 3px 3px 0 rgba(26, 11, 11, 0.9),");
+    // Direct-prop absence on .mey-label/.mey-input is pinned by the
+    // pack_check warningCount 0 test in mcp-server.test.ts (round 17).
+  });
+});
+
 describe("porcelain controls voice (cutover)", () => {
   it("the pack carries the comic control rules under theme scope", () => {
     const css = read("../src/themes/porcelain/theme.css");
