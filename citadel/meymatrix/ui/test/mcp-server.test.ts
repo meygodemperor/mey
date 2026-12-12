@@ -19,6 +19,8 @@ const serverPath = join(uiRoot, "scripts/mcp-server.mjs");
 interface McpResult {
   ok?: boolean;
   issues?: string[];
+  globalIssues?: string[];
+  globalWarnings?: string[];
   generatedFrom?: string;
   error?: string;
   css?: string;
@@ -103,6 +105,30 @@ describe("mey_validate", () => {
     expect(res.ok).toBe(true);
     expect(res.issues).toEqual([]);
     expect(typeof res.generatedFrom).toBe("string");
+  });
+
+  it("file-scoped validation: a clean file passes on file issues alone", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mey-mcp-"));
+    const good = join(dir, "good.tsx");
+    writeFileSync(good, `export const Good = () => null;\n`);
+    const res = await call("mey_validate", { file: good });
+    expect(res.ok).toBe(true);
+    expect(res.issues).toEqual([]);
+    // Global findings (if any) never leak into the per-file verdict —
+    // they ride in globalIssues/globalWarnings instead.
+    expect(res.issues?.join(" ")).not.toContain("manifest entries");
+    expect(res.warnings ?? []).not.toContain(expect.stringContaining("names font"));
+  });
+
+  it("file-scoped validation: failures list only this file's issues", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "mey-mcp-"));
+    const bad = join(dir, "bad.css");
+    writeFileSync(bad, `.x { --mey-invented-token: 1; }\n`);
+    const res = await call("mey_validate", { file: bad });
+    expect(res.ok).toBe(false);
+    expect(res.issues?.join(" ")).toContain("--mey-invented-token");
+    expect(res.issues?.join(" ")).not.toContain("base theme");
+    expect(res.issues?.join(" ")).not.toContain("manifest entries");
   });
 });
 

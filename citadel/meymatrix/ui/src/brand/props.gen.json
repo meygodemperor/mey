@@ -1713,7 +1713,7 @@
           "name": "centerPupil",
           "optional": true,
           "type": "boolean",
-          "description": "Center the pupil in the eye's box"
+          "description": "Center the pupil in the eye's box, at a fixed pupil size"
         },
         {
           "name": "accent",

@@ -349,34 +349,45 @@ function themeDetail(id) {
 }
 
 function validate(file) {
-  const issueSet = new Set();
-  const issues = [];
-  const push = (msg) => { if (!issueSet.has(msg)) { issueSet.add(msg); issues.push(msg); } };
+  // Scoped mode: when a file is given, only file-local issues fail the
+  // check (`ok`/`issues`). Whole-kit findings (manifest/gen freshness,
+  // base + theme tokens, package exports, font/fixture warnings) ride
+  // along separately as `globalIssues`/`globalWarnings` — a per-file
+  // lint must never fail because an unrelated theme is broken.
+  const scoped = !!file;
+  const fileIssueSet = new Set();
+  const globalIssueSet = new Set();
+  const fileIssues = [];
+  const globalIssues = [];
+  const push = (msg) => { if (!fileIssueSet.has(msg)) { fileIssueSet.add(msg); fileIssues.push(msg); } };
+  const pushGlobal = (msg) => { if (!globalIssueSet.has(msg)) { globalIssueSet.add(msg); globalIssues.push(msg); } };
   const warnings = [];
+  const globalWarnings = [];
+  const warnGlobal = (msg) => { globalWarnings.push(msg); };
   const manifestKeys = Object.keys(entries).sort();
   const generated = genKeys().sort();
   if (JSON.stringify(manifestKeys) !== JSON.stringify(generated)) {
     const onlyManifest = manifestKeys.filter((k) => !generated.includes(k));
     const onlyGen = generated.filter((k) => !manifestKeys.includes(k));
-    push(`manifest entries and src/brand/keys.gen.ts disagree (only in manifest: ${onlyManifest.join(", ") || "—"}; only in keys.gen.ts: ${onlyGen.join(", ") || "—"}) — run pnpm --filter @meymatrix/ui gen`);
+    pushGlobal(`manifest entries and src/brand/keys.gen.ts disagree (only in manifest: ${onlyManifest.join(", ") || "—"}; only in keys.gen.ts: ${onlyGen.join(", ") || "—"}) — run pnpm --filter @meymatrix/ui gen`);
   }
   const baseCss = themeCssVars(join(uiRoot, "src/themes/base/theme.css"));
   for (const token of requiredTokens) {
-    if (!(token in baseCss)) push(`base theme does not define required token ${token}`);
+    if (!(token in baseCss)) pushGlobal(`base theme does not define required token ${token}`);
   }
   for (const [id, t] of Object.entries(themes)) {
     const cssPath = join(uiRoot, t.css);
     if (!existsSync(cssPath)) {
-      push(`theme ${id} css missing at ${t.css}`);
+      pushGlobal(`theme ${id} css missing at ${t.css}`);
       continue;
     }
     for (const name of Object.keys(themeCssVars(cssPath))) {
       if (name.startsWith(`--${id}-`) || name.startsWith(`--mey-${id}-`)) {
         // Pack-namespaced private vars are the pack's own implementation
         // detail (e.g. --flare-r1 pool radii) — warn-note, never an error.
-        warnings.push(`theme ${id} declares pack-private token ${name} (namespaced private var — allowed, not portable)`);
+        warnGlobal(`theme ${id} declares pack-private token ${name} (namespaced private var — allowed, not portable)`);
       } else if (!isL2Token(name) && !DECLARED_SLOTS.has(name)) {
-        push(`theme ${id} declares non-schema token ${name}`);
+        pushGlobal(`theme ${id} declares non-schema token ${name}`);
       }
     }
   }
@@ -411,7 +422,7 @@ function validate(file) {
   try {
     const pkg = JSON.parse(readFileSync(join(uiRoot, "package.json"), "utf8"));
     for (const id of Object.keys(themes)) {
-      if (!pkg.exports?.[`./themes/${id}`]) push(`theme ${id} has no "./themes/${id}" package export — apps cannot import it`);
+      if (!pkg.exports?.[`./themes/${id}`]) pushGlobal(`theme ${id} has no "./themes/${id}" package export — apps cannot import it`);
     }
   } catch { /* package.json unreadable — gen/test layers will surface it */ }
   // Font-load warnings: pack font families nobody loads fall back silently.
@@ -428,7 +439,7 @@ function validate(file) {
         if (q) fams.add(q[1]);
       }
       for (const fam of fams) {
-        if (!loaded.has(fam)) warnings.push(`theme ${id} names font "${fam}" but @meymatrix/font/css does not load it — silent fallback`);
+        if (!loaded.has(fam)) warnGlobal(`theme ${id} names font "${fam}" but @meymatrix/font/css does not load it — silent fallback`);
       }
     }
   } catch { /* font package unreadable — warning only */ }
@@ -442,14 +453,18 @@ function validate(file) {
     }).join("\n");
     if (tcText) {
       for (const name of Object.keys(entries).sort()) {
-        if (!tcText.includes(name)) warnings.push(`component ${name} has no theme-check fixture mention (meymatrix/dev theme-check page/demos)`);
+        if (!tcText.includes(name)) warnGlobal(`component ${name} has no theme-check fixture mention (meymatrix/dev theme-check page/demos)`);
       }
     }
   } catch { /* theme-check page unreadable — warning only */ }
+  const issues = scoped ? fileIssues : [...globalIssues, ...fileIssues];
+  const allWarnings = scoped ? warnings : [...warnings, ...globalWarnings];
   return {
     ok: issues.length === 0,
     issues,
-    ...(warnings.length ? { warnings } : {}),
+    ...(scoped && globalIssues.length ? { globalIssues } : {}),
+    ...(allWarnings.length ? { warnings: allWarnings } : {}),
+    ...(scoped && globalWarnings.length ? { globalWarnings } : {}),
     generatedFrom,
     // Host MCP catalogs freeze at session start: agents compare this
     // hash/count against their visible tools to self-detect staleness
@@ -950,6 +965,17 @@ function newTheme(a = {}) {
   };
 }
 
+/** PascalCase → kebab-case ("ScratchProbe" → "scratch-probe",
+ * acronyms keep one dash: "QRCode" → "qr-code"). Applied to the name
+ * WITHOUT the Mey prefix — every scaffolded filename/attr re-adds it
+ * (`mey-<kebab>.css`, `data-mey-<kebab>`). */
+function kebab(pascal) {
+  return pascal
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase();
+}
+
 function newComponent(a = {}) {
   const raw = (a.name ?? "").replace(/^Mey/, "");
   if (!/^[A-Z][A-Za-z0-9]*$/.test(raw)) return { error: "name must be PascalCase (with or without the Mey prefix)" };
@@ -958,7 +984,7 @@ function newComponent(a = {}) {
   if (existsSync(file)) return { error: `${name} already exists` };
   if (entries[name]) return { error: `${name} is already in the manifest` };
   const category = a.category ?? "pattern";
-  const kebabName = kebab(name);
+  const kebabName = kebab(raw);
   const tsx = `import type { HTMLAttributes, ReactNode } from "react";
 import "./mey-${kebabName}.css";
 
@@ -1027,15 +1053,28 @@ export function ${name}({ className, style, children, ...rest }: ${name}Props) {
   let gen = "skipped";
   try {
     execFileSync("node", [join(here, "gen.mjs")], { cwd: uiRoot, stdio: "pipe" });
-    gen = "ok";
+    gen = "ok — ran node scripts/gen.mjs itself (keys.gen.ts, docs/KIT.md, props.gen.json, packs.gen.ts are fresh)";
   } catch {
-    gen = "failed — run pnpm --filter @meymatrix/ui gen";
+    gen = "failed — run pnpm --filter @meymatrix/ui gen before anything else";
   }
   return {
     written: [`src/components/${name}.tsx`, `src/components/mey-${kebabName}.css`],
     manifest: "entry added",
+    barrel: "src/components/index.ts + src/index.ts exports added where anchors matched — confirm both landed (a missed barrel = importable from nowhere)",
     gen,
-    next: "fill in props/slots, then run mey_validate on the new files",
+    // Exact order, because the stale loop is always the same: manifest or
+    // Props edited → tests/typecheck run against stale props.gen.json →
+    // mysterious failures → gen → green. Gen already ran above; only
+    // re-run it when the manifest/Props change again, and always BEFORE
+    // gen:check/typecheck/test.
+    next: [
+      "1. fill props/slots in the scaffolded tsx/css",
+      "2. mey_validate <new-file> (file-scoped: global theme/gen noise lands in globalIssues, never fails this check)",
+      "3. pnpm --filter @meymatrix/ui gen:check",
+      "4. pnpm --filter @meymatrix/ui typecheck",
+      "5. pnpm --filter @meymatrix/ui test (add a render/behavior test in test/ first)",
+      "if you edit mey.manifest.mjs or any *Props interface after scaffolding: re-run `pnpm --filter @meymatrix/ui gen` FIRST, then steps 2-5 — never test against stale generated artifacts",
+    ],
   };
 }
 
@@ -1457,10 +1496,10 @@ const TOOLS = [
   { name: "mey_tokens", description: "The canonical L2 token schema (names, descriptions, wildcards, required set).", inputSchema: { type: "object", properties: {} }, run: () => ({ tokens: tokenSpecs, wildcards: wildcardSpecs, required: requiredTokens }) },
   { name: "mey_usage", description: "A paste-ready usage snippet for a component, optionally inside a MeyTheme scope.", inputSchema: { type: "object", properties: { name: { type: "string" }, theme: { type: "string" } }, required: ["name"] }, run: (a) => componentDetail(a.name, a.theme ?? "porcelain") },
   { name: "mey_starter", description: "The canonical new-app starter set: globals.css contract, transpilePackages config, shell wrapper.", inputSchema: { type: "object", properties: {} }, run: () => starter() },
-  { name: "mey_validate", description: "Contract checks: manifest/gen freshness, base completeness, theme token allowlist; optionally lint one file.", inputSchema: { type: "object", properties: { file: { type: "string" } } }, run: (a) => validate(a?.file) },
+  { name: "mey_validate", description: "Contract checks: manifest/gen freshness, base completeness, theme token allowlist; optionally lint one file. With `file`, the check is file-scoped: ok/issues cover only that file, whole-kit findings ride along as globalIssues/globalWarnings and never fail the per-file result. Without `file`, whole-kit verdict.", inputSchema: { type: "object", properties: { file: { type: "string" } } }, run: (a) => validate(a?.file) },
   { name: "mey_theme_draft", description: "Generate a complete draft theme.css from design choices. Required tokens always filled; unknown tokens impossible.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, accent: { type: "string" }, accent2: { type: "string" }, accentInk: { type: "string" }, identityAccent: { type: "string" }, bg: { type: "string" }, surface: { type: "string" }, surfaceMuted: { type: "string" }, line: { type: "string" }, lineStrong: { type: "string" }, shadow: { type: "string" }, text: { type: "string" }, textMuted: { type: "string" }, highlight: { type: "string" }, highlightInk: { type: "string" }, danger: { type: "string" }, radiusMd: { type: "string" }, lightBg: { type: "string" }, lightSurface: { type: "string" }, lightText: { type: "string" }, lightTextMuted: { type: "string" }, lightAccent: { type: "string" }, lightAccentInk: { type: "string" }, darkBg: { type: "string" }, darkSurface: { type: "string" }, darkSurfaceMuted: { type: "string" }, darkLine: { type: "string" }, darkText: { type: "string" }, darkTextMuted: { type: "string" }, darkAccent: { type: "string" }, darkAccent2: { type: "string" }, darkAccentInk: { type: "string" }, darkHighlight: { type: "string" }, darkDanger: { type: "string" }, fontHeading: { type: "string" }, fontBody: { type: "string" }, fontLabel: { type: "string" }, fontLogo: { type: "string" }, fontHero: { type: "string" }, fontMono: { type: "string" }, crib: { type: "string", description: "Existing pack id to clone structure+voices from, substituting provided tokens." }, inspire: { type: "object", description: "Reference inspiration: existing-site URLs and/or PNG screenshot paths (e.g. public/inspire/<id>/shot.png). Carried into the draft CSS header.", properties: { urls: { type: "array", items: { type: "string" } }, images: { type: "array", items: { type: "string" } } } }, inspireUrls: { type: "array", items: { type: "string" } }, inspireImages: { type: "array", items: { type: "string" } } }, required: ["id"] }, run: (a) => themeDraft(a) },
   { name: "mey_new_theme", description: "WRITE: create src/themes/<id>/theme.css from approved draft CSS. Requires approval.", inputSchema: { type: "object", properties: { id: { type: "string" }, identity: { type: "string" }, modes: { type: "array", items: { type: "string" } }, css: { type: "string" } }, required: ["id", "css"] }, run: (a) => newTheme(a) },
-  { name: "mey_new_component", description: "WRITE: scaffold a component (tsx + slot css + manifest entry + regenerate). Requires approval.", inputSchema: { type: "object", properties: { name: { type: "string" }, category: { type: "string" } }, required: ["name"] }, run: (a) => newComponent(a) },
+  { name: "mey_new_component", description: "WRITE: scaffold a component (tsx + slot css + manifest entry + barrels + regenerate — gen runs inside the tool). Returns the exact next-step order (validate → gen:check → typecheck → test). Requires approval.", inputSchema: { type: "object", properties: { name: { type: "string" }, category: { type: "string" } }, required: ["name"] }, run: (a) => newComponent(a) },
 ];
 
 const INSTRUCTIONS =
