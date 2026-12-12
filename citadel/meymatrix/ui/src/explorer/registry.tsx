@@ -296,6 +296,13 @@ export const MEYMATRIX_EXPLORER: MeyExplorerEntry[] = [
       { name: "value", type: "string", description: "Controlled selected tab value." },
       { name: "defaultValue", type: "string", description: "Uncontrolled initial selected tab value." },
       { name: "onValueChange", type: "(value: string) => void", description: "Fired when a tagged eye is picked." },
+      { name: "open", type: "boolean", default: "false", description: "Controlled expanded state — open shows the mandala stage.", control: { kind: "boolean" } },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Uncontrolled initial expanded state.", control: { kind: "boolean" } },
+      { name: "onOpenChange", type: '(open: boolean, reason?: "pick" | "dismiss") => void', description: 'Fired on open/close; close-after-pick carries reason "pick".' },
+      { name: "onPick", type: "(tab: MeyMandalaTab) => void", description: "Fired with the picked tab before the close." },
+      { name: "fixed", type: "boolean", default: "false", description: "Pin the minimized card fixed at the top of the viewport.", control: { kind: "boolean" } },
+      { name: "showCard", type: "boolean", default: "true", description: "Render the minimized card (the selector page passes false).", control: { kind: "boolean" } },
+      { name: "showArrows", type: "boolean", default: "true", description: "Render the card's previous/next buttons.", control: { kind: "boolean" } },
       { name: "label", type: "string", default: '"Mandala tabs"', description: "Accessible name for the selector." },
     ],
     examples: [
@@ -316,14 +323,20 @@ export const MEYMATRIX_EXPLORER: MeyExplorerEntry[] = [
     ],
     renderTest: (p, onEvent) => (
       <MeyMandalaTabs
-        key={String(p.origin ?? "sun")}
+        key={`${String(p.origin ?? "sun")}:${String(p.open)}:${String(p.showCard)}:${String(p.showArrows)}:${String(p.fixed)}`}
         origin={p.origin as MeyMandalaTabsOrigin | undefined}
         defaultValue="journal"
         tabs={[
           { value: "journal", element: "water", label: "Journal" },
           { value: "mandala", element: "sky", label: "Mandala" },
         ]}
+        {...(typeof p.open === "boolean" ? { open: p.open } : { defaultOpen: p.defaultOpen as boolean | undefined })}
+        fixed={p.fixed as boolean | undefined}
+        showCard={p.showCard as boolean | undefined}
+        showArrows={p.showArrows as boolean | undefined}
         onValueChange={(v) => onEvent?.(`onValueChange(${v})`)}
+        onOpenChange={(o, reason) => onEvent?.(`onOpenChange(${o}${reason ? `,${reason}` : ""})`)}
+        onPick={(tab) => onEvent?.(`onPick(${tab.value})`)}
       />
     ),
   },

@@ -369,6 +369,55 @@ export default async function ThemeCheckPage({
                 ]}
               />
             </Fixture>
+            {/* Expanded states — the stage is fixed between the nav
+                clearances, so these overlay the page like the real
+                selector page (Escape dismisses); pack screenshots
+                capture each origin's stage + bottom tags. */}
+            <Fixture name="MeyMandalaTabs (expanded sun)">
+              <MeyMandalaTabs
+                origin="sun"
+                defaultOpen
+                defaultValue="journal"
+                tabs={[
+                  { value: "journal", element: "water", label: "Journal" },
+                  { value: "mandala", element: "sky", label: "Mandala" },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyMandalaTabs (expanded lightning)">
+              <MeyMandalaTabs
+                origin="lightning"
+                defaultOpen
+                defaultValue="gloss"
+                tabs={[
+                  { value: "mandala", element: "sky", label: "Mandala" },
+                  { value: "gloss", element: "tree", label: "Gloss" },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyMandalaTabs (expanded way)">
+              <MeyMandalaTabs
+                origin="way"
+                defaultOpen
+                defaultValue="mandala"
+                tabs={[
+                  { value: "journal", element: "water", label: "Journal" },
+                  { value: "mandala", element: "sky", label: "Mandala" },
+                ]}
+              />
+            </Fixture>
+            <Fixture name="MeyMandalaTabs (expanded sun, no card)">
+              <MeyMandalaTabs
+                origin="sun"
+                defaultOpen
+                showCard={false}
+                defaultValue="journal"
+                tabs={[
+                  { value: "journal", element: "water", label: "Journal" },
+                  { value: "mandala", element: "sky", label: "Mandala" },
+                ]}
+              />
+            </Fixture>
             <Fixture name="MeyGraphEditor (interactive)">
               <div style={{ height: "20rem" }}>
                 <MeyGraphEditor
