@@ -43,6 +43,7 @@ interface McpResult {
   darkTokens?: unknown;
   lightTokens?: Record<string, string>;
   clean?: boolean;
+  modes?: string[];
   contrast?: Record<string, Array<{ pair: string; ratio: number | null; pass: boolean | null }>>;
 }
 
