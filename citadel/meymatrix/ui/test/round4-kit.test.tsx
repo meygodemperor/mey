@@ -197,6 +197,18 @@ describe("MeyPageHeader", () => {
     expect(html).toContain("Deploy in three moves");
     expect(html).toContain("Start here.");
     expect(html).toContain("CTA");
+    expect(html).not.toContain("mey-page-header--center");
+    expect(html).not.toContain("mey-page-header__accent-line");
+  });
+
+  it("align=center + accentLine are additive hooks", () => {
+    const html = renderToStaticMarkup(
+      <MeyPageHeader title="Centered" align="center" accentLine={<span>rule</span>} />,
+    );
+    expect(html).toContain("mey-page-header--center");
+    expect(html).toContain('data-align="center"');
+    expect(html).toContain("mey-page-header__accent-line");
+    expect(html).toContain("rule");
   });
 });
 

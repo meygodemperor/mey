@@ -4,14 +4,15 @@
  * thumb with an ink outline over paper. Every scrollable window (page,
  * chat, citadel, any overflow container) inherits it automatically.
  * Touch devices keep their native overlay scrollbars.
+ * Size slot: --mey-scrollbar-size: 18px (width + height).
  */
 @media (hover: hover) and (pointer: fine) {
   html:has([data-mey-scrollbar-marker]) {
     scrollbar-color: var(--mey-accent, var(--color-av-accent, #ff4400)) var(--mey-surface-muted, var(--color-av-paper-2, #f3efe9));
   }
   html:has([data-mey-scrollbar-marker]) *::-webkit-scrollbar {
-    width: 18px;
-    height: 18px;
+    width: var(--mey-scrollbar-size, 18px);
+    height: var(--mey-scrollbar-size, 18px);
   }
   html:has([data-mey-scrollbar-marker]) *::-webkit-scrollbar-track {
     background: var(--mey-surface-muted, var(--color-av-paper-2, #f3efe9));

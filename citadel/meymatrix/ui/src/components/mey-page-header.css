@@ -50,4 +50,24 @@
     align-items: center;
     gap: 0.5rem;
   }
+  .mey-page-header__accent-line {
+    width: 3.5rem;
+    border-top: 2px solid var(--mey-accent, var(--primary, #0070f3));
+    padding-top: 0.25rem;
+    line-height: 1.2;
+  }
+  /* align="center": same block, centred composition (opt-in). */
+  .mey-page-header--center {
+    justify-content: center;
+    text-align: center;
+  }
+  .mey-page-header--center .mey-page-header__text {
+    justify-items: center;
+  }
+  .mey-page-header--center .mey-page-header__description {
+    margin-inline: auto;
+  }
+  .mey-page-header--center .mey-page-header__accent-line {
+    margin-inline: auto;
+  }
 }
