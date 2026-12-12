@@ -21,15 +21,15 @@
 
 @supports (-webkit-touch-callout: none) {
   .mey-shell-ios-backing {
-    /* Solid below the dock (through the Safari bar zone), faded
-     * above it like the axial fade on other devices. The flat
-     * background-color under the gradient keeps the zone solid
-     * even where a WebKit build mishandles the gradient stops. */
+    /* Flat solid plate for exactly the below-dock zone (dock gap +
+     * safe area + Safari bar height): no gradient anywhere in it.
+     * The fade above the navbar is the axial nav's own fade, as on
+     * other devices. Height stays in the layout's bottom zone only,
+     * behind the content wrapper, so it can never cover content. */
     background-color: var(--background);
-    background-image: linear-gradient(to top, var(--background) 45%, transparent 62%);
     bottom: 0;
     display: block;
-    height: calc((2rem + env(safe-area-inset-bottom, 0px) + 56px) * 4);
+    height: calc(2rem + env(safe-area-inset-bottom, 0px) + 56px);
     left: 0;
     pointer-events: none;
     position: fixed;
