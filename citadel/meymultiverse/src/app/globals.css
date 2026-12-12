@@ -115,13 +115,9 @@ html { background: #101c2c; }
 }
 
 /* Seat mandala fixed stage + spacer (MeyAvatar seat pattern). */
-.seat-tabs-fixed { position: fixed; top: 1rem; left: 0; right: 0; z-index: 80; pointer-events: none; }
+.seat-tabs-fixed { position: fixed; left: 0; right: 0; z-index: 80; pointer-events: none; }
 .seat-tabs-fixed > * { pointer-events: auto; }
 .seat-tabs-spacer { height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.25rem); }
-@media (min-width: 640px) {
-  .seat-tabs-fixed { top: 7.6rem; }
-  [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] { top: calc(7.6rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem); }
-}
 .mm-selector-pad { padding-top: clamp(13rem, 38dvh, 21rem); }
 
 /* Checker findings — the ONLY vermilion surface in the app (red pencil). */
