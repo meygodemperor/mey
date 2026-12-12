@@ -18,9 +18,13 @@ export {
 } from "./MeyTabs";
 export {
   MeyMandalaTabs,
+  MeyMandalaTabChain,
   type MeyMandalaTab,
   type MeyMandalaTabsOrigin,
   type MeyMandalaTabsProps,
+  type MeyMandalaTabsOpenReason,
+  type MeyMandalaTabChainEye,
+  type MeyMandalaTabChainProps,
 } from "./MeyMandalaTabs";
 export { MeyKbd, MeyKbdSequence, type MeyKbdSequenceProps } from "./MeyKbd";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./MeyTag";

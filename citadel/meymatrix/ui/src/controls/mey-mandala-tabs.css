@@ -82,6 +82,36 @@
     }
   }
 
+  /* Chain slot present: stack it above the card, centered. */
+  .mey-mandala-tabs--has-chain {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mey-mandala-tabs-chain-gap);
+  }
+
+  .mey-mandala-tabs__chain-slot {
+    display: inline-flex;
+    justify-content: center;
+  }
+
+  /* Fixed card modifier: pinned at the top of the viewport (kit version
+   * of an app's fixed tab bar). The root passes pointer events through
+   * so page content scrolls beneath; card/chain keep their own. Offsets
+   * per breakpoint come from the fixed-top slots (desktop re-seating is
+   * the @media --fixed-top override above). */
+  .mey-mandala-tabs--fixed {
+    position: fixed;
+    top: var(--mey-mandala-tabs-fixed-top);
+    left: 0;
+    right: 0;
+    z-index: var(--mey-mandala-tabs-fixed-z);
+    pointer-events: none;
+  }
+
+  .mey-mandala-tabs--fixed > * {
+    pointer-events: auto;
+  }
+
   /* Minimized on a sub-page: a small rounded box that stays at the top —
      previous/next action buttons flanking the center (tiny eye over the
      page title), hard line and hard offset shadow. */
@@ -214,6 +244,43 @@
 
   .mey-mandala-tabs__stage button[data-axial-seat]:focus-visible,
   .mey-mandala-tabs__stage button[data-gateway-seat]:focus-visible {
+    outline: 2px solid var(--mey-mandala-tabs-card-line-hover);
+    outline-offset: 2px;
+  }
+
+  /* Depth eye-chain (MeyMandalaTabChain): fixed pupil-centered boxes —
+   * the same 44px container as the card eye, so a chain eye and the
+   * card eye align seat-for-seat. */
+  .mey-mandala-tabs__chain {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mey-mandala-tabs-chain-gap);
+  }
+
+  .mey-mandala-tabs__chain-eye {
+    display: block;
+    flex: none;
+    width: var(--mey-mandala-tabs-chain-eye);
+    height: var(--mey-mandala-tabs-chain-eye);
+  }
+
+  .mey-mandala-tabs__chain-link,
+  .mey-mandala-tabs__chain-button {
+    display: block;
+    padding: 0;
+    color: inherit;
+  }
+
+  .mey-mandala-tabs__chain-button {
+    appearance: none;
+    background: transparent;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .mey-mandala-tabs__chain-link:focus-visible,
+  .mey-mandala-tabs__chain-button:focus-visible {
     outline: 2px solid var(--mey-mandala-tabs-card-line-hover);
     outline-offset: 2px;
   }

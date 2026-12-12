@@ -34,6 +34,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
 } from "react";
 import { cn } from "../cn";
 import type { MeyCoreElement } from "../elements";
@@ -58,6 +59,15 @@ export interface MeyMandalaTab {
   label: string;
 }
 
+/**
+ * Why the expanded mandala changed state, passed as `onOpenChange`'s
+ * second argument: `"pick"` when a tagged eye was picked (the close
+ * that follows a pick — route on the pick and ignore this close),
+ * `"dismiss"` for every other close (Escape). Undefined on open.
+ * This replaces the app-side ref that suppressed close-after-pick.
+ */
+export type MeyMandalaTabsOpenReason = "pick" | "dismiss";
+
 export interface MeyMandalaTabsProps extends MeyTabsValueProps {
   /** Which mandala opens: sun/lightning axials, or the way gateway. Default "sun". */
   origin?: MeyMandalaTabsOrigin;
@@ -67,8 +77,21 @@ export interface MeyMandalaTabsProps extends MeyTabsValueProps {
   open?: boolean;
   /** Uncontrolled initial expanded state. */
   defaultOpen?: boolean;
-  /** Fired when the expanded mandala opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Fired when the expanded mandala opens or closes, with the reason
+   * on close ("pick" after a tagged-eye pick, otherwise "dismiss"). */
+  onOpenChange?: (open: boolean, reason?: MeyMandalaTabsOpenReason) => void;
+  /** Fired with the picked tab when a tagged eye is picked, after
+   * `onValueChange` and before the close — the routing hook for apps
+   * whose picks navigate (the following close carries reason "pick"). */
+  onPick?: (tab: MeyMandalaTab) => void;
+  /** Pin the minimized card fixed at the top of the viewport (the kit
+   * version of an app's fixed tab bar): offsets/z from the
+   * --mey-mandala-tabs-fixed-top/-top-sm/-z slots, pointer events pass
+   * through at the root so content scrolls beneath. Default false. */
+  fixed?: boolean;
+  /** Depth eye-chain slot rendered above the card (e.g. a
+   * MeyMandalaTabChain of ancestor eyes). Opt-in; absent = no slot. */
+  chain?: ReactNode;
   /** Accessible name for the selector. Default "Mandala tabs". */
   label?: string;
   /** Render the minimized card. Default true. The selector page itself
@@ -100,6 +123,9 @@ export function MeyMandalaTabs({
   open,
   defaultOpen = false,
   onOpenChange,
+  onPick,
+  fixed = false,
+  chain,
   label = "Mandala tabs",
   showCard = true,
   showArrows = true,
@@ -148,16 +174,19 @@ export function MeyMandalaTabs({
   }, [unseatedKey, origin]);
 
   const setExpanded = useCallback(
-    (next: boolean) => {
+    (next: boolean, reason?: MeyMandalaTabsOpenReason) => {
       if (open === undefined) setInternalOpen(next);
-      onOpenChange?.(next);
+      onOpenChange?.(next, reason);
     },
     [open, onOpenChange],
   );
 
-  const close = useCallback(() => {
-    setExpanded(false);
-  }, [setExpanded]);
+  const close = useCallback(
+    (reason: MeyMandalaTabsOpenReason = "dismiss") => {
+      setExpanded(false, reason);
+    },
+    [setExpanded],
+  );
 
   // Focus rests on the card once the stage unmounts — the card itself is
   // inert while open, so it cannot take focus until after the close.
@@ -177,9 +206,10 @@ export function MeyMandalaTabs({
     (tab: MeyMandalaTab) => {
       if (value === undefined) setInternalValue(tab.value);
       onValueChange?.(tab.value);
-      close();
+      onPick?.(tab);
+      close("pick");
     },
-    [value, onValueChange, close],
+    [value, onValueChange, onPick, close],
   );
 
   // Arrows step through the tabs in tab order, wrapping at both ends.
@@ -303,12 +333,22 @@ export function MeyMandalaTabs({
 
   return (
     <div
-      className={cn("mey-mandala-tabs", className)}
+      className={cn(
+        "mey-mandala-tabs",
+        fixed && "mey-mandala-tabs--fixed",
+        chain && "mey-mandala-tabs--has-chain",
+        className,
+      )}
       style={{ ...cssVars, ...style }}
       data-mey-mandala-tabs
       data-origin={origin}
       data-state={isOpen ? "open" : "closed"}
     >
+      {chain ? (
+        <div className="mey-mandala-tabs__chain-slot" data-part="chain">
+          {chain}
+        </div>
+      ) : null}
       {showCard ? (
         <div
           className="mey-mandala-tabs__card"
@@ -401,6 +441,82 @@ export function MeyMandalaTabs({
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** One eye in a depth chain. `href` renders a plain anchor (the kit
+ * never depends on an app router); without it, `onEyePick` on the
+ * chain makes the eye a button; with neither, the eye is bare. */
+export interface MeyMandalaTabChainEye {
+  element: MeyGatewayElement;
+  label: string;
+  href?: string;
+}
+
+export interface MeyMandalaTabChainProps {
+  /** Ancestor-first eye chain (own page last, by convention). */
+  eyes: MeyMandalaTabChainEye[];
+  /** Fired when a href-less eye is picked. Ignored for href eyes. */
+  onEyePick?: (eye: MeyMandalaTabChainEye) => void;
+  className?: string;
+  style?: CSSProperties;
+  /** Extra CSS custom properties applied to the root. */
+  cssVars?: CSSProperties;
+}
+
+/**
+ * MeyMandalaTabChain — a depth eye-chain in the mandala card's fixed
+ * 44px pupil-centered boxes (the kit version of what apps hand-rolled
+ * in slug headers). Render it standalone or into MeyMandalaTabs'
+ * `chain` slot. No router dependency: hrefs are plain anchors.
+ */
+export function MeyMandalaTabChain({ eyes, onEyePick, className, style, cssVars }: MeyMandalaTabChainProps) {
+  return (
+    <div
+      className={cn("mey-mandala-tabs__chain", className)}
+      style={{ ...cssVars, ...style }}
+      data-mey-mandala-tab-chain
+    >
+      {eyes.map((eye) => {
+        const box = (
+          <span className="mey-mandala-tabs__chain-eye">
+            <MeyEye element={eye.element} fluid crop centerPupil label="" />
+          </span>
+        );
+        if (eye.href) {
+          return (
+            <a
+              key={`${eye.element}-${eye.label}`}
+              href={eye.href}
+              aria-label={eye.label}
+              title={eye.label}
+              className="mey-mandala-tabs__chain-link"
+            >
+              {box}
+            </a>
+          );
+        }
+        if (onEyePick) {
+          return (
+            <button
+              key={`${eye.element}-${eye.label}`}
+              type="button"
+              aria-label={eye.label}
+              title={eye.label}
+              className="mey-mandala-tabs__chain-button"
+              onClick={() => onEyePick(eye)}
+            >
+              {box}
+            </button>
+          );
+        }
+        return (
+          <span key={`${eye.element}-${eye.label}`} title={eye.label} aria-hidden="true">
+            {box}
+          </span>
+        );
+      })}
     </div>
   );
 }

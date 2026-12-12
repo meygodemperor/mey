@@ -178,6 +178,7 @@ export const exports = {
   MeyPageChrome: { kind: "module" },
   MeyCornerGlow: { kind: "module" },
   MeySkeletonText: { kind: "module" },
+  MeyMandalaTabChain: { kind: "module", subpath: "mandala-tabs" },
   MeyTabsList: { kind: "module" },
   MeyTabsTrigger: { kind: "module" },
   MeyTabsContent: { kind: "module" },

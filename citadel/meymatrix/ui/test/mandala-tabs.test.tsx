@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MeyMandalaTabs, type MeyMandalaTab } from "../src/controls/MeyMandalaTabs";
+import {
+  MeyMandalaTabs,
+  MeyMandalaTabChain,
+  type MeyMandalaTab,
+  type MeyMandalaTabsOpenReason,
+} from "../src/controls/MeyMandalaTabs";
 
 const TABS: MeyMandalaTab[] = [
   { value: "journal", element: "water", label: "Journal" },
@@ -148,5 +153,80 @@ describe("MeyMandalaTabs", () => {
     const html = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="journal" />);
     expect(html).not.toContain("aria-controls");
     expect(html).not.toContain('data-part="stage"');
+  });
+
+  it("fixed modifier adds the pinned-card class; absent by default", () => {
+    const fixed = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="journal" fixed />);
+    expect(fixed).toContain("mey-mandala-tabs--fixed");
+    const plain = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="journal" />);
+    expect(plain).not.toContain("mey-mandala-tabs--fixed");
+  });
+
+  it("accepts pick-reason open changes and onPick (typed callbacks)", () => {
+    // Type-level contract (SSR never fires them): onOpenChange gains the
+    // "pick"|"dismiss" reason so apps stop suppressing close-after-pick
+    // with refs; one-arg callbacks stay assignable.
+    const seen: Array<[boolean, MeyMandalaTabsOpenReason | undefined]> = [];
+    const html = renderToStaticMarkup(
+      <MeyMandalaTabs
+        tabs={TABS}
+        value="journal"
+        onOpenChange={(open, reason) => seen.push([open, reason])}
+        onPick={(tab) => seen.push([true, tab.value as MeyMandalaTabsOpenReason])}
+      />,
+    );
+    expect(html).toContain("data-mey-mandala-tabs");
+    const legacy = renderToStaticMarkup(
+      <MeyMandalaTabs tabs={TABS} value="journal" onOpenChange={() => {}} />,
+    );
+    expect(legacy).toContain("data-mey-mandala-tabs");
+  });
+
+  it("renders the chain slot above the card when provided", () => {
+    const html = renderToStaticMarkup(
+      <MeyMandalaTabs
+        tabs={TABS}
+        value="journal"
+        chain={
+          <MeyMandalaTabChain
+            eyes={[
+              { element: "earth", label: "Evolve" },
+              { element: "sun", label: "Skills", href: "/skills" },
+            ]}
+          />
+        }
+      />,
+    );
+    expect(html).toContain("mey-mandala-tabs--has-chain");
+    expect(html).toContain('data-part="chain"');
+    expect(html).toContain("data-mey-mandala-tab-chain");
+    expect(html.indexOf("data-mey-mandala-tab-chain")).toBeLessThan(html.indexOf("mey-mandala-tabs__card"));
+  });
+
+  it("chain eyes render anchors, buttons or bare boxes by href/onEyePick", () => {
+    const linked = renderToStaticMarkup(
+      <MeyMandalaTabChain
+        eyes={[
+          { element: "earth", label: "Evolve", href: "/evolve" },
+          { element: "sun", label: "Skills", href: "/skills" },
+        ]}
+      />,
+    );
+    expect(linked).toMatch(/<a[^>]*href="\/evolve"[^>]*aria-label="Evolve"/);
+    expect(linked).toMatch(/<a[^>]*href="\/skills"[^>]*aria-label="Skills"/);
+    // Pupil-centered fixed boxes — the same container as the card eye.
+    expect((linked.match(/mey-eye__pupil-centered/g) ?? []).length).toBe(2);
+
+    const pickable = renderToStaticMarkup(
+      <MeyMandalaTabChain eyes={[{ element: "water", label: "Journal" }]} onEyePick={() => {}} />,
+    );
+    expect(pickable).toMatch(/<button[^>]*aria-label="Journal"/);
+
+    const bare = renderToStaticMarkup(
+      <MeyMandalaTabChain eyes={[{ element: "water", label: "Journal" }]} />,
+    );
+    expect(bare).not.toContain("<button");
+    expect(bare).not.toContain("<a ");
+    expect(bare).toContain('aria-hidden="true"');
   });
 });

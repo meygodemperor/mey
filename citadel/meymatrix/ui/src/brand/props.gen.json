@@ -266,6 +266,18 @@
           "optional": true,
           "type": "(element: MeyCoreElement) => boolean",
           "description": "Gate which seats render as buttons when `onSeat` is present"
+        },
+        {
+          "name": "seatLabel",
+          "optional": true,
+          "type": "(element: MeyCoreElement) => string",
+          "description": "Accessible name for a seat button"
+        },
+        {
+          "name": "seatSelected",
+          "optional": true,
+          "type": "(element: MeyCoreElement) => boolean",
+          "description": "When provided, seat buttons take tab semantics: `role=\"tab\"`, `aria-selected` from this predicate, and roving tabindex (selected seat 0, the rest -1) for Arrow/Home/End navigation by the container"
         }
       ]
     },
@@ -2021,6 +2033,18 @@
           "optional": true,
           "type": "(element: MeyGatewayElement) => boolean",
           "description": "Gate which seats render as buttons when `onSeat`/`onSeatHold` is present"
+        },
+        {
+          "name": "seatLabel",
+          "optional": true,
+          "type": "(element: MeyGatewayElement) => string",
+          "description": "Accessible name for a seat button"
+        },
+        {
+          "name": "seatSelected",
+          "optional": true,
+          "type": "(element: MeyGatewayElement) => boolean",
+          "description": "When provided, seat buttons take tab semantics: `role=\"tab\"`, `aria-selected` from this predicate, and roving tabindex (selected seat 0, the rest -1) for Arrow/Home/End navigation by the container"
         }
       ]
     },
@@ -2617,6 +2641,39 @@
         }
       ]
     },
+    "MeyMandalaTabChain": {
+      "file": "src/controls/MeyMandalaTabs.tsx",
+      "props": [
+        {
+          "name": "eyes",
+          "optional": false,
+          "type": "MeyMandalaTabChainEye[]",
+          "description": "Ancestor-first eye chain (own page last, by convention)."
+        },
+        {
+          "name": "onEyePick",
+          "optional": true,
+          "type": "(eye: MeyMandalaTabChainEye) => void",
+          "description": "Fired when a href-less eye is picked"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
+        }
+      ]
+    },
     "MeyMandalaTabs": {
       "file": "src/controls/MeyMandalaTabs.tsx",
       "extends": [
@@ -2650,8 +2707,26 @@
         {
           "name": "onOpenChange",
           "optional": true,
-          "type": "(open: boolean) => void",
-          "description": "Fired when the expanded mandala opens or closes."
+          "type": "(open: boolean, reason?: MeyMandalaTabsOpenReason) => void",
+          "description": "Fired when the expanded mandala opens or closes, with the reason on close (\"pick\" after a tagged-eye pick, otherwise \"dismiss\")."
+        },
+        {
+          "name": "onPick",
+          "optional": true,
+          "type": "(tab: MeyMandalaTab) => void",
+          "description": "Fired with the picked tab when a tagged eye is picked, after `onValueChange` and before the close — the routing hook for apps whose picks navigate (the following close carries reason \"pick\")."
+        },
+        {
+          "name": "fixed",
+          "optional": true,
+          "type": "boolean",
+          "description": "Pin the minimized card fixed at the top of the viewport (the kit version of an app's fixed tab bar): offsets/z from the --mey-mandala-tabs-fixed-top/-top-sm/-z slots, pointer events pass through at the root so content scrolls beneath"
+        },
+        {
+          "name": "chain",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Depth eye-chain slot rendered above the card (e.g"
         },
         {
           "name": "label",

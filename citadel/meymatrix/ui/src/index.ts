@@ -465,9 +465,13 @@ export {
 } from "./controls";
 export {
   MeyMandalaTabs,
+  MeyMandalaTabChain,
   type MeyMandalaTab,
   type MeyMandalaTabsOrigin,
   type MeyMandalaTabsProps,
+  type MeyMandalaTabsOpenReason,
+  type MeyMandalaTabChainEye,
+  type MeyMandalaTabChainProps,
 } from "./controls";
 export { MeyTag, type MeyTagProps, type MeyTagImplProps, type MeyTagVariant } from "./controls";
 export { MeyKbd, MeyKbdSequence, type MeyKbdSequenceProps } from "./controls";
