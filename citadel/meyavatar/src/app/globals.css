@@ -102,7 +102,7 @@ html, body { overscroll-behavior: none; }
  * only this layer, never the foreground. Scoped to the outer
  * shell (direct body child) so nested shells don't double it. */
 body > [data-mey-shell]::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.10) 1.6px, transparent 1.7px);
+  background-image: radial-gradient(rgba(26, 11, 11, 0.20) 1.6px, transparent 1.7px);
   background-size: 12px 12px;
   content: "";
   inset: 0;
@@ -538,10 +538,10 @@ section[id] {
   z-index: -1;
 }
 .av-dots::before {
-  background-image: radial-gradient(rgba(250, 248, 246, 0.10) 1.6px, transparent 1.7px);
+  background-image: radial-gradient(rgba(250, 248, 246, 0.18) 1.6px, transparent 1.7px);
 }
 .av-dots-ink::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.10) 1.6px, transparent 1.7px);
+  background-image: radial-gradient(rgba(26, 11, 11, 0.20) 1.6px, transparent 1.7px);
 }
 
 /* Burst plate — the deck starburst as a clip shape for date stamps

@@ -597,7 +597,7 @@
   --mey-avatar-wind-opacity: 0.09;
 }
 [data-mey-theme="flare"] .mey-avatar-benday {
-  opacity: 0.08;
+  opacity: 0.12;
 }
 [data-mey-theme="flare"] .mey-avatar-speedlines {
   background: repeating-conic-gradient(
@@ -648,7 +648,7 @@
   position: relative;
 }
 [data-mey-theme="flare"] .flare-halftone::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.10) 1.6px, transparent 1.7px);
+  background-image: radial-gradient(rgba(26, 11, 11, 0.20) 1.6px, transparent 1.7px);
   background-size: 12px 12px;
   content: "";
   inset: 0;
