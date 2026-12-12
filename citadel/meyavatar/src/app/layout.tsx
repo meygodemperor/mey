@@ -50,6 +50,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#faf8f6",
   colorScheme: "light",
+  /* iOS Safari 26+ Liquid Glass: cover lets the page extend under
+   * the floating bar (env() safe areas then resolve); the kit's
+   * dock backing plate + explicit html/body ground carry the tint. */
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

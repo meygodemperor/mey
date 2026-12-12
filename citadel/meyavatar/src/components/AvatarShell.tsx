@@ -33,14 +33,14 @@ export function AvatarShell({ children }: AvatarShellProps) {
   // every page — no URL param, no cookies, nothing to lose on navigation.
   useEffect(() => {
     try {
-      if (
-        typeof navigator !== "undefined" &&
-        navigator.userAgent.includes(MEY_WALLPAPER_UA_TOKEN)
-      ) {
-        document
-          .querySelector("[data-mey-shell]")
-          ?.setAttribute("data-mey-wallpaper", "");
+      if (typeof navigator === "undefined") return;
+      const shell = document.querySelector("[data-mey-shell]");
+      if (!shell) return;
+      if (navigator.userAgent.includes(MEY_WALLPAPER_UA_TOKEN)) {
+        shell.setAttribute("data-mey-wallpaper", "");
       }
+      // The iOS Safari bottom-bar backing now lives in the kit
+      // (MeyAxialNav voices.css, WebKit-gated) — no app flag needed.
     } catch {
       // Non-browser render — normal site, no spacing needed.
     }

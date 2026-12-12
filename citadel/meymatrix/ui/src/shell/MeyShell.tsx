@@ -12,6 +12,7 @@ import {
   type MeyCustomizeConfig,
 } from "../customize/MeyCustomizeProvider";
 import { MeyBackground } from "../background/MeyBackground";
+import "./mey-shell.css";
 
 /** API handed to the nav/footer slots. */
 export interface MeyShellApi {
@@ -209,6 +210,10 @@ function Frame({
         </a>
       )}
       {ambient}
+      {/* iOS Safari bottom-bar backing: shell-level plate between the
+          ambient stage and the content wrapper (see mey-shell.css).
+          Renders only under WebKit iOS; inert everywhere else. */}
+      <div className="mey-shell-ios-backing" aria-hidden="true" />
       <div className="relative z-10">
         {nav?.(api)}
         {main ? <main id="mey-main">{children}</main> : <div id="mey-main">{children}</div>}
