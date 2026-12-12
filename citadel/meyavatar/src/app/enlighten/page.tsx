@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
 import EnlightenTabs from "@/components/enlighten/EnlightenTabs";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import { topLevelNeighbors } from "@/components/seat/SeatTabs";
 
 export const metadata: Metadata = {
   title: "Enlighten",
@@ -22,6 +23,8 @@ export default function EnlightenPage() {
       <SeatSlugHeader
         title="Enlighten"
         centerHref="/transcend"
+        prev={topLevelNeighbors("/enlighten").prev}
+        next={topLevelNeighbors("/enlighten").next}
         eyes={[{ element: "sky", label: "Enlighten", href: "/enlighten" }]}
       />
       <section className="av-section-tight">

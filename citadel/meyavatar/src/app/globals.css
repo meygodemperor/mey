@@ -248,10 +248,12 @@ body:has(.calendar-page-lock) {
 }
 @media (min-width: 640px) {
   .seat-tabs-fixed {
-    top: 11.25rem;
+    /* Just below the desktop nav bar (bottom ≈117px) with the same
+       1rem gap the FAB rail keeps below the tab bar. */
+    top: 8.3rem;
   }
   [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] {
-    top: calc(11.25rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem);
+    top: calc(8.3rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem);
   }
 }
 

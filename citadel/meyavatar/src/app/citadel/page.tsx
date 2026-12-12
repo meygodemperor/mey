@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
 import { CitadelTabs } from "@/components/seat/SeatTabs";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import { topLevelNeighbors } from "@/components/seat/SeatTabs";
 
 export const metadata: Metadata = {
   title: "Citadel",
@@ -18,6 +19,8 @@ export default function CitadelPage() {
       <SeatSlugHeader
         title="Citadel"
         centerHref="/transcend"
+        prev={topLevelNeighbors("/citadel").prev}
+        next={topLevelNeighbors("/citadel").next}
         eyes={[{ element: "air", label: "Citadel", href: "/citadel" }]}
       />
       <section className="av-section-tight">

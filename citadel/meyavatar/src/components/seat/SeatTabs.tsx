@@ -6,6 +6,29 @@
  */
 import SeatMandalaTabs from "./SeatMandalaTabs";
 
+/** The top-level section pages in ring order — the tab select's
+ * left/right arrows cycle through these (Transcend is the origin). */
+export const TOP_LEVEL_SECTIONS = [
+  { label: "Enlighten", href: "/enlighten" },
+  { label: "Citadel", href: "/citadel" },
+  { label: "Quests", href: "/quests" },
+  { label: "Manifest", href: "/manifest" },
+  { label: "Evolve", href: "/evolve" },
+  { label: "Transcend", href: "/transcend" },
+] as const;
+
+export function topLevelNeighbors(href: string) {
+  const i = TOP_LEVEL_SECTIONS.findIndex((s) => s.href === href);
+  if (i < 0) return {};
+  const n = TOP_LEVEL_SECTIONS.length;
+  const prev = TOP_LEVEL_SECTIONS[(i - 1 + n) % n];
+  const next = TOP_LEVEL_SECTIONS[(i + 1) % n];
+  return {
+    prev: { label: prev.label, href: prev.href },
+    next: { label: next.label, href: next.href },
+  };
+}
+
 /** Citadel (air seat) — History on the abyss eye, Calendar on the air eye. */
 export function CitadelTabs() {
   return (

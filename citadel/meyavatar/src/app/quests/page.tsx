@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
 import { QuestsTabs } from "@/components/seat/SeatTabs";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import { topLevelNeighbors } from "@/components/seat/SeatTabs";
 
 export const metadata: Metadata = {
   title: "Quests",
@@ -18,6 +19,8 @@ export default function QuestsPage() {
       <SeatSlugHeader
         title="Quests"
         centerHref="/transcend"
+        prev={topLevelNeighbors("/quests").prev}
+        next={topLevelNeighbors("/quests").next}
         eyes={[{ element: "water", label: "Quests", href: "/quests" }]}
       />
       <section className="av-section-tight">

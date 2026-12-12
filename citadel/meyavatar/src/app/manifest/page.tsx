@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
 import { ManifestTabs } from "@/components/seat/SeatTabs";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import { topLevelNeighbors } from "@/components/seat/SeatTabs";
 
 export const metadata: Metadata = {
   title: "Manifest",
@@ -18,6 +19,8 @@ export default function ManifestPage() {
       <SeatSlugHeader
         title="Manifest"
         centerHref="/transcend"
+        prev={topLevelNeighbors("/manifest").prev}
+        next={topLevelNeighbors("/manifest").next}
         eyes={[{ element: "abyss", label: "Manifest", href: "/manifest" }]}
       />
       <section className="av-section-tight">

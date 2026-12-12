@@ -60,7 +60,7 @@ export default function AvatarNav() {
       origin="sun"
       value={selected}
       label="MeyAvatar"
-      labels={{ sun: SEATS.sun.label, sky: SEATS.sky.label, abyss: SEATS.abyss.label, earth: SEATS.earth.label, water: SEATS.water.label, air: SEATS.air.label }}
+      labels={{ sun: SEATS.sun.label, sky: SEATS.sky.label, abyss: SEATS.abyss.label, earth: SEATS.earth.label, water: SEATS.water.label, air: SEATS.air.label, fire: "Survey" }}
       hrefs={{ sun: SEATS.sun.href, sky: SEATS.sky.href, abyss: SEATS.abyss.href, earth: SEATS.earth.href, water: SEATS.water.href, air: SEATS.air.href }}
       isActive={isActive}
       LinkComponent={AvatarNavLink}
