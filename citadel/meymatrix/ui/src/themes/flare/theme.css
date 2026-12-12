@@ -215,6 +215,12 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* Selected tab pill tilt (owner): -2.5deg comic energy, transform
+ * only — layout and hit areas unchanged, only the active pill
+ * (and its text) rotates. */
+[data-mey-theme="flare"] .mey-tabs__trigger[data-state="active"] {
+  transform: rotate(-2.5deg);
+}
 
 /* tags: burst plates and ink plates — slot vars only. */
 [data-mey-theme="flare"] .mey-tag {
@@ -343,6 +349,10 @@
  * scoped filter for the inline glow. */
 [data-mey-theme="flare"] .mey-eye-tag {
   --mey-eye-tag-shadow-color: rgba(26, 11, 11, 0.9);
+}
+/* Centre tag tilt (owner): same -2.5deg as the selected tab pill. */
+[data-mey-theme="flare"] .mey-axial-nav__center-tag {
+  transform: rotate(-2.5deg);
 }
 [data-mey-theme="flare"] .mey-axial-nav .mey-nav-item--center > span {
   filter: drop-shadow(0 0 10px rgba(26, 11, 11, 0.35)) !important;
