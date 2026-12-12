@@ -74,7 +74,7 @@ async function withStore<T>(name: string, mode: IDBTransactionMode, fn: (s: IDBO
       const retryable =
         blocked ||
         (err instanceof DOMException &&
-          (err.name === "VersionError" || err.name === "InvalidStateError"));
+          (err.name === "VersionError" || err.name === "InvalidStateError" || err.name === "NotFoundError"));
       if (retryable && attempt < 2) {
         continue;
       }

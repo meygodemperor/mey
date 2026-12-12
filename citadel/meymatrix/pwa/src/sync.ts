@@ -80,6 +80,24 @@ export async function meyDbDelete(storeName: string, id: IDBValidKey): Promise<v
   await dbDelete(storeName, id);
   if (typeof id === "string") cacheRemove(storeName, id);
 }
+/**
+ * Human text for a caught sync failure. PostgrestError and DOMException are
+ * not `Error` instances, so a bare `instanceof` check masked every backend
+ * rejection (e.g. a 403 permission denied) behind a generic "Sync failed." —
+ * explicitly surfacing code/message/name keeps the dev warning actionable.
+ */
+export function meySyncErrorText(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === "object") {
+    const e = err as { name?: unknown; message?: unknown; code?: unknown };
+    if (typeof e.message === "string" && e.message) {
+      return typeof e.code === "string" && e.code ? `${e.code}: ${e.message}` : e.message;
+    }
+    if (typeof e.name === "string" && e.name) return e.name;
+  }
+  return "Sync failed.";
+}
+
 export interface MeyPushHandler<TPayload = Record<string, unknown>> {
   /** Stores this handler owns — foreign ops are left queued, never deleted. */
   stores: string[];
@@ -108,7 +126,7 @@ export async function meyFlushOutbox<TPayload = Record<string, unknown>>(
       if (op.id !== undefined) await meyDbDelete(OUTBOX, op.id);
       result.pushed += 1;
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Sync failed.";
+      const message = meySyncErrorText(err);
       result.failed += 1;
       result.errors.push(message);
       if (op.id === undefined) continue;
@@ -149,7 +167,7 @@ export async function meyFlushOutbox<TPayload = Record<string, unknown>>(
         }
       } catch (err) {
         result.failed += 1;
-        result.errors.push(err instanceof Error ? err.message : "Pull failed.");
+        result.errors.push(meySyncErrorText(err));
       }
     }
     result.pulled = pulled;
