@@ -31,6 +31,9 @@ export async function POST(request: Request) {
 
   const clean = sanitizeRow(store, body.row);
   if (!clean) return jsonError(400, "Row failed validation.");
+  // Server stamps receipt time: last-synced wins per row, and card
+  // staleness (rendered vs character updated_at) can actually move.
+  clean.updated_at = new Date().toISOString();
   const workspaceId = clean.workspace_id as string;
 
   const role = await membershipOf(supabase, user.id, workspaceId);

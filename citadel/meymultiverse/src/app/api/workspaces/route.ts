@@ -75,6 +75,7 @@ export async function PATCH(request: Request) {
     if (Number.isFinite(n)) patch.points_pool = Math.min(100000, Math.max(0, Math.trunc(n)));
   }
   if (!Object.keys(patch).length) return jsonError(400, "Nothing to change.");
+  patch.updated_at = new Date().toISOString();
   const { data, error } = await supabase
     .from("meymultiverse_workspaces").update(patch).eq("id", body.workspaceId).select().single();
   if (error) return jsonError(400, error.message);
