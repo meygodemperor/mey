@@ -200,12 +200,14 @@
  * ------------------------------------------------------------------ */
 
 .mey-card--lightning {
+  --mey-card-shadow-rest: 3px 3px 0 var(--foreground, #0a0a0a);
+  --mey-card-shadow-hover: 5px 6px 0 var(--foreground, #0a0a0a);
   border: 2px solid var(--foreground, #0a0a0a);
   border-radius: var(--card-radius, 1rem);
   background: var(--card, #ffffff);
   color: var(--card-foreground, #0a0a0a);
   padding: var(--card-pad, 1.15rem 1.2rem);
-  box-shadow: 3px 3px 0 var(--foreground, #0a0a0a);
+  box-shadow: var(--mey-card-shadow-rest);
 }
 
 .mey-card--lightning[data-interactive="true"] {
@@ -216,7 +218,7 @@
 
 .mey-card--lightning[data-interactive="true"]:hover {
   transform: translate(-1px, -2px);
-  box-shadow: 5px 6px 0 var(--foreground, #0a0a0a);
+  box-shadow: var(--mey-card-shadow-hover);
 }
 
 .mey-card--lightning[data-interactive="true"]:focus-within {

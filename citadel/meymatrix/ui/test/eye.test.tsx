@@ -33,8 +33,25 @@ describe("MeyEyeTag", () => {
     );
     expect(html).toContain("mey-eye-tag--ink");
     expect(html).toContain("mey-eye-tag--lg");
-    expect(html).toContain("transform:rotate(-2deg)");
+    expect(html).toContain("--mey-eye-tag-tilt:-2deg");
+    expect(html).not.toContain("transform:rotate(-2deg)");
     expect(html).toContain("Avatar");
+  });
+
+  it("MeyEye glow prop sets --mey-eye-glow var (no inline filter)", () => {
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyEye element="sun" glow="#ff4400" />
+      </MeyProvider>,
+    );
+    expect(html).toContain("--mey-eye-glow:drop-shadow(0 0 12px #ff4400)");
+    expect(html).not.toContain("filter:drop-shadow(0 0 12px #ff4400)");
+    const plain = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyEye element="sun" />
+      </MeyProvider>,
+    );
+    expect(plain).not.toContain("--mey-eye-glow:");
   });
 });
 

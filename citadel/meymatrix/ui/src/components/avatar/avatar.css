@@ -128,12 +128,14 @@
  * padding. This is what reads comic next to the burst buttons — NOT the
  * soft `.mey-card` surface panel (that's the generic enterprise control). */
 .mey-card--avatar {
+  --mey-card-shadow-rest: 5px 5px 0 #1a0b0b;
+  --mey-card-shadow-hover: 2px 2px 0 #1a0b0b;
   position: relative;
   background: #ffffff;
   border: 2px solid #1a0b0b;
   border-radius: var(--card-radius, 12px);
   color: #1a0b0b;
-  box-shadow: 5px 5px 0 #1a0b0b;
+  box-shadow: var(--mey-card-shadow-rest);
   padding: var(--card-pad, 1.5rem);
 }
 
@@ -145,7 +147,7 @@
 }
 .mey-card--avatar[data-interactive="true"]:hover {
   translate: 2px 2px;
-  box-shadow: 2px 2px 0 #1a0b0b;
+  box-shadow: var(--mey-card-shadow-hover);
   border-color: var(--primary);
 }
 
@@ -203,21 +205,25 @@
   to { transform: translate3d(4%, -2%, 0); }
 }
 
-/* Sky Rays: anchored top-center of VIEWPORT, not the logo. */
+/* Sky Rays: anchored top-center of VIEWPORT, not the logo.
+ * Tuning slots (defaults are the previous literals, byte-identical
+ * rendering): ray start angle, ray thickness, mask fade stop.
+ * --mey-avatar-rays-wedge: 7deg; --mey-avatar-rays-gap: 1.5deg;
+ * --mey-avatar-rays-fade: 70%. */
 .mey-avatar-rays {
   position: absolute;
   inset: 0;
   background: repeating-conic-gradient(
     from 0deg at 50% -12%,
     transparent 0deg,
-    transparent 7deg,
-    color-mix(in srgb, var(--primary) calc(var(--mey-avatar-rays-opacity, 0.06) * 100%), transparent) 7deg,
-    color-mix(in srgb, var(--primary) calc(var(--mey-avatar-rays-opacity, 0.06) * 100%), transparent) 8.5deg,
-    transparent 8.5deg,
-    transparent 16deg
+    transparent var(--mey-avatar-rays-wedge, 7deg),
+    color-mix(in srgb, var(--primary) calc(var(--mey-avatar-rays-opacity, 0.06) * 100%), transparent) var(--mey-avatar-rays-wedge, 7deg),
+    color-mix(in srgb, var(--primary) calc(var(--mey-avatar-rays-opacity, 0.06) * 100%), transparent) calc(var(--mey-avatar-rays-wedge, 7deg) + var(--mey-avatar-rays-gap, 1.5deg)),
+    transparent calc(var(--mey-avatar-rays-wedge, 7deg) + var(--mey-avatar-rays-gap, 1.5deg)),
+    transparent calc(var(--mey-avatar-rays-wedge, 7deg) + var(--mey-avatar-rays-gap, 1.5deg) + 7.5deg)
   );
-  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 70%);
-  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent var(--mey-avatar-rays-fade, 70%));
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent var(--mey-avatar-rays-fade, 70%));
   transform-origin: 50% -12%;
   animation:
     mey-avatar-rays-breathe 9s ease-in-out infinite alternate,

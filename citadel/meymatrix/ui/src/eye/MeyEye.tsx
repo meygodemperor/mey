@@ -78,8 +78,8 @@ export function MeyEye({
   }
   const spec = emblemSpec(element);
   const fill = accent ?? spec.accent;
-  const glowFilter =
-    glow ? `drop-shadow(0 0 12px ${glow})` : undefined;
+  const glowVar =
+    glow ? ({ "--mey-eye-glow": `drop-shadow(0 0 12px ${glow})` } as CSSProperties) : undefined;
   const frame = crop ? spec.tightViewBox : spec.viewBox;
   const [vbx, vby, vbw, vbh] = frame.split(" ").map(Number);
   // Tag slots key off the eye white, not the surround. The white is shared
@@ -228,7 +228,7 @@ export function MeyEye({
               : {}),
           ...responsiveVars,
           aspectRatio: `${vbw} / ${vbh}`,
-          ...(glowFilter ? { filter: glowFilter } : {}),
+          ...glowVar,
           ...tagVars,
           ...eyeUnit,
           ...style,

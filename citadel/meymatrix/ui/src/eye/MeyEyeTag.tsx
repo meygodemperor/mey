@@ -20,7 +20,7 @@ export interface MeyEyeTagProps extends Omit<HTMLAttributes<HTMLSpanElement>, "c
   variant?: MeyEyeTagVariant;
   /** Type/padding preset. Default "md". */
   size?: MeyEyeTagSize;
-  /** Rotation in degrees. Default 0. */
+  /** Rotation in degrees. Default 0. Sets --mey-eye-tag-tilt. */
   rotate?: number;
   /** Extra token overrides, applied after the element theme. */
   cssVars?: CSSProperties;
@@ -81,7 +81,7 @@ function MeyEyeTagFallback({
       style={{
         ...theme.vars,
         ...cssVars,
-        ...(rotate ? { transform: `rotate(${rotate}deg)` } : {}),
+        ...(rotate ? ({ "--mey-eye-tag-tilt": `${rotate}deg` } as CSSProperties) : {}),
         ...style,
       }}
       data-mey-eye-tag

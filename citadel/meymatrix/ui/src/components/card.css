@@ -18,7 +18,9 @@
  *   --mey-card-bg / --mey-card-ink      fill + text
  *   --mey-card-line / --mey-card-line-hover   resting accent-tinted line, hover line
  *   --mey-card-radius / --mey-card-pad  shape + rhythm
- *   --mey-card-shadow                   elevation
+ *   --mey-card-shadow                   elevation (resting)
+ *   --mey-card-shadow-hover             interactive hover elevation
+ *                                         (default: resting shadow)
  */
 @layer components {
   :where([data-mey-card]) {
@@ -33,6 +35,7 @@
     --mey-card-radius: var(--mey-radius-lg, var(--card-radius, 0.5rem));
     --mey-card-pad: var(--mey-space-5, 1.75rem);
     --mey-card-shadow: var(--mey-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.3));
+    --mey-card-shadow-hover: var(--mey-card-shadow);
 
     background: var(--mey-card-bg);
     color: var(--mey-card-ink);
@@ -43,11 +46,12 @@
   }
 
   :where([data-mey-card][data-interactive="true"]) {
-    transition: color 150ms, background-color 150ms, border-color 150ms;
+    transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
   }
 
   :where([data-mey-card][data-interactive="true"]:hover) {
     border-color: var(--mey-card-line-hover);
+    box-shadow: var(--mey-card-shadow-hover);
   }
 }
 

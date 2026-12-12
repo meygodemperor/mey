@@ -199,6 +199,8 @@
   --mey-tabs-active: var(--mey-text);
   --mey-tabs-active-bg: var(--mey-accent);
   --mey-tabs-active-line: var(--mey-text);
+  /* Selected tab pill tilt (owner): -2.5deg comic energy via slot. */
+  --mey-tabs-active-tilt: -2.5deg;
   --mey-control-ring: var(--mey-accent2);
   --mey-control-radius: 999px;
 }
@@ -215,13 +217,6 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* Selected tab pill tilt (owner): -2.5deg comic energy, transform
- * only — layout and hit areas unchanged, only the active pill
- * (and its text) rotates. */
-[data-mey-theme="flare"] .mey-tabs__trigger[data-state="active"] {
-  transform: rotate(-2.5deg);
-}
-
 /* tags: burst plates and ink plates — slot vars only. */
 [data-mey-theme="flare"] .mey-tag {
   --mey-tag-radius: 999px;
@@ -345,17 +340,18 @@
 }
 /* Resting glow rule (owner): the enthroned centre eye's kit glow is
  * accent-tinted inline; at rest it reads warm ink, and only the
- * plate (selected state) carries orange. Slot for the tag shadow,
- * scoped filter for the inline glow. */
+ * plate (selected state) carries orange. Voiced through the
+ * --mey-eye-glow slot on the eye itself (centre tag tilt likewise
+ * via --mey-eye-tag-tilt) — no !important filter fight. */
 [data-mey-theme="flare"] .mey-eye-tag {
   --mey-eye-tag-shadow-color: rgba(26, 11, 11, 0.9);
 }
 /* Centre tag tilt (owner): same -2.5deg as the selected tab pill. */
 [data-mey-theme="flare"] .mey-axial-nav__center-tag {
-  transform: rotate(-2.5deg);
+  --mey-eye-tag-tilt: -2.5deg;
 }
-[data-mey-theme="flare"] .mey-axial-nav .mey-nav-item--center > span {
-  filter: drop-shadow(0 0 10px rgba(26, 11, 11, 0.35)) !important;
+[data-mey-theme="flare"] .mey-axial-nav .mey-eye {
+  --mey-eye-glow: drop-shadow(0 0 10px rgba(26, 11, 11, 0.35));
 }
 
 /* pane: recessed rail, mono plate title. */

@@ -4,6 +4,9 @@
  * the accent/ink tokens through MeyEyeTag's self-scoped vars. */
 
 .mey-eye-tag {
+  /* Tilt slot: MeyEyeTag's rotate prop sets it; packs may set it
+   * directly. Slot default: --mey-eye-tag-tilt: 0deg. */
+  transform: rotate(var(--mey-eye-tag-tilt, 0deg));
   /* Mode-aware accent first: --color-accent is the static identity seed,
    * --mey-accent tracks the ambient mode's primary (dual-mode elements
    * declare a darker light-mode accent that stays legible on dawn). */

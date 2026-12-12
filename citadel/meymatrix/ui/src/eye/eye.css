@@ -7,6 +7,11 @@
   position: relative;
   container-type: inline-size;
   width: min(var(--eye-w, 222px), 100%);
+  /* Glow slot: MeyEye's glow prop sets --mey-eye-glow inline; packs
+   * may set it scoped (e.g. on .mey-eye) instead of fighting the
+   * inline filter with !important. Unset = no glow (initial).
+   * Slot default: --mey-eye-glow: none. */
+  filter: var(--mey-eye-glow);
 }
 
 /* Cropped mount (pickers, marks): the svg zooms to the tight box and clips

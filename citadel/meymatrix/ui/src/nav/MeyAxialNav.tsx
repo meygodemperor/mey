@@ -96,6 +96,9 @@ export interface MeyAxialNavProps {
    * inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice
    * the centre tag plate without literal-hex CSS overrides. */
   centerTagCssVars?: CSSProperties;
+  /** Rotation (deg) forwarded to the centre MeyEyeTag's rotate prop
+   * (sets --mey-eye-tag-tilt). Omitted = the voice default (fire -2, else 0). */
+  centerTagRotate?: number;
   /** Framework link (e.g. next/link). Defaults to a plain anchor. */
   LinkComponent?: ComponentType<MeyNavLinkProps>;
   /** In-flow instead of fixed. Pages pass nothing (fixed top bar / bottom
@@ -148,6 +151,7 @@ export function MeyAxialNavImpl({
   label = "Axial navigation",
   rightSlot,
   centerTagCssVars,
+  centerTagRotate,
   LinkComponent = AnchorLink,
   inline,
   className,
@@ -195,7 +199,7 @@ export function MeyAxialNavImpl({
   const centerEl = row[center];
   const centerHref = hrefs?.[centerEl];
   const centerActive = isItemActive(centerHref);
-  const centerGlow = { filter: `drop-shadow(0 0 12px ${emblemSpec(centerEl).accent}59)` } as CSSProperties;
+  const centerGlow = { "--mey-eye-glow": `drop-shadow(0 0 12px ${emblemSpec(centerEl).accent}59)` } as CSSProperties;
   const centerLabel = labelOf(centerEl);
   // The centre title now rides the eye itself. The nav only chooses the
   // voice preset: fire switches solid/ink on selection, sun takes the solid
@@ -207,7 +211,7 @@ export function MeyAxialNavImpl({
       element={element}
       variant={centerVariant}
       size={element === "fire" ? "lg" : "md"}
-      rotate={element === "fire" ? -2 : 0}
+      rotate={centerTagRotate ?? (element === "fire" ? -2 : 0)}
       cssVars={centerTagCssVars}
       className="mey-axial-nav__center-tag"
     >
