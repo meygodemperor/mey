@@ -590,10 +590,18 @@
 /* sun ambient stage, turned up: stronger rays, wind and halftone
  * benday behind the paper ground (the sun thing, comic-loud). */
 [data-mey-theme="flare"] .mey-avatar-rays {
-  --mey-avatar-rays-opacity: 0.35;
+  /* Thicker bands (owner): wider ray wedges at the same proper
+   * orange, floored fade mask below. */
+  background: repeating-conic-gradient(
+    from 0deg at 50% -12%,
+    transparent 0deg 5deg,
+    color-mix(in srgb, var(--primary) calc(var(--mey-avatar-rays-opacity, 0.22) * 100%), transparent) 5deg 9.5deg,
+    transparent 9.5deg 13deg
+  );
+  --mey-avatar-rays-opacity: 0.22;
 }
 [data-mey-theme="flare"] .mey-avatar-wind {
-  --mey-avatar-wind-opacity: 0.20;
+  --mey-avatar-wind-opacity: 0.14;
 }
 [data-mey-theme="flare"] .mey-avatar-benday {
   opacity: 0.20;
@@ -605,19 +613,23 @@
   inset: -90%;
   background: repeating-conic-gradient(
     from 0deg at 50% 50%,
-    color-mix(in srgb, var(--primary) 40%, transparent) 0deg 1deg,
-    transparent 1deg 4deg
+    color-mix(in srgb, var(--primary) 28%, transparent) 0deg 2.2deg,
+    transparent 2.2deg 5deg
   );
-  /* Owner: no fade at all for now - rays run full-bright to the
-   * enlarged layer edge (edge sits far outside the viewport). */
-  -webkit-mask-image: none;
-  mask-image: none;
+  /* Fade restored at 80% strength (owner): rays melt out before
+   * the enlarged layer's edge, so no corner cut can show. */
+  -webkit-mask-image: radial-gradient(circle, transparent 12%, black 58%, transparent 92%);
+  mask-image: radial-gradient(circle, transparent 12%, black 58%, transparent 92%);
 }
 [data-mey-theme="flare"] .mey-avatar-rays {
-  /* Owner: no fade at all - rays run full-bright (dialled down
-   * later on request). */
-  -webkit-mask-image: none;
-  mask-image: none;
+  -webkit-mask-image: radial-gradient(ellipse 140% 100% at 50% 0%, black 0%, transparent 85%);
+  mask-image: radial-gradient(ellipse 140% 100% at 50% 0%, black 0%, transparent 85%);
+}
+
+/* Floating word captions ride at the forefront of the background
+ * (owner): above the shell dot layer and the rays. */
+[data-mey-theme="flare"] .mey-avatar-caption-field {
+  z-index: 2;
 }
 
 /* action buttons: thick ink outline + hard shadow (their sheet is
@@ -661,7 +673,7 @@
   position: relative;
 }
 [data-mey-theme="flare"] .flare-halftone::before {
-  background-image: radial-gradient(rgba(26, 11, 11, 0.15) 2.2px, transparent 2.3px);
+  background-image: radial-gradient(rgba(26, 11, 11, 0.23) 2.2px, transparent 2.3px);
   background-size: 14px 14px;
   content: "";
   inset: -12%;
