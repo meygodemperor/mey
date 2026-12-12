@@ -411,16 +411,25 @@
   letter-spacing: -0.01em;
 }
 
-/* scrollbars: square ink-on-paper bars. */
+/* scrollbars: slim comic bars on native scrolling (the kit's 18px
+ * MeyScrollbar read broken in inner regions — owner pass). */
+[data-mey-theme="flare"] {
+  scrollbar-color: var(--mey-accent) var(--mey-surface-muted);
+}
 [data-mey-theme="flare"] ::-webkit-scrollbar {
-  width: 10px;
   height: 10px;
+  width: 12px;
 }
 [data-mey-theme="flare"] ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--mey-accent) 55%, var(--mey-surface-muted));
-  border-radius: 0;
+  background: var(--mey-accent);
+  border: 2px solid var(--mey-text);
+  border-radius: 999px;
 }
 [data-mey-theme="flare"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+  border-left: 2px solid var(--mey-text);
+}
+[data-mey-theme="flare"] ::-webkit-scrollbar-corner {
   background: var(--mey-surface-muted);
 }
 

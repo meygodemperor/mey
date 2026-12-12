@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { MeyScrollbar, MeyShell } from "@meymatrix/ui";
+import { MeyShell } from "@meymatrix/ui";
 import AvatarFooter from "./AvatarFooter";
 import AvatarNav from "./AvatarNav";
 import MeyPwaMount from "./pwa/MeyPwaMount";
@@ -61,7 +61,9 @@ export function AvatarShell({ children }: AvatarShellProps) {
         </div>
       )}
     >
-      <MeyScrollbar />
+      {/* No MeyScrollbar mount (owner: the 18px comic bar read broken
+          in inner scroll regions) — native scrollbars styled by the
+          flare pack's ::-webkit-scrollbar voice + scrollbar-color. */}
       <div data-avatar-content>{children}</div>
     </MeyShell>
   );
