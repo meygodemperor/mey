@@ -4,8 +4,9 @@ MeyAvatar — a superhero festival in Bellville, and the home of the
 MeyAvatar Superhero Festival.
 
 - Domain: `meyavatar.meyempire.com`
-- Dev port: `3109` (`pnpm dev:avatar` from `citadel/`)
-- Element: `sun` (light only — the app is paper, not ink)
+- Dev port: `1111` (`pnpm dev:avatar` from `citadel/`)
+- Element: `sun` — bound to the `flare` pack (white/orange comic; light
+  canonical, dark ink mode via the nav mode switch)
 - Canonical facts live in `src/lib/festival.ts`. Nothing else types a date, a
   time, a venue detail or a map coordinate.
 - Styling: Tailwind utilities in JSX. The app has exactly one CSS file,

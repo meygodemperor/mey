@@ -4,9 +4,9 @@
   "private": true,
   "description": "MeyAvatar — the spirituality of superheroes. Home of the MeyAvatar Superhero Festival.",
   "scripts": {
-    "dev": "next dev --port 3109",
+    "dev": "next dev --port 1111",
     "build": "next build",
-    "start": "next start --port 3109",
+    "start": "next start --port 1111",
     "typecheck": "tsc --noEmit",
     "gen:map": "node ../meymatrix/ui/scripts/gen-map.mjs --venue=bellville --out=public/maps"
   },

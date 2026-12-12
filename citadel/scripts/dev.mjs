@@ -89,11 +89,21 @@ function status() {
 
 const [cmd, arg] = process.argv.slice(2);
 
+/* Root package script suffixes don't always match registry slugs
+ * (`dev:avatar` runs the `meyavatar` row), and short names (`avatar`)
+ * are how owners actually type them — resolve both to the registry slug
+ * and spawn the real root script. */
+const SCRIPT_SUFFIX = { meyavatar: "avatar", meygateway: "gateway", meychess: "chess", meyember: "ember" };
+function resolveSlug(all, name) {
+  return all.find((a) => a.slug === name || a.slug === `mey${name}`)?.slug ?? name;
+}
+
 if (!cmd || cmd === "status") {
   status();
 } else if (cmd === "start") {
   const all = apps();
-  const target = all.find((a) => a.slug === arg);
+  const slug = resolveSlug(all, arg);
+  const target = all.find((a) => a.slug === slug);
   if (!target) {
     console.error(`unknown app "${arg}" — known: ${all.map((a) => a.slug).join(", ")}`);
     process.exit(1);
@@ -110,20 +120,20 @@ if (!cmd || cmd === "status") {
     process.exit(1);
   }
   mkdirSync(stateDir, { recursive: true });
-  const logPath = join(stateDir, `${arg}.log`);
+  const logPath = join(stateDir, `${slug}.log`);
   // Log via a real file fd, NOT a pipe: a piped stderr keeps this parent
   // process's event loop alive forever (round 12 trace: `start` never
   // returned). The child inherits the fd; the parent exits immediately.
   const logFd = openSync(logPath, "a");
-  const child = spawn("pnpm", [`dev:${arg === "matrix" ? "matrix" : arg}`], {
+  const child = spawn("pnpm", [`dev:${SCRIPT_SUFFIX[slug] ?? slug}`], {
     cwd: root,
     detached: true,
     stdio: ["ignore", "ignore", logFd],
   });
-  try { writeFileSync(logFd, `\n--- start ${arg} pid ${child.pid} ${new Date().toISOString()} ---\n`); } catch { /* best-effort */ }
+  try { writeFileSync(logFd, `\n--- start ${slug} pid ${child.pid} ${new Date().toISOString()} ---\n`); } catch { /* best-effort */ }
   child.unref();
-  writeFileSync(join(stateDir, `${arg}.pid`), String(child.pid));
-  console.log(`started ${arg} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
+  writeFileSync(join(stateDir, `${slug}.pid`), String(child.pid));
+  console.log(`started ${slug} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
   if (process.argv.includes("--wait")) {
     const deadline = Date.now() + 90_000;
     let ready = false;
@@ -137,9 +147,9 @@ if (!cmd || cmd === "status") {
     console.log(ready ? `ready: http://localhost:${target.port}` : `timed out waiting for :${target.port} — see ${logPath}`);
     if (!ready) process.exit(1);
   }
-  console.log(`stop with: node scripts/dev.mjs stop ${arg}`);
+  console.log(`stop with: node scripts/dev.mjs stop ${slug}`);
 } else if (cmd === "stop" || cmd === "stop-all") {
-  const slugs = cmd === "stop-all" ? apps().map((a) => a.slug) : [arg];
+  const slugs = cmd === "stop-all" ? apps().map((a) => a.slug) : [resolveSlug(apps(), arg)];
   let stopped = 0;
   for (const slug of slugs) {
     const pid = readState(slug);
