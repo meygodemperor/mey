@@ -114,10 +114,10 @@ html, body { overscroll-behavior: none; }
   background-image: radial-gradient(rgba(26, 11, 11, 0.15) 2.2px, transparent 2.3px);
   background-size: 14px 14px;
   content: "";
-  inset: 0;
   animation: av-pool1 2.5s linear infinite alternate, av-pool2 3.5s linear infinite alternate, av-pool3 2s linear infinite alternate, av-pool4 3s linear infinite alternate;
   -webkit-mask-image: radial-gradient(circle var(--av-r1, 570px) at var(--av-x1, 20%) var(--av-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--av-r2, 540px) at var(--av-x2, 82%) var(--av-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--av-r3, 555px) at var(--av-x3, 30%) var(--av-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--av-r4, 510px) at var(--av-x4, 78%) var(--av-y4, 78%), black 0%, transparent 78%);
   mask-image: radial-gradient(circle var(--av-r1, 570px) at var(--av-x1, 20%) var(--av-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--av-r2, 540px) at var(--av-x2, 82%) var(--av-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--av-r3, 555px) at var(--av-x3, 30%) var(--av-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--av-r4, 510px) at var(--av-x4, 78%) var(--av-y4, 78%), black 0%, transparent 78%);
+  inset: -12%;
   mask-composite: add;
   -webkit-mask-composite: source-over;
   pointer-events: none;
