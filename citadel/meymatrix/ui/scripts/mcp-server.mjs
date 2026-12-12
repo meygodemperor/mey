@@ -712,6 +712,19 @@ function themeDraft(a = {}) {
         .replace(new RegExp(`\\b${a.crib}\\b`, "g"), id)
         .replace(new RegExp(`\\b${cribLabel}\\b`, "g"), newLabel),
     );
+    // Round 17 comment hygiene: crib header comments carry the crib's
+    // own claims (palette hexes, "pack_check warningCount stays 0",
+    // builtin-bag notes, inspire refs renamed to paths that do not
+    // exist for the new pack) — copied verbatim into a renamed draft
+    // they become false statements about the new pack. Strip the
+    // leading header comment block outright and neutralise any
+    // remaining comment asserting a pack_check outcome; the crib
+    // provenance line added below is the only header kept. Caller
+    // inspire refs still land via inspireHeader above it.
+    css = css.replace(/^\s*(?:\/\*[\s\S]*?\*\/\s*)+/, "");
+    css = css.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
+      /warningCount|pack_check/i.test(comment) ? "" : comment,
+    );
     const subs = { ...paletteSubs, ...globalSubs, ...modeSubs.light, ...modeSubs.dark };
     const cribWarnings = [];
     if (paletteTarget !== cribCanonical) {

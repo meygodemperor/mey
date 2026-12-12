@@ -415,6 +415,23 @@ describe("mey_context / mey_kit_map / crib draft", () => {
     expect(css).toContain("crib: geist");
   });
 
+  it("crib draft strips crib header + false-claim comments, keeps provenance only (round 17)", async () => {
+    const res = await call("mey_theme_draft", { id: "cribhead17", crib: "pow", accent: "#00ff88" });
+    const css = res.css ?? "";
+    expect(res.error).toBeUndefined();
+    // Provenance line survives; selectors are renamed.
+    expect(css).toContain("/* crib: pow —");
+    expect(css).toContain('[data-mey-theme="cribhead17"]');
+    expect(css).toContain("#00ff88");
+    // Crib header claims are gone: pow's palette description, its
+    // warningCount claim (pow itself sits at warningCount 1), and
+    // inspire refs renamed to a directory that does not exist.
+    expect(css).not.toContain("deep deck red ground (#B01A24)");
+    expect(css).not.toContain("warningCount stays 0");
+    expect(css).not.toContain("inspire-ref: meymatrix/dev/public/inspire/cribhead17/");
+    expect(css).not.toContain("/* pow");
+  });
+
   it("crib draft honours requested modes[0] for main palette params, warns on canonical mismatch (round 14)", async () => {
     // geist is dark-canonical; requesting light-first must voice the
     // main bg/text params into the LIGHT block, not the dark plain block.
