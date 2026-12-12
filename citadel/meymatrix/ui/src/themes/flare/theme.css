@@ -189,17 +189,25 @@
   --mey-control-ring: var(--mey-accent2);
 }
 
-/* tabs: ink rail, orange active plate, mono caps. */
+/* tabs: ink-keylined pill rail with hard shadow; the active
+ * trigger is the orange plate with ink type (owner pass: the
+ * bare slot tint read plain). */
 [data-mey-theme="flare"] .mey-tabs {
   --mey-tabs-bg: var(--mey-surface);
-  --mey-tabs-line: var(--mey-line-strong);
+  --mey-tabs-line: var(--mey-text);
   --mey-tabs-ink: var(--mey-text-muted);
   --mey-tabs-ink-hover: var(--mey-text);
-  --mey-tabs-active: #b23400;
-  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 14%, var(--mey-surface));
-  --mey-tabs-active-line: var(--mey-accent);
+  --mey-tabs-active: var(--mey-text);
+  --mey-tabs-active-bg: var(--mey-accent);
+  --mey-tabs-active-line: var(--mey-text);
   --mey-control-ring: var(--mey-accent2);
   --mey-control-radius: 999px;
+}
+[data-mey-theme="flare"] .mey-tabs__list {
+  border: 2px solid var(--mey-text);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  padding: 0.3rem;
 }
 [data-mey-theme="flare"] .mey-tabs__trigger {
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -290,16 +298,24 @@
 }
 [data-mey-theme="flare"] .mey-permission-card {
   background: var(--mey-surface);
-  border: 2px solid var(--mey-line-strong);
+  border: 2px solid var(--mey-text);
   border-radius: 14px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
   color: var(--mey-text);
 }
 [data-mey-theme="flare"] .mey-chat-composer {
   --mey-chat-line: var(--mey-line-strong);
 }
-[data-mey-theme="flare"] .mey-composer__plate {
-  border: 2px solid var(--mey-line-strong);
+[data-mey-theme="flare"] .mey-chat-composer__card {
+  background: var(--mey-surface);
+  border: 2px solid var(--mey-text);
   border-radius: 18px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+}
+[data-mey-theme="flare"] .mey-composer__plate {
+  border: 2px solid var(--mey-text);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
 }
 
 /* nav bar: paper plate, Oswald caps. The axial bar is the app nav —

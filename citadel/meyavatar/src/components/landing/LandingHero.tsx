@@ -9,7 +9,7 @@ import { FESTIVAL, FESTIVAL_DAY } from "@/lib/festival";
  */
 export default function LandingHero() {
   return (
-    <section id="top" className="flare-halftone relative overflow-hidden">
+    <section id="top" className="relative overflow-hidden">
       <div className="av-container flex flex-col items-center pt-[clamp(2.2rem,6vw,4rem)] pb-[clamp(2.6rem,6vw,4.5rem)] text-center">
         <div className="relative grid place-items-center">
           <div className="relative w-[clamp(150px,24vmin,240px)]">

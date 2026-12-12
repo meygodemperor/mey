@@ -95,6 +95,24 @@ html, body { overscroll-behavior: none; }
   --color-av-accent-ink: #b23400;
 }
 
+/* App-wide dot composite (owner): every route sits on the same
+ * halftone stage — dots on their own fixed layer behind the shell
+ * content (above the sun stage, below every page), radial falloff
+ * centred in the viewport so edges stay clean. The mask touches
+ * only this layer, never the foreground. Scoped to the outer
+ * shell (direct body child) so nested shells don't double it. */
+body > [data-mey-shell]::before {
+  background-image: radial-gradient(rgba(26, 11, 11, 0.10) 1.6px, transparent 1.7px);
+  background-size: 12px 12px;
+  content: "";
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 28%, black 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 50% 28%, black 0%, transparent 70%);
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
 html {
   background: var(--color-av-paper);
   scroll-behavior: smooth;
@@ -278,22 +296,14 @@ section[id] {
   color: var(--mey-bg);
   border: 2px solid var(--mey-text);
   border-radius: 0.375rem;
-  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
+  /* Kicker plate: black forefront, orange drop shadow (owner). */
+  box-shadow: 3px 3px 0 var(--mey-accent);
   font-family: var(--font-heading);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   transform: rotate(-1deg);
-}
-
-/* Black-plate exception (owner shadow rule): on night grounds the
- * ink kicker plate needs the orange resting shadow to read. */
-.av-night .av-kicker {
-  box-shadow: 3px 3px 0 var(--mey-accent);
-}
-.av-night .av-kicker-tight {
-  box-shadow: 2px 2px 0 var(--mey-accent);
 }
 
 @utility av-kicker-tight {
@@ -306,7 +316,7 @@ section[id] {
   color: var(--mey-bg);
   border: 2px solid var(--mey-text);
   border-radius: 0.25rem;
-  box-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);
+  box-shadow: 2px 2px 0 var(--mey-accent);
   font-family: var(--font-heading);
   font-size: 0.7rem;
   font-weight: 700;

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function CountdownPage() {
   return (
     <MeyShell theme="flare" skipLink={false}>
-      <div className="flare-halftone flex min-h-[100dvh] flex-col items-center justify-center gap-[clamp(1rem,3.6vh,2rem)] px-[clamp(1.4rem,4vw,3rem)] py-[clamp(0.9rem,2.4vh,1.8rem)] text-center text-av-ink">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-[clamp(1rem,3.6vh,2rem)] px-[clamp(1.4rem,4vw,3rem)] py-[clamp(0.9rem,2.4vh,1.8rem)] text-center text-av-ink">
         <div className="flex w-full flex-col items-center">
           <div className="w-[clamp(210px,32vmin,380px)] max-w-[72vw]">
             <MeyEye element="sun" crop fluid label="MeyAvatar — the sun and the eye" />

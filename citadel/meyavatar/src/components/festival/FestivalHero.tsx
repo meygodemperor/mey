@@ -14,7 +14,7 @@ export default function FestivalHero() {
   const next = monthlyChips()[0];
 
   return (
-    <section id="top" className="flare-halftone relative overflow-hidden">
+    <section id="top" className="relative overflow-hidden">
       <div className="av-container flex flex-col items-center pt-[clamp(2rem,5vw,3.4rem)] pb-[clamp(2.4rem,5vw,3.6rem)] text-center">
         <div className="relative grid place-items-center">
           <div className="relative w-[clamp(170px,26vmin,260px)]">
