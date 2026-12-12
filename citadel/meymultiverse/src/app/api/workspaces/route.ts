@@ -36,22 +36,26 @@ export async function POST(request: Request) {
   const poolRaw = Number(body.pointsPool);
   const pointsPool = Number.isFinite(poolRaw) ? Math.min(100000, Math.max(0, Math.trunc(poolRaw))) : 100;
 
-  const { data: ws, error } = await supabase
+  // No RETURNING on the workspace insert: the row is not SELECT-visible
+  // until the owner membership exists (RLS would refuse the returning
+  // row). Generate the id, insert blind, membership, calendar, then read.
+  const wsId = crypto.randomUUID();
+  const { error } = await supabase
     .from("meymultiverse_workspaces")
-    .insert({ name, points_pool: pointsPool, created_by: user.id })
-    .select().single();
-  if (error || !ws) return jsonError(400, error?.message ?? "Could not create the workspace.");
+    .insert({ id: wsId, name, points_pool: pointsPool, created_by: user.id });
+  if (error) return jsonError(400, error.message);
 
   const { error: mErr } = await supabase.from("meymultiverse_memberships").insert({
-    workspace_id: ws.id, user_id: user.id, email: user.email ?? "", role: "owner", accepted: true,
+    workspace_id: wsId, user_id: user.id, email: user.email ?? "", role: "owner", accepted: true,
   });
   if (mErr) return jsonError(400, mErr.message);
   const { error: cErr } = await supabase.from("meymultiverse_calendar").insert({
-    workspace_id: ws.id,
+    workspace_id: wsId,
     config: { eras: [], today: { era: 0, month: 0, day: 1 } },
   });
   if (cErr) return jsonError(400, cErr.message);
-  await logActivity(ws.id, user, "named the workspace", name);
+  const { data: ws } = await supabase.from("meymultiverse_workspaces").select("*").eq("id", wsId).single();
+  await logActivity(wsId, user, "named the workspace", name);
   return Response.json({ workspace: ws }, { status: 201 });
 }
 
