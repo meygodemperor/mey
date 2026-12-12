@@ -293,7 +293,7 @@ export function MeyAxialNavImpl({
           `mey-axial-nav--${element}`,
           inline
             ? "relative w-full"
-            : "fixed bottom-8 left-1/2 top-auto z-50 w-[calc(100%-2rem)] max-w-[1200px] -translate-x-1/2 sm:bottom-auto sm:top-12",
+            : "fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] left-1/2 top-auto z-50 w-[calc(100%-2rem)] max-w-[1200px] -translate-x-1/2 sm:bottom-auto sm:top-12",
           className,
         ]
           .filter(Boolean)
