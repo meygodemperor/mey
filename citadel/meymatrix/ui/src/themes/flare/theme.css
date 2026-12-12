@@ -626,10 +626,11 @@
   mask-image: radial-gradient(ellipse 140% 100% at 50% 0%, black 0%, transparent 85%);
 }
 
-/* Floating word captions ride at the forefront of the background
- * (owner): above the shell dot layer and the rays. */
+/* Floating word captions removed entirely (owner): the drifting
+ * narration chips ("MEANWHILE…", "HE SEES YOU", …) are gone from
+ * the MeyAvatar background — rays + dot pools remain as tuned. */
 [data-mey-theme="flare"] .mey-avatar-caption-field {
-  z-index: 2;
+  display: none;
 }
 
 /* action buttons: thick ink outline + hard shadow (their sheet is
