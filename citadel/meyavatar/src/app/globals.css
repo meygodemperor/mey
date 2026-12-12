@@ -115,8 +115,9 @@ html, body { overscroll-behavior: none; }
   background-size: 14px 14px;
   content: "";
   inset: 0;
-  -webkit-mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
+  animation: av-pool1 13s linear infinite alternate, av-pool2 17s linear infinite alternate, av-pool3 11s linear infinite alternate, av-pool4 19s linear infinite alternate;
+  -webkit-mask-image: radial-gradient(circle var(--av-r1, 570px) at var(--av-x1, 20%) var(--av-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--av-r2, 540px) at var(--av-x2, 82%) var(--av-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--av-r3, 555px) at var(--av-x3, 30%) var(--av-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--av-r4, 510px) at var(--av-x4, 78%) var(--av-y4, 78%), black 0%, transparent 78%);
+  mask-image: radial-gradient(circle var(--av-r1, 570px) at var(--av-x1, 20%) var(--av-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--av-r2, 540px) at var(--av-x2, 82%) var(--av-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--av-r3, 555px) at var(--av-x3, 30%) var(--av-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--av-r4, 510px) at var(--av-x4, 78%) var(--av-y4, 78%), black 0%, transparent 78%);
   mask-composite: add;
   -webkit-mask-composite: source-over;
   pointer-events: none;
@@ -559,7 +560,26 @@ section[id] {
 
 @media (max-width: 639px) {
   [data-mey-shell]:not(:has([data-mey-shell]))::before {
-    -webkit-mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
-    mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
-  }
+    --av-r1: 263px;
+    --av-r2: 248px;
+    --av-r3: 255px;
+    --av-r4: 233px;
+          }
+}
+
+/* DVD pool drift (owner): registered custom props animate the mask pools. */
+@property --av-x1 { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --av-y1 { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --av-x2 { syntax: "<percentage>"; inherits: false; initial-value: 82%; }
+@property --av-y2 { syntax: "<percentage>"; inherits: false; initial-value: 28%; }
+@property --av-x3 { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --av-y3 { syntax: "<percentage>"; inherits: false; initial-value: 68%; }
+@property --av-x4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
+@property --av-y4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
+@keyframes av-pool1 { from { --av-x1: 12%; --av-y1: 14%; } to { --av-x1: 30%; --av-y1: 34%; } }
+@keyframes av-pool2 { from { --av-x2: 82%; --av-y2: 20%; } to { --av-x2: 64%; --av-y2: 44%; } }
+@keyframes av-pool3 { from { --av-x3: 24%; --av-y3: 62%; } to { --av-x3: 44%; --av-y3: 86%; } }
+@keyframes av-pool4 { from { --av-x4: 80%; --av-y4: 74%; } to { --av-x4: 60%; --av-y4: 90%; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-mey-shell]:not(:has([data-mey-shell]))::before { animation: none; }
 }

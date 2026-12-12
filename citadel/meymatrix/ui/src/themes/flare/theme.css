@@ -651,10 +651,11 @@
   background-size: 14px 14px;
   content: "";
   inset: 0;
-  -webkit-mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle 570px at 20% 20%, black 0%, transparent 78%), radial-gradient(circle 540px at 82% 28%, black 0%, transparent 78%), radial-gradient(circle 555px at 30% 68%, black 0%, transparent 78%), radial-gradient(circle 510px at 78% 78%, black 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle var(--flare-r1, 570px) at var(--flare-x1, 20%) var(--flare-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r2, 540px) at var(--flare-x2, 82%) var(--flare-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r3, 555px) at var(--flare-x3, 30%) var(--flare-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r4, 510px) at var(--flare-x4, 78%) var(--flare-y4, 78%), black 0%, transparent 78%);
+  mask-image: radial-gradient(circle var(--flare-r1, 570px) at var(--flare-x1, 20%) var(--flare-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r2, 540px) at var(--flare-x2, 82%) var(--flare-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r3, 555px) at var(--flare-x3, 30%) var(--flare-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--flare-r4, 510px) at var(--flare-x4, 78%) var(--flare-y4, 78%), black 0%, transparent 78%);
   mask-composite: add;
   -webkit-mask-composite: source-over;
+  animation: flare-pool1 13s linear infinite alternate, flare-pool2 17s linear infinite alternate, flare-pool3 11s linear infinite alternate, flare-pool4 19s linear infinite alternate;
   pointer-events: none;
   position: absolute;
   z-index: -1;
@@ -671,7 +672,26 @@
 
 @media (max-width: 639px) {
   [data-mey-theme="flare"] .flare-halftone::before {
-    -webkit-mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
-    mask-image: radial-gradient(circle 263px at 18% 16%, black 0%, transparent 75%), radial-gradient(circle 248px at 82% 36%, black 0%, transparent 75%), radial-gradient(circle 255px at 24% 62%, black 0%, transparent 75%), radial-gradient(circle 233px at 78% 84%, black 0%, transparent 75%);
-  }
+    --flare-r1: 263px;
+    --flare-r2: 248px;
+    --flare-r3: 255px;
+    --flare-r4: 233px;
+          }
+}
+
+/* DVD pool drift for the halftone plate (see app shell). */
+@property --flare-x1 { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --flare-y1 { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --flare-x2 { syntax: "<percentage>"; inherits: false; initial-value: 82%; }
+@property --flare-y2 { syntax: "<percentage>"; inherits: false; initial-value: 28%; }
+@property --flare-x3 { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --flare-y3 { syntax: "<percentage>"; inherits: false; initial-value: 68%; }
+@property --flare-x4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
+@property --flare-y4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
+@keyframes flare-pool1 { from { --flare-x1: 12%; --flare-y1: 14%; } to { --flare-x1: 30%; --flare-y1: 34%; } }
+@keyframes flare-pool2 { from { --flare-x2: 82%; --flare-y2: 20%; } to { --flare-x2: 64%; --flare-y2: 44%; } }
+@keyframes flare-pool3 { from { --flare-x3: 24%; --flare-y3: 62%; } to { --flare-x3: 44%; --flare-y3: 86%; } }
+@keyframes flare-pool4 { from { --flare-x4: 80%; --flare-y4: 74%; } to { --flare-x4: 60%; --flare-y4: 90%; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-mey-theme="flare"] .flare-halftone::before { animation: none; }
 }

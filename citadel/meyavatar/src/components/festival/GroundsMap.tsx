@@ -1,4 +1,4 @@
-import { MeyEye, MeyMap } from "@meymatrix/ui";
+import { MeyEye, MeyIcon, MeyMap } from "@meymatrix/ui";
 import { BASEMAP, FESTIVAL, MAPS_URL } from "@/lib/festival";
 
 /**
@@ -31,7 +31,8 @@ export default function GroundsMap() {
           {FESTIVAL.venue.label} · {FESTIVAL.venue.address}
         </p>
         <a className="av-link" href={MAPS_URL} target="_blank" rel="noreferrer noopener">
-          Open in maps <span aria-hidden="true">↗</span>
+          Open in maps{" "}
+          <MeyIcon name="chevronRight" size={14} aria-hidden="true" style={{ transform: "rotate(-45deg)" }} />
         </a>
       </div>
     </div>
