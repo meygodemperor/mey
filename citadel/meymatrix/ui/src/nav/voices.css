@@ -5,6 +5,18 @@
  * from the fallback's god-shrine-exact geometry.
  */
 
+/* Nav zone heights, exported as tokens on :root so fixed stages below
+ * the nav (MeyMandalaTabs clearances) consume the nav's own geometry
+ * instead of hardcoding copies. Values track MeyAxialNav's seating:
+ * mobile — bottom dock zone (dock height + its 0.5rem bottom offset);
+ * desktop — top bar zone (sm:top-12 offset + bar height). Apps that
+ * re-seat the nav override these tokens; consumers fall back to the
+ * same literals when this sheet is not loaded. */
+:root {
+  --mey-axial-nav-dock-height: 5.5rem;
+  --mey-axial-nav-top-height: 8.5rem;
+}
+
 /* ---------- Label visibility + preview emulation ----------
  * Labels show at sm+ on the real viewport. `.force-mobile` (docs
  * preview switch) pins the mobile presentation inside any viewport:

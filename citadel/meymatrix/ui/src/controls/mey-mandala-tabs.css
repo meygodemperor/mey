@@ -8,30 +8,55 @@
  * nav bars — transparent by default, so the app's own ambient
  * background is the background (apps may fill it via the slot).
  * Slot contract:
- * --mey-mandala-tabs-bg/-ink/-line, --mey-mandala-tabs-line-hover,
- * --mey-mandala-tabs-radius, --mey-mandala-tabs-stage-bg,
- * --mey-mandala-tabs-shadow, --mey-mandala-tabs-clear-top/-bottom,
- * --mey-mandala-tabs-card-height. */
+ * --mey-mandala-tabs-bg/-ink, --mey-mandala-tabs-card-line/-line-hover,
+ * --mey-mandala-tabs-card-shadow/-shadow-hover, --mey-mandala-tabs-radius,
+ * --mey-mandala-tabs-stage-bg/-z, --mey-mandala-tabs-clear-top/-bottom,
+ * --mey-mandala-tabs-clear-top-extra, --mey-mandala-tabs-card-height,
+ * --mey-mandala-tabs-eye-box, --mey-mandala-tabs-title-size/-gap/-height,
+ * --mey-mandala-tabs-desktop-scale, --mey-mandala-tabs-fixed-top/-top-sm/-z,
+ * --mey-mandala-tabs-chain-eye/-gap (consumed clearances also read the
+ * exported --mey-axial-nav-dock-height/-top-height zone tokens). */
 @layer components {
   .mey-mandala-tabs {
     --mey-mandala-tabs-bg: var(--mey-surface, var(--card, #141414));
     --mey-mandala-tabs-ink: var(--mey-text, var(--card-foreground, #fafafa));
-    --mey-mandala-tabs-line: color-mix(
-      in srgb,
-      var(--mey-accent, var(--color-accent, #737373)) 35%,
-      var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)))
-    );
-    --mey-mandala-tabs-line-hover: var(--mey-accent, var(--primary, #737373));
+    /* Card chrome slots (the old --line/--shadow names read as stage-wide
+     * but only ever styled the card — renamed + actually wired). */
+    --mey-mandala-tabs-card-line: var(--mey-mandala-tabs-ink);
+    --mey-mandala-tabs-card-line-hover: var(--mey-accent, var(--primary, #737373));
     --mey-mandala-tabs-radius: var(--mey-radius-lg, var(--radius-lg, 0.5rem));
-    --mey-mandala-tabs-shadow: var(--mey-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.3));
+    --mey-mandala-tabs-card-shadow: 3px 3px 0 var(--mey-mandala-tabs-ink);
+    --mey-mandala-tabs-card-shadow-hover: 4px 4px 0 var(--mey-mandala-tabs-ink);
     --mey-mandala-tabs-stage-bg: transparent;
+    --mey-mandala-tabs-stage-z: 70;
     /* Mobile-first clearances for the fixed axial dock; the desktop bar
-     * rides the top instead (see MeyAxialNav responsive seating). */
+     * rides the top instead (see MeyAxialNav responsive seating). Zone
+     * heights come from the nav's exported tokens (voices.css), with the
+     * literals as fallbacks when that sheet is not loaded. */
     --mey-mandala-tabs-clear-top: 1rem;
-    --mey-mandala-tabs-clear-bottom: calc(5.5rem + var(--mey-wallpaper-inset, 0px));
+    --mey-mandala-tabs-clear-bottom: calc(
+      var(--mey-axial-nav-dock-height, 5.5rem) + var(--mey-wallpaper-inset, 0px)
+    );
+    /* Desktop clear-top sits the nav zone plus this extra (the fixed
+     * card bar rides just below the desktop nav, so the stage budget
+     * starts lower than the bar's own bottom). */
+    --mey-mandala-tabs-clear-top-extra: 2.25rem;
     /* One height for every seat page — each eye's cropped height differs,
      * so the card never sizes to its eye. Width stays content-sized. */
     --mey-mandala-tabs-card-height: 5.75rem;
+    --mey-mandala-tabs-eye-box: 2.75rem;
+    --mey-mandala-tabs-title-size: 1.5rem;
+    --mey-mandala-tabs-title-gap: 0.25rem;
+    --mey-mandala-tabs-title-height: 1.65rem;
+    --mey-mandala-tabs-desktop-scale: 0.85;
+    /* Fixed-card modifier slots (Phase 5 .--fixed): top offsets per
+     * breakpoint (desktop rides under the axial nav bar zone). */
+    --mey-mandala-tabs-fixed-top: 1.5rem;
+    --mey-mandala-tabs-fixed-top-sm: 9.5rem;
+    --mey-mandala-tabs-fixed-z: 80;
+    /* Chain slot (Phase 5 MeyMandalaTabChain): pupil-centered eye boxes. */
+    --mey-mandala-tabs-chain-eye: 2.75rem;
+    --mey-mandala-tabs-chain-gap: 0.75rem;
 
     display: flex;
     justify-content: center;
@@ -39,8 +64,12 @@
 
   @media (min-width: 640px) {
     .mey-mandala-tabs {
-      --mey-mandala-tabs-clear-top: 10.75rem;
+      --mey-mandala-tabs-clear-top: calc(
+        var(--mey-axial-nav-top-height, 8.5rem) + var(--mey-mandala-tabs-clear-top-extra, 2.25rem)
+      );
       --mey-mandala-tabs-clear-bottom: var(--mey-wallpaper-inset, 0px);
+      /* Fixed card rides just below the desktop nav bar zone. */
+      --mey-mandala-tabs-fixed-top: var(--mey-mandala-tabs-fixed-top-sm, 9.5rem);
     }
     .mey-mandala-tabs__stage {
       padding-inline: 2rem;
@@ -48,7 +77,7 @@
     /* Desktop mandala slightly smaller than the full stage budget so it
        never crowds the tab bar overlaid at the top. */
     .mey-mandala-tabs__mandala {
-      width: calc((100dvh - var(--mey-mandala-tabs-clear-top, 0px) - var(--mey-mandala-tabs-clear-bottom, 0px)) * var(--mey-mandala-tabs-aspect, 1) * 0.85) !important;
+      width: calc((100dvh - var(--mey-mandala-tabs-clear-top, 0px) - var(--mey-mandala-tabs-clear-bottom, 0px)) * var(--mey-mandala-tabs-aspect, 1) * var(--mey-mandala-tabs-desktop-scale, 0.85)) !important;
       max-width: 92%;
     }
   }
@@ -66,15 +95,15 @@
     padding: 0.25rem 0.75rem 0.375rem;
     background: var(--mey-mandala-tabs-bg);
     color: var(--mey-mandala-tabs-ink);
-    border: 2px solid var(--mey-mandala-tabs-ink);
+    border: 2px solid var(--mey-mandala-tabs-card-line);
     border-radius: var(--mey-mandala-tabs-radius);
-    box-shadow: 3px 3px 0 var(--mey-mandala-tabs-ink);
+    box-shadow: var(--mey-mandala-tabs-card-shadow);
     transition: transform 150ms ease, box-shadow 150ms ease;
   }
 
   .mey-mandala-tabs__card:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--mey-mandala-tabs-ink);
+    box-shadow: var(--mey-mandala-tabs-card-shadow-hover);
   }
 
   /* Center column: the eye container, with the title tucked under the
@@ -95,7 +124,7 @@
   }
 
   .mey-mandala-tabs__card-main:focus-visible {
-    outline: 2px solid var(--mey-mandala-tabs-line-hover);
+    outline: 2px solid var(--mey-mandala-tabs-card-line-hover);
     outline-offset: 2px;
   }
 
@@ -109,8 +138,8 @@
     container-type: size;
     display: block;
     flex: none;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--mey-mandala-tabs-eye-box);
+    height: var(--mey-mandala-tabs-eye-box);
   }
 
   .mey-mandala-tabs__card-eye-box {
@@ -123,35 +152,21 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
+    /* Title tucked a fixed gap under the emblem's own bottom edge:
+     * bottom = deadBelow - gap - title height. --eye-dead-below is
+     * emitted by MeyEye (and set on the card-eye ancestor by
+     * MeyMandalaTabs, since a sibling cannot inherit it) — one generic
+     * term for every element, no per-element :has hacks. In this square
+     * container 100cqi is the box size the fraction is measured in. */
     bottom: calc(
-      50cqh - (1 - var(--eye-pupil-y, 0.5)) * 100cqi * var(--eye-frame-ratio, 1) - 0.25rem -
-        1.65rem
+      var(--eye-dead-below, 0.5) * 100cqi - var(--mey-mandala-tabs-title-gap) -
+        var(--mey-mandala-tabs-title-height)
     );
     white-space: nowrap;
     font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
-    font-size: 1.5rem;
+    font-size: var(--mey-mandala-tabs-title-size);
     font-weight: 700;
     line-height: 1.1;
-  }
-
-  /* Title tucked a fixed gap under each seat eye's own bottom edge
-     (dead space measured in the 44px pupil-centered container):
-     bottom = deadBelow - gap - title height. */
-  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meywater watchful eye"])
-    .mey-mandala-tabs__card-name {
-    bottom: calc(10.2px - 0.25rem - 1.65rem);
-  }
-  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meysky watchful eye"])
-    .mey-mandala-tabs__card-name {
-    bottom: calc(11.4px - 0.25rem - 1.65rem);
-  }
-  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meyabyss watchful eye"])
-    .mey-mandala-tabs__card-name {
-    bottom: calc(2.9px - 0.25rem - 1.65rem);
-  }
-  .mey-mandala-tabs__card-eye:has(.mey-eye[aria-label="Meyearth watchful eye"])
-    .mey-mandala-tabs__card-name {
-    bottom: calc(3.8px - 0.25rem - 1.65rem);
   }
 
   .mey-mandala-tabs__stage {
@@ -159,7 +174,7 @@
     top: var(--mey-mandala-tabs-clear-top);
     bottom: var(--mey-mandala-tabs-clear-bottom);
     inset-inline: 0;
-    z-index: 70;
+    z-index: var(--mey-mandala-tabs-stage-z);
     display: grid;
     place-items: center;
     background: var(--mey-mandala-tabs-stage-bg);
@@ -199,7 +214,7 @@
 
   .mey-mandala-tabs__stage button[data-axial-seat]:focus-visible,
   .mey-mandala-tabs__stage button[data-gateway-seat]:focus-visible {
-    outline: 2px solid var(--mey-mandala-tabs-line-hover);
+    outline: 2px solid var(--mey-mandala-tabs-card-line-hover);
     outline-offset: 2px;
   }
 

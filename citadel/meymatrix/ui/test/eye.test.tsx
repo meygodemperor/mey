@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MeyEye } from "../src/eye/MeyEye";
+import { MeyEye, CENTER_PUPIL_DIAMETER_FRACTION, eyeDeadBelowFraction } from "../src/eye/MeyEye";
+import { ELEMENTS } from "../src/elements";
+import { emblemSpec } from "../src/emblems";
 import { MeyEyeTag } from "../src/eye/MeyEyeTag";
 import { MeyProvider } from "../src/provider/MeyProvider";
 import { MeyGateway } from "../src/gateway/MeyGateway";
@@ -115,6 +117,31 @@ describe("MeyEye centerPupil", () => {
     // Pupil fractions exposed for containers that anchor content to the pupil.
     expect(html).toContain("--eye-pupil-y:");
     expect(html).toContain("--eye-frame-ratio:");
+    // Dead-space term for containers tucking content under the emblem.
+    expect(html).toContain("--eye-dead-below:");
+  });
+
+  it("yields the pinned pupil-diameter fraction for every element", () => {
+    expect(CENTER_PUPIL_DIAMETER_FRACTION).toBe(0.31);
+    for (const { id } of ELEMENTS) {
+      const html = renderToStaticMarkup(<MeyEye element={id} crop centerPupil fluid label="" />);
+      const widthPct = Number(html.match(/mey-eye__pupil-centered[^>]*width:([\d.]+)%/)?.[1]);
+      const spec = emblemSpec(id);
+      const vbw = Number(spec.tightViewBox.split(" ")[2]);
+      // Pupil diameter as a fraction of the box width, from the markup:
+      // artwork width% × (pupil diameter / frame width).
+      const diameterFraction = (widthPct / 100) * ((2 * spec.pupil.r) / vbw);
+      expect(diameterFraction, id).toBeCloseTo(CENTER_PUPIL_DIAMETER_FRACTION, 6);
+    }
+  });
+
+  it("dead-below fractions reproduce the old per-element title offsets (44px box)", () => {
+    // Parity pin: these are the values the deleted :has hacks hardcoded
+    // for the mandala card title in its 2.75rem (44px) eye box.
+    expect(eyeDeadBelowFraction("water", true) * 44).toBeCloseTo(10.2, 1);
+    expect(eyeDeadBelowFraction("sky", true) * 44).toBeCloseTo(11.4, 1);
+    expect(eyeDeadBelowFraction("abyss", true) * 44).toBeCloseTo(2.9, 1);
+    expect(eyeDeadBelowFraction("earth", true) * 44).toBeCloseTo(3.8, 1);
   });
 
   it("off by default — no centered layer, frame aspect kept", () => {

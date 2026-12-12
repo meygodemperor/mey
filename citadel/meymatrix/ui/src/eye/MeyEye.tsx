@@ -9,6 +9,33 @@ import { MeyEyeElementProvider } from "./context";
 import { hashElement, subscribeGaze } from "./gaze";
 import "./eye.css";
 
+/**
+ * centerPupil pupil-diameter fraction: in pupil-centered mode every
+ * element's pupil renders at exactly this fraction of the box width
+ * (the emblem scales by pupil, not by frame). Named so tests can pin
+ * all elements to the same fraction instead of re-deriving a literal.
+ */
+export const CENTER_PUPIL_DIAMETER_FRACTION = 0.31;
+
+/**
+ * Dead space below the drawn frame's bottom edge in a square
+ * pupil-centered box, as a fraction of box width — the generic term
+ * `--eye-dead-below` carries so containers can tuck content under the
+ * emblem (e.g. the MeyMandalaTabs card title) without per-element CSS.
+ * `0.5 - (1 - pupilY) * frameRatio`: half the box below the pupil
+ * center, minus the pupil-center-to-frame-bottom span. Negative means
+ * the frame bottom overflows the box (tall surrounds). This is the
+ * term the mandala card's generic title anchoring already used; the
+ * var just lets it reach elements the old per-element hacks covered.
+ */
+export function eyeDeadBelowFraction(element: MeyCoreElement, crop: boolean): number {
+  const spec = emblemSpec(element);
+  const frame = crop ? spec.tightViewBox : spec.viewBox;
+  const [, vby, vbw, vbh] = frame.split(" ").map(Number);
+  const pupilY = (spec.pupil.cy - vby) / vbh;
+  return 0.5 - (1 - pupilY) * (vbh / vbw);
+}
+
 /** Responsive eye width in px — missing breakpoints inherit downward. */
 export interface MeyEyeSize {
   base?: number;
@@ -34,7 +61,8 @@ export interface MeyEyeProps {
   crop?: boolean;
   /** Center the pupil in the eye's box, at a fixed pupil size. The
    * emblem (crop frame or shared) is scaled so the pupil's diameter is
-   * 31% of the box width on every element, and translated so the
+   * CENTER_PUPIL_DIAMETER_FRACTION (31%) of the box width on every
+   * element, and translated so the
    * pupil's rest center lands exactly on the box center — every
    * element's pupil and eye-white render at the same size on the same
    * point, whatever its surround does, with no shared-frame dead
@@ -297,6 +325,7 @@ export function MeyEye({
                 "--eye-pupil-x": pupilFrac.x.toFixed(4),
                 "--eye-pupil-y": pupilFrac.y.toFixed(4),
                 "--eye-frame-ratio": (vbh / vbw).toFixed(4),
+                "--eye-dead-below": eyeDeadBelowFraction(element, crop).toFixed(4),
               } as CSSProperties)
             : {}),
           ...style,
@@ -311,8 +340,9 @@ export function MeyEye({
               position: "absolute",
               left: "50%",
               top: "50%",
-              // Scale by pupil, not emblem: pupil diameter = 31% of box width.
-              width: `${((0.31 * vbw) / (2 * spec.pupil.r)) * 100}%`,
+              // Scale by pupil, not emblem: pupil diameter =
+              // CENTER_PUPIL_DIAMETER_FRACTION of box width, every element.
+              width: `${((CENTER_PUPIL_DIAMETER_FRACTION * vbw) / (2 * spec.pupil.r)) * 100}%`,
               aspectRatio: `${vbw} / ${vbh}`,
               transform: `translate(${(-pupilFrac.x * 100).toFixed(4)}%, ${(-pupilFrac.y * 100).toFixed(4)}%)`,
             }}

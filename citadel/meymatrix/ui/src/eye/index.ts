@@ -1,4 +1,4 @@
-export { MeyEye } from "./MeyEye";
+export { MeyEye, CENTER_PUPIL_DIAMETER_FRACTION, eyeDeadBelowFraction } from "./MeyEye";
 export type { MeyEyeProps, MeyEyeSize } from "./MeyEye";
 export { MeyEyePicker, MeyEyePickerFallback } from "./MeyEyePicker";
 export type { MeyEyePickerProps, MeyEyePickerImplProps } from "./MeyEyePicker";

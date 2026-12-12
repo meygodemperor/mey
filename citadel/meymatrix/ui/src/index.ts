@@ -175,7 +175,13 @@ export {
   type MeyAppMap,
   type MeyAppMapEntry,
 } from "./nav";
-export { MeyEye, type MeyEyeProps, type MeyEyeSize } from "./eye";
+export {
+  MeyEye,
+  CENTER_PUPIL_DIAMETER_FRACTION,
+  eyeDeadBelowFraction,
+  type MeyEyeProps,
+  type MeyEyeSize,
+} from "./eye";
 export { MeyIcon, MEY_ICON_NAMES, type MeyIconProps, type MeyIconName } from "./icons";
 export {
   MeyEyeTag,

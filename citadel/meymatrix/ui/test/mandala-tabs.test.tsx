@@ -135,6 +135,15 @@ describe("MeyMandalaTabs", () => {
     expect(html).toContain(`id="${controls}"`);
   });
 
+  it("sets --eye-dead-below on the card eye for the generic title term", () => {
+    // Water's dead-below fraction × 44px box = the 10.2px the deleted
+    // per-element :has hack hardcoded; the var now carries it generically.
+    const html = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="journal" />);
+    expect(html).toMatch(/--eye-dead-below:0\.23/);
+    const skyHtml = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="mandala" />);
+    expect(skyHtml).toMatch(/--eye-dead-below:0\.25/);
+  });
+
   it("omits aria-controls while closed (the stage is unmounted)", () => {
     const html = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="journal" />);
     expect(html).not.toContain("aria-controls");

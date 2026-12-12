@@ -39,7 +39,7 @@ import { cn } from "../cn";
 import type { MeyCoreElement } from "../elements";
 import { AXIAL_ORIGINS, AXIAL_UNITS, MeyAxial, type MeyAxialOrigin } from "../axial/MeyAxial";
 import { GATEWAY_ORDER, GATEWAY_UNITS, MeyGateway, type MeyGatewayElement } from "../gateway/MeyGateway";
-import { MeyEye } from "../eye/MeyEye";
+import { MeyEye, eyeDeadBelowFraction } from "../eye/MeyEye";
 import { MeyEyeTag } from "../eye/MeyEyeTag";
 import { MeyActionButton } from "../components/MeyActionButton";
 import type { MeyTabsValueProps } from "./MeyTabs";
@@ -336,7 +336,10 @@ export function MeyMandalaTabs({
             aria-label={`${label}: ${selected.label}`}
             onClick={() => setExpanded(true)}
           >
-            <span className="mey-mandala-tabs__card-eye">
+            <span
+              className="mey-mandala-tabs__card-eye"
+              style={{ "--eye-dead-below": eyeDeadBelowFraction(selected.element, true).toFixed(4) } as CSSProperties}
+            >
               <span className="mey-mandala-tabs__card-eye-box" aria-hidden="true">
                 <MeyEye element={selected.element} fluid crop centerPupil />
               </span>
