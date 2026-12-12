@@ -9,6 +9,15 @@ Typecheck is the agent's call, not a ritual.
 
 - Skip for trivial copy, class names, CSS values, label text, prop swaps, static markup
 - Run scoped for API/type changes, refactors, new components, routes
+- **CSS/token-only diffs → visual probe only during iteration; defer
+  typecheck to the commit boundary.** One scoped typecheck at the
+  commit, not one per CSS edit — Round 17 burned 7 app typechecks
+  re-verifying CSS-only changes that cannot move a type surface.
+- **Never foreground `sleep`-poll background jobs.** Round 17 burned
+  285s sleeping in a foreground shell waiting on background work.
+  Launch background, keep working, and let the completion
+  notification (or `notify_phone`) bring you back — no sleep loops,
+  no repeated status polls.
 
 ## How
 
@@ -40,6 +49,7 @@ Typecheck is the agent's call, not a ritual.
 - Never `pnpm build` as verification
 - Never Playwright as a test runner (no Playwright test suites / browser-test automation) — this ban does NOT cover visual verification: screenshots via the browse tool are required during design (see above)
 - Never `pkill` — it freezes the machine
+- Never foreground `sleep`-poll a background job (285s burned in Round 17) — background + notify, keep working
 - Never touch user's dev servers — do not start, stop, restart, kill, or kill sibling PIDs. Use scoped checks; ask user to check live page.
 
 `pnpm docs:check` is cheap and static — run when you added or renamed routes/links.

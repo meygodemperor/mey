@@ -108,6 +108,9 @@ rules from that sheet, restated because theme loops keep breaking them:
    in globals.css (doctor flags missing either). No `element=` for styling.
 9. **Sign-off:** pack_check ok, both-mode matrix screenshots reviewed,
    `gen:check` + typecheck green, fonts loaded or fallback deliberate.
+   Any deployed visual change also bumps the service-worker `VERSION`
+   (the app's `public/sw.js`) **in the same commit** — otherwise
+   installed PWAs keep serving the cached old paint (Round 17).
 
 ## Cascade law (learned the hard way, Rounds 7-8)
 
