@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { MeyPageChrome } from "@meymatrix/ui";
+import { MeyCard, MeyPageChrome } from "@meymatrix/ui";
 import AuthForm from "@/components/auth/AuthForm";
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export default function LoginPage() {
     <>
       <MeyPageChrome fullBleed hideNav />
       <section className="grid min-h-dvh place-items-center px-4 py-12">
-        <div className="w-full max-w-md rounded border-2 border-av-ink bg-white p-8 shadow-aw">
+        <MeyCard className="w-full max-w-md p-8">
           <p className="av-kicker">Mey account</p>
           <h1 className="av-h1">
             Log <em>in.</em>
@@ -29,7 +29,7 @@ export default function LoginPage() {
               <AuthForm mode="login" />
             </Suspense>
           </div>
-        </div>
+        </MeyCard>
       </section>
     </>
   );

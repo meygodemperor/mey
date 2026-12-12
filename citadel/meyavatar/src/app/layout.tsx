@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import AvatarShell from "@/components/AvatarShell";
-import MeyPwaMount from "@/components/pwa/MeyPwaMount";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -58,7 +57,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
         <AvatarShell>{children}</AvatarShell>
-        <MeyPwaMount />
       </body>
     </html>
   );

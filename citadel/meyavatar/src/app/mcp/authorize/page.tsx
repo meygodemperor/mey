@@ -9,7 +9,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@meymatrix/auth/server";
-import { MeyPageChrome } from "@meymatrix/ui";
+import { MeyButton, MeyPageChrome } from "@meymatrix/ui";
 import { meyMcpValidateClient, type MeyMcpClientMeta } from "@/lib/mcp/client";
 import { MEY_MCP_SCOPE, meyMcpResource } from "@/lib/mcp/service";
 import { meyMcpCreateCode } from "@/lib/mcp/tokens";
@@ -160,22 +160,16 @@ export default async function MeyMcpAuthorizePage({
           <input type="hidden" name="state" value={state} />
           <input type="hidden" name="codeChallenge" value={codeChallenge} />
           <MeyMcpTimezone />
-          <button
-            type="submit"
-            className="w-full rounded-md bg-av-accent px-4 py-2.5 text-sm font-bold text-white"
-          >
+          <MeyButton type="submit" className="w-full">
             Approve
-          </button>
+          </MeyButton>
         </form>
         <form action={meyMcpDenyAction} className="mt-2">
           <input type="hidden" name="redirectUri" value={redirectUri} />
           <input type="hidden" name="state" value={state} />
-          <button
-            type="submit"
-            className="w-full rounded-md border border-av-line px-4 py-2.5 text-sm font-bold opacity-80"
-          >
+          <MeyButton type="submit" variant="secondary" className="w-full">
             Deny
-          </button>
+          </MeyButton>
         </form>
       </main>
     </>

@@ -7,7 +7,7 @@
  * have nothing pending.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { MeyGatewayElement } from "@meymatrix/ui";
+import { formatDateShort, type MeyGatewayElement } from "@meymatrix/ui";
 import {
   createMeySyncedStore,
   meyDbGet,
@@ -47,15 +47,11 @@ function newId(): string {
   return `j-${crypto.randomUUID()}`;
 }
 
-/** "2026-11-23" → "23 Nov 2026". Pure string math, SSR-safe. */
+/** "2026-11-23" → "23 Nov 2026". Kit formatter, noon-anchored so the
+ * local day key never shifts across timezones; SSR-safe. */
 export function formatJournalDay(day: string): string {
-  const [y, m, d] = day.split("-").map(Number);
-  if (!y || !m || !d) return day;
-  return new Date(y, m - 1, d).toLocaleDateString("en-ZA", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  return formatDateShort(`${day}T12:00:00`);
 }
 
 function byNewest(a: MeyJournalRow, b: MeyJournalRow): number {

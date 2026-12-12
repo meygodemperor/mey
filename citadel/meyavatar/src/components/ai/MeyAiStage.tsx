@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   MeyActionButton,
+  MeyButton,
   MeyComposer,
   MeyFABSection,
   MeyBugTicket,
@@ -1229,9 +1230,9 @@ export default function MeyAiStage() {
         {status?.primary.configured && !status.primary.reachable && (
           <div className="px-1 py-6">
             <p className="text-sm opacity-70">Primary agent unreachable.</p>
-            <button type="button" onClick={() => void boot()} className="mt-3 rounded-full border border-current/40 px-4 py-2 text-sm font-semibold">
+            <MeyButton type="button" variant="secondary" size="sm" className="mt-3" onClick={() => void boot()}>
               Retry
-            </button>
+            </MeyButton>
           </div>
         )}
         {primaryReady && sessions.length === 0 && <p className="px-1 py-6 text-sm opacity-70">No sessions yet.</p>}
@@ -1560,7 +1561,7 @@ export default function MeyAiStage() {
                 type="button"
                 onClick={() => void interrupt()}
                 aria-label="Interrupt"
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[var(--color-av-ink)] bg-[var(--color-av-ink)] text-white shadow-[2px_2px_0_var(--color-av-accent)]"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-[var(--color-av-ink)] bg-[var(--color-av-ink)] text-white shadow-[2px_2px_0_var(--color-av-ink)]"
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />

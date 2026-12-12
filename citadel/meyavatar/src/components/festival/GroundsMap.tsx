@@ -10,7 +10,7 @@ import { BASEMAP, FESTIVAL, MAPS_URL } from "@/lib/festival";
 export default function GroundsMap() {
   return (
     <div className="grid gap-[0.8rem]">
-      <div className="relative overflow-hidden border-[3px] border-av-ink bg-white shadow-[6px_6px_0_rgb(0_0_0/0.45)]">
+      <div className="relative overflow-hidden border-[3px] border-av-ink bg-[var(--mey-surface)] shadow-[6px_6px_0_var(--color-av-ink)]">
         <MeyMap
           element="sun"
           basemap={BASEMAP}

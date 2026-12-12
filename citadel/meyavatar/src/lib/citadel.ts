@@ -4,7 +4,7 @@
  * whole history; the citadel views window it, so everything here is a pure
  * function over day keys and the stores' live snapshots — no extra fetches.
  */
-import type { MeyGatewayElement } from "@meymatrix/ui";
+import { formatDateLong, type MeyGatewayElement } from "@meymatrix/ui";
 import { GATEWAY_ORDER } from "@meymatrix/ui";
 import type { MeyQuestAwardRow } from "./quests";
 import { meyDayKey, meyToday, type MeyTranscendRow } from "./transcend";
@@ -67,14 +67,10 @@ export function meyDayDoneElements(
   return GATEWAY_ORDER.filter((element) => done.has(element));
 }
 
-/** Human label for a day key — "Sunday 22 November 2026". */
+/** Human label for a day key — "Sunday, 22 November 2026" (kit
+ * formatter, noon-anchored so the local day key never shifts). */
 export function meyDayLabel(day: string): string {
-  return meyDayDate(day).toLocaleDateString("en-ZA", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return formatDateLong(`${day}T12:00:00`);
 }
 
 /** Short label for a day card — "Sun 22 Nov". */

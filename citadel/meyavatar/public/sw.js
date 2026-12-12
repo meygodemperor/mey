@@ -14,7 +14,7 @@
  */
 // Bump on every sw.js change — cache names derive from VERSION, so the
 // activate-time purge only fires for versions that actually change.
-const VERSION = "mey-avatar-2026-12-11";
+const VERSION = "mey-avatar-2026-12-12-flare";
 const SHELL = "mey-shell-" + VERSION;
 const PAGES = "mey-pages-" + VERSION;
 const STATIC_CACHE = "mey-static-" + VERSION;

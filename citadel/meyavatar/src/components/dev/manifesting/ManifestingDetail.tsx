@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   MeyActionButton,
+  MeyButton,
   MeyCard,
   MeyFABSection,
   MeySkeletonText,
@@ -225,13 +226,15 @@ export default function ManifestingDetail({ id }: { id: string }) {
                 <Head icon="fork">forks</Head>
                 {forks.map((fork) => (
                   <p key={fork.id} className="av-body m-0">
-                    <button
+                    <MeyButton
                       type="button"
-                      className="cursor-pointer bg-transparent p-0 underline"
+                      variant="link"
+                      size="sm"
+                      className="p-0"
                       onClick={() => router.push(`/dev/manifest/${fork.id}`)}
                     >
                       {fork.name}
-                    </button>
+                    </MeyButton>
                   </p>
                 ))}
               </div>

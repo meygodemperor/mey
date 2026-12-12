@@ -1,4 +1,4 @@
-import { MeyButton, MeyCard, MeyQR } from "@meymatrix/ui";
+import { MeyButton, MeyCard, MeyQR, MeyTable, MeyTag } from "@meymatrix/ui";
 import SectionHead from "@/components/SectionHead";
 import {
   COSPLAY_COMPS,
@@ -10,18 +10,12 @@ import {
   PRACTICAL,
   TABLETOP,
   TIMETABLE,
+  type Slot,
 } from "@/lib/festival";
 import { SITE } from "@/lib/site";
 
 const mailto = (subject: string) =>
   `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
-
-const TAG_STYLES: Record<string, string> = {
-  cosplay: "border-av-accent bg-av-accent text-av-ink",
-  talk: "border-av-ink bg-av-ink text-av-paper",
-  game: "border-av-ink bg-av-accent-2 text-white",
-  ceremony: "border-av-ink bg-transparent text-av-ink-soft",
-};
 
 /* -------------------------------- what's on -------------------------------- */
 
@@ -39,19 +33,13 @@ export function WhatsOn() {
           }
           lede="The whole first festival. Everything else is on the poster for later."
         />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[clamp(1rem,2.4vw,1.5rem)] [&_.av-list]:mt-auto [&_.av-list]:pt-[0.6rem]">
-          {PILLARS.map((pillar, index) => (
-            <MeyCard
-              key={pillar.key}
-              element="sun"
-              className={["flex flex-col", index === 0 && "min-[1000px]:col-span-2"]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              <p className="av-kicker-tight">{pillar.kicker}</p>
-              <h3 className="av-h3">{pillar.title}</h3>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[clamp(1rem,2.4vw,1.5rem)]">
+          {PILLARS.map((pillar) => (
+            <MeyCard key={pillar.key} interactive className="flex flex-col p-[1.15rem]">
+              <MeyTag className="self-start">{pillar.kicker}</MeyTag>
+              <h3 className="av-h3 mt-[0.7rem]">{pillar.title}</h3>
               <p className="av-body text-[0.95rem] text-av-ink">{pillar.body}</p>
-              <ul className="av-list">
+              <ul className="av-list mt-auto pt-[0.4rem]">
                 {pillar.detail.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -70,7 +58,7 @@ export function CosplayComps() {
   return (
     <section
       id="cosplay"
-      className="av-section av-night border-y-[3px] border-av-ink"
+      className="av-section av-night av-dots border-y-[3px] border-av-ink"
       aria-labelledby="cosplay-title"
     >
       <div className="av-container">
@@ -87,12 +75,9 @@ export function CosplayComps() {
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[clamp(1.2rem,3vw,2rem)]">
           {COSPLAY_COMPS.map((comp) => (
-            <article
-              key={comp.key}
-              className="av-paper-cutout flex flex-col gap-[0.9rem] border-2 border-av-ink bg-white p-[clamp(1.2rem,2.8vw,1.9rem)] shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
-            >
+            <MeyCard key={comp.key} className="av-paper-cutout flex flex-col gap-[0.9rem] p-[clamp(1.2rem,2.8vw,1.9rem)]">
               <div className="border-b-2 border-av-ink pb-[0.8rem]">
-                <p className="av-kicker-tight">{comp.tagline}</p>
+                <MeyTag className="mb-[0.6rem]">{comp.tagline}</MeyTag>
                 <h3 className="m-0 font-heading text-[clamp(1.5rem,3vw,2rem)] leading-[0.98] font-bold tracking-[-0.01em] text-balance text-av-ink uppercase">
                   {comp.name}
                 </h3>
@@ -124,7 +109,7 @@ export function CosplayComps() {
               >
                 Register interest
               </MeyButton>
-            </article>
+            </MeyCard>
           ))}
         </div>
 
@@ -145,6 +130,7 @@ export function Games() {
       <div className="av-container grid grid-cols-[1fr_1fr] items-start gap-[clamp(1.4rem,4vw,3rem)] max-[900px]:grid-cols-1">
         <div>
           <SectionHead
+            align="left"
             kicker="Games room"
             id="games-title"
             title={
@@ -156,23 +142,22 @@ export function Games() {
           />
           <p className="av-fineprint">{TABLETOP.entry}</p>
         </div>
-        <ul className="m-0 grid list-none gap-[0.6rem] p-0">
+        <ul className="m-0 grid list-none gap-[0.8rem] p-0">
           {TABLETOP.formats.map((format, index) => (
-            <li
-              key={format.name}
-              className="flex gap-[0.9rem] border-2 border-av-ink bg-white px-4 py-[0.9rem] shadow-av-sm"
-            >
-              <span aria-hidden="true" className="font-heading text-[1.1rem] leading-[1.2] font-bold text-av-accent-ink">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span>
-                <strong className="block font-heading text-[0.9rem] tracking-[0.04em] uppercase">
-                  {format.name}
-                </strong>
-                <span className="mt-[0.15rem] block text-[0.8rem] text-av-ink-faint">
-                  {format.detail}
+            <li key={format.name}>
+              <MeyCard interactive className="flex items-start gap-[0.9rem] p-[1rem]">
+                <MeyTag variant="default" className="mt-[0.15rem] flex-none">
+                  {String(index + 1).padStart(2, "0")}
+                </MeyTag>
+                <span>
+                  <strong className="block font-heading text-[0.95rem] tracking-[0.04em] uppercase">
+                    {format.name}
+                  </strong>
+                  <span className="mt-[0.15rem] block text-[0.84rem] leading-[1.5] text-av-ink-soft">
+                    {format.detail}
+                  </span>
                 </span>
-              </span>
+              </MeyCard>
             </li>
           ))}
         </ul>
@@ -182,6 +167,12 @@ export function Games() {
 }
 
 /* --------------------------------- stage --------------------------------- */
+
+function slotTag(slot: Slot) {
+  if (!slot.tag) return null;
+  const variant = slot.tag === "talk" ? "secondary" : slot.tag === "ceremony" ? "outline" : "default";
+  return <MeyTag variant={variant}>{slot.tag}</MeyTag>;
+}
 
 export function Stage() {
   return (
@@ -198,38 +189,26 @@ export function Stage() {
           lede="Seating is first come. Times may shift by a few minutes on the day."
         />
 
-        <ol className="m-0 grid list-none border-t-2 border-av-ink p-0">
-          {TIMETABLE.map((slot) => (
-            <li
-              key={`${slot.time}-${slot.title}`}
-              className="grid grid-cols-[4.2rem_1fr_9rem_auto] items-center gap-[0.9rem] border-b border-av-line px-[0.2rem] py-[0.8rem] max-[900px]:grid-cols-[3.4rem_1fr_auto] max-[900px]:items-start"
-            >
-              <span className="font-heading text-[1.05rem] font-bold tracking-[0.04em] text-av-accent-ink">
-                {slot.time}
+        <MeyTable
+          caption="The stage timetable"
+          columns={[
+            { key: "time", label: "Time" },
+            { key: "title", label: "On stage" },
+            { key: "where", label: "Where" },
+            { key: "tag", label: "Kind" },
+          ]}
+          rows={TIMETABLE.map((slot) => ({
+            time: <span className="font-heading font-bold tracking-[0.04em] text-av-accent-ink">{slot.time}</span>,
+            title: (
+              <span>
+                <span className="block font-heading font-bold tracking-[0.02em] uppercase">{slot.title}</span>
+                {slot.note && <span className="mt-[0.1rem] block text-[0.78rem] text-av-ink-faint">{slot.note}</span>}
               </span>
-              <span className="min-w-0">
-                <span className="block font-heading text-[0.98rem] font-bold tracking-[0.02em] uppercase">
-                  {slot.title}
-                </span>
-                {slot.note && (
-                  <span className="mt-[0.1rem] block text-[0.78rem] text-av-ink-faint">
-                    {slot.note}
-                  </span>
-                )}
-              </span>
-              <span className="text-[0.76rem] text-av-ink-soft max-[900px]:hidden">
-                {slot.where}
-              </span>
-              {slot.tag && (
-                <span
-                  className={`justify-self-end border-2 px-[0.45rem] py-[0.14rem] font-heading text-[0.62rem] font-bold tracking-[0.14em] uppercase ${TAG_STYLES[slot.tag]}`}
-                >
-                  {slot.tag}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+            ),
+            where: slot.where,
+            tag: slotTag(slot),
+          }))}
+        />
       </div>
     </section>
   );
@@ -253,13 +232,13 @@ export function ComingLater() {
         />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[clamp(1rem,2.4vw,1.5rem)]">
           {IN_THE_WORKS.map((item) => (
-            <article key={item.name} className="border-t-[3px] border-av-ink pt-[0.9rem]">
-              <p className="mt-0 mr-0 mb-[0.6rem] ml-0 inline-block border-2 border-dashed border-av-line-strong px-[0.45rem] py-[0.14rem] font-heading text-[0.62rem] font-bold tracking-[0.16em] text-av-ink-faint uppercase">
+            <MeyCard key={item.name} className="flex flex-col gap-[0.5rem] p-[1.1rem]">
+              <MeyTag variant="outline" className="self-start">
                 {item.status}
-              </p>
-              <h3 className="av-h3">{item.name}</h3>
-              <p className="av-body">{item.detail}</p>
-            </article>
+              </MeyTag>
+              <h3 className="av-h3 mb-0">{item.name}</h3>
+              <p className="av-body mb-0">{item.detail}</p>
+            </MeyCard>
           ))}
         </div>
       </div>
@@ -274,19 +253,19 @@ export function Tickets() {
   return (
     <section
       id="tickets"
-      className="av-section border-y-[3px] border-av-ink bg-av-accent text-av-ink [&_.av-h2_em]:text-av-ink [&_.av-lede]:text-av-ink [&_.av-list>li]:text-av-ink [&_.av-list>li::before]:text-av-ink"
+      className="av-section av-dots-ink border-y-[3px] border-av-ink bg-av-accent text-av-ink"
       aria-labelledby="tickets-title"
     >
       <div className="av-container grid grid-cols-[1.15fr_0.85fr] items-center gap-[clamp(1.6rem,4vw,3rem)] max-[900px]:grid-cols-1">
         <div>
           <p className="av-kicker">Tickets</p>
-          <h2 id="tickets-title" className="av-h2">
+          <h2 id="tickets-title" className="av-h2 [&_em]:text-av-ink">
             One day. <em>One pass.</em>
           </h2>
-          <p className="av-lede">
+          <p className="av-lede [&_strong]:text-av-ink">
             The ticket covers the whole day and starts you in the game with 500 MeyAgency credits.
           </p>
-          <ul className="av-check-list">
+          <ul className="av-check-list [&>li]:text-av-ink [&>li::before]:text-av-ink">
             <li>{pass.includes}</li>
             <li>{pass.kids} with a paying adult</li>
             <li>All talks, the games room and both cosplay rounds</li>
@@ -294,7 +273,7 @@ export function Tickets() {
           </ul>
         </div>
 
-        <div className="border-[3px] border-av-ink bg-white p-[clamp(1.2rem,2.6vw,1.8rem)] text-av-ink shadow-[8px_8px_0_var(--mey-text)]">
+        <MeyCard className="p-[clamp(1.2rem,2.6vw,1.8rem)]">
           <p className="mt-0 mb-[0.6rem] font-heading text-[0.66rem] font-bold tracking-[0.2em] text-av-ink-faint uppercase">
             {FESTIVAL.short}
           </p>
@@ -302,7 +281,7 @@ export function Tickets() {
             <span className="font-heading text-[0.8rem] font-bold tracking-[0.16em] uppercase">
               Price
             </span>
-            <span className="font-heading text-[clamp(2rem,4vw,2.8rem)] leading-none font-bold text-av-accent">
+            <span className="flare-impact font-heading text-[clamp(2rem,4vw,2.8rem)] leading-none font-bold">
               TBA
             </span>
           </p>
@@ -322,7 +301,7 @@ export function Tickets() {
             Price and platform go live together. Registering gets you that mail first, and a cosplay
             slot if you want one.
           </p>
-        </div>
+        </MeyCard>
       </div>
     </section>
   );
@@ -343,16 +322,16 @@ export function Practical() {
             </>
           }
         />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(215px,1fr))] gap-[clamp(1rem,2.4vw,1.6rem)] [&_.av-list>li]:text-[0.84rem]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[clamp(1rem,2.4vw,1.6rem)]">
           {PRACTICAL.map((block) => (
-            <div key={block.title}>
+            <MeyCard key={block.title} className="p-[1.15rem]">
               <h3 className="av-h3">{block.title}</h3>
-              <ul className="av-list">
+              <ul className="av-list mt-0 [&>li]:text-[0.87rem]">
                 {block.items.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-            </div>
+            </MeyCard>
           ))}
         </div>
       </div>
@@ -367,6 +346,7 @@ export function Faq() {
     <section id="questions" className="av-section" aria-labelledby="questions-title">
       <div className="av-container grid grid-cols-1 items-start gap-[clamp(1.4rem,4vw,3rem)] min-[900px]:grid-cols-[0.8fr_1.2fr]">
         <SectionHead
+          align="left"
           kicker="Questions"
           id="questions-title"
           title={
@@ -403,7 +383,7 @@ export function Faq() {
 export function Closing() {
   return (
     <section
-      className="av-section av-night border-y-[3px] border-av-ink"
+      className="av-section av-night av-dots border-y-[3px] border-av-ink"
       aria-labelledby="closing-title"
     >
       <div className="av-container grid grid-cols-[1.3fr_0.7fr] items-center gap-[clamp(1.6rem,4vw,3rem)] max-[900px]:grid-cols-1">
@@ -431,12 +411,12 @@ export function Closing() {
             </MeyButton>
           </div>
         </div>
-        <figure className="av-paper-cutout m-0 grid justify-items-center justify-self-end gap-[0.6rem] border-2 border-av-ink bg-white p-4 shadow-[6px_6px_0_rgb(0_0_0/0.45)] max-[900px]:justify-self-start">
+        <MeyCard className="av-paper-cutout grid justify-items-center gap-[0.6rem] p-4 max-[900px]:justify-self-start">
           <MeyQR url={FESTIVAL.url} element="sun" size={176} label="Scan for the festival page" />
-          <figcaption className="max-w-48 text-center text-[0.72rem] leading-[1.4] text-av-ink-faint">
+          <p className="m-0 max-w-48 text-center text-[0.72rem] leading-[1.4] text-av-ink-faint">
             Scan it. Send it to the one who always drives.
-          </figcaption>
-        </figure>
+          </p>
+        </MeyCard>
       </div>
     </section>
   );

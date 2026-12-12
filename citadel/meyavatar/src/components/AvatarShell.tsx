@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { MeyScrollbar, MeyShell } from "@meymatrix/ui";
 import AvatarFooter from "./AvatarFooter";
 import AvatarNav from "./AvatarNav";
+import MeyPwaMount from "./pwa/MeyPwaMount";
 
 export interface AvatarShellProps {
   children: ReactNode;
@@ -47,7 +48,8 @@ export function AvatarShell({ children }: AvatarShellProps) {
 
   return (
     <MeyShell
-      theme="porcelain"
+      theme="flare"
+      pwa={<MeyPwaMount />}
       nav={() => (
         <div data-avatar-nav>
           <AvatarNav />

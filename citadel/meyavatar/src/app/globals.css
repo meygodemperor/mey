@@ -1,9 +1,17 @@
 @import "tailwindcss";
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
 @import "@meymatrix/font/css";
 @import "@meymatrix/ui/theme";
-/* The porcelain voice: canonical Mey* chrome (buttons/cards/controls) goes
- * comic-press under the shell's data-mey-theme="porcelain" scope. */
-@import "@meymatrix/ui/themes/porcelain";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — flare, MeyAvatar's own white/orange comic
+ * voice (pow register, sun canon). Its voice (button/card/control
+ * chrome) lives in the pack; the app palette below binds to its
+ * tokens instead of carrying its own hexes. */
+@import "@meymatrix/ui/themes/flare";
 
 /* Scan the shared kit for the utility classes its components render. */
 @source "../../../meymatrix/ui/src";
@@ -12,13 +20,17 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
+  --font-label: var(--font-label);
   --font-logo: var(--font-logo);
   --font-mono: var(--font-mono);
 }
 
-/* The Avatar palette. Utilities (`bg-av-paper`, `text-av-ink`,
- * `border-av-line`, …) reference these vars, so the night band can flip them
- * in scope and every utility follows. */
+/* The Avatar palette — pre-paint/body literals (the shell-scoped
+ * binding below re-points them at the flare tokens for everything
+ * inside the shell; light-only, so the values agree). Utilities
+ * (`bg-av-paper`, `text-av-ink`, `border-av-line`, …) reference these
+ * vars, so the night band can flip them in scope and every utility
+ * follows. */
 @theme {
   --color-av-paper: #faf8f6;
   --color-av-paper-2: #f3efe9;
@@ -52,7 +64,7 @@
   --muted-foreground: #6b5c57;
   --accent: #ff4400;
   --accent-foreground: #ffffff;
-  --destructive: #cc2200;
+  --destructive: #a81e00;
   --destructive-foreground: #ffffff;
   --border: rgba(26, 11, 11, 0.16);
   --input: rgba(26, 11, 11, 0.22);
@@ -61,8 +73,26 @@
 
   --font-heading: var(--font-oswald, "Oswald"), system-ui, sans-serif;
   --font-body: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --font-label: "JetBrains Mono", ui-monospace, monospace;
   --font-logo: "Chakra Petch", system-ui, sans-serif;
-  --font-mono: var(--font-oswald, "Oswald"), ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* The flare binding (kit slot-var voicing): inside the shell scope the
+ * app palette resolves from the pack's L2 tokens, so the theme — not
+ * app hexes — drives every av-* utility. The night band still flips
+ * the ink vars locally (see av-night below). */
+[data-mey-theme="flare"] {
+  --color-av-paper: var(--mey-bg);
+  --color-av-paper-2: var(--mey-surface-muted);
+  --color-av-ink: var(--mey-text);
+  --color-av-ink-soft: color-mix(in srgb, var(--mey-text) 68%, transparent);
+  --color-av-ink-faint: color-mix(in srgb, var(--mey-text) 62%, transparent);
+  --color-av-line: var(--mey-line);
+  --color-av-line-strong: var(--mey-line-strong);
+  --color-av-accent: var(--mey-accent);
+  --color-av-accent-2: var(--mey-accent2);
+  --color-av-accent-ink: #b23400;
 }
 
 html {
@@ -244,11 +274,11 @@ section[id] {
   width: fit-content;
   margin: 0 0 0.9rem;
   padding: 0.25rem 0.7rem;
-  background: #1a0b0b;
-  color: #faf8f6;
-  border: 2px solid #1a0b0b;
+  background: var(--mey-text);
+  color: var(--mey-bg);
+  border: 2px solid var(--mey-text);
   border-radius: 0.375rem;
-  box-shadow: 3px 3px 0 var(--color-av-accent);
+  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
   font-family: var(--font-heading);
   font-size: 0.78rem;
   font-weight: 700;
@@ -257,17 +287,26 @@ section[id] {
   transform: rotate(-1deg);
 }
 
+/* Black-plate exception (owner shadow rule): on night grounds the
+ * ink kicker plate needs the orange resting shadow to read. */
+.av-night .av-kicker {
+  box-shadow: 3px 3px 0 var(--mey-accent);
+}
+.av-night .av-kicker-tight {
+  box-shadow: 2px 2px 0 var(--mey-accent);
+}
+
 @utility av-kicker-tight {
   display: inline-flex;
   align-items: center;
   width: fit-content;
   margin: 0 0 0.4rem;
   padding: 0.15rem 0.5rem;
-  background: #1a0b0b;
-  color: #faf8f6;
-  border: 2px solid #1a0b0b;
+  background: var(--mey-text);
+  color: var(--mey-bg);
+  border: 2px solid var(--mey-text);
   border-radius: 0.25rem;
-  box-shadow: 2px 2px 0 var(--color-av-accent);
+  box-shadow: 2px 2px 0 rgba(26, 11, 11, 0.9);
   font-family: var(--font-heading);
   font-size: 0.7rem;
   font-weight: 700;
@@ -456,16 +495,54 @@ section[id] {
   --color-av-ink-faint: rgb(26 11 11 / 0.62);
   --color-av-line: rgb(26 11 11 / 0.16);
   --color-av-line-strong: rgb(26 11 11 / 0.34);
-  --color-av-accent-ink: #c23300;
+  --color-av-accent-ink: #b23400;
   color: var(--color-av-ink);
 }
 
 @utility shadow-aw {
-  box-shadow: 5px 5px 0 #1a0b0b;
+  box-shadow: 5px 5px 0 var(--color-av-ink);
 }
 
 @utility shadow-av-sm {
-  box-shadow: 3px 3px 0 #1a0b0b;
+  box-shadow: 3px 3px 0 var(--color-av-ink);
+}
+
+/* Dot fields on their own layer behind the content (owner: the
+ * falloff touches only the dots, never the foreground). av-dots =
+ * paper dots for night plates; av-dots-ink = warm ink dots for
+ * paper/orange plates. Both fade out radially from hero centre. */
+.av-dots,
+.av-dots-ink {
+  isolation: isolate;
+  position: relative;
+}
+.av-dots::before,
+.av-dots-ink::before {
+  background-size: 14px 14px;
+  content: "";
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 32%, black 0%, transparent 72%);
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.av-dots::before {
+  background-image: radial-gradient(rgba(250, 248, 246, 0.10) 1.6px, transparent 1.7px);
+}
+.av-dots-ink::before {
+  background-image: radial-gradient(rgba(26, 11, 11, 0.10) 1.6px, transparent 1.7px);
+}
+
+/* Burst plate — the deck starburst as a clip shape for date stamps
+ * and impact numerals (pair with bg-av-accent + ink text). */
+@utility av-burst {
+  clip-path: polygon(
+    50% 0%, 59% 12%, 72% 5%, 76% 19%, 90% 16%, 89% 31%, 100% 36%, 93% 48%, 100% 58%,
+    89% 64%, 93% 79%, 80% 79%, 79% 93%, 66% 86%, 58% 98%, 50% 88%, 41% 100%, 35% 86%,
+    21% 93%, 20% 78%, 6% 80%, 10% 65%, 0% 57%, 10% 49%, 2% 37%, 15% 34%, 13% 19%,
+    26% 24%, 31% 10%, 42% 20%
+  );
 }
 
 /* Pulsing accent text — slow color breathe for live status lines. */

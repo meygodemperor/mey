@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@meymatrix/auth/server";
 import { createServerSupabaseClient } from "@meymatrix/supabase/server";
-import { MeyPageChrome } from "@meymatrix/ui";
+import { formatDateShort, MeyButton, MeyPageChrome } from "@meymatrix/ui";
 import MeyMcpTokenForge from "@/components/mcp/MeyMcpTokenForge";
 
 export const metadata: Metadata = {
@@ -110,19 +110,16 @@ export default async function MeyMcpSeatPage() {
                     <p className="m-0 mt-0.5 text-xs opacity-60">
                       {row.kind} · {meyMcpTokenState(row)}
                       {row.last_used_at
-                        ? ` · last used ${new Date(row.last_used_at).toLocaleString("en-ZA")}`
+                        ? ` · last used ${formatDateShort(row.last_used_at)}`
                         : " · never used"}
                     </p>
                   </div>
                   {meyMcpTokenState(row) === "active" ? (
                     <form action={meyMcpRevokeAction}>
                       <input type="hidden" name="id" value={row.id} />
-                      <button
-                        type="submit"
-                        className="rounded-md border border-av-line px-3 py-1.5 text-xs font-bold opacity-80 transition hover:opacity-100"
-                      >
+                      <MeyButton type="submit" variant="secondary" size="sm">
                         Revoke
-                      </button>
+                      </MeyButton>
                     </form>
                   ) : (
                     <span className="text-xs opacity-50">—</span>
