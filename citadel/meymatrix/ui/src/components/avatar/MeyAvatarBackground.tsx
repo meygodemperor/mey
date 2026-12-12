@@ -55,13 +55,13 @@ function burstPoints(radius: number, inner: number): string {
  * canvas with letterpress rain + Kirby crackle. Reads the customize engine when
  * one is mounted; otherwise renders the canonical MeyAvatar mix standalone.
  */
-export default function MeyAvatarBackground({ element, contained, layers, className, style }: MeyBackgroundImplProps) {
+export default function MeyAvatarBackground({ element, contained, layers, fxExclude, className, style }: MeyBackgroundImplProps) {
   /* The stage follows the ambient mode (like the generic fallback):
    * sun is dual-mode via its flare dark bag, and a hardcoded light
    * token set would paint the paper ground over a dark-mode page. */
   const { mode } = useMeyMode();
   const theme = useMeyCustomizeOptional()?.theme;
-  const fx: string[] = theme?.effects ?? [...SUN_BACKGROUND_EFFECTS];
+  const fx: string[] = (theme?.effects ?? [...SUN_BACKGROUND_EFFECTS]).filter((e) => !fxExclude?.includes(e));
   const den = theme?.density ?? 66;
   const spd = theme?.speed ?? 0.6;
   const op = theme?.opacity ?? 0.8;
@@ -115,7 +115,7 @@ export default function MeyAvatarBackground({ element, contained, layers, classN
           halftone effect/layer is requested AND paints only when
           --mey-stage-halftone-opacity is set (CSS fallback 0), so the
           default sun stage is unchanged. */}
-      {(fx.includes("halftone") || layers?.includes("halftone")) && (
+      {(fx.includes("halftone") || (layers?.includes("halftone") && !fxExclude?.includes("halftone"))) && (
         <div className="mey-stage__layer mey-stage__layer--halftone" data-mey-layer="halftone" />
       )}
       {fx.includes("burst") && (

@@ -246,22 +246,53 @@
  * consumers render byte-identically. Slots (defaults mirror the
  * flare burst field): --mey-stage-halftone-opacity,
  * --mey-stage-halftone-dot, --mey-stage-halftone-dot-size,
- * --mey-stage-halftone-gap, and per-pool
- * --mey-stage-halftone-pool-{1..4}-center / -size. Static layer —
- * reduced-motion safe by construction. */
+ * --mey-stage-halftone-gap, per-pool --mey-stage-halftone-pool-{1..4}-size
+ * (responsive clamp fallbacks capped at the old fixed sizes) and
+ * per-pool centres as -x/-y percentages (declared below; the Round 17
+ * single-position -center slots are superseded by the driftable pair).
+ * Per-pool DVD drift: set --mey-stage-halftone-drift-{1..4}-duration
+ * (e.g. 2.5s) and that pool travels its keyframed range; unset = 0s
+ * duration, animation finished, pools sit at their centre tokens.
+ * Reduced-motion kills the drift animation below.
+ * Slot defaults (consumed via var() fallbacks in the mask, registered
+ * here so pack validation knows them):
+ * --mey-stage-halftone-pool-1-x: 20%; --mey-stage-halftone-pool-1-y: 20%;
+ * --mey-stage-halftone-pool-2-x: 82%; --mey-stage-halftone-pool-2-y: 28%;
+ * --mey-stage-halftone-pool-3-x: 30%; --mey-stage-halftone-pool-3-y: 68%;
+ * --mey-stage-halftone-pool-4-x: 78%; --mey-stage-halftone-pool-4-y: 78%;
+ * --mey-stage-halftone-drift-1-duration: 0s; --mey-stage-halftone-drift-2-duration: 0s;
+ * --mey-stage-halftone-drift-3-duration: 0s; --mey-stage-halftone-drift-4-duration: 0s. */
+@property --mey-stage-halftone-pool-1-x { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
+@property --mey-stage-halftone-pool-1-y { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
+@property --mey-stage-halftone-pool-2-x { syntax: "<percentage>"; inherits: true; initial-value: 82%; }
+@property --mey-stage-halftone-pool-2-y { syntax: "<percentage>"; inherits: true; initial-value: 28%; }
+@property --mey-stage-halftone-pool-3-x { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
+@property --mey-stage-halftone-pool-3-y { syntax: "<percentage>"; inherits: true; initial-value: 68%; }
+@property --mey-stage-halftone-pool-4-x { syntax: "<percentage>"; inherits: true; initial-value: 78%; }
+@property --mey-stage-halftone-pool-4-y { syntax: "<percentage>"; inherits: true; initial-value: 78%; }
 .mey-stage__layer--halftone {
   background-image: radial-gradient(var(--mey-stage-halftone-dot, rgba(26, 11, 11, 0.15)) var(--mey-stage-halftone-dot-size, 2.2px), transparent calc(var(--mey-stage-halftone-dot-size, 2.2px) + 0.1px));
   background-size: var(--mey-stage-halftone-gap, 14px) var(--mey-stage-halftone-gap, 14px);
   opacity: var(--mey-stage-halftone-opacity, 0);
-  -webkit-mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size, 570px) at var(--mey-stage-halftone-pool-1-center, 20% 20%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-2-size, 540px) at var(--mey-stage-halftone-pool-2-center, 82% 28%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-3-size, 555px) at var(--mey-stage-halftone-pool-3-center, 30% 68%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-4-size, 510px) at var(--mey-stage-halftone-pool-4-center, 78% 78%), black 0%, transparent 78%);
-  mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size, 570px) at var(--mey-stage-halftone-pool-1-center, 20% 20%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-2-size, 540px) at var(--mey-stage-halftone-pool-2-center, 82% 28%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-3-size, 555px) at var(--mey-stage-halftone-pool-3-center, 30% 68%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-4-size, 510px) at var(--mey-stage-halftone-pool-4-center, 78% 78%), black 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size, clamp(240px, 55vmin, 570px)) at var(--mey-stage-halftone-pool-1-x, 20%) var(--mey-stage-halftone-pool-1-y, 20%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-2-size, clamp(240px, 52vmin, 540px)) at var(--mey-stage-halftone-pool-2-x, 82%) var(--mey-stage-halftone-pool-2-y, 28%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-3-size, clamp(240px, 54vmin, 555px)) at var(--mey-stage-halftone-pool-3-x, 30%) var(--mey-stage-halftone-pool-3-y, 68%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-4-size, clamp(240px, 49vmin, 510px)) at var(--mey-stage-halftone-pool-4-x, 78%) var(--mey-stage-halftone-pool-4-y, 78%), black 0%, transparent 78%);
+  mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size, clamp(240px, 55vmin, 570px)) at var(--mey-stage-halftone-pool-1-x, 20%) var(--mey-stage-halftone-pool-1-y, 20%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-2-size, clamp(240px, 52vmin, 540px)) at var(--mey-stage-halftone-pool-2-x, 82%) var(--mey-stage-halftone-pool-2-y, 28%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-3-size, clamp(240px, 54vmin, 555px)) at var(--mey-stage-halftone-pool-3-x, 30%) var(--mey-stage-halftone-pool-3-y, 68%), black 0%, transparent 78%), radial-gradient(circle var(--mey-stage-halftone-pool-4-size, clamp(240px, 49vmin, 510px)) at var(--mey-stage-halftone-pool-4-x, 78%) var(--mey-stage-halftone-pool-4-y, 78%), black 0%, transparent 78%);
   mask-composite: add;
   -webkit-mask-composite: source-over;
+  animation:
+    mey-stage-halftone-drift-1 var(--mey-stage-halftone-drift-1-duration, 0s) linear infinite alternate,
+    mey-stage-halftone-drift-2 var(--mey-stage-halftone-drift-2-duration, 0s) linear infinite alternate,
+    mey-stage-halftone-drift-3 var(--mey-stage-halftone-drift-3-duration, 0s) linear infinite alternate,
+    mey-stage-halftone-drift-4 var(--mey-stage-halftone-drift-4-duration, 0s) linear infinite alternate;
 }
+@keyframes mey-stage-halftone-drift-1 { from { --mey-stage-halftone-pool-1-x: 8%; --mey-stage-halftone-pool-1-y: 10%; } to { --mey-stage-halftone-pool-1-x: 34%; --mey-stage-halftone-pool-1-y: 36%; } }
+@keyframes mey-stage-halftone-drift-2 { from { --mey-stage-halftone-pool-2-x: 88%; --mey-stage-halftone-pool-2-y: 18%; } to { --mey-stage-halftone-pool-2-x: 58%; --mey-stage-halftone-pool-2-y: 46%; } }
+@keyframes mey-stage-halftone-drift-3 { from { --mey-stage-halftone-pool-3-x: 18%; --mey-stage-halftone-pool-3-y: 60%; } to { --mey-stage-halftone-pool-3-x: 46%; --mey-stage-halftone-pool-3-y: 88%; } }
+@keyframes mey-stage-halftone-drift-4 { from { --mey-stage-halftone-pool-4-x: 84%; --mey-stage-halftone-pool-4-y: 72%; } to { --mey-stage-halftone-pool-4-x: 56%; --mey-stage-halftone-pool-4-y: 92%; } }
 @media (prefers-reduced-motion: reduce) {
   .mey-stage__layer--rays,
   .mey-stage__layer--confetti,
-  .mey-stage__layer--aurora {
+  .mey-stage__layer--aurora,
+  .mey-stage__layer--halftone {
     animation: none;
   }
 }

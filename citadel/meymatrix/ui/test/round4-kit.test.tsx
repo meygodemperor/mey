@@ -56,6 +56,26 @@ describe("MeyBackground layers", () => {
     expect(renderSun()).not.toContain("mey-stage__layer--halftone");
   });
 
+  it("sun stage honours fxExclude (caption) and fallback filters layers", async () => {
+    const { MeyModeProvider } = await import("../src/brand/MeyMode");
+    const html = renderToStaticMarkup(
+      <MeyProvider element="sun">
+        <MeyModeProvider>
+          <MeyBackground element="sun" fxExclude={["caption"]} layers={["halftone"]} />
+        </MeyModeProvider>
+      </MeyProvider>,
+    );
+    expect(html).not.toContain("mey-avatar-caption");
+    expect(html).toContain('data-mey-layer="halftone"');
+    const fallback = renderToStaticMarkup(
+      <MeyProvider element="water">
+        <MeyBackground layers={["rays", "grid"]} fxExclude={["grid"]} />
+      </MeyProvider>,
+    );
+    expect(fallback).toContain('data-mey-layer="rays"');
+    expect(fallback).not.toContain('data-mey-layer="grid"');
+  });
+
   it("halftone CSS is tokenised and OFF by default (opacity fallback 0, round 17)", () => {
     const css = readFileSync(new URL("../src/background/background.css", import.meta.url), "utf8");
     expect(css).toContain(".mey-stage__layer--halftone");
@@ -64,10 +84,15 @@ describe("MeyBackground layers", () => {
     expect(css).toContain("--mey-stage-halftone-dot-size");
     expect(css).toContain("--mey-stage-halftone-gap");
     for (const n of [1, 2, 3, 4]) {
-      expect(css).toContain(`--mey-stage-halftone-pool-${n}-center`);
+      expect(css).toContain(`--mey-stage-halftone-pool-${n}-x`);
+      expect(css).toContain(`--mey-stage-halftone-pool-${n}-y`);
       expect(css).toContain(`--mey-stage-halftone-pool-${n}-size`);
+      expect(css).toContain(`--mey-stage-halftone-drift-${n}-duration`);
+      expect(css).toContain(`@keyframes mey-stage-halftone-drift-${n}`);
     }
     expect(css).toContain("mask-image: radial-gradient(circle var(--mey-stage-halftone-pool-1-size");
+    // Pool sizes are responsive clamps capped at the old fixed sizes.
+    expect(css).toContain("clamp(240px, 55vmin, 570px)");
   });
 });
 

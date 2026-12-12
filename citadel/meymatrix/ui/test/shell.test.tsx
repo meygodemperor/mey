@@ -71,6 +71,16 @@ describe("MeyShell", () => {
     expect(html).toContain("mey-lightning-stage");
   });
 
+  it("forwards backgroundLayers/backgroundFxExclude to the stage", () => {
+    const html = renderToStaticMarkup(
+      <MeyShell element="sun" backgroundLayers={["halftone"]} backgroundFxExclude={["caption"]}>
+        <p>Staged</p>
+      </MeyShell>,
+    );
+    expect(html).toContain('data-mey-layer="halftone"');
+    expect(html).not.toContain("mey-avatar-caption");
+  });
+
   it("lets the element background override win over a passed node in a configured shell", () => {
     const config: MeyCustomizeConfig = {
       ...CONFIG,

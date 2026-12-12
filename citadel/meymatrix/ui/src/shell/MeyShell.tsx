@@ -11,7 +11,7 @@ import {
   useMeyCustomize,
   type MeyCustomizeConfig,
 } from "../customize/MeyCustomizeProvider";
-import { MeyBackground } from "../background/MeyBackground";
+import { MeyBackground, type MeyBackgroundLayer } from "../background/MeyBackground";
 
 /** API handed to the nav/footer slots. */
 export interface MeyShellApi {
@@ -30,6 +30,12 @@ export interface MeyShellProps {
   config?: MeyCustomizeConfig;
   /** Ambient background layer — used when the element declares no override. */
   background?: ReactNode;
+  /** Composite stage layers forwarded to MeyBackground (e.g. ["halftone"]).
+   * Omitted = the impl's default mix, exactly as before. */
+  backgroundLayers?: MeyBackgroundLayer[];
+  /** Effect names excluded from the stage impl's effects list (e.g.
+   * ["caption"] on the sun stage). Omitted = nothing excluded. */
+  backgroundFxExclude?: string[];
   /** Nav slot. Receives the shell API. */
   nav?: (api: MeyShellApi) => ReactNode;
   /** Footer slot. Receives the shell API. */
@@ -151,6 +157,8 @@ function Frame({
   useOverride,
   theme,
   background,
+  backgroundLayers,
+  backgroundFxExclude,
   nav,
   footer,
   cssVars,
@@ -176,7 +184,11 @@ function Frame({
     };
   }, [appFrame]);
   const BackgroundOverride = useOverride ? getElementTheme(element).components?.MeyBackground : undefined;
-  const ambient = BackgroundOverride ? <BackgroundOverride /> : (background ?? <MeyBackground element={element} />);
+  const ambient = BackgroundOverride ? (
+    <BackgroundOverride layers={backgroundLayers} fxExclude={backgroundFxExclude} />
+  ) : (
+    (background ?? <MeyBackground element={element} layers={backgroundLayers} fxExclude={backgroundFxExclude} />)
+  );
 
   const api: MeyShellApi = {
     motion,

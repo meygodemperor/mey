@@ -26,6 +26,10 @@ export interface MeyBackgroundProps {
   /** Extra composite layers stacked inside the stage (fallback only —
    * element overrides may ignore this). Omit for today's single wash. */
   layers?: MeyBackgroundLayer[];
+  /** Effect/layer names to exclude from the impl's effects list (e.g.
+   * "caption" on the sun stage, or a layer name on the fallback).
+   * Omit — every existing consumer renders exactly as before. */
+  fxExclude?: string[];
   /** Fill the nearest positioned ancestor instead of the viewport. */
   contained?: boolean;
   className?: string;
@@ -51,7 +55,7 @@ export function MeyBackground(props: MeyBackgroundProps) {
   return <Impl {...props} element={element} />;
 }
 
-function MeyBackgroundFallback({ element, contained, layers, className, style, children }: MeyBackgroundImplProps) {
+function MeyBackgroundFallback({ element, contained, layers, fxExclude, className, style, children }: MeyBackgroundImplProps) {
   const theme = useMeyElementTheme(element);
   return (
     <div
@@ -67,7 +71,7 @@ function MeyBackgroundFallback({ element, contained, layers, className, style, c
       data-element={element}
       aria-hidden="true"
     >
-      {layers?.map((layer) => (
+      {layers?.filter((layer) => !fxExclude?.includes(layer)).map((layer) => (
         <div key={layer} className={`mey-stage__layer mey-stage__layer--${layer}`} data-mey-layer={layer} />
       ))}
       {children}

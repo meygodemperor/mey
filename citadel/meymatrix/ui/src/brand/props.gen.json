@@ -591,6 +591,12 @@
           "description": "Extra composite layers stacked inside the stage (fallback only — element overrides may ignore this)"
         },
         {
+          "name": "fxExclude",
+          "optional": true,
+          "type": "string[]",
+          "description": "Effect/layer names to exclude from the impl's effects list (e.g"
+        },
+        {
           "name": "contained",
           "optional": true,
           "type": "boolean",
@@ -3930,6 +3936,18 @@
           "optional": true,
           "type": "ReactNode",
           "description": "Ambient background layer — used when the element declares no override."
+        },
+        {
+          "name": "backgroundLayers",
+          "optional": true,
+          "type": "MeyBackgroundLayer[]",
+          "description": "Composite stage layers forwarded to MeyBackground (e.g"
+        },
+        {
+          "name": "backgroundFxExclude",
+          "optional": true,
+          "type": "string[]",
+          "description": "Effect names excluded from the stage impl's effects list (e.g"
         },
         {
           "name": "nav",
