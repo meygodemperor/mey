@@ -7,7 +7,9 @@
  * have nothing pending.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { formatDateShort, type MeyGatewayElement } from "@meymatrix/ui";
+import type { MeyGatewayElement } from "@meymatrix/ui";
+import { calendarFromIsoDay, formatCalendarShort } from "./calendar";
+import { randomUUID } from "./id";
 import {
   createMeySyncedStore,
   meyDbGet,
@@ -44,14 +46,14 @@ function nowIso(): string {
 }
 
 function newId(): string {
-  return `j-${crypto.randomUUID()}`;
+  return `j-${randomUUID()}`;
 }
 
-/** "2026-11-23" → "23 Nov 2026". Kit formatter, noon-anchored so the
- * local day key never shifts across timezones; SSR-safe. */
+/** "2026-11-23" → SA calendar short form ("6 Bodhi"). Storage stays
+ * Gregorian day keys; only the display speaks SA now. */
 export function formatJournalDay(day: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
-  return formatDateShort(`${day}T12:00:00`);
+  const cal = calendarFromIsoDay(day);
+  return cal ? formatCalendarShort(cal) : day;
 }
 
 function byNewest(a: MeyJournalRow, b: MeyJournalRow): number {

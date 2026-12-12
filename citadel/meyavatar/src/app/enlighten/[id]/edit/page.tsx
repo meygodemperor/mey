@@ -5,7 +5,7 @@ import JournalEditStage from "@/components/enlighten/JournalEditStage";
 export const metadata: Metadata = {
   title: "Edit entry",
   description: "Edit a journal entry — the sky seat of MeyAvatar.",
-  alternates: { canonical: "/enlighten" },
+  alternates: { canonical: "/enlighten/journal" },
   robots: { index: false, follow: true },
 };
 

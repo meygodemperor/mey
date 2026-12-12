@@ -43,7 +43,7 @@ export default function JournalEntryStage({ id }: { id: string }) {
     setBusy(true);
     try {
       await deleteMeyJournalEntry(entry.id);
-      router.push("/enlighten");
+      router.push("/enlighten/journal");
     } finally {
       setBusy(false);
     }
@@ -64,7 +64,7 @@ export default function JournalEntryStage({ id }: { id: string }) {
       <section className="av-section-tight">
         <div className="av-container grid gap-4">
           <p className="av-body">That entry isn&apos;t here — it may have been deleted.</p>
-          <Link className="av-link" href="/enlighten">
+          <Link className="av-link" href="/enlighten/journal">
             Back to the shelf
           </Link>
         </div>
@@ -99,7 +99,7 @@ export default function JournalEntryStage({ id }: { id: string }) {
               label: "Back",
               icon: "arrowLeft",
               color: "sun",
-              href: "/enlighten",
+              href: "/enlighten/journal",
             },
             {
               id: "edit",

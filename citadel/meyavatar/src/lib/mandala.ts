@@ -19,6 +19,7 @@ import {
   meyPendingOps,
   type MeyFlushResult,
 } from "@meymatrix/pwa/sync";
+import { randomUUID } from "./id";
 
 export type MeyMandalaType = "sun" | "lightning" | "way";
 
@@ -47,7 +48,7 @@ function nowIso(): string {
 }
 
 function newId(): string {
-  return `m-${crypto.randomUUID()}`;
+  return `m-${randomUUID()}`;
 }
 
 /** The eyes a mandala seats, in mandala order — way seats all twelve, the axials seven. */

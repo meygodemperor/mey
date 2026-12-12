@@ -42,13 +42,13 @@ export default function JournalCard({ entry }: { entry: MeyJournalRow }) {
         element="sun"
         interactive
         onClick={() => router.push(`/enlighten/${entry.id}`)}
-        className="mx-auto w-full max-w-2xl cursor-pointer text-left"
+        className="mx-auto w-full max-w-2xl cursor-pointer px-4 py-3 text-left"
         data-journal-card
         data-journal-id={entry.id}
       >
         <div className="flex min-w-0 max-w-2xl items-center gap-3">
           <span style={{ width: CARD_FRAME_WIDTH }} className="block shrink-0">
-            <MeyEye element={entry.eye} size={CARD_EYE_SIZE} label={GATEWAY_TAGS[entry.eye]} />
+            <MeyEye element={entry.eye} fluid crop centerPupil label={GATEWAY_TAGS[entry.eye]} />
           </span>
           <span className="grid min-w-0 flex-1 gap-0.5">
             <span className="av-kicker-tight m-0">{formatJournalDay(entry.day)}</span>

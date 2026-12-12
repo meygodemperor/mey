@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: DayPageProps): Promise<Metada
   return {
     title: meyDayValid(day) ? `Citadel — ${meyDayLabel(day)}` : "Citadel",
     description: "A finished day on the Transcend board, read-only.",
-    alternates: { canonical: "/citadel" },
+    alternates: { canonical: "/citadel/history" },
     robots: { index: false, follow: true },
   };
 }
@@ -28,7 +28,7 @@ export default async function CitadelDayPage({ params }: DayPageProps) {
       <CitadelDayStage day={day} />
       <MeyFABSection
         element="sun"
-        items={[{ id: "back", label: "Back", icon: "arrowLeft", color: "sun", href: "/citadel" }]}
+        items={[{ id: "back", label: "Back", icon: "arrowLeft", color: "sun", href: "/citadel/history" }]}
       />
     </>
   );

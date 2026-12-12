@@ -10,6 +10,7 @@
 import type { MeyGatewayElement } from "@meymatrix/ui";
 import { createMeySyncedStore } from "@meymatrix/pwa/sync";
 import { GATEWAY_TAGS } from "./gateway-tags";
+import { randomUUID } from "./id";
 import { meyToday, readMeyTranscendToday, writeMeyTranscend } from "./transcend";
 
 export type MeyQuestStatus = "backlog" | "active" | "completed";
@@ -88,7 +89,7 @@ function nowIso(): string {
 }
 
 function newId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID()}`;
+  return `${prefix}-${randomUUID()}`;
 }
 
 function bonusPoints(marks: MeyQuestBonusMark[]): number {

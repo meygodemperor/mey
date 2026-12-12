@@ -162,6 +162,15 @@ body:has([data-mandala-page]) {
   overflow: hidden;
 }
 
+/* Skill word pages are one locked viewport: tab bar fixed at the top,
+ * canvas fills everything below it to the navbar — no scrolling. The
+ * calendar page locks the same way (its content is sized to fit). */
+body:has(.skill-canvas),
+body:has(.calendar-page-lock) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
 /* Persistent shell chrome — per-page `MeyPageChrome` markers, applied via
  * `:has()` on the server render, so navigating never remounts the shell,
  * nav, footer or ambient background to change them.
@@ -213,6 +222,58 @@ body:has([data-mandala-page]) {
     --gateway-clear: 21.5rem;
   }
 }
+/* The seat tab bar is fixed at the top of every page — it never scrolls
+ * away. Same top as the in-flow card's old position (24px mobile, 180px
+ * under the desktop nav bar). The spacer reserves its flow slot so page
+ * content starts exactly where it did; content then scrolls beneath it.
+ * On desktop the FAB rail docks below the fixed bar instead of under it. */
+.seat-tabs-fixed {
+  position: fixed;
+  top: 1.5rem;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.seat-tabs-fixed > * {
+  pointer-events: auto;
+}
+/* The slug header sits above mandala stages (z-70) so its links stay
+ * clickable where the stage's box overlaps the top of the screen. */
+.seat-slug-header {
+  z-index: 90;
+}
+.seat-tabs-spacer {
+  height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem);
+}
+@media (min-width: 640px) {
+  .seat-tabs-fixed {
+    top: 11.25rem;
+  }
+  [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] {
+    top: calc(11.25rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem);
+  }
+}
+
+/* The skill word-page canvas: from below the fixed tab bar to the
+ * bottom dock (mobile) or the bottom of the screen (desktop). */
+.skill-canvas {
+  /* Above the axial nav's bottom fade (z-40), below the dock (z-50):
+     the fade never washes over the canvas. Negative top margin pulls it
+     up under the tab bar so the space above and below it balances
+     (24px mobile / 18px desktop each side). */
+  position: relative;
+  z-index: 45;
+  margin-top: -1.5rem;
+  height: calc(100dvh - 15.75rem - var(--mey-wallpaper-inset, 0px));
+}
+@media (min-width: 640px) {
+  .skill-canvas {
+    margin-top: -1.125rem;
+    height: calc(100dvh - 19.25rem - var(--mey-wallpaper-inset, 0px));
+  }
+}
+
 /* The nav stays mounted across navigations (no remount flash) and is only
  * visually hidden on standalone pages. */
 [data-mey-shell]:has([data-hide-nav]) [data-avatar-nav] {
@@ -255,9 +316,23 @@ a {
   text-decoration: none;
 }
 
+/* No offset outline line around focused elements. Border color is each
+ * component's own focus voice (inputs turn accent at the same width) —
+ * unselected borders stay exactly as designed. */
 :focus-visible {
-  outline: 3px solid var(--color-av-accent);
-  outline-offset: 3px;
+  outline: none;
+}
+
+/* Inputs: black border at rest; on focus the same border simply turns
+ * accent — same thickness, resting drop shadow unchanged (no ring). */
+[data-mey-shell] .mey-input,
+[data-mey-shell] .mey-textarea {
+  border: 2px solid #1a0b0b;
+}
+[data-mey-shell] .mey-input:focus-visible,
+[data-mey-shell] .mey-textarea:focus-visible {
+  border-color: var(--color-accent, #ff4400) !important;
+  box-shadow: var(--mey-control-shadow, 3px 3px 0 rgba(26, 11, 11, 0.9)) !important;
 }
 
 section[id] {

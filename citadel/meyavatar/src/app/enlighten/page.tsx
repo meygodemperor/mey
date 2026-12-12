@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { MeyFABSection, MeyPageChrome } from "@meymatrix/ui";
-import EnlightenStage from "@/components/enlighten/EnlightenStage";
+import { MeyPageChrome } from "@meymatrix/ui";
 import EnlightenTabs from "@/components/enlighten/EnlightenTabs";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 
 export const metadata: Metadata = {
   title: "Enlighten",
@@ -10,21 +10,25 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The sky seat — journal and mandala shelves behind one tab strip. */
+/**
+ * The sky seat's front door — the mandala itself. It takes the whole
+ * screen between the nav bars; picking the water eye (Journal) routes
+ * to /enlighten/journal, the sky eye (Mandala) to /enlighten/mandala.
+ */
 export default function EnlightenPage() {
   return (
     <>
-      <MeyPageChrome fabs />
+      <MeyPageChrome />
+      <SeatSlugHeader
+        title="Enlighten"
+        centerHref="/transcend"
+        eyes={[{ element: "sky", label: "Enlighten", href: "/enlighten" }]}
+      />
       <section className="av-section-tight">
         <div className="av-container grid gap-6">
           <EnlightenTabs />
-          <EnlightenStage />
         </div>
       </section>
-      <MeyFABSection
-        element="sun"
-        items={[{ id: "new", label: "New entry", icon: "plus", color: "water", href: "/enlighten/new" }]}
-      />
     </>
   );
 }

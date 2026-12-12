@@ -66,8 +66,9 @@ export default function NewMandalaDialog({
     if (!option) return undefined;
     return {
       bottomTag: (
-        // Fixed type — the eye's cqi tag rule balloons on a picker-sized eye.
-        <MeyEyeTag element="sun" variant="solid" size="sm" style={{ fontSize: "0.55rem" }}>
+        // Fixed type — the eye's cqi tag rule balloons on a picker-sized eye,
+        // and the enthroned slot scales it further (×2.2), so size down again.
+        <MeyEyeTag element="sun" variant="solid" size="sm" style={{ fontSize: "0.3rem" }}>
           {option.label}
         </MeyEyeTag>
       ),
@@ -100,7 +101,6 @@ export default function NewMandalaDialog({
           onChange={setIndex}
           tags={typeTag}
           label="Mandala type"
-          style={{ height: "14rem" }}
         />
         {error && <p className="av-body m-0">{error}</p>}
         <div className="flex flex-wrap gap-3">

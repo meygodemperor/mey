@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
-import CitadelStage from "@/components/citadel/CitadelStage";
+import { CitadelTabs } from "@/components/seat/SeatTabs";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 
 export const metadata: Metadata = {
   title: "Citadel",
@@ -9,12 +10,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The air seat — the board's last 111 days as a heatmap and day cards. */
+/** The air seat's front door — its mandala; History rides the abyss eye. */
 export default function CitadelPage() {
   return (
     <>
       <MeyPageChrome />
-      <CitadelStage />
+      <SeatSlugHeader
+        title="Citadel"
+        centerHref="/transcend"
+        eyes={[{ element: "air", label: "Citadel", href: "/citadel" }]}
+      />
+      <section className="av-section-tight">
+        <div className="av-container grid gap-6">
+          <CitadelTabs />
+        </div>
+      </section>
     </>
   );
 }

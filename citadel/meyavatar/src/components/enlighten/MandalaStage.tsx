@@ -10,7 +10,7 @@ import { useMemo, useState } from "react";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection } from "@meymatrix/ui";
 import { meyMandalaStore } from "@/lib/mandala";
-import EnlightenTabs from "./EnlightenTabs";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import MandalaCard from "./MandalaCard";
 import NewMandalaDialog from "./NewMandalaDialog";
 
@@ -27,7 +27,16 @@ export default function MandalaStage() {
     <>
       <section className="av-section-tight">
         <div className="av-container grid gap-6">
-          <EnlightenTabs />
+          <SeatSlugHeader
+            title="Mandala"
+            centerHref="/enlighten"
+            eyes={[
+              { element: "sky", label: "Enlighten", href: "/enlighten" },
+              { element: "sky", label: "Mandala", href: "/enlighten/mandala" },
+            ]}
+            prev={{ label: "Journal", href: "/enlighten/journal" }}
+            next={{ label: "Journal", href: "/enlighten/journal" }}
+          />
           {mandalas === null ? (
             <div className="grid gap-4" aria-label="Opening mandalas">
               {[0, 1].map((i) => (

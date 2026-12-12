@@ -34,6 +34,7 @@ import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { meyTranscendStore, subscribeMeyTranscendToday, type MeyTranscendRow } from "@/lib/transcend";
 import { useMeyToday } from "@/lib/use-mey-today";
 import DayMarkEye from "./DayMarkEye";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import {
   meyScoreElement,
   meyScoreGrade,
@@ -177,6 +178,16 @@ export default function CitadelStage() {
     return (
       <section className="av-section-tight">
         <div className="av-container grid gap-6">
+          <SeatSlugHeader
+            title="History"
+            centerHref="/citadel"
+            eyes={[
+              { element: "air", label: "Citadel", href: "/citadel" },
+              { element: "abyss", label: "History", href: "/citadel/history" },
+            ]}
+            prev={{ label: "Calendar", href: "/citadel/calendar" }}
+            next={{ label: "Calendar", href: "/citadel/calendar" }}
+          />
           <div className="grid gap-4" aria-label="Opening the citadel">
             <MeySkeletonText element="sun" lines={8} />
           </div>
@@ -188,6 +199,16 @@ export default function CitadelStage() {
   return (
     <section className="av-section-tight">
       <div className="av-container grid gap-8">
+        <SeatSlugHeader
+            title="History"
+            centerHref="/citadel"
+            eyes={[
+              { element: "air", label: "Citadel", href: "/citadel" },
+              { element: "abyss", label: "History", href: "/citadel/history" },
+            ]}
+            prev={{ label: "Calendar", href: "/citadel/calendar" }}
+            next={{ label: "Calendar", href: "/citadel/calendar" }}
+          />
         <CitadelHeatmap days={days} marks={marks} dayCount={dayCount} dayScores={dayScores} gridBoxRef={gridBoxRef} />
 
         <div className="grid gap-4 sm:grid-cols-2" aria-label="Days on the board">

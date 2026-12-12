@@ -9,7 +9,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { useCreateBlockNote } from "@meymatrix/editor";
 import { MeyBlockNoteView } from "@meymatrix/editor";
-import { MeyCalendarPicker, MeyCard, MeyFABSection, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
+import { MeyCard, MeyFABSection, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
+import { SaMonthGrid, SaMonthTitle } from "@/components/calendar/SaCalendar";
+import { calendarFromDate, calendarFromIsoDay, isoDayFromCalendar } from "@/lib/calendar";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { meyBlockNoteOptions } from "@/lib/blocknote";
 import {
@@ -32,7 +34,27 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dateOpen, setDateOpen] = useState(false);
+  const [viewYear, setViewYear] = useState(() => calendarFromIsoDay(entry?.day ?? meyToday())?.year ?? 1);
+  const [viewMonth, setViewMonth] = useState(() => calendarFromIsoDay(entry?.day ?? meyToday())?.monthIndex ?? 0);
+  const todayCal = calendarFromDate(
+    new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())),
+  );
   const dateRef = useRef<HTMLDivElement>(null);
+
+  function stepViewMonth(delta: number) {
+    let month = viewMonth + delta;
+    let year = viewYear;
+    while (month < 0) {
+      month += 12;
+      year -= 1;
+    }
+    while (month >= 12) {
+      month -= 12;
+      year += 1;
+    }
+    setViewMonth(month);
+    setViewYear(year);
+  }
 
   useEffect(() => {
     if (!dateOpen) return;
@@ -111,7 +133,16 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
           <div ref={dateRef} className="relative w-fit">
           <button
             type="button"
-            onClick={() => setDateOpen((v) => !v)}
+            onClick={() => {
+              if (!dateOpen) {
+                const cal = calendarFromIsoDay(day);
+                if (cal) {
+                  setViewYear(cal.year);
+                  setViewMonth(cal.monthIndex);
+                }
+              }
+              setDateOpen((v) => !v);
+            }}
             aria-haspopup="dialog"
             aria-expanded={dateOpen}
             aria-label="Entry date"
@@ -121,19 +152,36 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
           </button>
           {dateOpen && (
             <div
-              className="absolute left-1/2 top-[calc(100%+0.4rem)] z-30 -translate-x-1/2"
+              className="absolute left-1/2 top-[calc(100%+0.4rem)] z-30 w-[21rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl border-2 border-av-ink bg-white p-3 shadow-[4px_4px_0_#1a0b0b]"
               role="dialog"
               aria-label="Entry date"
             >
-              <MeyCalendarPicker
-                element="sun"
-                value={day}
-                onChange={(iso) => {
-                  setDay(iso);
-                  setDateOpen(false);
+              <SaMonthTitle
+                year={viewYear}
+                monthIndex={viewMonth}
+                onPrev={() => stepViewMonth(-1)}
+                onNext={() => stepViewMonth(1)}
+                onPick={(y, m) => {
+                  setViewYear(y);
+                  setViewMonth(m);
                 }}
-                label="Entry date"
               />
+              <div className="mt-3">
+                <SaMonthGrid
+                  year={viewYear}
+                  monthIndex={viewMonth}
+                  selected={calendarFromIsoDay(day)}
+                  today={todayCal}
+                  onSelect={(date) => {
+                    setDay(isoDayFromCalendar(date.year, date.monthIndex, date.day));
+                    setDateOpen(false);
+                  }}
+                  onAdjacentSelect={(date) => {
+                    setViewYear(date.year);
+                    setViewMonth(date.monthIndex);
+                  }}
+                />
+              </div>
             </div>
           )}
         </div>
@@ -177,7 +225,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
             label: "Back",
             icon: "arrowLeft",
             color: "sun",
-            onClick: () => router.push(entry ? `/enlighten/${entry.id}` : "/enlighten"),
+            onClick: () => router.push(entry ? `/enlighten/${entry.id}` : "/enlighten/journal"),
           },
         ]}
       />

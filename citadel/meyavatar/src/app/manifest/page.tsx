@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { MeyActionButton, MeyPageChrome } from "@meymatrix/ui";
+import { MeyPageChrome } from "@meymatrix/ui";
+import { ManifestTabs } from "@/components/seat/SeatTabs";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 
 export const metadata: Metadata = {
   title: "Manifest",
@@ -8,27 +10,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The abyss seat — blank until its stage lands. */
+/** The abyss seat's front door — its mandala; Manifest rides the abyss eye. */
 export default function ManifestPage() {
   return (
     <>
       <MeyPageChrome />
+      <SeatSlugHeader
+        title="Manifest"
+        centerHref="/transcend"
+        eyes={[{ element: "abyss", label: "Manifest", href: "/manifest" }]}
+      />
       <section className="av-section-tight">
-        <div className="av-container">
-          <p className="av-kicker">Abyss seat</p>
-          <h1 className="av-h1">Manifest</h1>
-          {process.env.NODE_ENV === "development" && (
-            <p className="m-0 mt-4">
-              <MeyActionButton
-                element="sun"
-                color="water"
-                icon="pencil"
-                label="Open dev bench"
-                text="Open dev bench"
-                href="/dev/manifest"
-              />
-            </p>
-          )}
+        <div className="av-container grid gap-6">
+          <ManifestTabs />
         </div>
       </section>
     </>

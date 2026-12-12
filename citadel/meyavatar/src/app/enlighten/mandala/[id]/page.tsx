@@ -5,7 +5,7 @@ import MandalaDetailStage from "@/components/enlighten/MandalaDetailStage";
 export const metadata: Metadata = {
   title: "Mandala",
   description: "A mandala — the sky seat of MeyAvatar.",
-  alternates: { canonical: "/enlighten" },
+  alternates: { canonical: "/enlighten/mandala" },
   robots: { index: false, follow: true },
 };
 

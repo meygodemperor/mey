@@ -40,7 +40,7 @@ export default function JournalEditStage({ id }: { id: string }) {
       <section className="av-section-tight">
         <div className="av-container grid gap-4">
           <p className="av-body">That entry isn&apos;t here — it may have been deleted.</p>
-          <Link className="av-link" href="/enlighten">
+          <Link className="av-link" href="/enlighten/journal">
             Back to the shelf
           </Link>
         </div>

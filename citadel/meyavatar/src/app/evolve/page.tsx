@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { MeyPageChrome } from "@meymatrix/ui";
+import { EvolveTabs } from "@/components/seat/SeatTabs";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 
 export const metadata: Metadata = {
   title: "Evolve",
@@ -8,15 +10,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The earth seat — blank until its stage lands. */
+/** The earth seat's front door — its mandala; Tools rides earth, Skills the sun. */
 export default function EvolvePage() {
   return (
     <>
       <MeyPageChrome />
+      {/* Tab select always at the top: depth zero is just the section eye. */}
+      <SeatSlugHeader
+        title="Evolve"
+        centerHref="/transcend"
+        eyes={[{ element: "earth", label: "Evolve", href: "/evolve" }]}
+      />
       <section className="av-section-tight">
-        <div className="av-container">
-          <p className="av-kicker">Earth seat</p>
-          <h1 className="av-h1">Evolve</h1>
+        <div className="av-container grid gap-6">
+          <EvolveTabs />
         </div>
       </section>
     </>

@@ -117,6 +117,7 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     .select("element,day,status,note,updated_at")
     .eq("user_id", user.id);
   if (error) throw error;
+  const serverIds = new Set<string>();
   for (const row of (rows ?? []) as Array<{
     element: string;
     day: string;
@@ -125,6 +126,7 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     updated_at: string;
   }>) {
     const id = `${row.element}:${row.day}`;
+    serverIds.add(id);
     if (pending.has(id)) continue;
     const local = await meyDbGet<MeyTranscendRow>("transcend", id);
     // Strictly newer only — equal timestamps are already merged, and
@@ -132,6 +134,17 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     // reading page) on each flush for no data change.
     if (!local || row.updated_at > local.updated_at) {
       await meyDbPut("transcend", { ...row, id });
+    }
+  }
+  // Drop local rows the server no longer has — but never while this store
+  // still has queued ops (their push hasn't landed yet). Without this, a
+  // mark whose op was dropped after too many failed attempts (e.g. the
+  // 2026-12-11 grant revocation) stayed "done" locally forever, diverging
+  // from every other device. Same guard as the set-log pulls below.
+  if (pending.size === 0) {
+    const local = await transcendStore.readAll();
+    for (const row of local) {
+      if (!serverIds.has(row.id)) await meyDbDelete("transcend", row.id);
     }
   }
   return result;
