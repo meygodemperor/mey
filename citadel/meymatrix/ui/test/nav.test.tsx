@@ -173,7 +173,7 @@ describe("MeyAxialNav render", () => {
         <MeyAxialNav origin="sun" />
       </MeyProvider>,
     );
-    expect(fixedHtml).toContain("fixed bottom-8");
+    expect(fixedHtml).toContain("fixed bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))]");
   });
 
   it("re-builds the fire voice via the element override (frieze feed)", () => {
