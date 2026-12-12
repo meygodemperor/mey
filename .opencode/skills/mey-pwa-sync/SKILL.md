@@ -69,6 +69,6 @@ Installed PWAs must behave like apps, not documents:
   trigger that gate** — on desktop the plate's computed style is
   inert (`content: none`-class off state), so never sign the plate
   off from desktop/emulator captures; it needs real iOS WebKit.
-- Current state: the owner removed the plate entirely (revert
-  `19068ae`, back to previous behaviour). The stack + gate rules
-  above are the contract any reintroduction must keep verbatim.
+- Current state (Round 18): the plate is opt-in via MeyShell's
+  `iosBacking` prop and absent by default (not enabled for MeyAvatar);
+  the stack + gate rules above are the contract it keeps when enabled.

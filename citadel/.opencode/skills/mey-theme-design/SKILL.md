@@ -23,8 +23,10 @@ loop, load `mey-design-review`'s browse cheat-sheet (`.opencode/skills/
 mey-design-review/SKILL.md`, "Browse recipes") and work from it. Pinned
 rules from that sheet, restated because theme loops keep breaking them:
 
-- **Screenshot WITHOUT a `path` argument** — read the returned file path
-  directly. A `path` argument writes where nobody looks; never `cp`
+- **Capture discipline (reconciled Round 18):** path-less inline
+  returns ONLY for single hero shots (≤3 per execute) — read the
+  returned file path directly. Batch loops save to explicit paths and
+  return paths only (they feed contact sheets); never `cp`
   screenshots around afterwards. (If a path is ever passed, it must be
   relative — never absolute.)
 - **New tab per origin** — `allowedOrigins` only applies when `navigate`
@@ -112,6 +114,24 @@ rules from that sheet, restated because theme loops keep breaking them:
    (the app's `public/sw.js`) **in the same commit** — otherwise
    installed PWAs keep serving the cached old paint (Round 17).
 
+## Stage layers + starter drift (Round 18)
+
+- **Stage layers go through MeyShell props, never app-globals
+  `::before`.** `backgroundLayers={["halftone"]}` /
+  `backgroundFxExclude={["caption"]}` on `<MeyShell>` (or
+  `layers`/`fxExclude` on `<MeyBackground>`) — hand-rolled dot fields
+  in globals.css are the legacy pattern the kit layer replaced.
+  Effects opt out by name (`caption`, `rays`, …); verify via the
+  cookbook probes in `references/voice-cookbook.md`.
+- **Starter-drift checklist for EXISTING apps** (the template has
+  these; older apps drifted): `viewportFit: "cover"` in the metadata
+  viewport export; `interactiveWidget: "resizes-content"` beside it;
+  an explicit `html, body { background: var(--background) }` ground
+  so iOS tint sampling and overscroll resolve against the pack, not
+  white. The shell backing plate itself is opt-in
+  (`iosBacking`, default off) — the three lines above are the
+  always-on part of the contract.
+
 ## Cascade law (learned the hard way, Rounds 7-8)
 
 Layered sheets (button/card/editor family, `mey-tabs.css`) accept pack
@@ -142,12 +162,11 @@ false-positive family (labels take fonts from `--mey-font-label`).
   hand-mirrored one.
 - `mey_theme_draft` returns token blocks only — voices are hand-copied
   from a neighbour pack (lantern/study); always `JSON.stringify` MCP
-  returns before inspecting; the draft's canonical mode may mismatch
-  your request — check which block is canonical before trusting light
-  values. (Round 14: drafts now report `canonicalMode`; non-crib drafts
-  honour `modes[0]` as canonical, crib drafts voice main palette params
-  into your requested `modes[0]` block but the plain block stays
-  crib-canonical — the draft warns when those differ.)
+  returns before inspecting. (Round 18: drafts honour requested
+  `modes[0]` as canonical — crib drafts swap the token blocks to make
+  it so and hard-error when the crib has no such block; the returned
+  `canonicalMode` + 10-pair `contrast` table still deserve a glance
+  before trusting light values.)
 
 ## Round 11 additions
 

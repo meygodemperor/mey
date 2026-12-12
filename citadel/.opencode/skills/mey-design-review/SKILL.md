@@ -48,9 +48,10 @@ Signatures first — wrong argument names fail silently or confusingly:
 - Open a NEW tab per origin: `allowedOrigins` only applies when
   `navigate` opens the tab, so a second origin in a reused tab silently
   runs unreviewed.
-- Screenshot WITHOUT `path` and read the returned file path directly
-  (the tool stores it; a `path` argument writes where nobody looks).
-  Never `cp` screenshots around.
+- Screenshot path-less inline ONLY for single hero shots (≤3 per
+  execute) and read the returned file path directly. Batch loops
+  save to explicit paths and return paths only (they feed contact
+  sheets). Never `cp` screenshots around.
 - Never regex snapshot JSON for refs — snapshots are huge and refs
   churn. Click by visible text via `eval` instead, e.g.:
 
