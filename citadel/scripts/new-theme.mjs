@@ -40,19 +40,58 @@ if (!existsSync(cssPath)) {
   process.exit(1);
 }
 const css = readFileSync(cssPath, "utf8");
-const modes = [];
-if (/\[data-mey-theme="[^"]+"\]/.test(css)) modes.push("dark");
-if (/\[data-mey-mode="light"\]/.test(css)) modes.push("light");
-if (!modes.length) modes.push("dark");
+// Round 18: defaults are parsed from the pack CSS (flags remain
+// overrides) — modes follow the plain block's color-scheme (canonical),
+// per-mode inks/nav/fonts come from the block that actually carries
+// that mode, instead of the old hardcoded "#ffffff"/generic nav.
+function packBlock(modeSel) {
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = modeSel
+    ? new RegExp(`${esc(`[data-mey-theme="${id}"][data-mey-mode="${modeSel}"]`)}\\s*\\{`)
+    : new RegExp(`${esc(`[data-mey-theme="${id}"]`)}(?!\\[data-mey-mode)\\s*\\{`);
+  const m = re.exec(css);
+  if (!m) return { vars: {}, scheme: null };
+  const open = css.indexOf("{", m.index);
+  const close = css.indexOf("\n}", open);
+  const body = close < 0 ? css.slice(open) : css.slice(open, close);
+  return {
+    vars: Object.fromEntries([...body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((x) => [x[1], x[2].trim()])),
+    scheme: body.match(/color-scheme:\s*(\w+)/)?.[1] ?? null,
+  };
+}
+const plainBlock = packBlock(null);
+const darkBlock = packBlock("dark");
+const lightBlock = packBlock("light");
+const plainVars = plainBlock.vars;
+const canonicalMode = plainBlock.scheme === "light" || plainBlock.scheme === "dark" ? plainBlock.scheme : null;
+const modes = (() => {
+  if (canonicalMode) {
+    const other = canonicalMode === "light" ? "dark" : "light";
+    const otherVars = other === "dark" ? darkBlock.vars : lightBlock.vars;
+    return Object.keys(otherVars).length ? [canonicalMode, other] : [canonicalMode];
+  }
+  if (Object.keys(darkBlock.vars).length) return ["dark", ...(Object.keys(lightBlock.vars).length ? ["light"] : [])];
+  if (Object.keys(lightBlock.vars).length) return ["light"];
+  return ["dark"];
+})();
 const accent = opt("--accent", css.match(/--mey-element-accent:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? "#737373");
 const accent2 = opt("--accent2", css.match(/--mey-accent2:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? accent);
-// Round 13: inks/nav were hardcoded "#ffffff" / generic dark — real packs
-// hand-fixed both. --ink-* is the primary-foreground fed to themedTokens
-// per mode; --nav-* set backgroundDark/backgroundLight on the builtin nav.
-const inkDark = opt("--ink-dark", "#ffffff");
-const inkLight = opt("--ink-light", "#ffffff");
-const navDark = opt("--nav-dark");
-const navLight = opt("--nav-light");
+// Round 13: inks/nav defaults. Round 18: parsed from the pack CSS —
+// --ink-* is the primary-foreground fed to themedTokens per mode
+// (--mey-text of that mode's block, hex-only); --nav-* set
+// backgroundDark/backgroundLight on the builtin nav (--mey-nav-bg).
+const hexOr = (v, fallback) =>
+  typeof v === "string" && /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(v.trim()) ? v.trim() : fallback;
+const inkDark = opt("--ink-dark", hexOr((canonicalMode === "dark" ? plainVars : darkBlock.vars)["--mey-text"], "#ffffff"));
+const inkLight = opt("--ink-light", hexOr((canonicalMode === "light" ? plainVars : lightBlock.vars)["--mey-text"], "#ffffff"));
+const navDark = opt("--nav-dark", darkBlock.vars["--mey-nav-bg"] ?? (canonicalMode === "dark" ? plainVars["--mey-nav-bg"] : undefined));
+const navLight = opt("--nav-light", lightBlock.vars["--mey-nav-bg"] ?? (canonicalMode === "light" ? plainVars["--mey-nav-bg"] : undefined));
+// Nav line/shadow ride extras (the builtin nav entry has no such
+// fields; MeyNav voices read them as CSS vars on the shell scope).
+const navExtraLines = [
+  ["--mey-nav-line", plainVars["--mey-nav-line"]],
+  ["--mey-nav-shadow", plainVars["--mey-nav-shadow"]],
+].filter(([, v]) => v !== undefined).map(([k, v]) => `      "${k}": ${JSON.stringify(v)},`).join("\n");
 
 // Round 14: validate --font-* BEFORE writing anything (manifest/package/
 // builtin were already edited by the time the old check ran). Keys are
@@ -64,6 +103,7 @@ const FONT_ROLES = [
   ["--font-body", "body"],
   ["--font-label", "label"],
   ["--font-logo", "logo"],
+  ["--font-hero", "hero"],
   ["--font-mono", "mono"],
 ];
 const FONT_STACKS = (() => {
@@ -82,7 +122,33 @@ const VENDORED_FONTS = (() => {
   for (const m of fontCss.matchAll(/font-family:\s*"([^"]+)"/g)) loaded.add(m[1]);
   return loaded;
 })();
-const chosenFonts = FONT_ROLES.map(([flag, role]) => [role, opt(flag)]).filter(([, v]) => v !== undefined);
+// Round 18: a role's font defaults to the key whose stack's primary
+// family matches the pack CSS's --mey-font-<role> (plain block), when
+// that key is vendored; flags remain overrides. Unvendored parsed
+// families are skipped with a note — never a hard fail for a default.
+const primaryFamily = (stack) => stack.match(/"([^"]+)"/)?.[1] ?? stack.split(",")[0].trim();
+const parsedFontKey = (role) => {
+  const v = plainVars[`--mey-font-${role}`];
+  if (!v) return undefined;
+  const fam = primaryFamily(v).toLowerCase();
+  const hit = Object.entries(FONT_STACKS).find(([, stack]) => primaryFamily(stack).toLowerCase() === fam);
+  return hit?.[0];
+};
+const isVendoredKey = (key) => {
+  const stack = FONT_STACKS[key];
+  return Boolean(stack) && [...VENDORED_FONTS].some((f) => f.toLowerCase() === primaryFamily(stack).toLowerCase());
+};
+const chosenFonts = FONT_ROLES.map(([flag, role]) => {
+  const flagVal = opt(flag);
+  if (flagVal !== undefined) return [role, flagVal];
+  const key = parsedFontKey(role);
+  if (!key) return [role, undefined];
+  if (!isVendoredKey(key)) {
+    console.log(`• font ${role}: pack names "${primaryFamily(FONT_STACKS[key])}" (key "${key}") but @meymatrix/font/css does not vend it — skipped (host-load via extras if deliberate)`);
+    return [role, undefined];
+  }
+  return [role, key];
+}).filter(([, v]) => v !== undefined);
 for (const [role, key] of chosenFonts) {
   const stack = FONT_STACKS[key];
   if (!stack) { console.error(`✗ --font-${role} "${key}" is not a MeyFontKey (known: ${Object.keys(FONT_STACKS).join(", ")})`); process.exit(1); }
@@ -92,17 +158,20 @@ for (const [role, key] of chosenFonts) {
     process.exit(1);
   }
 }
-// Nav font: --nav-font wins; else derive from --font-heading's stack
-// (read from MEY_FONTS above); else the previous system default.
-const navFont = opt("--nav-font") ?? (opt("--font-heading") && FONT_STACKS[opt("--font-heading")] ? FONT_STACKS[opt("--font-heading")] : "system-ui, sans-serif");
+// Nav font: --nav-font wins; else the pack CSS's --mey-font-heading
+// stack; else --font-heading's stack (MEY_FONTS); else system default.
+const navFont = opt("--nav-font") ?? plainVars["--mey-font-heading"] ?? (opt("--font-heading") && FONT_STACKS[opt("--font-heading")] ? FONT_STACKS[opt("--font-heading")] : "system-ui, sans-serif");
 const navEntry = () => {
-  if (!navDark && !navLight) return `nav: { background: "rgba(10, 10, 10, 0.92)", font: ${JSON.stringify(navFont)} },`;
-  const parts = [`background: "${navDark ?? "rgba(10, 10, 10, 0.92)"}"`];
-  if (navDark) parts.push(`backgroundDark: "${navDark}"`);
-  if (navLight) parts.push(`backgroundLight: "${navLight}"`);
+  const background = plainVars["--mey-nav-bg"] ?? navDark ?? "rgba(10, 10, 10, 0.92)";
+  if (!navDark && !navLight && !plainVars["--mey-nav-bg"]) return `nav: { background: ${JSON.stringify(background)}, font: ${JSON.stringify(navFont)} },`;
+  const parts = [`background: ${JSON.stringify(background)}`];
+  if (navDark) parts.push(`backgroundDark: ${JSON.stringify(navDark)}`);
+  if (navLight) parts.push(`backgroundLight: ${JSON.stringify(navLight)}`);
   parts.push(`font: ${JSON.stringify(navFont)}`);
   return `nav: { ${parts.join(", ")} },`;
 };
+
+console.log(`• parsed defaults from theme.css: modes=${JSON.stringify(modes)} inkDark=${inkDark} inkLight=${inkLight} navDark=${navDark ?? "—"} navLight=${navLight ?? "—"} fonts=${chosenFonts.map(([r, k]) => `${r}:${k}`).join(", ") || "none"}`);
 
 // 1) manifest themes entry (after the last existing theme line)
 {
@@ -164,6 +233,7 @@ const navEntry = () => {
     extras: {
       "--color-accent": "${accent}",
       "--color-accent2": "${accent2}",
+${navExtraLines}
     } as CSSProperties,
     ${navEntry()}
   }`;
@@ -172,7 +242,7 @@ const navEntry = () => {
   } else {
     const anchor = "\n};\n\n/** Neutral fallback";
     if (!s.includes(anchor)) { console.error("✗ cannot locate ELEMENT_THEMES end"); process.exit(1); }
-    const entry = `,\n  ${identity}: {\n    element: "${identity}",\n    label: "${label}",\n    modes: ${JSON.stringify(modes)},\n    tokens: { ...themedTokens("${accent}", "${inkDark}").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,\n    tokensAlt: { ...themedTokens("${accent}", "${inkLight}").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,\n    extras: {\n      "--color-accent": "${accent}",\n      "--color-accent2": "${accent2}",\n    } as CSSProperties,\n    ${navEntry()}\n  }`;
+    const entry = `,\n  ${identity}: {\n    element: "${identity}",\n    label: "${label}",\n    modes: ${JSON.stringify(modes)},\n    tokens: { ...themedTokens("${accent}", "${inkDark}").dark, ...PACK_LEGACY_TOKENS.${id}.canonical } as CSSProperties,\n    tokensAlt: { ...themedTokens("${accent}", "${inkLight}").light, ...PACK_LEGACY_TOKENS.${id}.light } as CSSProperties,\n    extras: {\n      "--color-accent": "${accent}",\n      "--color-accent2": "${accent2}",\n${navExtraLines}\n    } as CSSProperties,\n    ${navEntry()}\n  }`;
     writeFileSync(path, s.replace(anchor, `${entry}${anchor.slice(1)}`));
     console.log("✓ src/brand/builtin.ts entry");
   }
