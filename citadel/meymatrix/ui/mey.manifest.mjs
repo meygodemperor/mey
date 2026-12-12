@@ -17,6 +17,7 @@
  * @property {string} [css]      co-located stylesheet, when one exists
  * @property {boolean} [unresolved]
  * @property {string} [pkg]  owning package when not @meymatrix/ui itself
+ * @property {string} [description]  one-line cross-link/copy surfaced in docs/KIT.md
  */
 
 /** @type {Record<string, ManifestEntry>} */
@@ -31,8 +32,8 @@ export const entries = {
   MeyLabel: { category: "control", subpath: "label", css: "controls/controls.css" },
   MeySelect: { category: "control", subpath: "select", css: "controls/controls.css" },
   MeySwitch: { category: "control", subpath: "switch", css: "controls/controls.css" },
-  MeyTabs: { category: "control", subpath: "tabs", css: "controls/mey-tabs.css" },
-  MeyMandalaTabs: { category: "control", subpath: "mandala-tabs", css: "controls/mey-mandala-tabs.css" },
+  MeyTabs: { category: "control", subpath: "tabs", css: "controls/mey-tabs.css", description: "MeyTabs — traditional tabs management (strip + panels); the general system. MeyMandalaTabs is its mandala special case." },
+  MeyMandalaTabs: { category: "control", subpath: "mandala-tabs", css: "controls/mey-mandala-tabs.css", description: "MeyMandalaTabs — mandala special case of MeyTabs: a tab strip that opens as its mandala. Traditional panel tabs use MeyTabs." },
   MeyTag: { category: "control", subpath: "tag", css: "controls/controls.css" },
   MeyStepper: { category: "control" },
   MeyStepSection: { category: "control" },

@@ -33,12 +33,23 @@ function useMeyTabs(component: string): MeyTabsContextValue {
   return ctx;
 }
 
-export interface MeyTabsProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
+/**
+ * The tabs management contract shared by MeyTabs (traditional tabs) and
+ * MeyMandalaTabs (the mandala special case), so both read as one system.
+ */
+export interface MeyTabsValueProps {
+  /** Controlled selected tab value. */
+  value?: string;
+  /** Uncontrolled initial selected tab value. */
+  defaultValue?: string;
+  /** Fired with the new selected tab value. */
+  onValueChange?: (value: string) => void;
+}
+
+export interface MeyTabsProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange">, MeyTabsValueProps {
   /** Element whose accent marks the active tab. Falls back to MeyProvider. */
   element?: MeyElement;
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
   className?: string;
   style?: CSSProperties;
   /** Extra CSS custom properties applied to the root. */
@@ -49,7 +60,13 @@ export interface MeyTabsImplProps extends MeyTabsProps {
   element: MeyElement;
 }
 
-/** MeyTabs — the elemental tab set. Native buttons, local state, no Radix. */
+/**
+ * MeyTabs — traditional tabs management: a tab strip with panels (the
+ * general system). Native buttons, local state, no Radix. The mandala
+ * special case next to it is MeyMandalaTabs (a strip that opens as its
+ * mandala instead of swapping panels; the panel contract is incompatible,
+ * so it stays separate) — both share MeyTabsValueProps.
+ */
 export function MeyTabs(props: MeyTabsProps) {
   const element = resolveMeyElement(props.element, useMeyElement(), "MeyTabs");
   const Impl = resolveMeyComponent<MeyTabsImplProps>(element, "MeyTabs", MeyTabsFallback);
@@ -119,7 +136,13 @@ export function MeyTabsTrigger({ value, className, onClick, onKeyDown, ...rest }
     if (event.defaultPrevented) return;
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
     const list = event.currentTarget.closest('[role="tablist"]');
-    const tabs = Array.from(list?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+    // Disabled tabs never take roving focus (a disabled button cannot be
+    // focused, so including it would break the index math and strand
+    // focus on Arrow/Home/End). The trigger they belong to stays
+    // unfocusable by pointer too — disabled is native.
+    const tabs = Array.from(list?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []).filter(
+      (tab) => !tab.disabled,
+    );
     if (!tabs.length) return;
     const current = tabs.indexOf(event.currentTarget);
     let next = current;

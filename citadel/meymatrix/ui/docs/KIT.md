@@ -6,108 +6,108 @@
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
-| Component | Category | Status | Subpath | CSS | Unresolved |
-|---|---|---|---|---|---|
-| MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |
-| MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |
-| MeyAgentPicker | pattern | stable | — | chat/chat.css |  |
-| MeyAppMapNav | nav | stable | nav | nav/voices.css |  |
-| MeyAxialNav | nav | stable | — | nav/voices.css |  |
-| MeyBackground | ambient | stable | background | background/background.css |  |
-| MeyBlockNoteView | editor | stable | — | — | yes |
-| MeyBreadcrumb | workbench | stable | — | editor/mey-breadcrumb.css |  |
-| MeyBugTicket | pattern | stable | — | chat/chat.css |  |
-| MeyButton | control | stable | button | components/mey-button.css |  |
-| MeyCalendarPicker | control | stable | — | — |  |
-| MeyCard | surface | stable | card | components/card.css |  |
-| MeyChatComposer | pattern | stable | — | chat/chat.css |  |
-| MeyComposer | pattern | stable | — | chat/chat.css |  |
-| MeyConsole | workbench | stable | — | — |  |
-| MeyContextPanel | pattern | stable | — | chat/chat.css |  |
-| MeyCountdown | surface | stable | countdown | components/countdown.css |  |
-| MeyDatePicker | control | stable | — | — |  |
-| MeyDialog | surface | stable | dialog | components/mey-dialog.css |  |
-| MeyDiffView | pattern | stable | — | chat/chat.css |  |
-| MeyDivider | surface | stable | divider | components/surfaces.css |  |
-| MeyDockNav | nav | stable | nav | nav/mey-dock-nav.css |  |
-| MeyEditableList | surface | stable | editable-list | — |  |
-| MeyEditorShell | workbench | stable | — | — |  |
-| MeyEditorTabs | workbench | stable | — | editor/mey-editor-tabs.css |  |
-| MeyEmpty | pattern | stable | — | feedback/feedback.css |  |
-| MeyError | pattern | stable | — | feedback/feedback.css |  |
-| MeyEyePicker | identity | stable | — | eye/mey-eye-picker.css |  |
-| MeyEyeTag | identity | stable | — | eye/eye-tag.css |  |
-| MeyFABSection | pattern | stable | — | fabs/mey-fab-section.css |  |
-| MeyGlyphCard | surface | stable | glyph-card | components/surfaces.css |  |
-| MeyGraphCanvas | workbench | stable | — | — | yes |
-| MeyGraphEditor | workbench | stable | graph-editor | tree/mey-graph-editor.css |  |
-| MeyHeroWordmark | identity | stable | — | wordmark/hero-wordmark.css |  |
-| MeyIcon | icon | stable | icon | — |  |
-| MeyInlineWordmark | identity | stable | — | wordmark/wordmark.css |  |
-| MeyInput | control | stable | input | controls/controls.css |  |
-| MeyInspector | workbench | stable | — | — |  |
-| MeyKbd | control | stable | — | controls/controls.css |  |
-| MeyKbdSequence | control | stable | — | controls/controls.css |  |
-| MeyLabel | control | stable | label | controls/controls.css |  |
-| MeyLandingHero | pattern | stable | — | components/MeyLandingHero.css |  |
-| MeyLogo | identity | stable | — | — | yes |
-| MeyMandalaTabs | control | stable | mandala-tabs | controls/mey-mandala-tabs.css |  |
-| MeyMap | pattern | stable | — | map/map.css |  |
-| MeyMarkdown | pattern | stable | — | chat/chat.css |  |
-| MeyMenu | workbench | stable | — | editor/mey-menu.css |  |
-| MeyMessageBubble | pattern | stable | — | chat/chat.css |  |
-| MeyMiniMandala | pattern | stable | — | chat/chat.css |  |
-| MeyMinimap | workbench | stable | — | editor/mey-minimap.css |  |
-| MeyModelPicker | pattern | stable | — | chat/chat.css |  |
-| MeyNav | nav | stable | nav | nav/nav.css |  |
-| MeyOgCard | pattern | stable | og | — |  |
-| MeyOutline | workbench | stable | — | — |  |
-| MeyPageHeader | pattern | stable | page-header | components/mey-page-header.css |  |
-| MeyPane | workbench | stable | — | — |  |
-| MeyPermissionCard | pattern | stable | — | chat/chat.css |  |
-| MeyQR | pattern | stable | qr | — |  |
-| MeyQuestionCard | pattern | stable | — | chat/chat.css |  |
-| MeyQuickInput | workbench | stable | — | editor/mey-quick-input.css |  |
-| MeyRailNav | nav | stable | nav | nav/mey-rail-nav.css |  |
-| MeyReviewList | control | stable | — | — |  |
-| MeyReviewPanel | pattern | stable | — | chat/chat.css |  |
-| MeyScrollbar | pattern | stable | scrollbar | scrollbar/scrollbar.css |  |
-| MeySelect | control | stable | select | controls/controls.css |  |
-| MeySessionList | pattern | stable | — | chat/chat.css |  |
-| MeySessionRow | pattern | stable | — | chat/chat.css |  |
-| MeySettingRow | workbench | stable | — | editor/mey-setting-row.css |  |
-| MeyShell | nav | stable | shell | — | yes |
-| MeyShrineEyePicker | identity | stable | — | eye/mey-shrine-eye-picker.css |  |
-| MeySkeleton | pattern | stable | — | feedback/feedback.css |  |
-| MeySourceView | workbench | stable | — | — |  |
-| MeyStatusBar | workbench | stable | — | editor/mey-status-bar.css |  |
-| MeyStatusDot | pattern | stable | — | feedback/mey-status-dot.css |  |
-| MeyStepSection | control | stable | — | — |  |
-| MeyStepper | control | stable | — | — |  |
-| MeySwitch | control | stable | switch | controls/controls.css |  |
-| MeyTabStrip | pattern | stable | — | chat/chat.css |  |
-| MeyTable | surface | stable | table | components/mey-table.css |  |
-| MeyTablet | surface | stable | tablet | components/surfaces.css |  |
-| MeyTabs | control | stable | tabs | controls/mey-tabs.css |  |
-| MeyTag | control | stable | tag | controls/controls.css |  |
-| MeyTerminal | workbench | stable | — | editor/mey-terminal.css |  |
-| MeyTextarea | control | stable | textarea | controls/controls.css |  |
-| MeyTitle | identity | stable | — | — |  |
-| MeyTitleBar | workbench | stable | — | editor/mey-title-bar.css |  |
-| MeyToasts | pattern | stable | — | feedback/mey-toast.css |  |
-| MeyTodoPanel | pattern | stable | — | chat/chat.css |  |
-| MeyToolCall | pattern | stable | — | chat/chat.css |  |
-| MeyToolCallCard | pattern | stable | — | chat/chat.css |  |
-| MeyToolRun | pattern | stable | — | chat/chat.css |  |
-| MeyTranscript | pattern | stable | — | chat/chat.css |  |
-| MeyTreeView | workbench | stable | — | — | yes |
-| MeyUnveilCountdown | editor | stable | meycult | — | yes |
-| MeyUsageMeter | pattern | stable | — | chat/chat.css |  |
-| MeyVerdict | surface | stable | verdict | — |  |
-| MeyViewport | workbench | stable | — | — |  |
-| MeyWordmark | identity | stable | wordmark | wordmark/wordmark.css |  |
-| MeyWorkbench | workbench | stable | — | — |  |
-| MeyWorkingIndicator | pattern | stable | — | chat/chat.css |  |
+| Component | Category | Status | Subpath | CSS | Unresolved | Description |
+|---|---|---|---|---|---|---|
+| MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |  |
+| MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |  |
+| MeyAgentPicker | pattern | stable | — | chat/chat.css |  |  |
+| MeyAppMapNav | nav | stable | nav | nav/voices.css |  |  |
+| MeyAxialNav | nav | stable | — | nav/voices.css |  |  |
+| MeyBackground | ambient | stable | background | background/background.css |  |  |
+| MeyBlockNoteView | editor | stable | — | — | yes |  |
+| MeyBreadcrumb | workbench | stable | — | editor/mey-breadcrumb.css |  |  |
+| MeyBugTicket | pattern | stable | — | chat/chat.css |  |  |
+| MeyButton | control | stable | button | components/mey-button.css |  |  |
+| MeyCalendarPicker | control | stable | — | — |  |  |
+| MeyCard | surface | stable | card | components/card.css |  |  |
+| MeyChatComposer | pattern | stable | — | chat/chat.css |  |  |
+| MeyComposer | pattern | stable | — | chat/chat.css |  |  |
+| MeyConsole | workbench | stable | — | — |  |  |
+| MeyContextPanel | pattern | stable | — | chat/chat.css |  |  |
+| MeyCountdown | surface | stable | countdown | components/countdown.css |  |  |
+| MeyDatePicker | control | stable | — | — |  |  |
+| MeyDialog | surface | stable | dialog | components/mey-dialog.css |  |  |
+| MeyDiffView | pattern | stable | — | chat/chat.css |  |  |
+| MeyDivider | surface | stable | divider | components/surfaces.css |  |  |
+| MeyDockNav | nav | stable | nav | nav/mey-dock-nav.css |  |  |
+| MeyEditableList | surface | stable | editable-list | — |  |  |
+| MeyEditorShell | workbench | stable | — | — |  |  |
+| MeyEditorTabs | workbench | stable | — | editor/mey-editor-tabs.css |  |  |
+| MeyEmpty | pattern | stable | — | feedback/feedback.css |  |  |
+| MeyError | pattern | stable | — | feedback/feedback.css |  |  |
+| MeyEyePicker | identity | stable | — | eye/mey-eye-picker.css |  |  |
+| MeyEyeTag | identity | stable | — | eye/eye-tag.css |  |  |
+| MeyFABSection | pattern | stable | — | fabs/mey-fab-section.css |  |  |
+| MeyGlyphCard | surface | stable | glyph-card | components/surfaces.css |  |  |
+| MeyGraphCanvas | workbench | stable | — | — | yes |  |
+| MeyGraphEditor | workbench | stable | graph-editor | tree/mey-graph-editor.css |  |  |
+| MeyHeroWordmark | identity | stable | — | wordmark/hero-wordmark.css |  |  |
+| MeyIcon | icon | stable | icon | — |  |  |
+| MeyInlineWordmark | identity | stable | — | wordmark/wordmark.css |  |  |
+| MeyInput | control | stable | input | controls/controls.css |  |  |
+| MeyInspector | workbench | stable | — | — |  |  |
+| MeyKbd | control | stable | — | controls/controls.css |  |  |
+| MeyKbdSequence | control | stable | — | controls/controls.css |  |  |
+| MeyLabel | control | stable | label | controls/controls.css |  |  |
+| MeyLandingHero | pattern | stable | — | components/MeyLandingHero.css |  |  |
+| MeyLogo | identity | stable | — | — | yes |  |
+| MeyMandalaTabs | control | stable | mandala-tabs | controls/mey-mandala-tabs.css |  | MeyMandalaTabs — mandala special case of MeyTabs: a tab strip that opens as its mandala. Traditional panel tabs use MeyTabs. |
+| MeyMap | pattern | stable | — | map/map.css |  |  |
+| MeyMarkdown | pattern | stable | — | chat/chat.css |  |  |
+| MeyMenu | workbench | stable | — | editor/mey-menu.css |  |  |
+| MeyMessageBubble | pattern | stable | — | chat/chat.css |  |  |
+| MeyMiniMandala | pattern | stable | — | chat/chat.css |  |  |
+| MeyMinimap | workbench | stable | — | editor/mey-minimap.css |  |  |
+| MeyModelPicker | pattern | stable | — | chat/chat.css |  |  |
+| MeyNav | nav | stable | nav | nav/nav.css |  |  |
+| MeyOgCard | pattern | stable | og | — |  |  |
+| MeyOutline | workbench | stable | — | — |  |  |
+| MeyPageHeader | pattern | stable | page-header | components/mey-page-header.css |  |  |
+| MeyPane | workbench | stable | — | — |  |  |
+| MeyPermissionCard | pattern | stable | — | chat/chat.css |  |  |
+| MeyQR | pattern | stable | qr | — |  |  |
+| MeyQuestionCard | pattern | stable | — | chat/chat.css |  |  |
+| MeyQuickInput | workbench | stable | — | editor/mey-quick-input.css |  |  |
+| MeyRailNav | nav | stable | nav | nav/mey-rail-nav.css |  |  |
+| MeyReviewList | control | stable | — | — |  |  |
+| MeyReviewPanel | pattern | stable | — | chat/chat.css |  |  |
+| MeyScrollbar | pattern | stable | scrollbar | scrollbar/scrollbar.css |  |  |
+| MeySelect | control | stable | select | controls/controls.css |  |  |
+| MeySessionList | pattern | stable | — | chat/chat.css |  |  |
+| MeySessionRow | pattern | stable | — | chat/chat.css |  |  |
+| MeySettingRow | workbench | stable | — | editor/mey-setting-row.css |  |  |
+| MeyShell | nav | stable | shell | — | yes |  |
+| MeyShrineEyePicker | identity | stable | — | eye/mey-shrine-eye-picker.css |  |  |
+| MeySkeleton | pattern | stable | — | feedback/feedback.css |  |  |
+| MeySourceView | workbench | stable | — | — |  |  |
+| MeyStatusBar | workbench | stable | — | editor/mey-status-bar.css |  |  |
+| MeyStatusDot | pattern | stable | — | feedback/mey-status-dot.css |  |  |
+| MeyStepSection | control | stable | — | — |  |  |
+| MeyStepper | control | stable | — | — |  |  |
+| MeySwitch | control | stable | switch | controls/controls.css |  |  |
+| MeyTabStrip | pattern | stable | — | chat/chat.css |  |  |
+| MeyTable | surface | stable | table | components/mey-table.css |  |  |
+| MeyTablet | surface | stable | tablet | components/surfaces.css |  |  |
+| MeyTabs | control | stable | tabs | controls/mey-tabs.css |  | MeyTabs — traditional tabs management (strip + panels); the general system. MeyMandalaTabs is its mandala special case. |
+| MeyTag | control | stable | tag | controls/controls.css |  |  |
+| MeyTerminal | workbench | stable | — | editor/mey-terminal.css |  |  |
+| MeyTextarea | control | stable | textarea | controls/controls.css |  |  |
+| MeyTitle | identity | stable | — | — |  |  |
+| MeyTitleBar | workbench | stable | — | editor/mey-title-bar.css |  |  |
+| MeyToasts | pattern | stable | — | feedback/mey-toast.css |  |  |
+| MeyTodoPanel | pattern | stable | — | chat/chat.css |  |  |
+| MeyToolCall | pattern | stable | — | chat/chat.css |  |  |
+| MeyToolCallCard | pattern | stable | — | chat/chat.css |  |  |
+| MeyToolRun | pattern | stable | — | chat/chat.css |  |  |
+| MeyTranscript | pattern | stable | — | chat/chat.css |  |  |
+| MeyTreeView | workbench | stable | — | — | yes |  |
+| MeyUnveilCountdown | editor | stable | meycult | — | yes |  |
+| MeyUsageMeter | pattern | stable | — | chat/chat.css |  |  |
+| MeyVerdict | surface | stable | verdict | — |  |  |
+| MeyViewport | workbench | stable | — | — |  |  |
+| MeyWordmark | identity | stable | wordmark | wordmark/wordmark.css |  |  |
+| MeyWorkbench | workbench | stable | — | — |  |  |
+| MeyWorkingIndicator | pattern | stable | — | chat/chat.css |  |  |
 
 ## Theme packs
 

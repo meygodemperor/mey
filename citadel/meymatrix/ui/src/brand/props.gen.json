@@ -2619,6 +2619,9 @@
     },
     "MeyMandalaTabs": {
       "file": "src/controls/MeyMandalaTabs.tsx",
+      "extends": [
+        "MeyTabsValueProps"
+      ],
       "props": [
         {
           "name": "origin",
@@ -2631,24 +2634,6 @@
           "optional": false,
           "type": "MeyMandalaTab[]",
           "description": "The selectable eyes"
-        },
-        {
-          "name": "value",
-          "optional": true,
-          "type": "string",
-          "description": "Controlled selected tab value."
-        },
-        {
-          "name": "defaultValue",
-          "optional": true,
-          "type": "string",
-          "description": "Uncontrolled initial selected tab value."
-        },
-        {
-          "name": "onValueChange",
-          "optional": true,
-          "type": "(value: string) => void",
-          "description": "Fired with the picked tab's value when a tagged eye is picked."
         },
         {
           "name": "open",
@@ -2701,6 +2686,24 @@
           "optional": true,
           "type": "CSSProperties",
           "description": "Extra CSS custom properties applied to the root."
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Controlled selected tab value."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string",
+          "description": "Uncontrolled initial selected tab value."
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(value: string) => void",
+          "description": "Fired with the new selected tab value."
         }
       ]
     },
@@ -4755,7 +4758,8 @@
     "MeyTabs": {
       "file": "src/controls/MeyTabs.tsx",
       "extends": [
-        "Omit<HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\">"
+        "Omit<HTMLAttributes<HTMLDivElement>, \"defaultValue\" | \"onChange\">",
+        "MeyTabsValueProps"
       ],
       "props": [
         {
@@ -4763,21 +4767,6 @@
           "optional": true,
           "type": "MeyElement",
           "description": "Element whose accent marks the active tab"
-        },
-        {
-          "name": "value",
-          "optional": true,
-          "type": "string"
-        },
-        {
-          "name": "defaultValue",
-          "optional": true,
-          "type": "string"
-        },
-        {
-          "name": "onValueChange",
-          "optional": true,
-          "type": "(value: string) => void"
         },
         {
           "name": "className",
@@ -4794,6 +4783,24 @@
           "optional": true,
           "type": "CSSProperties",
           "description": "Extra CSS custom properties applied to the root."
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string",
+          "description": "Controlled selected tab value."
+        },
+        {
+          "name": "defaultValue",
+          "optional": true,
+          "type": "string",
+          "description": "Uncontrolled initial selected tab value."
+        },
+        {
+          "name": "onValueChange",
+          "optional": true,
+          "type": "(value: string) => void",
+          "description": "Fired with the new selected tab value."
         }
       ]
     },

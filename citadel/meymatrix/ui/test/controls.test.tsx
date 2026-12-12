@@ -67,6 +67,26 @@ describe("elemental controls", () => {
     expect(html).toContain('hidden=""');
   });
 
+  it("renders a disabled trigger natively disabled so roving focus can skip it", () => {
+    const html = renderToStaticMarkup(
+      <MeyTabs element="sun" defaultValue="one">
+        <MeyTabsList>
+          <MeyTabsTrigger value="one">One</MeyTabsTrigger>
+          <MeyTabsTrigger value="two" disabled>
+            Two
+          </MeyTabsTrigger>
+        </MeyTabsList>
+        <MeyTabsContent value="one">First panel.</MeyTabsContent>
+        <MeyTabsContent value="two">Second panel.</MeyTabsContent>
+      </MeyTabs>,
+    );
+    // The roving-focus handler filters `!tab.disabled` out of the tab
+    // list before Arrow/Home/End index math — the native attribute is
+    // the contract it reads.
+    expect(html).toMatch(/<button[^>]*disabled=""/);
+    expect(html).toContain('id="');
+  });
+
   it("reflects the checked switch state", () => {
     const html = renderToStaticMarkup(<MeySwitch element="water" checked label="Ripple" />);
     expect(html).toContain('role="switch"');

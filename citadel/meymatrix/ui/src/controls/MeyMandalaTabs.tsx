@@ -17,6 +17,11 @@
  * card routes to the selector page (a sub-route of the section, the
  * pattern used here), and each pick routes to its tab's page. Left
  * uncontrolled, expansion happens in place as a standalone default.
+ *
+ * This is the mandala special case next to MeyTabs (traditional tabs:
+ * strip + panels — the general management system). The panel contract
+ * is incompatible with a mandala stage, so it stays separate; both
+ * share the value/defaultValue/onValueChange contract (MeyTabsValueProps).
  */
 "use client";
 
@@ -35,6 +40,7 @@ import { GATEWAY_ORDER, GATEWAY_UNITS, MeyGateway, type MeyGatewayElement } from
 import { MeyEye } from "../eye/MeyEye";
 import { MeyEyeTag } from "../eye/MeyEyeTag";
 import { MeyActionButton } from "../components/MeyActionButton";
+import type { MeyTabsValueProps } from "./MeyTabs";
 import "./mey-mandala-tabs.css";
 
 /** The three mandala origins a tab strip can open as. */
@@ -50,17 +56,11 @@ export interface MeyMandalaTab {
   label: string;
 }
 
-export interface MeyMandalaTabsProps {
+export interface MeyMandalaTabsProps extends MeyTabsValueProps {
   /** Which mandala opens: sun/lightning axials, or the way gateway. Default "sun". */
   origin?: MeyMandalaTabsOrigin;
   /** The selectable eyes. Eyes without a tab render bare and take no picks. */
   tabs: MeyMandalaTab[];
-  /** Controlled selected tab value. */
-  value?: string;
-  /** Uncontrolled initial selected tab value. */
-  defaultValue?: string;
-  /** Fired with the picked tab's value when a tagged eye is picked. */
-  onValueChange?: (value: string) => void;
   /** Controlled expanded state. */
   open?: boolean;
   /** Uncontrolled initial expanded state. */

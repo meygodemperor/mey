@@ -48,12 +48,12 @@ ${keyNames.length} components across the manifest. \`unresolved\` = no
 component resolves the slot via \`resolveMeyComponent\` yet; themes may
 still override it.
 
-| Component | Category | Status | Subpath | CSS | Unresolved |
-|---|---|---|---|---|---|
+| Component | Category | Status | Subpath | CSS | Unresolved | Description |
+|---|---|---|---|---|---|---|
 ${keyNames
   .map((k) => {
     const e = entries[k];
-    return `| ${k} | ${e.category} | ${e.status ?? "stable"} | ${e.subpath ?? "—"} | ${e.css ?? "—"} | ${e.unresolved ? "yes" : ""} |`;
+    return `| ${k} | ${e.category} | ${e.status ?? "stable"} | ${e.subpath ?? "—"} | ${e.css ?? "—"} | ${e.unresolved ? "yes" : ""} | ${e.description ?? ""} |`;
   })
   .join("\n")}
 
@@ -140,7 +140,7 @@ function extractProps(name) {
     return { file, typeAlias: hit.node.type.getText().replace(/\s+/g, " ").slice(0, 1000), props: [] };
   }
   const ext = (hit.node.heritageClauses ?? []).flatMap((h) => h.types.map((t) => t.getText()));
-  const props = hit.node.members.filter(ts.isPropertySignature).map((m) => {
+  const memberRec = (m) => {
     const rec = {
       name: m.name.getText().replace(/^["']|["']$/g, ""),
       optional: !!m.questionToken,
@@ -149,7 +149,26 @@ function extractProps(name) {
     const doc = jsDocFirstLine(m);
     if (doc) rec.description = doc;
     return rec;
-  });
+  };
+  const props = hit.node.members.filter(ts.isPropertySignature).map(memberRec);
+  // Inherited *Props interfaces (e.g. MeyTabsValueProps shared by MeyTabs
+  // and MeyMandalaTabs) contribute their members too — own declarations
+  // win on collision, inherited ones append. Without this the shared
+  // type would silently vanish from the MCP prop contracts (and from
+  // props.gen.json, re-creating the stale-loop the gen order exists to
+  // kill).
+  const seen = new Set(props.map((p) => p.name));
+  for (const heritage of ext) {
+    const base = propsIndex.get(heritage.trim());
+    if (!base || base.node === hit.node || !ts.isInterfaceDeclaration(base.node)) continue;
+    for (const m of base.node.members.filter(ts.isPropertySignature)) {
+      const rec = memberRec(m);
+      if (!seen.has(rec.name)) {
+        seen.add(rec.name);
+        props.push(rec);
+      }
+    }
+  }
   return { file, ...(ext.length ? { extends: ext } : {}), props };
 }
 

@@ -289,7 +289,7 @@ export const MEYMATRIX_EXPLORER: MeyExplorerEntry[] = [
     category: "Components",
     status: "beta",
     description:
-      "The tab strip that opens as its mandala. Minimized it is the selected tab's eye and name in a little card; open, the sun/lightning axial or the way gateway fills the viewport and only tab eyes wear bottom tags and take picks.",
+      "MeyMandalaTabs — the mandala special case next to MeyTabs (traditional tabs management: strip + panels). Minimized it is the selected tab's eye and name in a little card; open, the sun/lightning axial or the way gateway fills the viewport and only tab eyes wear bottom tags and take picks.",
     props: [
       { name: "origin", type: '"sun" | "lightning" | "way"', default: '"sun"', description: "Which mandala opens.", control: { kind: "select", options: ["sun", "lightning", "way"] } },
       { name: "tabs", type: "MeyMandalaTab[]", description: "The selectable eyes — value, element and bottom-tag label per tab." },

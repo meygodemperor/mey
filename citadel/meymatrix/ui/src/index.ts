@@ -452,6 +452,7 @@ export {
   MeyTabLabel,
   type MeyTabsProps,
   type MeyTabsImplProps,
+  type MeyTabsValueProps,
   type MeyTabsTriggerProps,
   type MeyTabsContentProps,
   type MeyTabLabelProps,
