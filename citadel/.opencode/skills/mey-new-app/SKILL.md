@@ -41,7 +41,10 @@ metadata:
      land modelled on MeyAvatar (`updateSession`, `PROTECTED_PREFIXES`
      kept in sync with `MEY_GUARDED_PREFIXES` in `src/lib/pwa.ts`).
      Expand BOTH guarded lists together when adding seat routes; fill
-     `AppSeatNav`'s `hrefs`/`labels` maps with the app's pages.
+     `AppSeatNav`'s `hrefs`/`labels` maps with the app's pages. Apps using
+     `MeyMandalaTabs` mount `MeyAxialNav` as the top-level nav by default
+     (the Avatar pattern), with the fixed mandala card below it — never a
+     custom top bar; selector pages are the mandala alone at the top.
    - **appliance**: no login; owner client server-side (meychess pattern).
 
    **Nav law (all variants):** never hand-roll nav bars — mount
