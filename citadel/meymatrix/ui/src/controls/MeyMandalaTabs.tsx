@@ -84,10 +84,12 @@ export interface MeyMandalaTabsProps extends MeyTabsValueProps {
    * `onValueChange` and before the close — the routing hook for apps
    * whose picks navigate (the following close carries reason "pick"). */
   onPick?: (tab: MeyMandalaTab) => void;
-  /** Pin the minimized card fixed at the top of the viewport (the kit
-   * version of an app's fixed tab bar): offsets/z from the
-   * --mey-mandala-tabs-fixed-top/-top-sm/-z slots, pointer events pass
-   * through at the root so content scrolls beneath. Default false. */
+  /** Pin the minimized card fixed at the top of the viewport, below the
+   * axial nav (the Avatar seat mechanism, made kit-default): offsets/z
+   * from the --mey-mandala-tabs-fixed-top/-top-sm/-z slots (desktop sm
+   * tracks --mey-axial-nav-top-height), pointer events pass through at
+   * the root so content scrolls beneath. Default: true for controlled
+   * usage (`open` given — seat-routed pages), false uncontrolled inline. */
   fixed?: boolean;
   /** Depth eye-chain slot rendered above the card (e.g. a
    * MeyMandalaTabChain of ancestor eyes). Opt-in; absent = no slot. */
@@ -124,7 +126,7 @@ export function MeyMandalaTabs({
   defaultOpen = false,
   onOpenChange,
   onPick,
-  fixed = false,
+  fixed,
   chain,
   label = "Mandala tabs",
   showCard = true,
@@ -155,6 +157,9 @@ export function MeyMandalaTabs({
 
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open !== undefined ? open : internalOpen;
+  // Controlled seat usage (Avatar mechanism) pins fixed by default;
+  // uncontrolled inline usage (fixtures, explorers) stays in flow.
+  const pinFixed = fixed ?? open !== undefined;
 
   const unseatedKey = tabs
     .filter((t) => !seated.has(t.element))
@@ -335,7 +340,7 @@ export function MeyMandalaTabs({
     <div
       className={cn(
         "mey-mandala-tabs",
-        fixed && "mey-mandala-tabs--fixed",
+        pinFixed && "mey-mandala-tabs--fixed",
         chain && "mey-mandala-tabs--has-chain",
         className,
       )}

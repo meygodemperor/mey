@@ -52,7 +52,10 @@
     /* Fixed-card modifier slots (Phase 5 .--fixed): top offsets per
      * breakpoint (desktop rides under the axial nav bar zone). */
     --mey-mandala-tabs-fixed-top: 1.5rem;
-    --mey-mandala-tabs-fixed-top-sm: 9.5rem;
+    /* Avatar offset: just below the desktop axial bar (top zone token
+     * 8.5rem − 0.2rem gap = 8.3rem rendered). Apps re-seating the nav
+     * override --mey-axial-nav-top-height and this follows. */
+    --mey-mandala-tabs-fixed-top-sm: calc(var(--mey-axial-nav-top-height, 8.5rem) - 0.2rem);
     --mey-mandala-tabs-fixed-z: 80;
     /* Chain slot (Phase 5 MeyMandalaTabChain): pupil-centered eye boxes. */
     --mey-mandala-tabs-chain-eye: 2.75rem;
@@ -69,7 +72,7 @@
       );
       --mey-mandala-tabs-clear-bottom: var(--mey-wallpaper-inset, 0px);
       /* Fixed card rides just below the desktop nav bar zone. */
-      --mey-mandala-tabs-fixed-top: var(--mey-mandala-tabs-fixed-top-sm, 9.5rem);
+      --mey-mandala-tabs-fixed-top: var(--mey-mandala-tabs-fixed-top-sm, calc(var(--mey-axial-nav-top-height, 8.5rem) - 0.2rem));
     }
     .mey-mandala-tabs__stage {
       padding-inline: 2rem;
