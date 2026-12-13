@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
 import { safeNextPath } from "@/lib/auth";
+import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 /**
  * The shared account form — login or signup against the one Supabase
@@ -46,6 +47,21 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function demoSignIn(email: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: signInError } = await signInWithPassword(email, DEMO_PASSWORD);
+      if (signInError) throw signInError;
+      router.push(next);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Demo sign-in failed.");
     } finally {
       setBusy(false);
     }
@@ -127,6 +143,22 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {other.label}
         </Link>
       </div>
+      {mode === "login" ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-widest uppercase opacity-60">Demo seat</p>
+          {DEMO_SEATS.map((s) => (
+            <MeyButton
+              key={s.slug}
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => void demoSignIn(s.email)}
+            >
+              Sign in as {s.label} (demo)
+            </MeyButton>
+          ))}
+        </div>
+      ) : null}
     </form>
   );
 }

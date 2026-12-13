@@ -40,6 +40,7 @@ export default function SeatMandalaTabs({ label, tabs, selectorHref }: SeatManda
         tabs={tabs}
         value={value}
         open={isSelectorPage}
+        fixed
         showCard={!isSelectorPage}
         onValueChange={(next) => {
           pickedRef.current = true;

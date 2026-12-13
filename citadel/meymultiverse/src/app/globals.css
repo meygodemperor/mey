@@ -39,6 +39,23 @@ html, body { overscroll-behavior: none; }
 html { background: #101c2c; }
 [data-mey-theme="orrery"] { background: var(--mey-bg); }
 
+.mm-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Selector slug card — Avatar pattern: rides below the axial bar at the
+ * mandala card's own offsets, above the stage (z-90), never a top bar. */
+.mm-slug {
+  position: fixed; z-index: 90; left: 50%; transform: translateX(-50%);
+  top: var(--mey-mandala-tabs-fixed-top, 1.5rem);
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  max-width: min(22rem, calc(100vw - 2rem)); padding: .5rem 1.1rem .55rem;
+  background: var(--mey-surface); color: var(--mey-text);
+  border: 2px solid var(--mey-line-strong); border-radius: .35rem;
+  box-shadow: var(--mey-shadow); pointer-events: none; text-align: center;
+}
+.mm-slug-eyebrow { font-family: var(--mey-font-label); font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--mey-accent2); }
+.mm-slug-title { font-family: var(--mey-font-heading); font-size: 1.15rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; line-height: 1.15; }
+@media (min-width: 640px) {
+  .mm-slug { top: calc(var(--mey-axial-nav-top-height, 8.5rem) - 0.2rem); }
+}
 .mm-page { max-width: 72rem; margin-inline: auto; padding: 1.5rem 1rem 7rem; display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .mm-page { padding: 2.25rem 1.5rem 7rem; } }
 
@@ -114,11 +131,16 @@ html { background: #101c2c; }
   text-transform: uppercase; color: var(--mey-accent);
 }
 
-/* Seat mandala fixed stage + spacer (MeyAvatar seat pattern). */
-.seat-tabs-fixed { position: fixed; left: 0; right: 0; z-index: 80; pointer-events: none; }
-.seat-tabs-fixed > * { pointer-events: auto; }
-.seat-tabs-spacer { height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.25rem); }
-.mm-selector-pad { padding-top: clamp(13rem, 38dvh, 21rem); }
+/* Seat mandala fixed stage — positioning/offsets are the kit default
+ * (MeyMandalaTabs fixed: mobile 1.5rem, desktop just below the axial
+ * bar via --mey-axial-nav-top-height). The app keeps only the flow
+ * spacer + FAB clearance hooks. */
+.seat-tabs-spacer { height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem); }
+@media (min-width: 640px) {
+  [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] {
+    top: calc(var(--mey-axial-nav-top-height, 8.5rem) - 0.2rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem);
+  }
+}
 
 /* Checker findings — the ONLY vermilion surface in the app (red pencil). */
 .mm-finding {
