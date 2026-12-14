@@ -679,8 +679,10 @@
   box-shadow: 3px 3px 0 0 var(--mey-action-card-accent, #ff4400);
 }
 
+/* Selected shadow keeps the resting 3px geometry — only the colour
+ * changes, so the shadow's edges never move (press included). */
 [data-mey-theme="flare"] [data-mey-action-card-wrap][data-selected="true"] {
-  box-shadow: 4px 4px 0 0 var(--mey-action-card-accent, #ff4400);
+  box-shadow: 3px 3px 0 0 var(--mey-action-card-accent, #ff4400);
 }
 
 /* Press: only the card dips; the wrapper's shadow does not move. */
