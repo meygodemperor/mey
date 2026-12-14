@@ -115,6 +115,9 @@
      * orange while being dragged. */
     .mey-master-detail-layout__scroll::-webkit-scrollbar {
       width: 8px;
+      /* Track begins where the cards begin (below the fade padding),
+       * not at the scrollport's top edge. */
+      margin-top: 2.5rem;
     }
 
     .mey-master-detail-layout__scroll::-webkit-scrollbar-button {
