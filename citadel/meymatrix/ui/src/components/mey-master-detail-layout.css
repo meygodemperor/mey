@@ -96,7 +96,7 @@
       overscroll-behavior: contain;
       scrollbar-width: none;
       padding-top: 2.5rem;
-      padding-right: 0.75rem;
+      padding-right: 1.25rem;
       padding-bottom: 0.75rem;
       mask-image: linear-gradient(to bottom, transparent 0, black 2.5rem);
       -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 2.5rem);
@@ -138,6 +138,7 @@
       top: 0;
       right: 0;
       width: 8px;
+      border-radius: 999px;
       background: #141414;
       pointer-events: auto;
       cursor: grab;
