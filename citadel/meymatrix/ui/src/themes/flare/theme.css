@@ -648,42 +648,44 @@
 }
 
 /* MeyActionCard sun dressing (the kit default mirrors plain MeyCard):
- * JournalCard's px-4/py-3 rhythm, 2px ink border, hard shadows —
- * hover accents the shadow, selected accents border + shadow, press
- * dips the card 3px while the shadow stays planted (Y offset shrinks
- * by the dip). Kicker: the journal's black plate, orange drop shadow. */
+ * JournalCard's px-4/py-3 rhythm, 2px ink border. The hard shadow
+ * lives on the wrapper — which never moves — so a press dips only
+ * the card: hover accents the wrapper shadow, selected accents
+ * border + shadow. Kicker: the journal's black plate, orange shadow. */
 [data-mey-theme="flare"] [data-mey-action-card] {
   --mey-action-card-line: #141414;
   --mey-action-card-accent: var(--mey-accent, #ff4400);
-  --mey-card-line: var(--mey-action-card-line);
-  --mey-card-line-hover: var(--mey-action-card-line);
-  --mey-card-shadow: 3px 3px 0 0 var(--mey-action-card-line);
-  --mey-card-shadow-hover: 3px 3px 0 0 var(--mey-action-card-accent);
   /* Direct border-color: the element theme's inline --mey-card-line var
    * would otherwise win over these slots. */
   border-color: var(--mey-action-card-line);
   border-width: 2px;
   padding: 0.75rem 1rem;
-  transition: transform 90ms ease-out, color 150ms, background-color 150ms, border-color 150ms, box-shadow 90ms ease-out;
+  --mey-card-shadow: none;
+  --mey-card-shadow-hover: none;
+  transition: transform 90ms ease-out, color 150ms, background-color 150ms, border-color 150ms;
 }
 
 [data-mey-theme="flare"] [data-mey-action-card][data-selected="true"] {
-  --mey-card-line: var(--mey-action-card-accent);
-  --mey-card-line-hover: var(--mey-action-card-accent);
-  --mey-card-shadow: 4px 4px 0 0 var(--mey-action-card-accent);
-  --mey-card-shadow-hover: var(--mey-card-shadow);
   border-color: var(--mey-action-card-accent);
 }
 
-[data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"]:active {
-  transform: translateY(3px);
-  --mey-card-shadow: 3px 0 0 0 var(--mey-action-card-accent);
-  --mey-card-shadow-hover: var(--mey-card-shadow);
+[data-mey-theme="flare"] [data-mey-action-card-wrap] {
+  border-radius: var(--mey-card-radius, 0.5rem);
+  box-shadow: 3px 3px 0 0 var(--mey-action-card-line, #141414);
+  transition: box-shadow 90ms ease-out;
 }
 
-[data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"][data-selected="true"]:active {
-  --mey-card-shadow: 4px 1px 0 0 var(--mey-action-card-accent);
-  --mey-card-shadow-hover: var(--mey-action-card-shadow);
+[data-mey-theme="flare"] [data-mey-action-card-wrap]:hover {
+  box-shadow: 3px 3px 0 0 var(--mey-action-card-accent, #ff4400);
+}
+
+[data-mey-theme="flare"] [data-mey-action-card-wrap][data-selected="true"] {
+  box-shadow: 4px 4px 0 0 var(--mey-action-card-accent, #ff4400);
+}
+
+/* Press: only the card dips; the wrapper's shadow does not move. */
+[data-mey-theme="flare"] [data-mey-action-card-wrap][data-selectable="true"]:active [data-mey-action-card] {
+  transform: translateY(3px);
 }
 
 [data-mey-theme="flare"] .mey-action-card__kicker {

@@ -63,8 +63,16 @@ function MeyActionCardImpl({
   }
 
   return (
-    <MeyCard
-      element={element}
+    /* Wrapper owns the hard shadow (flare dressing) so a press can dip
+     * the card itself while the shadow stays planted in place. */
+    <div
+      className="mey-action-card-wrap"
+      data-mey-action-card-wrap
+      data-selected={selected ? "true" : undefined}
+      data-selectable={onSelect ? "true" : undefined}
+    >
+      <MeyCard
+        element={element}
       interactive={!!onSelect}
       onClick={onSelect ? () => onSelect() : undefined}
       onKeyDown={handleKeyDown}
@@ -89,7 +97,8 @@ function MeyActionCardImpl({
             {actions}
           </span>
         ) : null}
-      </div>
-    </MeyCard>
+        </div>
+      </MeyCard>
+    </div>
   );
 }
