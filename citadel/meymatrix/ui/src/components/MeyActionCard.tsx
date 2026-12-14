@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { useState, type HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
@@ -50,21 +50,33 @@ function MeyActionCardImpl({
   selected,
   onSelect,
   className,
+  style,
   onKeyDown,
+  onKeyUp,
+  onBlur,
   ...rest
 }: MeyActionCardImplProps) {
+  /* Keyboard press mirrors the mouse :active press (canonical pattern):
+   * Enter/Space hold sets data-pressed until keyup/blur. */
+  const [pressed, setPressed] = useState(false);
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(e);
     if (!onSelect || e.defaultPrevented || e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      setPressed(true);
       onSelect();
     }
   }
+  function handleKeyUp(e: KeyboardEvent<HTMLDivElement>) {
+    onKeyUp?.(e);
+    setPressed(false);
+  }
 
   return (
-    /* Wrapper owns the hard shadow (flare dressing) so a press can dip
-     * the card itself while the shadow stays planted in place. */
+    /* Wrapper owns the shadow so presses move only the card; the
+     * card's own theme shadow is switched off inline (MeyCard's inline
+     * theme vars would otherwise repaint it and move with the card). */
     <div
       className="mey-action-card-wrap"
       data-mey-action-card-wrap
@@ -73,9 +85,16 @@ function MeyActionCardImpl({
     >
       <MeyCard
         element={element}
+        style={{ ...style, boxShadow: "none" }}
       interactive={!!onSelect}
       onClick={onSelect ? () => onSelect() : undefined}
       onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+      onBlur={(e) => {
+        setPressed(false);
+        onBlur?.(e);
+      }}
+      data-pressed={pressed ? "true" : undefined}
       role={onSelect ? "button" : undefined}
       tabIndex={onSelect && rest.tabIndex === undefined ? 0 : rest.tabIndex}
       aria-current={selected ? true : undefined}

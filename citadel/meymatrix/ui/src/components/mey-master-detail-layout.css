@@ -77,7 +77,8 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
-      padding-right: 0.5rem;
+      padding-right: 0.75rem;
+      padding-bottom: 0.75rem;
     }
 
     .mey-master-detail-layout__detail {
@@ -85,7 +86,8 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
-      padding-right: 0.5rem;
+      padding-right: 0.75rem;
+      padding-bottom: 0.75rem;
     }
 
     .mey-master-detail-layout__detail--no-scroll {
