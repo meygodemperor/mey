@@ -22,6 +22,8 @@
 
 /** @type {Record<string, ManifestEntry>} */
 export const entries = {
+  MeyMasterDetailLayout: { category: "pattern", css: "components/mey-master-detail-layout.css" },
+  MeyActionCard: { category: "pattern", css: "components/mey-action-card.css" },
   MeyIcon: { category: "icon", subpath: "icon" },
   MeyKbd: { category: "control", css: "controls/controls.css" },
   MeyKbdSequence: { category: "control", css: "controls/controls.css" },

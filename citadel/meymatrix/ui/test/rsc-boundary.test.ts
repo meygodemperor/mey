@@ -36,7 +36,9 @@ function tsxFiles(dir: string): string[] {
 // 105 → 109: MeySessionList, MeyContextPanel, MeyReviewPanel, MeyTabStrip.
 // 109 → 110: MeyMandalaTabs (open/closed state machine + focus handling).
 // 110 → 111: MeyGraphEditor (selection, drag, link mode, dialog state).
-const CLIENT_FILE_BUDGET = 111;
+// 111 → 112: MeyActionCard (select handler + keyboard activation).
+// 112 → 113: MeyMasterDetailLayout (onBack callback).
+const CLIENT_FILE_BUDGET = 113;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

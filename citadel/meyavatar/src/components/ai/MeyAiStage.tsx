@@ -15,7 +15,7 @@ import {
   MeyMiniMandala,
   type MeyGatewayElement,
   MeyPermissionCard,
-  MeySessionRow,
+  MeyActionCard,
   MeyToolCallCard,
 } from "@meymatrix/ui";
 
@@ -642,7 +642,7 @@ interface MeySpeechRecognitionLike {
 
 /* Bug reporting rides the kit action button (pencil mark) in the header. */
 
-/* Delete affordance lives in MeySessionRow. */
+/* Delete affordance lives in the session MeyActionCard's actions slot. */
 
 export default function MeyAiStage() {
   const [status, setStatus] = useState<MeyAiStatus | null>(null);
@@ -1218,7 +1218,7 @@ export default function MeyAiStage() {
   }
 
   return (
-    <div data-mey-ai-stage className={`mx-auto grid w-full max-w-6xl gap-0 overflow-x-clip px-3 pt-3 sm:px-4 md:grid-cols-[19rem_1fr] md:gap-6 md:pt-16 md:pb-10 ${view === "chat" ? "pb-2" : "pb-24"}`}>
+    <div data-mey-ai-stage className={`mx-auto grid w-full gap-0 overflow-x-clip px-3 pt-3 sm:px-4 md:grid-cols-[24rem_1fr] md:gap-6 md:pt-16 md:pb-10 ${view === "chat" ? "pb-2" : "pb-24"}`}>
       {/* Sessions pane */}
       <section className={`${view === "chat" ? "hidden md:block" : "block"}`} aria-label="Sessions">
         <div className="relative flex items-center justify-center px-1 py-3">
@@ -1238,21 +1238,39 @@ export default function MeyAiStage() {
         {primaryReady && sessions.length === 0 && <p className="px-1 py-6 text-sm opacity-70">No sessions yet.</p>}
         <div className="pt-2">
           {sessions.map((session) => (
-            <MeySessionRow
-              key={session.id}
-              element="sun"
-              title={session.title}
-              meta={[meyAiRelativeTime(session.updated), session.directory.split("/").filter(Boolean).pop() ?? ""]
-                .filter(Boolean)
-                .join(" · ")}
-              active={session.id === activeID}
-              confirmDelete={confirmDeleteID === session.id}
-              onSelect={() => void selectSession(session.id)}
-              onDelete={() => {
-                if (confirmDeleteID === session.id) void deleteSession(session.id);
-                else setConfirmDeleteID(session.id);
-              }}
-            />
+            <div key={session.id} className="mb-3">
+              <MeyActionCard
+                element="sun"
+                title={session.title}
+                kicker={
+                  [meyAiRelativeTime(session.updated), session.directory.split("/").filter(Boolean).pop() ?? ""]
+                    .filter(Boolean)
+                    .join(" · ") || undefined
+                }
+                selected={session.id === activeID}
+                onSelect={() => void selectSession(session.id)}
+                actions={
+                  confirmDeleteID === session.id ? (
+                    <MeyActionButton
+                      element="sun"
+                      icon="x"
+                      label={`Confirm delete ${session.title}`}
+                      text="Delete?"
+                      size="sm"
+                      onClick={() => void deleteSession(session.id)}
+                    />
+                  ) : (
+                    <MeyActionButton
+                      element="sun"
+                      icon="x"
+                      label={`Delete ${session.title}`}
+                      size="sm"
+                      onClick={() => setConfirmDeleteID(session.id)}
+                    />
+                  )
+                }
+              />
+            </div>
           ))}
         </div>
       </section>

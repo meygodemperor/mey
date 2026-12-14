@@ -4,6 +4,7 @@
  * (brand/types.ts) maps over this, so the two can never drift again. */
 export const MEY_COMPONENT_KEYS = [
   "MeyActionButton",
+  "MeyActionCard",
   "MeyActivityBar",
   "MeyAgentPicker",
   "MeyAppMapNav",
@@ -49,6 +50,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyMandalaTabs",
   "MeyMap",
   "MeyMarkdown",
+  "MeyMasterDetailLayout",
   "MeyMenu",
   "MeyMessageBubble",
   "MeyMiniMandala",

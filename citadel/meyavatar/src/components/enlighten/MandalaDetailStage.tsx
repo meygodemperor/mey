@@ -13,16 +13,18 @@
  */
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AXIAL_UNITS,
   GATEWAY_UNITS,
+  MeyActionButton,
   MeyAxial,
   MeyEyeTag,
   MeyFABSection,
   MeyGateway,
+  MeyMasterDetailLayout,
   SHARED_VIEW_BOX,
   type MeyCoreElement,
   type MeyGatewayElement,
@@ -35,6 +37,7 @@ import {
   swapMeyMandalaWords,
   upgradeMeyMandalaToWay,
 } from "@/lib/mandala";
+import MandalaCardList from "./MandalaCardList";
 import MandalaDeleteDialog from "./MandalaDeleteDialog";
 import MandalaUpgradeDialog from "./MandalaUpgradeDialog";
 
@@ -49,7 +52,7 @@ interface EditSpot {
   fontSize: string;
 }
 
-export default function MandalaDetailStage({ id }: { id: string }) {
+function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean }) {
   // Live row — `undefined` while the mirror loads, `null` when the id is dead.
   const row = useMeyStoreRow(meyMandalaStore, id);
   const [editing, setEditing] = useState<MeyGatewayElement | null>(null);
@@ -239,7 +242,11 @@ export default function MandalaDetailStage({ id }: { id: string }) {
     <>
       <section
         data-mandala-page
-        className="relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-16 pb-28 [--mandala-clear:15rem] select-none sm:px-8 sm:pt-44 sm:pb-6 sm:[--mandala-clear:17rem]"
+        className={
+          embedded
+            ? "relative grid h-full w-full place-items-center overflow-hidden px-0 py-4 [--mandala-clear:7rem] select-none"
+            : "relative grid h-[100dvh] w-full place-items-center overflow-hidden px-0 pt-16 pb-28 [--mandala-clear:15rem] select-none sm:px-8 sm:pt-44 sm:pb-6 sm:[--mandala-clear:17rem]"
+        }
       >
         <div className="grid w-full justify-items-center gap-3 sm:gap-4">
           <h1 className="font-heading m-0 max-w-[28ch] text-balance text-center text-2xl leading-tight font-bold sm:text-3xl">
@@ -338,11 +345,21 @@ export default function MandalaDetailStage({ id }: { id: string }) {
               `}</style>
             )}
           </div>
+          {embedded && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              {row.type !== "way" ? (
+                <MeyActionButton element="sun" color="water" icon="arrowUp" label="Upgrade" text="Upgrade" size="sm" onClick={() => setUpgrading(true)} disabled={busy} />
+              ) : null}
+              <MeyActionButton element="sun" color="sun" icon="swap" label={swapping ? "Cancel" : "Swap"} text={swapping ? "Cancel" : "Swap"} size="sm" onClick={toggleSwap} disabled={busy} />
+              <MeyActionButton element="sun" color="cross" icon="x" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
+            </div>
+          )}
         </div>
       </section>
-      <MeyFABSection
-        element="sun"
-        items={[
+      {!embedded && (
+        <MeyFABSection
+          element="sun"
+          items={[
           {
             id: "back",
             label: "Back",
@@ -378,8 +395,9 @@ export default function MandalaDetailStage({ id }: { id: string }) {
             onClick: () => setConfirming(true),
             disabled: busy,
           },
-        ]}
-      />
+          ]}
+        />
+      )}
       <MandalaUpgradeDialog
         mandala={row}
         open={upgrading}
@@ -395,5 +413,44 @@ export default function MandalaDetailStage({ id }: { id: string }) {
         onConfirm={() => void remove()}
       />
     </>
+  );
+}
+
+const HEIGHT_STYLE = {
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 9rem)",
+  ["--mey-master-detail-max"]: "77.5rem",
+} as CSSProperties;
+
+/**
+ * The mandala page: card list left + mandala stage right on desktop
+ * (stage fits its pane, no scroll), detail-only on mobile with a back
+ * button to the shelf. `embedded` renders just the stage for the
+ * shelf's detail pane (actions inline, no second FAB rail).
+ */
+export default function MandalaDetailStage({ id, embedded }: { id: string; embedded?: boolean }) {
+  const router = useRouter();
+  if (embedded) return <MandalaDetailBody id={id} embedded />;
+
+  return (
+    <section className="av-section-tight">
+      <div className="px-[clamp(1.15rem,4vw,3rem)]">
+        <MeyMasterDetailLayout
+          style={HEIGHT_STYLE}
+          mobileView="detail"
+          detailScroll={false}
+          onBack={() => router.push("/enlighten/mandala")}
+          backLabel="Mandala"
+          listLabel="Mandalas"
+          detailLabel="Mandala"
+          list={
+            <MandalaCardList
+              selectedId={id}
+              onSelect={(next) => router.replace(`/enlighten/mandala/${next}`)}
+            />
+          }
+          detail={<MandalaDetailBody id={id} embedded />}
+        />
+      </div>
+    </section>
   );
 }

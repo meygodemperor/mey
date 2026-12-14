@@ -2,13 +2,14 @@
 
 # MeyMatrix UI — component index
 
-100 components across the manifest. `unresolved` = no
+102 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
 | Component | Category | Status | Subpath | CSS | Unresolved | Description |
 |---|---|---|---|---|---|---|
 | MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |  |
+| MeyActionCard | pattern | stable | — | components/mey-action-card.css |  |  |
 | MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |  |
 | MeyAgentPicker | pattern | stable | — | chat/chat.css |  |  |
 | MeyAppMapNav | nav | stable | nav | nav/voices.css |  |  |
@@ -54,6 +55,7 @@ still override it.
 | MeyMandalaTabs | control | stable | mandala-tabs | controls/mey-mandala-tabs.css |  | MeyMandalaTabs — mandala special case of MeyTabs: a tab strip that opens as its mandala. Traditional panel tabs use MeyTabs. |
 | MeyMap | pattern | stable | — | map/map.css |  |  |
 | MeyMarkdown | pattern | stable | — | chat/chat.css |  |  |
+| MeyMasterDetailLayout | pattern | stable | — | components/mey-master-detail-layout.css |  |  |
 | MeyMenu | workbench | stable | — | editor/mey-menu.css |  |  |
 | MeyMessageBubble | pattern | stable | — | chat/chat.css |  |  |
 | MeyMiniMandala | pattern | stable | — | chat/chat.css |  |  |

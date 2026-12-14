@@ -16,7 +16,7 @@ export default function JournalPage() {
     <>
       <MeyPageChrome fabs />
       <section className="av-section-tight">
-        <div className="av-container grid gap-6">
+        <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
           <SeatSlugHeader
             title="Journal"
             centerHref="/enlighten"

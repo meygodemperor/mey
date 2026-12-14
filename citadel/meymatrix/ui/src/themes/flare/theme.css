@@ -647,6 +647,65 @@
   box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
 }
 
+/* MeyActionCard sun dressing (the kit default mirrors plain MeyCard):
+ * JournalCard's px-4/py-3 rhythm, 2px ink border, hard shadows —
+ * hover accents the shadow, selected accents border + shadow, press
+ * dips the card 3px while the shadow stays planted (Y offset shrinks
+ * by the dip). Kicker: the journal's black plate, orange drop shadow. */
+[data-mey-theme="flare"] [data-mey-action-card] {
+  --mey-action-card-line: #141414;
+  --mey-action-card-accent: var(--mey-accent, #ff4400);
+  --mey-card-line: var(--mey-action-card-line);
+  --mey-card-line-hover: var(--mey-action-card-line);
+  --mey-card-shadow: 3px 3px 0 0 var(--mey-action-card-line);
+  --mey-card-shadow-hover: 3px 3px 0 0 var(--mey-action-card-accent);
+  /* Direct border-color: the element theme's inline --mey-card-line var
+   * would otherwise win over these slots. */
+  border-color: var(--mey-action-card-line);
+  border-width: 2px;
+  padding: 0.75rem 1rem;
+  transition: transform 90ms ease-out, color 150ms, background-color 150ms, border-color 150ms, box-shadow 90ms ease-out;
+}
+
+[data-mey-theme="flare"] [data-mey-action-card][data-selected="true"] {
+  --mey-card-line: var(--mey-action-card-accent);
+  --mey-card-line-hover: var(--mey-action-card-accent);
+  --mey-card-shadow: 4px 4px 0 0 var(--mey-action-card-accent);
+  --mey-card-shadow-hover: var(--mey-card-shadow);
+  border-color: var(--mey-action-card-accent);
+}
+
+[data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"]:active {
+  transform: translateY(3px);
+  --mey-card-shadow: 3px 0 0 0 var(--mey-action-card-accent);
+  --mey-card-shadow-hover: var(--mey-card-shadow);
+}
+
+[data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"][data-selected="true"]:active {
+  --mey-card-shadow: 4px 1px 0 0 var(--mey-action-card-accent);
+  --mey-card-shadow-hover: var(--mey-action-card-shadow);
+}
+
+[data-mey-theme="flare"] .mey-action-card__kicker {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  background: var(--mey-text);
+  color: var(--mey-bg);
+  border: 2px solid var(--mey-text);
+  border-radius: 0.25rem;
+  box-shadow: 2px 2px 0 var(--mey-accent);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-1deg);
+}
+
 /* kbd keys: ink-keylined paper plates, hard bottom shadow. */
 [data-mey-theme="flare"] .mey-kbd {
   background: var(--mey-surface);

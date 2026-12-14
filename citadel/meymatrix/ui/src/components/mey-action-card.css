@@ -1,0 +1,73 @@
+@layer theme, base, components, utilities;
+
+/* MeyActionCard — the one list-row card (JournalCard base): a MeyCard
+ * frame with optional eye left, optional kicker over the title, and
+ * action buttons riding the right. The DEFAULT kit styling mirrors the
+ * other MeyCard-based items (frame slots own border/shadow/padding);
+ * the sun dressing — 2px ink border, hard shadows, press dip, black-
+ * plate kicker — lives in the flare theme pack, scoped to
+ * [data-mey-theme="flare"], exactly like the MeyActionButton dressing.
+ */
+@layer components {
+  .mey-action-card__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .mey-action-card__eye {
+    display: block;
+    flex: none;
+  }
+
+  .mey-action-card__text {
+    display: grid;
+    flex: 1;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  /* Default kicker voice mirrors MeyPageHeader (label font, letterspaced
+   * accent caps, no plate). The flare pack replaces it with the journal's
+   * black-plate kicker for the sun theme. */
+  .mey-action-card__kicker {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--mey-accent, var(--primary, #0070f3));
+  }
+
+  .mey-action-card__title {
+    display: block;
+    overflow: hidden;
+    font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mey-action-card__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  :where([data-mey-action-card][data-selectable="true"]) {
+    cursor: pointer;
+  }
+
+  :where([data-mey-action-card][data-selectable="true"]:focus-visible) {
+    outline: 2px solid var(--mey-accent, #ff4400);
+    outline-offset: 2px;
+  }
+}

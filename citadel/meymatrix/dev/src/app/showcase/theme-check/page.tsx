@@ -4,6 +4,8 @@ import { join } from "node:path";
 import type { ReactNode } from "react";
 import {
   MeyActionButton,
+  MeyActionCard,
+  MeyMasterDetailLayout,
   MeyActivityBar,
   MeyAxial,
   MeyAxialNav,
@@ -231,8 +233,15 @@ export default async function ThemeCheckPage({
   const cleanShot = shot === "1";
   const initialRefs = refParam ? (Array.isArray(refParam) ? refParam : [refParam]) : [];
   const PACKS = packsFromManifest();
-  const pack = PACKS.find((p) => p.id === themeParam) ?? PACKS[0];
-  const mode = pack.modes.includes(modeParam as "dark" | "light") ? (modeParam as "dark" | "light") : pack.modes[0];
+  // Default view = the sun theme MeyAvatar ships (flare, light) so cards
+  // and action buttons render with their sun dressing (ink ring + hard
+  // shadow) out of the box; other packs stay reachable via ?theme=<id>.
+  const pack = PACKS.find((p) => p.id === themeParam) ?? PACKS.find((p) => p.id === "flare") ?? PACKS[0];
+  const mode = pack.modes.includes(modeParam as "dark" | "light")
+    ? (modeParam as "dark" | "light")
+    : pack.modes.includes("light")
+      ? "light"
+      : pack.modes[0];
 
   return (
     /* The selected pack owns the page ground too (paper for light
@@ -371,54 +380,68 @@ export default async function ThemeCheckPage({
                 ]}
               />
             </Fixture>
-            {/* Expanded states — the stage is fixed between the nav
-                clearances, so these overlay the page like the real
-                selector page (Escape dismisses); pack screenshots
-                capture each origin's stage + bottom tags. */}
+            {/* Expanded states — contained in their own fixture sections
+                (.tc-mandala-contained re-anchors the fixed stage into the
+                reserved block) so pack screenshots capture each origin
+                without stages overlaying the page. */}
+            <style>{`
+              .tc-mandala-contained { position: relative; height: 34rem; }
+              .tc-mandala-contained .mey-mandala-tabs__stage {
+                position: absolute; top: 0; bottom: 0; inset-inline: 0; z-index: 1;
+              }
+            `}</style>
             <Fixture name="MeyMandalaTabs (expanded sun)">
-              <MeyMandalaTabs
-                origin="sun"
-                defaultOpen
-                defaultValue="journal"
-                tabs={[
-                  { value: "journal", element: "water", label: "Journal" },
-                  { value: "mandala", element: "sky", label: "Mandala" },
-                ]}
-              />
+              <div className="tc-mandala-contained">
+                <MeyMandalaTabs
+                  origin="sun"
+                  defaultOpen
+                  defaultValue="journal"
+                  tabs={[
+                    { value: "journal", element: "water", label: "Journal" },
+                    { value: "mandala", element: "sky", label: "Mandala" },
+                  ]}
+                />
+              </div>
             </Fixture>
             <Fixture name="MeyMandalaTabs (expanded lightning)">
-              <MeyMandalaTabs
-                origin="lightning"
-                defaultOpen
-                defaultValue="gloss"
-                tabs={[
-                  { value: "mandala", element: "sky", label: "Mandala" },
-                  { value: "gloss", element: "tree", label: "Gloss" },
-                ]}
-              />
+              <div className="tc-mandala-contained">
+                <MeyMandalaTabs
+                  origin="lightning"
+                  defaultOpen
+                  defaultValue="gloss"
+                  tabs={[
+                    { value: "mandala", element: "sky", label: "Mandala" },
+                    { value: "gloss", element: "tree", label: "Gloss" },
+                  ]}
+                />
+              </div>
             </Fixture>
             <Fixture name="MeyMandalaTabs (expanded way)">
-              <MeyMandalaTabs
-                origin="way"
-                defaultOpen
-                defaultValue="mandala"
-                tabs={[
-                  { value: "journal", element: "water", label: "Journal" },
-                  { value: "mandala", element: "sky", label: "Mandala" },
-                ]}
-              />
+              <div className="tc-mandala-contained">
+                <MeyMandalaTabs
+                  origin="way"
+                  defaultOpen
+                  defaultValue="mandala"
+                  tabs={[
+                    { value: "journal", element: "water", label: "Journal" },
+                    { value: "mandala", element: "sky", label: "Mandala" },
+                  ]}
+                />
+              </div>
             </Fixture>
             <Fixture name="MeyMandalaTabs (expanded sun, no card)">
-              <MeyMandalaTabs
-                origin="sun"
-                defaultOpen
-                showCard={false}
-                defaultValue="journal"
-                tabs={[
-                  { value: "journal", element: "water", label: "Journal" },
-                  { value: "mandala", element: "sky", label: "Mandala" },
-                ]}
-              />
+              <div className="tc-mandala-contained">
+                <MeyMandalaTabs
+                  origin="sun"
+                  defaultOpen
+                  showCard={false}
+                  defaultValue="journal"
+                  tabs={[
+                    { value: "journal", element: "water", label: "Journal" },
+                    { value: "mandala", element: "sky", label: "Mandala" },
+                  ]}
+                />
+              </div>
             </Fixture>
             <Fixture name="MeyGraphEditor (interactive)">
               <div style={{ height: "20rem" }}>
@@ -484,6 +507,55 @@ export default async function ThemeCheckPage({
                 <MeyCard flow className="p-4">
                   <p className="text-sm">Animated border fixture (flow).</p>
                 </MeyCard>
+              </Fixture>
+              <Fixture name="MeyActionCard">
+                <div className="grid gap-3">
+                  <MeyActionCard
+                    element="sun"
+                    selected
+                    eye={<MeyEye element="water" size={44} crop label="Water eye" />}
+                    kicker="Mon 14 Dec"
+                    title="Selected — eye, kicker, actions"
+                    actions={
+                      <>
+                        <MeyActionButton element="sun" color="water" icon="pencil" label="Edit fixture" size="sm" />
+                        <MeyActionButton element="sun" color="cross" icon="x" label="Delete fixture" size="sm" />
+                      </>
+                    }
+                  />
+                  <MeyActionCard element="sun" title="Resting — title only, eye and kicker disabled" />
+                  <MeyActionCard
+                    element="sun"
+                    eye={<MeyEye element="sky" size={44} crop label="Sky eye" />}
+                    title="Resting — eye, no kicker"
+                    actions={<MeyActionButton element="sun" color="cross" icon="x" label="Delete fixture" size="sm" />}
+                  />
+                </div>
+              </Fixture>
+              <Fixture name="MeyMasterDetailLayout">
+                <MeyMasterDetailLayout
+                  className="[--mey-master-detail-height:20rem]"
+                  listLabel="Journal"
+                  detailLabel="Entry"
+                  list={
+                    <div className="grid gap-3">
+                      <MeyActionCard
+                        element="sun"
+                        selected
+                        kicker="Mon 14 Dec"
+                        title="Fixture entry one"
+                        actions={<MeyActionButton element="sun" color="cross" icon="x" label="Delete fixture" size="sm" />}
+                      />
+                      <MeyActionCard element="sun" title="Fixture entry two" />
+                    </div>
+                  }
+                  detail={
+                    <MeyCard element="sun" className="p-4">
+                      <p className="font-heading text-xl font-bold">Fixture entry one</p>
+                      <p className="text-sm">Detail pane — cards list left at desktop width, panes split on mobile.</p>
+                    </MeyCard>
+                  }
+                />
               </Fixture>
               <Fixture name="MeyTablet">
                 <MeyTablet>

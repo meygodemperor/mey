@@ -1,4 +1,4 @@
-import { MeyButton, MeyCard, MeyCountdown, MeyTag } from "@meymatrix/ui";
+import { MeyButton, MeyCard, MeyCountdown } from "@meymatrix/ui";
 import SectionHead from "@/components/SectionHead";
 import { FESTIVAL, FESTIVAL_DAY, PILLARS, festivalDayLabel } from "@/lib/festival";
 
@@ -60,7 +60,7 @@ export function WhatsOn() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[clamp(1rem,2.4vw,1.5rem)]">
           {PILLARS.map((pillar) => (
             <MeyCard key={pillar.key} interactive className="flex flex-col gap-[0.7rem] p-[1.15rem]">
-              <MeyTag className="self-start">{pillar.kicker}</MeyTag>
+              <span className="av-kicker-tight m-0">{pillar.kicker}</span>
               <h3 className="av-h3 mb-0">{pillar.title}</h3>
               <p className="av-body mb-0 text-[0.95rem]">{pillar.body}</p>
             </MeyCard>

@@ -36,7 +36,7 @@ export function WhatsOn() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-[clamp(1rem,2.4vw,1.5rem)]">
           {PILLARS.map((pillar) => (
             <MeyCard key={pillar.key} interactive className="flex flex-col p-[1.15rem]">
-              <MeyTag className="self-start">{pillar.kicker}</MeyTag>
+              <span className="av-kicker-tight m-0">{pillar.kicker}</span>
               <h3 className="av-h3 mt-[0.7rem]">{pillar.title}</h3>
               <p className="av-body text-[0.95rem] text-av-ink">{pillar.body}</p>
               <ul className="av-list mt-auto pt-[0.4rem]">

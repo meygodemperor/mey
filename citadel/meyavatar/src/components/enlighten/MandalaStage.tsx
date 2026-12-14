@@ -1,32 +1,35 @@
 /**
- * The mandala shelf — the tab strip, the mandala cards, the New mandala FAB
- * and its dialog. The live mirror paints stored mandalas on first render;
- * the empty invite only shows once the mirror confirms the shelf is really
- * empty.
+ * The mandala shelf — master-detail at full screen width: the card
+ * list left, the most recently updated mandala open on the right at
+ * desktop width (auto-selected); on mobile the list alone until a tap
+ * routes to the mandala page. The live mirror paints stored mandalas
+ * on first render; the empty invite only shows once the mirror
+ * confirms the shelf is really empty.
  */
 "use client";
 
-import { useMemo, useState } from "react";
-import { useMeyStoreRows } from "@meymatrix/pwa/react";
-import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection } from "@meymatrix/ui";
-import { meyMandalaStore } from "@/lib/mandala";
+import { useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
-import MandalaCard from "./MandalaCard";
+import MandalaCardList, { useSortedMandalas } from "./MandalaCardList";
+import MandalaDetailStage from "./MandalaDetailStage";
 import NewMandalaDialog from "./NewMandalaDialog";
 
-export default function MandalaStage() {
-  const rows = useMeyStoreRows(meyMandalaStore);
-  const [creating, setCreating] = useState(false);
+const HEIGHT_STYLE = {
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 12rem)",
+  ["--mey-master-detail-max"]: "77.5rem",
+} as CSSProperties;
 
-  const mandalas = useMemo(
-    () => (rows === null ? null : [...rows].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))),
-    [rows],
-  );
+export default function MandalaStage() {
+  const router = useRouter();
+  const mandalas = useSortedMandalas();
+  const [creating, setCreating] = useState(false);
 
   return (
     <>
       <section className="av-section-tight">
-        <div className="av-container grid gap-6">
+        <div className="av-container">
           <SeatSlugHeader
             title="Mandala"
             centerHref="/enlighten"
@@ -37,10 +40,12 @@ export default function MandalaStage() {
             prev={{ label: "Journal", href: "/enlighten/journal" }}
             next={{ label: "Journal", href: "/enlighten/journal" }}
           />
-          {mandalas === null ? (
+        </div>
+        {mandalas === null ? (
+          <div className="av-container mt-6">
             <div className="grid gap-4" aria-label="Opening mandalas">
               {[0, 1].map((i) => (
-                <MeyCard key={i} element="sun" className="mx-auto w-full max-w-2xl animate-pulse">
+                <MeyCard key={i} element="sun" className="w-full animate-pulse">
                   <div className="grid gap-2 py-2">
                     <div className="h-5 w-2/3 rounded bg-av-ink/10" />
                     <div className="h-4 w-full rounded bg-av-ink/10" />
@@ -48,7 +53,9 @@ export default function MandalaStage() {
                 </MeyCard>
               ))}
             </div>
-          ) : mandalas.length === 0 ? (
+          </div>
+        ) : mandalas.length === 0 ? (
+          <div className="av-container mt-6">
             <div className="flex justify-center py-12">
               <MeyCard element="sun" className="mx-auto w-full max-w-md text-center">
                 <div className="grid justify-items-center gap-6 py-4">
@@ -84,14 +91,24 @@ export default function MandalaStage() {
                 </div>
               </MeyCard>
             </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {mandalas.map((mandala) => (
-                <MandalaCard key={mandala.id} mandala={mandala} />
-              ))}
-            </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="mt-6 px-[clamp(1.15rem,4vw,3rem)]">
+            <MeyMasterDetailLayout
+              style={HEIGHT_STYLE}
+              detailScroll={false}
+              listLabel="Mandalas"
+              detailLabel="Mandala"
+              list={
+                <MandalaCardList
+                  selectedId={mandalas[0].id}
+                  onSelect={(id) => router.replace(`/enlighten/mandala/${id}`)}
+                />
+              }
+              detail={<MandalaDetailStage id={mandalas[0].id} embedded />}
+            />
+          </div>
+        )}
       </section>
       <MeyFABSection
         element="sun"
