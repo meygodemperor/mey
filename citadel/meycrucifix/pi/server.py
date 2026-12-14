@@ -174,6 +174,43 @@ def transcend_day(now: float | None = None) -> str:
     return time.strftime("%Y-%m-%d", lt)
 
 
+_TRANSCEND_CACHE_FILE = os.environ.get(
+    "TRANSCEND_CACHE_FILE", os.path.join(CACHE_DIR, "transcend-cache.json")
+)
+
+
+def _load_transcend_cache() -> None:
+    """Seed from the last good fetch (same board day only) so a reboot or an
+    uplink outage mid-day shows last known marks, not all-ink."""
+    try:
+        with open(_TRANSCEND_CACHE_FILE, encoding="utf-8") as handle:
+            saved = json.load(handle)
+        if saved.get("day") == transcend_day() and isinstance(saved.get("done"), list):
+            _TRANSCEND_CACHE.update(
+                {
+                    "ts": 0.0,
+                    "day": saved["day"],
+                    "done": [d for d in saved["done"] if isinstance(d, str)],
+                }
+            )
+    except (OSError, ValueError):
+        pass
+
+
+def _save_transcend_cache(day: str, done: list) -> None:
+    try:
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        tmp = _TRANSCEND_CACHE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as handle:
+            json.dump({"day": day, "done": done}, handle)
+        os.replace(tmp, _TRANSCEND_CACHE_FILE)
+    except OSError:
+        pass
+
+
+_load_transcend_cache()
+
+
 def fetch_transcend_today(force: bool = False) -> dict:
     """Today's done elements from Supabase, cached for 60 s.
 
@@ -221,6 +258,7 @@ def fetch_transcend_today(force: bool = False) -> dict:
             }
         )
         _TRANSCEND_CACHE.update({"ts": now, "day": day, "done": done})
+        _save_transcend_cache(day, done)
         return {"day": day, "done": done}
     except Exception as exc:  # noqa: BLE001 - the stage must never break on this
         log("transcend: %s" % exc)

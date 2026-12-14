@@ -1,0 +1,13 @@
+[Unit]
+Description=MeyCrucifix Pi uplink watchdog (ethernet primary, WiFi fallback self-heal)
+After=NetworkManager.service network.target
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/meycrucifix-uplink-watchdog.sh
+Restart=always
+RestartSec=11
+
+[Install]
+WantedBy=multi-user.target
