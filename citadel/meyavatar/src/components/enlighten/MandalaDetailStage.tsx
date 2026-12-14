@@ -37,6 +37,7 @@ import {
   swapMeyMandalaWords,
   upgradeMeyMandalaToWay,
 } from "@/lib/mandala";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import MandalaCardList from "./MandalaCardList";
 import MandalaDeleteDialog from "./MandalaDeleteDialog";
 import MandalaUpgradeDialog from "./MandalaUpgradeDialog";
@@ -417,7 +418,7 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
 }
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 2.5rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -433,7 +434,19 @@ export default function MandalaDetailStage({ id, embedded }: { id: string; embed
 
   return (
     <section className="av-section-tight" style={{ paddingBottom: 0 }}>
-      <div className="px-[clamp(1.15rem,4vw,3rem)]">
+      <div className="av-container">
+        <SeatSlugHeader
+          title="Mandala"
+          centerHref="/enlighten"
+          eyes={[
+            { element: "sky", label: "Enlighten", href: "/enlighten" },
+            { element: "sky", label: "Mandala", href: "/enlighten/mandala" },
+          ]}
+          prev={{ label: "Journal", href: "/enlighten/journal" }}
+          next={{ label: "Journal", href: "/enlighten/journal" }}
+        />
+      </div>
+      <div className="mt-6 px-[clamp(1.15rem,4vw,3rem)]">
         <MeyMasterDetailLayout
           style={HEIGHT_STYLE}
           mobileView="detail"

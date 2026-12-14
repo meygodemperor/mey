@@ -18,6 +18,7 @@ import {
   formatJournalDay,
   meyJournalStore,
 } from "@/lib/enlighten";
+import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import JournalCardList from "./JournalCardList";
 import JournalDeleteDialog from "./JournalDeleteDialog";
 
@@ -29,7 +30,7 @@ const JournalReader = dynamic(() => import("./JournalReader"), {
 const ENTRY_EYE_SIZE = 66;
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 2.5rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -136,7 +137,17 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
 
   return (
     <section className="av-section-tight" style={{ paddingBottom: 0 }}>
-      <div className="px-[clamp(1.15rem,4vw,3rem)]">
+      <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
+        <SeatSlugHeader
+          title="Journal"
+          centerHref="/enlighten"
+          eyes={[
+            { element: "sky", label: "Enlighten", href: "/enlighten" },
+            { element: "water", label: "Journal", href: "/enlighten/journal" },
+          ]}
+          prev={{ label: "Mandala", href: "/enlighten/mandala" }}
+          next={{ label: "Mandala", href: "/enlighten/mandala" }}
+        />
         <MeyMasterDetailLayout
           style={HEIGHT_STYLE}
           mobileView="detail"
