@@ -647,11 +647,11 @@
   box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
 }
 
-/* Canonical press for the small buttons too: hover lifts 1px with the
- * shadow growing to 4px (far corner fixed); press travels the full
- * 3px offset while the shadow collapses to 0. */
+/* Small buttons: hover may lift 1px (kit behaviour) but the shadow
+ * geometry never grows; press travels the full 3px offset while
+ * the shadow collapses to 0. Transforms only — neighbours never move. */
 [data-mey-theme="flare"] .mey-action-button:hover:not(:disabled) {
-  box-shadow: 4px 4px 0 rgba(26, 11, 11, 0.9);
+  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
 }
 
 [data-mey-theme="flare"] .mey-action-button:active:not(:disabled) {
@@ -673,6 +673,19 @@
 }
 
 [data-mey-theme="flare"] [data-mey-action-card][data-selected="true"] {
+  border-color: var(--mey-accent, #ff4400);
+}
+
+/* Hover/focus: colour only — no lift, no shadow growth, resting border
+ * stays ink (selected keeps its accent border). Geometry never moves. */
+[data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"]:hover,
+[data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"]:focus-visible {
+  transform: none;
+  border-color: var(--mey-text);
+  box-shadow: 6px 6px 0 var(--mey-accent, #ff4400), 0 18px 48px rgba(26, 11, 11, 0.14);
+}
+
+[data-mey-theme="flare"] [data-mey-action-card][data-selected="true"][data-interactive="true"]:hover {
   border-color: var(--mey-accent, #ff4400);
 }
 
