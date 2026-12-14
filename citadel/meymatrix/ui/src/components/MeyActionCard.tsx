@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
@@ -35,6 +35,9 @@ export interface MeyActionCardImplProps extends MeyActionCardProps {
  * kicker simply omit them — there are no layout variants. The border is
  * always ink; the resting hard shadow is ink, and selected shadow is accent.
  */
+/* Minimum held-press time so fast taps complete the dip-and-return. */
+const MIN_PRESS_MS = 180;
+
 export function MeyActionCard(props: MeyActionCardProps) {
   const element = resolveMeyElement(props.element, useMeyElement(), "MeyActionCard");
   const Impl = resolveMeyComponent<MeyActionCardImplProps>(element, "MeyActionCard", MeyActionCardImpl);
@@ -54,23 +57,69 @@ function MeyActionCardImpl({
   onKeyDown,
   onKeyUp,
   onBlur,
+  onPointerDown,
+  onPointerUp,
+  onPointerLeave,
+  onPointerCancel,
   ...rest
 }: MeyActionCardImplProps) {
   /* Keyboard press mirrors the mouse :active press (canonical pattern):
    * Enter/Space hold sets data-pressed until keyup/blur. */
   const [pressed, setPressed] = useState(false);
+  /* Fast taps still finish the press cycle: release is held until the
+   * press has been down at least MIN_PRESS_MS (dip + return ≈ 180ms),
+   * so a quick click never freezes mid-dip and springs back. */
+  const pressStart = useRef(0);
+  const releaseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function pressDown() {
+    pressStart.current = Date.now();
+    if (releaseTimer.current) {
+      clearTimeout(releaseTimer.current);
+      releaseTimer.current = null;
+    }
+    setPressed(true);
+  }
+  function pressUp() {
+    const wait = Math.max(0, MIN_PRESS_MS - (Date.now() - pressStart.current));
+    if (wait > 0) {
+      if (releaseTimer.current) clearTimeout(releaseTimer.current);
+      releaseTimer.current = setTimeout(() => setPressed(false), wait);
+    } else {
+      setPressed(false);
+    }
+  }
+  useEffect(
+    () => () => {
+      if (releaseTimer.current) clearTimeout(releaseTimer.current);
+    },
+    [],
+  );
   function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(e);
     if (!onSelect || e.defaultPrevented || e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      setPressed(true);
+      pressDown();
       onSelect();
     }
   }
   function handleKeyUp(e: KeyboardEvent<HTMLDivElement>) {
     onKeyUp?.(e);
-    setPressed(false);
+    pressUp();
+  }
+  /* Touch/pen/mouse press mirrors the keyboard held state — :active
+   * alone flashes too briefly (or not at all) on touch taps. */
+  function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    onPointerDown?.(e);
+    if (e.button === 0 || e.pointerType === "touch" || e.pointerType === "pen") pressDown();
+  }
+  function handlePointerRelease(kind: "up" | "leave" | "cancel") {
+    return (e: ReactPointerEvent<HTMLDivElement>) => {
+      pressUp();
+      if (kind === "up") onPointerUp?.(e);
+      else if (kind === "leave") onPointerLeave?.(e);
+      else onPointerCancel?.(e);
+    };
   }
 
   return (
@@ -82,9 +131,13 @@ function MeyActionCardImpl({
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       onBlur={(e) => {
-        setPressed(false);
+        pressUp();
         onBlur?.(e);
       }}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerRelease("up")}
+      onPointerLeave={handlePointerRelease("leave")}
+      onPointerCancel={handlePointerRelease("cancel")}
       data-pressed={pressed ? "true" : undefined}
       role={onSelect ? "button" : undefined}
       tabIndex={onSelect && rest.tabIndex === undefined ? 0 : rest.tabIndex}

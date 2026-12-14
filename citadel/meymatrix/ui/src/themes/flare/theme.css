@@ -719,6 +719,14 @@
   transform: rotate(-1deg);
 }
 
+/* Phone widths: the journal kicker steps down a touch. */
+@media (max-width: 767.98px) {
+  [data-mey-theme="flare"] .mey-action-card__kicker {
+    font-size: 0.6rem;
+    padding: 0.1rem 0.4rem;
+  }
+}
+
 /* kbd keys: ink-keylined paper plates, hard bottom shadow. */
 [data-mey-theme="flare"] .mey-kbd {
   background: var(--mey-surface);

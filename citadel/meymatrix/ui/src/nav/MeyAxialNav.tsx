@@ -224,7 +224,7 @@ export function MeyAxialNavImpl({
     const active = isItemActive(href);
     const classes = [
       `mey-nav-item mey-nav-item--${side}`,
-      "flex flex-col items-center gap-0.5 px-0.5 transition-transform hover:-translate-y-0.5 sm:px-1",
+      "flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 transition-transform hover:-translate-y-0.5 sm:px-1",
       active && "underline decoration-primary underline-offset-8",
     ]
       .filter(Boolean)
@@ -232,10 +232,10 @@ export function MeyAxialNavImpl({
     const seatStyle = { color: "var(--foreground)" } as CSSProperties;
     const inner = (
       <>
-        <span className="block w-10 -mt-2 -mb-4 sm:w-16 sm:-mt-6 sm:-mb-6">
+        <span className="block w-full max-w-8 min-w-0 -mt-2 -mb-4 sm:w-16 sm:max-w-none sm:-mt-6 sm:-mb-6">
           <MeyEye element={item} fluid emblem={emblem} label={`${labelOf(item)} eye`} />
         </span>
-        <span className="mey-nav-label" style={{ fontFamily: "var(--nav-font)" }}>
+        <span className="mey-nav-label block max-w-full truncate" style={{ fontFamily: "var(--nav-font)" }}>
           {labelOf(item)}
         </span>
       </>
@@ -315,7 +315,7 @@ export function MeyAxialNavImpl({
           className="flex items-center justify-between rounded-2xl px-3 py-1 backdrop-blur-md sm:px-5"
           style={navStyle}
         >
-          <div className="flex flex-1 items-center justify-around">
+          <div className="flex min-w-0 flex-1 items-center justify-around">
             {left.map((item) => renderFlank(item, "flank-left"))}
           </div>
 
@@ -342,7 +342,7 @@ export function MeyAxialNavImpl({
             </button>
           )}
 
-          <div className="flex flex-1 items-center justify-around">
+          <div className="flex min-w-0 flex-1 items-center justify-around">
             {right.map((item) => renderFlank(item, "flank-right"))}
           </div>
 

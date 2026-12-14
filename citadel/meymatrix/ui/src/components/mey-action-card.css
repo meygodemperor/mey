@@ -62,6 +62,18 @@
     gap: 0.5rem;
   }
 
+  /* Phone widths: kicker and title step down a touch so the row fits
+   * without squeezing (flare overrides its kicker size separately). */
+  @media (max-width: 767.98px) {
+    .mey-action-card__title {
+      font-size: 1.05rem;
+    }
+
+    .mey-action-card__kicker {
+      font-size: 0.6rem;
+    }
+  }
+
   :where([data-mey-action-card][data-selectable="true"]) {
     cursor: pointer;
   }
