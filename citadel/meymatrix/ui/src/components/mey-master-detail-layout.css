@@ -94,8 +94,7 @@
       margin-top: var(--mey-master-detail-pad-top, 0px);
       overflow-y: auto;
       overscroll-behavior: contain;
-      scrollbar-width: thin;
-      scrollbar-color: #141414 transparent;
+      scrollbar-width: none;
       padding-top: 2.5rem;
       padding-right: 0.75rem;
       padding-bottom: 0.75rem;
@@ -113,30 +112,41 @@
 
     /* Scrollbar chrome: no arrow buttons, black thumb at rest,
      * orange while being dragged. */
+    /* Native bar hidden on desktop (arrows included, every engine);
+     * PaneScroller draws its own thumb in the track below. */
     .mey-master-detail-layout__scroll::-webkit-scrollbar {
-      width: 8px;
-      /* Track begins where the cards begin (below the fade padding),
-       * not at the scrollport's top edge. */
-      margin-top: 2.5rem;
-    }
-
-    .mey-master-detail-layout__scroll::-webkit-scrollbar-button {
       display: none;
-      width: 0;
-      height: 0;
     }
 
-    .mey-master-detail-layout__scroll::-webkit-scrollbar-track {
-      background: transparent;
+    .mey-master-detail-layout__detail {
+      position: relative;
     }
 
-    .mey-master-detail-layout__scroll::-webkit-scrollbar-thumb {
+    /* Custom thumb track: starts exactly at the first card (below the
+     * nav pad + fade zone), never above it. */
+    .mey-master-detail-layout__thumb-track {
+      position: absolute;
+      top: calc(var(--mey-master-detail-pad-top, 0px) + 2.5rem);
+      bottom: 0;
+      right: 0;
+      width: 8px;
+      pointer-events: none;
+    }
+
+    .mey-master-detail-layout__thumb {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 8px;
       background: #141414;
-      border-radius: 0;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
     }
 
-    .mey-master-detail-layout__scroll::-webkit-scrollbar-thumb:active {
+    .mey-master-detail-layout__thumb.is-dragging {
       background: var(--mey-accent, #ff4400);
+      cursor: grabbing;
     }
   }
 }
