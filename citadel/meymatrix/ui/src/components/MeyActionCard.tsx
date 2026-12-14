@@ -74,18 +74,9 @@ function MeyActionCardImpl({
   }
 
   return (
-    /* Wrapper owns the shadow so presses move only the card; the
-     * card's own theme shadow is switched off inline (MeyCard's inline
-     * theme vars would otherwise repaint it and move with the card). */
-    <div
-      className="mey-action-card-wrap"
-      data-mey-action-card-wrap
-      data-selected={selected ? "true" : undefined}
-      data-selectable={onSelect ? "true" : undefined}
-    >
-      <MeyCard
-        element={element}
-        style={{ ...style, boxShadow: "none" }}
+    <MeyCard
+      element={element}
+      style={style}
       interactive={!!onSelect}
       onClick={onSelect ? () => onSelect() : undefined}
       onKeyDown={handleKeyDown}
@@ -116,8 +107,7 @@ function MeyActionCardImpl({
             {actions}
           </span>
         ) : null}
-        </div>
-      </MeyCard>
-    </div>
+      </div>
+    </MeyCard>
   );
 }

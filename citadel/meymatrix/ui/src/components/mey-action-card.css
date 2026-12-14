@@ -9,15 +9,6 @@
  * [data-mey-theme="flare"], exactly like the MeyActionButton dressing.
  */
 @layer components {
-  /* Shadow owner: the wrapper paints the shadow (kit default = the
-   * soft MeyCard sm shadow, mirrored); the card's own shadow is off
-   * (component passes boxShadow:none) so presses move only the card. */
-  .mey-action-card-wrap {
-    display: block;
-    border-radius: var(--mey-radius-lg, var(--card-radius, 0.5rem));
-    box-shadow: var(--mey-action-card-shadow, var(--mey-shadow-sm, 0 1px 2px rgb(0 0 0 / 0.1)));
-  }
-
   .mey-action-card__row {
     display: flex;
     align-items: center;

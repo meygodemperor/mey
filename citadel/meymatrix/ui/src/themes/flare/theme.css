@@ -660,46 +660,30 @@
 }
 
 /* MeyActionCard sun dressing (the kit default mirrors plain MeyCard):
- * JournalCard's px-4/py-3 rhythm, 2px ink border. The hard shadow is
- * owned by the WRAPPER, which never transforms: every state paints
- * the same 3px geometry (only colour changes), and a press translates
- * only the card — the shadow's rect cannot move. (The card's own
- * theme shadow is switched off inline by the component, because
- * MeyCard's inline theme vars beat stylesheet shadow slots.)
+ * JournalCard's px-4/py-3 rhythm, 2px ink border. The NORMAL MeyCard
+ * theme shadow is kept untouched at rest/hover/selected; only the
+ * press collapses it — canonical hard-press: travel the theme
+ * shadow's 6px offset while the shadow goes to 0, so the shadow's
+ * far corner never moves and the card's size never changes.
  * Kicker: the journal's black plate, orange drop shadow. */
 [data-mey-theme="flare"] [data-mey-action-card] {
-  --mey-action-card-line: #141414;
-  --mey-action-card-accent: var(--mey-accent, #ff4400);
-  /* Direct border-color: the element theme's inline --mey-card-line var
-   * would otherwise win over these slots. */
-  border-color: var(--mey-action-card-line);
   border-width: 2px;
   padding: 0.75rem 1rem;
-  transition: transform 90ms ease-out, color 150ms, background-color 150ms, border-color 150ms;
+  transition: transform 90ms ease-out, color 150ms, background-color 150ms, border-color 150ms, box-shadow 90ms ease-out;
 }
 
 [data-mey-theme="flare"] [data-mey-action-card][data-selected="true"] {
-  border-color: var(--mey-action-card-accent);
+  border-color: var(--mey-accent, #ff4400);
 }
 
-[data-mey-theme="flare"] [data-mey-action-card-wrap] {
-  border-radius: var(--mey-radius-lg, var(--card-radius, 0.5rem));
-  box-shadow: 3px 3px 0 0 var(--mey-action-card-line, #141414);
-  transition: box-shadow 90ms ease-out;
-}
-
-[data-mey-theme="flare"] [data-mey-action-card-wrap]:hover {
-  box-shadow: 3px 3px 0 0 var(--mey-action-card-accent, #ff4400);
-}
-
-[data-mey-theme="flare"] [data-mey-action-card-wrap][data-selected="true"] {
-  box-shadow: 3px 3px 0 0 var(--mey-action-card-accent, #ff4400);
-}
-
-/* Press: only the card translates; the wrapper shadow is untouched. */
-[data-mey-theme="flare"] [data-mey-action-card-wrap][data-selectable="true"]:active [data-mey-action-card],
-[data-mey-theme="flare"] [data-mey-action-card][data-pressed="true"] {
-  transform: translateY(3px);
+/* Press (mouse :active, or keyboard data-pressed): travel the theme
+ * shadow's full 6px offset and collapse the shadow to nothing.
+ * Specificity (0,4,0) + later order beats the flare card hover rule
+ * above (also 0,4,0) — mouse presses are always hovered. */
+[data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"]:active,
+[data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"][data-pressed="true"] {
+  transform: translate(6px, 6px);
+  box-shadow: none;
 }
 
 [data-mey-theme="flare"] .mey-action-card__kicker {
