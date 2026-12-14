@@ -78,7 +78,7 @@ const GENERIC_FONTS: MeyElementFonts = {
 /** Per-element role → face. The element's own voice. */
 export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   fire: { heading: "rajdhani", body: "rajdhani", logo: "chakra", label: "rajdhani", cult: "newrocker", frieze: "egyptian", mono: "mono" },
-  earth: GENERIC_FONTS,
+  earth: { heading: "rajdhani", body: "space", label: "chakra", logo: "chakra", hero: "rajdhani", mono: "ibmplexmono" },
   water: GENERIC_FONTS,
   air: GENERIC_FONTS,
   sun: { heading: "oswald", body: "oswald", logo: "chakra", label: "oswald", cult: "newrocker" },

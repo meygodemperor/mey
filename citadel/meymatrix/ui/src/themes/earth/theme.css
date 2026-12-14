@@ -1,0 +1,277 @@
+/* earth — the MeyFoundry earth-element voice: deep violet foundry mesh with one
+ * blueprint-magenta hot light. Dark is canonical (the old foundry site is a
+ * dark violet workshop; the light block is the blueprint-paper register:
+ * pale lavender ground, violet ink, deep magenta). Identity accent stays
+ * the earth #cc00ff; the dark --mey-accent steps it to #c400e8 so white ink
+ * on accent keeps WCAG AA (4.65:1) — the lantern light-block precedent.
+ * Rajdhani display + Space Grotesk body + Chakra Petch controls +
+ * IBM Plex Mono machine labels.
+ *
+ * Inspire: https://meyfoundry.meyempire.com/
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered porcelain-style, because controls.css is deliberately
+ * unlayered and layered voices would silently lose. */
+@layer mey.theme {
+[data-mey-theme="earth"] {
+  color-scheme: dark;
+  --mey-bg: #1a0e28;
+  --mey-surface: #251040;
+  --mey-surface-muted: #2a1656;
+  --mey-overlay: #331a5e;
+  --mey-line: rgba(168, 85, 247, 0.22);
+  --mey-line-strong: rgba(168, 85, 247, 0.45);
+  --mey-shadow: 0 18px 48px rgba(5, 0, 18, 0.6);
+  --mey-text: #ffffff;
+  --mey-text-muted: #cbb8e8;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #c400e8;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #a855f7;
+  --mey-highlight: #2a1656;
+  --mey-highlight-ink: #ffffff;
+  --mey-ring: #cc00ff;
+  --mey-danger: #ff7a91;
+  --mey-success: #3ecf8e;
+  --mey-warning: #ffcc02;
+  --mey-info: #5ac8fa;
+  --mey-element-accent: #cc00ff;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Rajdhani", system-ui, sans-serif;
+  --mey-font-body: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Rajdhani", system-ui, sans-serif;
+  --mey-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #2a1656 0%, #1a0e28 100%);
+  --mey-nav-line: rgba(168, 85, 247, 0.35);
+  --mey-nav-shadow: 0 12px 40px rgba(5, 0, 18, 0.55);
+}
+
+[data-mey-theme="earth"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f3efff;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #e9defc;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(147, 51, 234, 0.22);
+  --mey-line-strong: rgba(147, 51, 234, 0.42);
+  --mey-shadow: 0 18px 48px rgba(74, 20, 140, 0.18);
+  --mey-text: #241040;
+  --mey-text-muted: #594672;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #9e00c4;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #7e22ce;
+  --mey-highlight: #eadcff;
+  --mey-highlight-ink: #3b1163;
+  --mey-ring: #9e00c4;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a6d00;
+  --mey-info: #1166aa;
+  --mey-element-accent: #cc00ff;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Rajdhani", system-ui, sans-serif;
+  --mey-font-body: "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Rajdhani", system-ui, sans-serif;
+  --mey-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #ffffff 0%, #ece2ff 100%);
+  --mey-nav-line: rgba(147, 51, 234, 0.35);
+  --mey-nav-shadow: 0 10px 30px rgba(74, 20, 140, 0.15);
+}
+}
+
+/* ---- voice: the hot foundry light (unlayered, porcelain-style) ---- */
+[data-mey-theme="earth"] [data-mey-button] {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  --mey-button-radius: 999px;
+}
+[data-mey-theme="earth"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 82%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="earth"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="earth"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="earth"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+/* cards: violet foundry plates, magenta hairline on hover */
+[data-mey-theme="earth"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.75rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+/* dialog: frosted violet plate */
+[data-mey-theme="earth"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.75rem;
+  box-shadow: var(--mey-shadow);
+}
+
+/* controls: blueprint wells with a magenta ring on focus — the kit sheet
+ * is unlayered, so these slot vars ride a theme-scoped selector. */
+[data-mey-theme="earth"] .mey-input,
+[data-mey-theme="earth"] .mey-textarea,
+[data-mey-theme="earth"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.5rem;
+}
+
+/* tabs: recessed rail, hot active tab */
+[data-mey-theme="earth"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.5rem;
+}
+[data-mey-theme="earth"] .mey-tabs__trigger {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* tags: same accent discipline as tabs */
+[data-mey-theme="earth"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="earth"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="earth"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels read as stencilled machine plates */
+[data-mey-theme="earth"] .mey-label {
+  --mey-label-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
+}
+
+/* table: foundry radius, magenta row wash */
+[data-mey-theme="earth"] .mey-table {
+  --mey-table-radius: 0.75rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* console: the dark bench well, mono rows */
+[data-mey-theme="earth"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.75rem;
+}
+[data-mey-theme="earth"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: violet plates, magenta user voice (feeds the agentic studio) */
+[data-mey-theme="earth"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 0 0 32px rgba(204, 0, 255, 0.16);
+}
+[data-mey-theme="earth"] .mey-chat-bubble {
+  border-radius: 0.75rem;
+}
+/* permission/composer surfaces carry the same plate voice */
+[data-mey-theme="earth"] .mey-permission-card,
+[data-mey-theme="earth"] .mey-chat-composer__card {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.75rem;
+  box-shadow: var(--mey-shadow);
+}
+[data-mey-theme="earth"] .mey-composer__plate {
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 999px;
+  box-shadow: var(--mey-shadow);
+}
+
+/* nav bar: violet gradient under the element entry's own font voice */
+[data-mey-theme="earth"] [data-mey-nav],
+[data-mey-theme="earth"] .mey-nav {
+  background: var(--mey-nav-bg);
+  border-bottom: 1px solid var(--mey-nav-line);
+  box-shadow: var(--mey-nav-shadow);
+}
+
+/* page header: slightly larger display cut */
+[data-mey-theme="earth"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+/* eye glow: nav/axial eyes carry a soft magenta halo (scoped to nav
+ * surfaces — a global .mey-eye glow smudges every mandala fixture eye
+ * on the theme-check matrix, seen in the first screenshot pass) */
+[data-mey-theme="earth"] [data-mey-nav] .mey-eye,
+[data-mey-theme="earth"] .mey-axial-nav .mey-eye {
+  --mey-eye-glow: drop-shadow(0 0 8px rgba(204, 0, 255, 0.4));
+}
+
+/* lit display word (app opt-in, geist-gradient precedent) */
+[data-mey-theme="earth"] .earth-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 55%, #ff2ea6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* rainbow shimmer word (app opt-in; the old site's special accent —
+ * reserve for the one hot word, never body copy) */
+[data-mey-theme="earth"] .earth-rainbow {
+  background: linear-gradient(90deg, #ff3b30, #ffcc02, #4cd964, #5ac8fa, #cc00ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* blueprint grid (app opt-in utility on a stage section) */
+[data-mey-theme="earth"] .earth-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--mey-accent2) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--mey-accent2) 14%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

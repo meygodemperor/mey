@@ -184,7 +184,20 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       MeyBackground: MeyAgencyBackground,
     },
   },
-  earth: generic("earth", "Earth", "#cc00ff", "#fafafa"),
+  earth: {
+    element: "earth",
+    label: "Earth",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#cc00ff", "#ffffff").dark, ...PACK_LEGACY_TOKENS.earth.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#cc00ff", "#241040").light, ...PACK_LEGACY_TOKENS.earth.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#cc00ff",
+      "--color-accent2": "#a855f7",
+      "--mey-nav-line": "rgba(168, 85, 247, 0.35)",
+      "--mey-nav-shadow": "0 12px 40px rgba(5, 0, 18, 0.55)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #2a1656 0%, #1a0e28 100%)", backgroundDark: "linear-gradient(180deg, #2a1656 0%, #1a0e28 100%)", backgroundLight: "linear-gradient(180deg, #ffffff 0%, #ece2ff 100%)", font: "\"Rajdhani\", system-ui, sans-serif" },
+  },
   water: generic("water", "Water", "#0066ff", "#fafafa"),
   air: generic("air", "Air", "#22e06a", "#0a0a0a"),
   sun: {

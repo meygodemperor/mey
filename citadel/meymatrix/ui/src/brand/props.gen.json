@@ -2720,7 +2720,7 @@
           "name": "fixed",
           "optional": true,
           "type": "boolean",
-          "description": "Pin the minimized card fixed at the top of the viewport (the kit version of an app's fixed tab bar): offsets/z from the --mey-mandala-tabs-fixed-top/-top-sm/-z slots, pointer events pass through at the root so content scrolls beneath"
+          "description": "Pin the minimized card fixed at the top of the viewport, below the axial nav (the Avatar seat mechanism, made kit-default): offsets/z from the --mey-mandala-tabs-fixed-top/-top-sm/-z slots (desktop sm tracks --mey-axial-nav-top-height), pointer events pass through at the root so content scrolls beneath"
         },
         {
           "name": "chain",
