@@ -1,8 +1,9 @@
-import { MeyCard, MeyPageHeader } from "@meymatrix/ui";
+import { MeyPageHeader } from "@meymatrix/ui";
+import FoundryStage from "@/components/foundry/FoundryStage";
 
 /**
- * The Forge — the costume creator (earth seat). Phase 2 mounts the 3D
- * viewport here; phase 3 the selector panel; phase 4 the agentic studio.
+ * The Forge — the costume creator (earth seat). Selector panel and the
+ * agentic studio mount beside the viewport in later phases.
  */
 export default function ForgePage() {
   return (
@@ -12,16 +13,12 @@ export default function ForgePage() {
         title="The Forge"
         description={
           <p>
-            The costume creator lands here — pick a base body, dress it piece
-            by piece, or brief the agent with a reference photo.
+            Your hero, forged piece by piece. Pick a base body below — the
+            costume selector and the agent studio land right here.
           </p>
         }
       />
-      <MeyCard className="p-6">
-        <p className="text-sm opacity-75">
-          The anvil is being heated. The 3D viewport arrives next.
-        </p>
-      </MeyCard>
+      <FoundryStage />
     </main>
   );
 }

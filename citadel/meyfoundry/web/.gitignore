@@ -1,0 +1,14 @@
+# dependencies / build
+node_modules/
+.next/
+
+# env (never commit secrets — .env.example is the template)
+.env.local
+.env*.local
+
+# deterministic render output (harness artifacts, regenerated on demand)
+shots/
+
+# misc
+*.tsbuildinfo
+next-env.d.ts

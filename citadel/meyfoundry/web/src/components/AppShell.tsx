@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       theme="earth"
       pwa={<MeyPwaMount />}
       nav={() => (
-        <div className="flex flex-col items-center gap-2 px-4 pt-3">
+        <div data-foundry-nav="" className="flex flex-col items-center gap-2 px-4 pt-3">
           <MeyWordmark element="earth" name={SITE.name.replace(/^Mey/, "")} />
           <FoundryNav />
         </div>

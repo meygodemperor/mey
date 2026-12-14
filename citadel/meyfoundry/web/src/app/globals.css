@@ -37,3 +37,9 @@ html, body { background: var(--background); }
 [data-mey-shell]:has([data-full-bleed]) main {
   padding-top: 0;
 }
+/* The foundry nav wrapper nests below the shell's direct header/nav
+ * children, so the generic hide rule above misses it — hide it here
+ * (deterministic /render route). */
+[data-mey-shell]:has([data-hide-nav]) [data-foundry-nav] {
+  display: none;
+}

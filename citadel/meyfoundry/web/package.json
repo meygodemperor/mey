@@ -7,7 +7,8 @@
     "dev": "next dev --port 3129",
     "build": "next build",
     "start": "next start --port 3129",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "foundry:render": "node tooling/foundry-render/cli.mjs"
   },
   "dependencies": {
     "@meymatrix/auth": "workspace:*",
@@ -15,16 +16,22 @@
     "@meymatrix/pwa": "workspace:*",
     "@meymatrix/supabase": "workspace:*",
     "@meymatrix/ui": "workspace:*",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.119.0",
     "next": "16.2.10",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
