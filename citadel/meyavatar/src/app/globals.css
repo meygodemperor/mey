@@ -175,21 +175,17 @@ body:has(.calendar-page-lock) {
  * `:has()` on the server render, so navigating never remounts the shell,
  * nav, footer or ambient background to change them.
  *
- * The content reserves the fixed axial nav's space (top clears the desktop
- * bar on sm+, bottom clears the mobile dock); full-bleed pages own the
- * viewport and drop both. Pages with a FAB rail take the wider top slot. */
+ * Overlay chrome (owner): the fixed axial nav and the FAB rail float
+ * ABOVE the content at all times — content is never pushed below them,
+ * so there is no top reservation on any page (sections own their own
+ * breathing room). The only reserved space is scroll-end clearance for
+ * the mobile dock (bottom padding, dropped at sm+ and on full-bleed). */
 [data-avatar-content] {
   padding-bottom: 7rem;
 }
 @media (min-width: 640px) {
   [data-avatar-content] {
-    padding-top: 8rem;
     padding-bottom: 0;
-  }
-  /* Any page rendering a FAB rail reserves its space automatically — no
-   * per-page marker needed, the rail's own presence triggers it. */
-  [data-mey-shell]:has([data-mey-fab-section]) [data-avatar-content] {
-    padding-top: 8.75rem;
   }
 }
 [data-mey-shell]:has([data-full-bleed]) [data-avatar-content] {

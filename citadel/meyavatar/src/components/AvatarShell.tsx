@@ -22,10 +22,10 @@ export const MEY_WALLPAPER_UA_TOKEN = "MeyWallpaper";
  * `MeyPageChrome` markers and applied via `:has()` CSS before first paint —
  * no provider remount, no background restart, no nav teardown.
  *
- * The axial nav is fixed (top bar on desktop, bottom dock on mobile), so the
- * content reserves its space: top padding clears the desktop bar, its
- * enthroned eye and centre plate, bottom padding keeps the mobile dock off
- * the footer.
+ * The axial nav is fixed (top bar on desktop, bottom dock on mobile) and
+ * overlays the content at all times — content is never pushed below it
+ * (no top reservation in globals.css); only scroll-end bottom padding
+ * keeps the mobile dock off the footer.
  */
 export function AvatarShell({ children }: AvatarShellProps) {
   // Wallpaper detection: the MeyCrucifix tray player appends `MeyWallpaper`

@@ -66,6 +66,9 @@
       align-items: start;
     }
 
+    /* Right padding inside the scroll panes leaves room for card hard
+     * shadows (3–4px) beside the scrollbar — without it the pane's
+     * clipped edge eats the shadow's right side. */
     .mey-master-detail-layout__list {
       position: sticky;
       top: calc(1rem + var(--mey-wallpaper-inset, 0px));
@@ -74,6 +77,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
+      padding-right: 0.5rem;
     }
 
     .mey-master-detail-layout__detail {
@@ -81,6 +85,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
+      padding-right: 0.5rem;
     }
 
     .mey-master-detail-layout__detail--no-scroll {
