@@ -9,6 +9,9 @@
  *   --mey-master-detail-gap         desktop pane gap
  *   --mey-master-detail-height      desktop pane height cap (apps with
  *                                   fixed chrome override for their nav)
+ *   --mey-master-detail-pad-top     desktop pane top padding — clearance
+ *                                   for overlaying chrome (nav/header)
+ *                                   when panes bleed to the viewport top
  */
 @layer components {
   :where([data-mey-master-detail-layout]) {
@@ -66,32 +69,67 @@
       align-items: start;
     }
 
-    /* Right padding inside the scroll panes leaves room for card hard
-     * shadows (3–4px) beside the scrollbar — without it the pane's
-     * clipped edge eats the shadow's right side. */
+    /* Panes bleed to the viewport top (content passes under the nav/
+     * header overlay), but the actual scrollers start below that
+     * chrome: the inner scrollport begins at pad-top, so its scrollbar
+     * also starts below the nav, and scrolling content fades out
+     * across the scrollport's top 3.75rem instead of clipping at a
+     * hard edge. Right/bottom padding leaves room for card hard
+     * shadows beside the scrollbar. */
     .mey-master-detail-layout__list {
       position: sticky;
-      top: calc(1rem + var(--mey-wallpaper-inset, 0px));
-      max-height: var(--mey-master-detail-height);
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-      padding-right: 0.75rem;
-      padding-bottom: 0.75rem;
+      top: 0;
+      height: var(--mey-master-detail-height);
     }
 
     .mey-master-detail-layout__detail {
-      max-height: var(--mey-master-detail-height);
+      height: var(--mey-master-detail-height);
+    }
+
+    .mey-master-detail-layout__scroll {
+      height: calc(100% - var(--mey-master-detail-pad-top, 0px));
+      margin-top: var(--mey-master-detail-pad-top, 0px);
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
+      scrollbar-color: #141414 transparent;
       padding-right: 0.75rem;
       padding-bottom: 0.75rem;
+      mask-image: linear-gradient(to bottom, transparent 0, black 3.75rem);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 3.75rem);
     }
 
-    .mey-master-detail-layout__detail--no-scroll {
+    .mey-master-detail-layout__list .mey-master-detail-layout__scroll {
+      overflow-x: hidden;
+    }
+
+    .mey-master-detail-layout__scroll--no-scroll {
       overflow: hidden;
+    }
+
+    /* Scrollbar chrome: no arrow buttons, black thumb at rest,
+     * orange while being dragged. */
+    .mey-master-detail-layout__scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .mey-master-detail-layout__scroll::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .mey-master-detail-layout__scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .mey-master-detail-layout__scroll::-webkit-scrollbar-thumb {
+      background: #141414;
+      border-radius: 0;
+    }
+
+    .mey-master-detail-layout__scroll::-webkit-scrollbar-thumb:active {
+      background: var(--mey-accent, #ff4400);
     }
   }
 }

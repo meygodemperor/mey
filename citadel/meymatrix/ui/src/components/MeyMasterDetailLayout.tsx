@@ -57,25 +57,25 @@ export function MeyMasterDetailLayout({
       {...rest}
     >
       <section aria-label={listLabel} data-mey-master-detail-list className="mey-master-detail-layout__list">
-        {list}
+        <div className="mey-master-detail-layout__scroll">{list}</div>
       </section>
-      <section
-        aria-label={detailLabel}
-        data-mey-master-detail-detail
-        className={[
-          "mey-master-detail-layout__detail",
-          detailScroll ? null : "mey-master-detail-layout__detail--no-scroll",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-      >
+      <section aria-label={detailLabel} data-mey-master-detail-detail className="mey-master-detail-layout__detail">
         {onBack ? (
           <div className="mey-master-detail-layout__back">
             <MeyActionButton element="sun" color="sun" icon="arrowLeft" label={backLabel} size="md" onClick={onBack} />
             <span className="mey-master-detail-layout__back-label">{backLabel}</span>
           </div>
         ) : null}
-        {detail}
+        <div
+          className={[
+            "mey-master-detail-layout__scroll",
+            detailScroll ? null : "mey-master-detail-layout__scroll--no-scroll",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {detail}
+        </div>
       </section>
     </div>
   );

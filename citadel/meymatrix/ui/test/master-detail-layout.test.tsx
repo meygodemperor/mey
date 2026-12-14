@@ -42,6 +42,6 @@ describe("MeyMasterDetailLayout", () => {
         <MeyMasterDetailLayout list={<p>Cards</p>} detail={<p>Stage</p>} detailScroll={false} />
       </MeyProvider>,
     );
-    expect(html).toContain("mey-master-detail-layout__detail--no-scroll");
+    expect(html).toContain("mey-master-detail-layout__scroll--no-scroll");
   });
 });
