@@ -17,5 +17,11 @@
 
 ## Pieces (`pieces/`)
 
-Documented per-file as pieces land in the selector phase; all Quaternius CC0
-unless noted otherwise in `src/lib/pieces.ts`.
+- `male_*` / `female_*` ranger & peasant parts — Quaternius **Modular
+  Character Outfits** (ranger/peasant sets), CC0 1.0 Universal, same source
+  as above. Converted glTF → single GLBs keeping only baseColor maps
+  (≤1024px JPEG) exactly like the base bodies. Source mirror used for the
+  conversion: https://git.daniel-diekert.com/daniel/windgeschworen
+  (`assets/models/outfits/`, Quaternius CC0 packs reorganised).
+- Cape, belt and emblem pieces are procedural (generated in-app from
+  parameters, see `src/lib/pieces.ts`) — no external assets.

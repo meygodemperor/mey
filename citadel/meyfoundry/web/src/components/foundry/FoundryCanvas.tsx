@@ -3,56 +3,19 @@
 import { OrbitControls } from "@react-three/drei/core/OrbitControls";
 import { useGLTF } from "@react-three/drei/core/Gltf";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { clone as skeletonClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import {
   ANGLE_POSITIONS,
   ANGLE_TARGET,
   type AngleName,
 } from "@/lib/angles";
-import { BASES, type BaseId } from "@/lib/character-types";
-
-/** 3-step toon ramp (nearest-filtered DataTexture). */
-function makeGradientMap(): THREE.DataTexture {
-  const data = new Uint8Array([90, 150, 210, 255]);
-  const tex = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
-  tex.minFilter = THREE.NearestFilter;
-  tex.magFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function BaseBody({ baseId }: { baseId: BaseId }) {
-  const { scene } = useGLTF(BASES[baseId].url);
-  const gradientMap = useMemo(makeGradientMap, []);
-
-  const model = useMemo(() => {
-    const cloned = skeletonClone(scene);
-    cloned.traverse((obj: THREE.Object3D) => {
-      if ((obj as THREE.Mesh).isMesh) {
-        const mesh = obj as THREE.Mesh;
-        const swap = (mat: THREE.Material): THREE.Material => {
-          const std = mat as THREE.MeshStandardMaterial;
-          return new THREE.MeshToonMaterial({
-            map: std.map ?? null,
-            color: std.color ? std.color.clone() : new THREE.Color("#ffffff"),
-            gradientMap,
-          });
-        };
-        mesh.material = Array.isArray(mesh.material)
-          ? mesh.material.map(swap)
-          : swap(mesh.material);
-        mesh.castShadow = false;
-        mesh.receiveShadow = false;
-      }
-    });
-    return cloned;
-  }, [scene, gradientMap]);
-
-  return <primitive object={model} />;
-}
+import {
+  BASES,
+  DEFAULT_CHARACTER,
+  type CharacterState,
+} from "@/lib/character-types";
+import CharacterModel from "./CharacterModel";
 
 /** Fixed camera for deterministic renders: pose the camera, look at target. */
 function FixedRig({ angle }: { angle: AngleName }) {
@@ -100,23 +63,85 @@ function ReadySignal({
   return null;
 }
 
+/** PNG + GLB export bridges, driven by window events from the panel. */
+function ExportBridge({
+  groupRef,
+}: {
+  groupRef: RefObject<THREE.Group | null>;
+}) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+
+  useEffect(() => {
+    const onPng = () => {
+      gl.render(scene, camera);
+      const href = gl.domElement.toDataURL("image/png");
+      (window as unknown as Record<string, unknown>).__foundryExport = {
+        kind: "png",
+        approxBytes: Math.round((href.length * 3) / 4),
+      };
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = "meyfoundry-hero.png";
+      a.click();
+    };
+    const onGlb = async () => {
+      const group = groupRef.current;
+      if (!group) return;
+      const { GLTFExporter } = await import(
+        "three/examples/jsm/exporters/GLTFExporter.js"
+      );
+      const exporter = new GLTFExporter();
+      const out = await exporter.parseAsync(group, {
+        binary: true,
+        onlyVisible: true,
+      });
+      const blob =
+        out instanceof ArrayBuffer
+          ? new Blob([out], { type: "model/gltf-binary" })
+          : new Blob([JSON.stringify(out)], { type: "model/gltf+json" });
+      (window as unknown as Record<string, unknown>).__foundryExport = {
+        kind: "glb",
+        bytes: blob.size,
+        type: blob.type,
+      };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "meyfoundry-hero.glb";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    window.addEventListener("foundry:export-png", onPng);
+    window.addEventListener("foundry:export-glb", onGlb);
+    return () => {
+      window.removeEventListener("foundry:export-png", onPng);
+      window.removeEventListener("foundry:export-glb", onGlb);
+    };
+  }, [gl, scene, camera, groupRef]);
+
+  return null;
+}
+
 export interface FoundryCanvasProps {
-  baseId: BaseId;
+  character?: CharacterState;
   /** "orbit" = interactive viewport; "fixed" = deterministic render. */
   mode?: "orbit" | "fixed";
   angle?: AngleName;
-  character?: string;
+  /** Label reported to the harness in __foundryReady. */
+  characterLabel?: string;
   /** Solid backdrop for renders; transparent (pack mesh shows) otherwise. */
   background?: string;
 }
 
 export default function FoundryCanvas({
-  baseId,
+  character = DEFAULT_CHARACTER,
   mode = "orbit",
   angle = "three-quarter",
-  character = "stock-hero",
+  characterLabel = "stock-hero",
   background,
 }: FoundryCanvasProps) {
+  const groupRef = useRef<THREE.Group>(null);
   const starting = ANGLE_POSITIONS[angle];
   return (
     <Canvas
@@ -129,13 +154,16 @@ export default function FoundryCanvas({
       <ambientLight intensity={0.75} />
       <directionalLight position={[3, 5, 4]} intensity={2.1} />
       <directionalLight position={[-4, 3, -4]} intensity={0.7} />
-      <Suspense fallback={null}>
-        <BaseBody baseId={baseId} />
-      </Suspense>
+      <group ref={groupRef}>
+        <Suspense fallback={null}>
+          <CharacterModel character={character} />
+        </Suspense>
+      </group>
+      <ExportBridge groupRef={groupRef} />
       {mode === "fixed" ? (
         <>
           <FixedRig angle={angle} />
-          <ReadySignal character={character} angle={angle} />
+          <ReadySignal character={characterLabel} angle={angle} />
         </>
       ) : (
         <OrbitControls
@@ -144,7 +172,7 @@ export default function FoundryCanvas({
           enableDamping
           dampingFactor={0.08}
           minDistance={1.6}
-          maxDistance={6}
+          maxDistance={7}
           target={ANGLE_TARGET}
         />
       )}

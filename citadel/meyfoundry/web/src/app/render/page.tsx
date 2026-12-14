@@ -4,7 +4,11 @@ import dynamic from "next/dynamic";
 import { MeyPageChrome } from "@meymatrix/ui";
 import { useEffect, useState } from "react";
 import { angleFromParam, type AngleName } from "@/lib/angles";
-import { baseIdForCharacter, type BaseId } from "@/lib/character-types";
+import {
+  DEFAULT_CHARACTER,
+  baseIdForCharacter,
+  type BaseId,
+} from "@/lib/character-types";
 
 const FoundryCanvas = dynamic(
   () => import("@/components/foundry/FoundryCanvas"),
@@ -40,10 +44,10 @@ export default function RenderPage() {
       <main className="h-dvh w-dvw overflow-hidden">
         {params ? (
           <FoundryCanvas
-            baseId={params.baseId}
+            character={{ ...DEFAULT_CHARACTER, baseId: params.baseId }}
             mode="fixed"
             angle={params.angle}
-            character={params.character}
+            characterLabel={params.character}
             background="#201232"
           />
         ) : null}

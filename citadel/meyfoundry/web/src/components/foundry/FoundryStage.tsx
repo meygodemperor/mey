@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { MeyButton } from "@meymatrix/ui";
+import { useEffect } from "react";
 import { useCharacterStore } from "@/lib/character-store";
-import { BASES, type BaseId } from "@/lib/character-types";
+import { loadCurrent, saveCurrent } from "@/lib/hero-db";
+import MeyForgePanel from "./MeyForgePanel";
 
 const FoundryCanvas = dynamic(() => import("./FoundryCanvas"), {
   ssr: false,
@@ -15,36 +16,50 @@ const FoundryCanvas = dynamic(() => import("./FoundryCanvas"), {
 });
 
 /**
- * FoundryStage — the interactive viewport island (client-only). Base-body
- * picker v0; the phase-3 selector panel takes over this region.
+ * FoundryStage — the forge workspace: 3D viewport beside the selector
+ * panel (stacked on phones). Auto-saves the working hero offline and
+ * restores it on load; the phase-4 agent edits load through the same
+ * store via characters/<name>/state.json.
  */
 export default function FoundryStage() {
-  const baseId = useCharacterStore((s) => s.character.baseId);
-  const setBase = useCharacterStore((s) => s.setBase);
+  const character = useCharacterStore((s) => s.character);
+  const load = useCharacterStore((s) => s.load);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCurrent()
+      .then((rec) => {
+        if (!cancelled && rec) load(rec.character);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsub = useCharacterStore.subscribe((s) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        saveCurrent(s.character).catch(() => {});
+      }, 600);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsub();
+    };
+  }, []);
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Base body">
-        {(Object.entries(BASES) as [BaseId, (typeof BASES)[BaseId]][]).map(
-          ([id, def]) => (
-            <MeyButton
-              key={id}
-              variant={id === baseId ? "default" : "outline"}
-              size="sm"
-              onClick={() => setBase(id)}
-              aria-pressed={id === baseId}
-            >
-              {def.label}
-            </MeyButton>
-          ),
-        )}
-        <span className="ml-1 font-mono text-[11px] uppercase tracking-[0.18em] opacity-60">
-          drag to orbit · scroll to zoom
-        </span>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="earth-grid h-[440px] overflow-hidden rounded-2xl border border-white/10 sm:h-[560px] lg:h-[640px]">
+        <FoundryCanvas character={character} mode="orbit" />
       </div>
-      <div className="earth-grid h-[440px] overflow-hidden rounded-2xl border border-white/10 sm:h-[560px]">
-        <FoundryCanvas baseId={baseId} mode="orbit" />
+      <div className="lg:max-h-[640px] lg:overflow-y-auto lg:pr-1">
+        <MeyForgePanel />
       </div>
-    </section>
+    </div>
   );
 }
