@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
 import { deleteMeyJournalEntry } from "@/lib/enlighten";
@@ -27,6 +27,17 @@ export default function EnlightenStage() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const newest = entries && entries.length > 0 ? entries[0] : null;
+  /* Mobile shelf shows only New — Edit/Delete act on the open entry,
+   * which on mobile lives on its own page (with its own rail there).
+   * The three-button merged rail is desktop-only. */
+  const [narrowLayout, setNarrowLayout] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767.98px)");
+    const sync = () => setNarrowLayout(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   async function remove() {
     if (busy || !newest) return;
@@ -106,7 +117,7 @@ export default function EnlightenStage() {
         element="sun"
         items={[
           { id: "new", label: "New entry", icon: "plus", color: "water", href: "/enlighten/new" },
-          ...(newest
+          ...(newest && !narrowLayout
             ? [
                 {
                   id: "edit",
