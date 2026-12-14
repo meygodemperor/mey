@@ -176,16 +176,29 @@ body:has(.calendar-page-lock) {
  * nav, footer or ambient background to change them.
  *
  * Overlay chrome (owner): the fixed axial nav and the FAB rail float
- * ABOVE the content at all times — content is never pushed below them,
- * so there is no top reservation on any page (sections own their own
- * breathing room). The only reserved space is scroll-end clearance for
- * the mobile dock (bottom padding, dropped at sm+ and on full-bleed). */
+ * ABOVE the content at all times — master-detail layout pages bleed to
+ * the viewport top and scroll beneath them (no top reservation; the
+ * panes carry their own pad-top). Every other page keeps the classic
+ * top clearance below the desktop nav bar so it never starts underneath
+ * it. The only other reserved space is scroll-end clearance for the
+ * mobile dock (bottom padding, dropped at sm+ and on full-bleed). */
 [data-avatar-content] {
   padding-bottom: 7rem;
 }
 @media (min-width: 640px) {
   [data-avatar-content] {
+    padding-top: 8rem;
     padding-bottom: 0;
+  }
+  /* Any page rendering a FAB rail reserves its space automatically — no
+   * per-page marker needed, the rail's own presence triggers it. */
+  [data-mey-shell]:has([data-mey-fab-section]) [data-avatar-content] {
+    padding-top: 8.75rem;
+  }
+  /* Side-by-side layout pages own the viewport top (bleed under the
+   * nav) — no top reservation for them. */
+  [data-mey-shell]:has([data-mey-master-detail-layout]) [data-avatar-content] {
+    padding-top: 0;
   }
 }
 [data-mey-shell]:has([data-full-bleed]) [data-avatar-content] {
@@ -270,6 +283,86 @@ body:has(.calendar-page-lock) {
     margin-top: -1.125rem;
     height: calc(100dvh - 19.25rem - var(--mey-wallpaper-inset, 0px));
   }
+}
+
+/* The manifest display graph: a static rendering in the graph
+ * editor's comic skin (ink border, hard shadow, heading title,
+ * dot-grid ground, straight connectors) so the creating view
+ * reads like the editor without editing. */
+.manifest-graph-display {
+  background-color: var(--background);
+  background-image: radial-gradient(
+    var(--color-av-line) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 24px 24px;
+}
+.manifest-graph-display__edge {
+  stroke: var(--color-av-ink);
+  stroke-width: 2;
+}
+.manifest-graph-display__node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 2px solid var(--color-av-ink);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--color-av-ink);
+  box-shadow: 4px 4px 0 var(--color-av-ink);
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+/* Completable but not yet completed: striped (dashed) border. */
+.manifest-graph-display__node--completable {
+  border-style: dashed;
+}
+/* Completed: solid border (the base skin). */
+.manifest-graph-display__node--completed {
+  border-style: solid;
+}
+/* Marked mystery with X: greyed out, dotted border — still
+ * counts as complete for unlocking its parent. */
+.manifest-graph-display__node--mystery {
+  border: 3px dotted rgb(26 11 11 / 0.4);
+  background: #e9e6e1;
+  color: rgb(26 11 11 / 0.55);
+  box-shadow: 4px 4px 0 rgb(26 11 11 / 0.35);
+}
+/* Not completable yet (has children): card + text greyed out,
+ * striped like every other uncompleted block. The eye inside
+ * deliberately stays full normal colour. */
+.manifest-graph-display__node--locked {
+  border-style: dashed;
+  border-color: rgb(26 11 11 / 0.35);
+  background: #e9e6e1;
+  color: rgb(26 11 11 / 0.55);
+  box-shadow: 4px 4px 0 rgb(26 11 11 / 0.35);
+}
+.manifest-graph-display__eye {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+/* Manifest recipe tabs: selected pill carries a 2px ink border,
+ * and the panel sits flush under the bar (the gap above the bar
+ * and the gap below it stay even in the layout). */
+.manifest-tabs .mey-tabs__trigger[data-state="active"] {
+  border: 2px solid var(--color-av-ink);
+}
+.manifest-tabs .mey-tabs__content {
+  margin-top: 0;
 }
 
 /* The nav stays mounted across navigations (no remount flash) and is only
