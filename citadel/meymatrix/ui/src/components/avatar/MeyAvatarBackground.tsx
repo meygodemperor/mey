@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useMeyCustomizeOptional } from "../../customize/MeyCustomizeProvider";
 import type { MeyBackgroundImplProps } from "../../background/MeyBackground";
-import { motionOn } from "../../background/motion";
+import { useMotionOn } from "../../background/motion";
 import { elementAccent, themeVarsFor, useMeyMode } from "../../brand/MeyMode";
 import MeyAvatarPrintField from "./MeyAvatarPrintField";
 import "../../background/background.css";
@@ -67,7 +67,7 @@ export default function MeyAvatarBackground({ element, contained, layers, fxExcl
   const op = theme?.opacity ?? 0.8;
   const accent = theme?.accent ?? elementAccent(element);
   const grain = theme?.grain ?? true;
-  const live = motionOn(theme?.motion ?? "auto");
+  const live = useMotionOn(theme?.motion ?? "auto");
   // When motion is calm/off, freeze CSS keyframe FX in place (still visible).
   const froze = live ? undefined : ({ animation: "none" } as const);
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useMeyCustomizeOptional } from "../../customize/MeyCustomizeProvider";
 import type { MeyBackgroundImplProps } from "../../background/MeyBackground";
-import { motionOn, reducedMotion } from "../../background/motion";
+import { reducedMotion, useMotionOn } from "../../background/motion";
 import { elementAccent } from "../../brand/MeyMode";
 import "../../background/background.css";
 
@@ -441,7 +441,7 @@ export default function MeyAgencyBackground({ contained, className, style }: Mey
   const density = theme?.density ?? FIRE_STAGE_DEFAULTS.density;
   const speed = theme?.speed ?? FIRE_STAGE_DEFAULTS.speed;
   const opacity = theme?.opacity ?? FIRE_STAGE_DEFAULTS.opacity;
-  const animated = motionOn(theme?.motion ?? FIRE_STAGE_DEFAULTS.motion);
+  const animated = useMotionOn(theme?.motion ?? FIRE_STAGE_DEFAULTS.motion);
   const grain = theme?.grain ?? FIRE_STAGE_DEFAULTS.grain;
   const accent = theme?.accent ?? elementAccent("fire");
   const fx = { density, speed, opacity };
