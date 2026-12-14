@@ -556,11 +556,16 @@ class Hub:
                 client.put(msg)
 
     def stats_payload(self) -> dict:
+        # Fetch through the TTL cache instead of reading it raw: the cache
+        # only fills on a /transcend-today poll or a realtime event, so a
+        # raw read could broadcast a stale (or boot-time empty) board
+        # forever when neither fires — the stage then trusts the SSE set
+        # over its own poll and the board freezes. TTL keeps this ≤1/min.
         return {
             "type": "stats",
             "live": self.live,
             "pin": PIN_TEXT,
-            "done": list(_TRANSCEND_CACHE.get("done", [])),
+            "done": list(fetch_transcend_today().get("done", [])),
             # "Enabled but not ok" is a failure; disabled/unknown is not.
             "failing": self.pusher is False,
             "pushing": self.pushing,

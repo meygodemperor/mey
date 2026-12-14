@@ -36,6 +36,8 @@ export function useLiveChat(enabled = true) {
   const [viewers, setViewers] = useState<string | undefined>();
   const [pin, setPin] = useState<string | undefined>();
   const [done, setDone] = useState<Set<string> | undefined>();
+  /** When the last SSE `done` landed (ms) — the poll/SSE freshness race arbiter in main.tsx. */
+  const [doneAt, setDoneAt] = useState(0);
   const [state, setState] = useState<ChatState>("connecting");
   const [hydrated, setHydrated] = useState(false);
   const wasLive = useRef(false);
@@ -92,7 +94,10 @@ export function useLiveChat(enabled = true) {
             );
             if (data.viewers != null) setViewers(String(data.viewers));
             if (typeof data.pin === "string") setPin(data.pin);
-            if (Array.isArray(data.done)) setDone(new Set(data.done.filter((v): v is string => typeof v === "string")));
+            if (Array.isArray(data.done)) {
+              setDone(new Set(data.done.filter((v): v is string => typeof v === "string")));
+              setDoneAt(Date.now());
+            }
             setHydrated(true);
           }
         } catch {
@@ -120,5 +125,5 @@ export function useLiveChat(enabled = true) {
     wasLive.current = state === "live";
   }, [state]);
 
-  return { messages, viewers, state, hydrated, pin, done };
+  return { messages, viewers, state, hydrated, pin, done, doneAt };
 }

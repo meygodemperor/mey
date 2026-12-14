@@ -93,7 +93,7 @@ export function useCornerCounts() {
     return {
       hero: since(new Date(2026, 0, 12)),
       power: until(new Date(2027, 9, 13)),
-      awaken: until(new Date(2026, 11, 12)),
+      awaken: until(new Date(2027, 6, 7)),
       wisdom: until(new Date(2027, 0, 12)),
     };
   };
@@ -118,8 +118,10 @@ export function useCornerCounts() {
  * marking in the app is ~2 min; steady state is ~1 min. Any failure means all
  * ink — the board stays up and keeps retrying.
  */
-export function useTranscendToday() {
+export function useTranscendToday(): { done: Set<string>; at: number } {
   const [done, setDone] = useState<Set<string>>(new Set());
+  /** When the last successful poll landed (ms) — freshness arbiter in main.tsx. */
+  const [at, setAt] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -130,6 +132,7 @@ export function useTranscendToday() {
         const payload = (await response.json()) as { done?: unknown };
         if (!alive || !Array.isArray(payload.done)) return;
         setDone(new Set(payload.done.filter((value): value is string => typeof value === "string")));
+        setAt(Date.now());
       } catch {
         /* all ink until the next poll */
       }
@@ -147,5 +150,5 @@ export function useTranscendToday() {
     };
   }, []);
 
-  return done;
+  return { done, at };
 }
