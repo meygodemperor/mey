@@ -2,28 +2,45 @@
  * The journal shelf — master-detail: the card list left, the newest
  * entry open on the right at desktop width (auto-selected, no
  * navigation needed); on mobile the list alone until a tap routes to
- * the entry page. Skeleton/empty states render only once the mirror
- * has spoken for the shelf.
+ * the entry page. One combined FAB rail at the top: New entry always,
+ * plus Edit/Delete for the open entry when the shelf has one.
+ * Skeleton/empty states render only once the mirror has spoken.
  */
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyMasterDetailLayout } from "@meymatrix/ui";
+import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
+import { deleteMeyJournalEntry } from "@/lib/enlighten";
 import JournalCardList, { useSortedJournalEntries } from "./JournalCardList";
+import JournalDeleteDialog from "./JournalDeleteDialog";
 import JournalEntryStage from "./JournalEntryStage";
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 12rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
 export default function EnlightenStage() {
   const router = useRouter();
   const entries = useSortedJournalEntries();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const newest = entries && entries.length > 0 ? entries[0] : null;
 
-  if (entries === null) {
-    return (
+  async function remove() {
+    if (busy || !newest) return;
+    setBusy(true);
+    try {
+      await deleteMeyJournalEntry(newest.id);
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
+  }
+
+  const content =
+    entries === null ? (
       <div className="grid gap-4" aria-label="Opening journal">
         {[0, 1].map((i) => (
           <MeyCard key={i} element="sun" className="w-full animate-pulse">
@@ -35,11 +52,7 @@ export default function EnlightenStage() {
           </MeyCard>
         ))}
       </div>
-    );
-  }
-
-  if (entries.length === 0) {
-    return (
+    ) : entries.length === 0 ? (
       <div className="flex justify-center py-12">
         <MeyCard element="sun" className="mx-auto w-full max-w-md text-center">
           <div className="grid justify-items-center gap-6 py-4">
@@ -71,22 +84,58 @@ export default function EnlightenStage() {
           </div>
         </MeyCard>
       </div>
+    ) : (
+      <MeyMasterDetailLayout
+        style={HEIGHT_STYLE}
+        listLabel="Journal entries"
+        detailLabel="Journal entry"
+        list={
+          <JournalCardList
+            selectedId={newest!.id}
+            onSelect={(id) => router.replace(`/enlighten/${id}`)}
+          />
+        }
+        detail={<JournalEntryStage id={newest!.id} embedded />}
+      />
     );
-  }
 
-  const newest = entries[0];
   return (
-    <MeyMasterDetailLayout
-      style={HEIGHT_STYLE}
-      listLabel="Journal entries"
-      detailLabel="Journal entry"
-      list={
-        <JournalCardList
-          selectedId={newest.id}
-          onSelect={(id) => router.replace(`/enlighten/${id}`)}
+    <>
+      {content}
+      <MeyFABSection
+        element="sun"
+        items={[
+          { id: "new", label: "New entry", icon: "plus", color: "water", href: "/enlighten/new" },
+          ...(newest
+            ? [
+                {
+                  id: "edit",
+                  label: "Edit entry",
+                  icon: "pencil" as const,
+                  color: "water" as const,
+                  href: `/enlighten/${newest.id}/edit`,
+                },
+                {
+                  id: "delete",
+                  label: "Delete",
+                  icon: "x" as const,
+                  color: "cross" as const,
+                  onClick: () => setConfirming(true),
+                  disabled: busy,
+                },
+              ]
+            : []),
+        ]}
+      />
+      {newest && (
+        <JournalDeleteDialog
+          entry={newest}
+          open={confirming}
+          busy={busy}
+          onClose={() => setConfirming(false)}
+          onConfirm={() => void remove()}
         />
-      }
-      detail={<JournalEntryStage id={newest.id} embedded />}
-    />
+      )}
+    </>
   );
 }

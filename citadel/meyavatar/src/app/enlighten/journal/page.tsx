@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MeyFABSection, MeyPageChrome } from "@meymatrix/ui";
+import { MeyPageChrome } from "@meymatrix/ui";
 import EnlightenStage from "@/components/enlighten/EnlightenStage";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 
@@ -15,7 +15,7 @@ export default function JournalPage() {
   return (
     <>
       <MeyPageChrome fabs />
-      <section className="av-section-tight">
+      <section className="av-section-tight" style={{ paddingBottom: 0 }}>
         <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
           <SeatSlugHeader
             title="Journal"
@@ -30,10 +30,6 @@ export default function JournalPage() {
           <EnlightenStage />
         </div>
       </section>
-      <MeyFABSection
-        element="sun"
-        items={[{ id: "new", label: "New entry", icon: "plus", color: "water", href: "/enlighten/new" }]}
-      />
     </>
   );
 }

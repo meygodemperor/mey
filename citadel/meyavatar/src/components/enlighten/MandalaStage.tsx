@@ -17,7 +17,7 @@ import MandalaDetailStage from "./MandalaDetailStage";
 import NewMandalaDialog from "./NewMandalaDialog";
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 12rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -28,7 +28,7 @@ export default function MandalaStage() {
 
   return (
     <>
-      <section className="av-section-tight">
+      <section className="av-section-tight" style={{ paddingBottom: 0 }}>
         <div className="av-container">
           <SeatSlugHeader
             title="Mandala"

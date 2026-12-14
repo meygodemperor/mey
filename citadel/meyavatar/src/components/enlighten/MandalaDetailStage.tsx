@@ -417,7 +417,7 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
 }
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 9rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 2.5rem)",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -432,7 +432,7 @@ export default function MandalaDetailStage({ id, embedded }: { id: string; embed
   if (embedded) return <MandalaDetailBody id={id} embedded />;
 
   return (
-    <section className="av-section-tight">
+    <section className="av-section-tight" style={{ paddingBottom: 0 }}>
       <div className="px-[clamp(1.15rem,4vw,3rem)]">
         <MeyMasterDetailLayout
           style={HEIGHT_STYLE}

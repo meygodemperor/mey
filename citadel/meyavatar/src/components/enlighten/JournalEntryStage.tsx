@@ -10,7 +10,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { MeyActionButton, MeyCard, MeyEye, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
+import { MeyCard, MeyEye, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
 import { useMeyStoreRow } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import {
@@ -29,11 +29,11 @@ const JournalReader = dynamic(() => import("./JournalReader"), {
 const ENTRY_EYE_SIZE = 66;
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 9rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 2.5rem)",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
-function JournalEntryBody({ id, embedded }: { id: string; embedded?: boolean }) {
+function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: boolean; showRail?: boolean }) {
   const router = useRouter();
   // Live row — `undefined` while the mirror loads (a skeleton, never a
   // wrong entry); the store write on delete/edit re-renders us in place.
@@ -94,39 +94,13 @@ function JournalEntryBody({ id, embedded }: { id: string; embedded?: boolean }) 
         </div>
         <JournalReader markdown={entry.content} />
       </MeyCard>
-      {embedded ? (
-        /* Embedded in the shelf layout: actions ride inline in the detail
-         * pane so the page keeps exactly one FAB rail (the shelf's). */
-        <div className="flex justify-end gap-2">
-          <MeyActionButton
-            element="sun"
-            color="water"
-            icon="pencil"
-            label="Edit entry"
-            href={`/enlighten/${entry.id}/edit`}
-            size="sm"
-          />
-          <MeyActionButton
-            element="sun"
-            color="cross"
-            icon="x"
-            label="Delete"
-            onClick={() => setConfirming(true)}
-            size="sm"
-            disabled={busy}
-          />
-        </div>
-      ) : (
+      {/* The page's single FAB rail (top, under the nav): the shelf
+          combines New/Edit/Delete into it; the entry page shows
+          Edit/Delete here. Embedded-without-rail renders no actions. */}
+      {showRail && (
         <MeyFABSection
           element="sun"
           items={[
-            {
-              id: "back",
-              label: "Back",
-              icon: "arrowLeft" as const,
-              color: "sun" as const,
-              href: "/enlighten/journal",
-            },
             {
               id: "edit",
               label: "Edit entry",
@@ -161,7 +135,7 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
   if (embedded) return <JournalEntryBody id={id} embedded />;
 
   return (
-    <section className="av-section-tight">
+    <section className="av-section-tight" style={{ paddingBottom: 0 }}>
       <div className="px-[clamp(1.15rem,4vw,3rem)]">
         <MeyMasterDetailLayout
           style={HEIGHT_STYLE}
@@ -176,7 +150,7 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
               onSelect={(next) => router.replace(`/enlighten/${next}`)}
             />
           }
-          detail={<JournalEntryBody id={id} embedded />}
+          detail={<JournalEntryBody id={id} embedded showRail />}
         />
       </div>
     </section>
