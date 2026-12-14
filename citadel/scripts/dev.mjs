@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 /**
- * dev — one-dev-server-at-a-time manager for the citadel workspace.
+ * dev — multi-server manager for the citadel workspace.
  *
- * Why: each `next dev` holds its own Turbopack cache + watcher graph in
- * memory; three concurrent app servers were visibly choking this machine
- * (loop rounds 7-9). Multi-zone/multi-app single-process serving would
- * need a workspace restructure (see drawer plan), so until then the
- * discipline is: ONE workspace dev server at a time, started/stopped
- * through here so it's always tracked and killable.
+ * Why: the stack now runs on Node 24 + Next 16.3, whose Turbopack dev
+ * memory eviction keeps concurrent app servers affordable (MeyFoundry +
+ * MeyAvatar together settled around 440MB + 400MB). Apps are worked on
+ * side by side, so this tool tracks several dev servers at once instead
+ * of enforcing one-at-a-time: `start` refuses only the app that is
+ * already listening, and warns what else is running. Starts require
+ * Node >= 24 — run under the nvm Node 24.18.0 this workspace is pinned
+ * to (`nvm use 24.18.0`); status/stop work under any Node.
  *
- *   node scripts/dev.mjs                 # status table (app, port, pid)
- *   node scripts/dev.mjs start <slug>    # start if nothing else is running
- *   node scripts/dev.mjs stop <slug>     # stop a server THIS tool started
- *   node scripts/dev.mjs stop-all        # stop tool-started servers only
+ *   node scripts/dev.mjs                         # status table (app, port, pid)
+ *   node scripts/dev.mjs start <slug> [<slug>…]  # start one or more apps
+ *   node scripts/dev.mjs stop <slug>             # stop a server THIS tool started
+ *   node scripts/dev.mjs stop-all                # stop tool-started servers only
  *
  * Slugs: projects.tsv rows (avatar, gateway, chess, delta, halo, ember…)
  * plus `matrix` for meymatrix/dev. Servers started elsewhere (agent
  * shells, manual nohup) are reported but never killed by this tool.
- * Pids/logs live in .dev-servers/ (gitignored).
+ * Pids/logs live in .dev-servers/ (gitignored), one file per slug.
  */
 import { spawn } from "node:child_process";
 import { execFileSync } from "node:child_process";
@@ -101,53 +103,75 @@ function resolveSlug(all, name) {
 if (!cmd || cmd === "status") {
   status();
 } else if (cmd === "start") {
+  const major = Number(process.versions.node.split(".")[0]);
+  if (major < 24) {
+    console.error(`refusing to start under Node ${process.version}: the citadel stack runs on Node 24 (nvm install 24.18.0 && nvm use 24.18.0).`);
+    process.exit(1);
+  }
   const all = apps();
-  const slug = resolveSlug(all, arg);
-  const target = all.find((a) => a.slug === slug);
-  if (!target) {
-    console.error(`unknown app "${arg}" — known: ${all.map((a) => a.slug).join(", ")}`);
+  const raws = process.argv.slice(3).filter((a) => !a.startsWith("--"));
+  if (!raws.length) {
+    console.error(`usage: node scripts/dev.mjs start <slug> [<slug>…] — known: ${all.map((a) => a.slug).join(", ")}`);
     process.exit(1);
   }
+  const targets = raws.map((raw) => {
+    const slug = resolveSlug(all, raw);
+    const target = all.find((a) => a.slug === slug);
+    if (!target) {
+      console.error(`unknown app "${raw}" — known: ${all.map((a) => a.slug).join(", ")}`);
+      process.exit(1);
+    }
+    return { slug, target };
+  });
   const live = listening();
-  const busy = all.filter((a) => a.port && live.has(a.port));
-  if (busy.length) {
-    console.error(`refusing to start ${arg}: already listening — ${busy.map((b) => `${b.slug} :${b.port} pid ${live.get(b.port)}`).join(", ")}`);
-    console.error(`stop them first (kill the pid, or node scripts/dev.mjs stop <slug> if this tool started them), then retry.`);
-    process.exit(1);
-  }
-  if (!target.port) {
-    console.error(`${arg} has no --port in its dev script; start it manually.`);
-    process.exit(1);
+  const running = all.filter((a) => a.port && live.has(a.port) && !targets.some(({ slug }) => slug === a.slug));
+  if (running.length) {
+    console.log(`note: already running alongside — ${running.map((b) => `${b.slug} :${b.port}`).join(", ")}`);
   }
   mkdirSync(stateDir, { recursive: true });
-  const logPath = join(stateDir, `${slug}.log`);
-  // Log via a real file fd, NOT a pipe: a piped stderr keeps this parent
-  // process's event loop alive forever (round 12 trace: `start` never
-  // returned). The child inherits the fd; the parent exits immediately.
-  const logFd = openSync(logPath, "a");
-  const child = spawn("pnpm", [`dev:${SCRIPT_SUFFIX[slug] ?? slug}`], {
-    cwd: root,
-    detached: true,
-    stdio: ["ignore", "ignore", logFd],
-  });
-  try { writeFileSync(logFd, `\n--- start ${slug} pid ${child.pid} ${new Date().toISOString()} ---\n`); } catch { /* best-effort */ }
-  child.unref();
-  writeFileSync(join(stateDir, `${slug}.pid`), String(child.pid));
-  console.log(`started ${slug} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
-  if (process.argv.includes("--wait")) {
-    const deadline = Date.now() + 90_000;
-    let ready = false;
-    while (Date.now() < deadline) {
-      try {
-        const r = await fetch(`http://localhost:${target.port}/`, { signal: AbortSignal.timeout(3000) });
-        if (r.ok) { ready = true; break; }
-      } catch { /* not up yet */ }
-      await new Promise((res) => setTimeout(res, 2000));
+  let failures = 0;
+  for (const { slug, target } of targets) {
+    if (target.port && live.has(target.port)) {
+      console.error(`refusing to start ${slug}: already listening on :${target.port} pid ${live.get(target.port)} (stop it first if a restart is wanted)`);
+      failures += 1;
+      continue;
     }
-    console.log(ready ? `ready: http://localhost:${target.port}` : `timed out waiting for :${target.port} — see ${logPath}`);
-    if (!ready) process.exit(1);
+    if (!target.port) {
+      console.error(`${slug} has no --port in its dev script; start it manually.`);
+      failures += 1;
+      continue;
+    }
+    const logPath = join(stateDir, `${slug}.log`);
+    // Log via a real file fd, NOT a pipe: a piped stderr keeps this parent
+    // process's event loop alive forever (round 12 trace: `start` never
+    // returned). The child inherits the fd; the parent exits immediately.
+    const logFd = openSync(logPath, "a");
+    const child = spawn("pnpm", [`dev:${SCRIPT_SUFFIX[slug] ?? slug}`], {
+      cwd: root,
+      detached: true,
+      stdio: ["ignore", "ignore", logFd],
+    });
+    try { writeFileSync(logFd, `\n--- start ${slug} pid ${child.pid} ${new Date().toISOString()} ---\n`); } catch { /* best-effort */ }
+    child.unref();
+    writeFileSync(join(stateDir, `${slug}.pid`), String(child.pid));
+    live.set(target.port, String(child.pid));
+    console.log(`started ${slug} (wrapper pid ${child.pid}) on :${target.port} — log: ${logPath}`);
+    if (process.argv.includes("--wait")) {
+      const deadline = Date.now() + 90_000;
+      let ready = false;
+      while (Date.now() < deadline) {
+        try {
+          const r = await fetch(`http://localhost:${target.port}/`, { signal: AbortSignal.timeout(3000) });
+          if (r.ok) { ready = true; break; }
+        } catch { /* not up yet */ }
+        await new Promise((res) => setTimeout(res, 2000));
+      }
+      console.log(ready ? `ready: http://localhost:${target.port}` : `timed out waiting for :${target.port} — see ${logPath}`);
+      if (!ready) process.exit(1);
+    }
+    console.log(`stop with: node scripts/dev.mjs stop ${slug}`);
   }
-  console.log(`stop with: node scripts/dev.mjs stop ${slug}`);
+  if (failures) process.exit(1);
 } else if (cmd === "stop" || cmd === "stop-all") {
   const slugs = cmd === "stop-all" ? apps().map((a) => a.slug) : [resolveSlug(apps(), arg)];
   let stopped = 0;

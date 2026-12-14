@@ -30,10 +30,11 @@ metadata:
    `projects.tsv` row, and a root `dev:<slug>` script.
 
 2. `pnpm install`, then check ports before starting anything
-   (`ss -ltnp | grep -E ':(3105|311[0-9])'` — one dev server at a time
-   on this machine; stop showcase/helper servers first), then
-   `pnpm dev:<slug>`, curl-wait for 200, and screenshot the page
-   before building on it.
+   (`node scripts/dev.mjs status` — tracked concurrent servers are
+   allowed on Node 24 + Next 16.3; stop showcase/helper servers you
+   started if the machine is loaded), then start under Node 24.18.0
+   via `node scripts/dev.mjs start <slug>` (refuses duplicates),
+   curl-wait for 200, and screenshot the page before building on it.
 
 3. Choose the variant (see `templates/app/README.md`):
    - **static**: default as generated. No auth.

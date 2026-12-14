@@ -51,6 +51,6 @@ Typecheck is the agent's call, not a ritual.
 - Never Playwright as a test runner (no Playwright test suites / browser-test automation) — this ban does NOT cover visual verification: screenshots via the browse tool are required during design (see above)
 - Never `pkill` — it freezes the machine
 - Never foreground `sleep`-poll a background job (285s burned in Round 17) — background + notify, keep working
-- Never touch user's dev servers — do not start, stop, restart, kill, or kill sibling PIDs. Use scoped checks; ask user to check live page.
+- Never touch user's dev servers — do not start, stop, restart, kill, or kill sibling PIDs. Use scoped checks; ask user to check live page. (Servers are tracked via `node scripts/dev.mjs status` — multiple may run at once on Node 24; status is read-only and safe.)
 
 `pnpm docs:check` is cheap and static — run when you added or renamed routes/links.

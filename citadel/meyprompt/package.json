@@ -15,14 +15,14 @@
     "@meymatrix/pwa": "workspace:*",
     "@meymatrix/supabase": "workspace:*",
     "@meymatrix/ui": "workspace:*",
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "next": "16.3.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "@meymatrix/opencode": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "tailwindcss": "^4",

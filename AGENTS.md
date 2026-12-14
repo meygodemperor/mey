@@ -74,13 +74,18 @@ Reuse `Mey*` as-is. Extend smallest-first: re-skin tokens → theme-pack voice �
 
 Local commits free at task boundaries, scoped `feat(meyavatar):`. Push only inside deploy. Branch `master`, no `pull`/`fetch` in normal work. See `@mey-git-gate` for squash, nudge, never-without-confirmation rules.
 
-## Dev servers — always background, never foreground
+## Dev servers — background, tracked, Node 24
 
-Start dev servers via `node scripts/dev.mjs start <slug>` in a
-**background** shell (or detached) — never block a foreground shell
-waiting on them, and never poll in a loop. `dev.mjs start` spawns the
-server detached and returns; readiness is one status/port check later.
-One server at a time, ever; leave servers stopped at handoff.
+Start dev servers via `node scripts/dev.mjs start <slug> [<slug>…]`
+in a **background** shell (or detached) — never block a foreground
+shell waiting on them, and never poll in a loop. `dev.mjs start`
+spawns each server detached and returns; readiness is one
+status/port check later. Multiple servers may run at once:
+`dev.mjs` tracks every slug it starts (`.dev-servers/<slug>.pid`)
+and refuses only a slug already listening. Starts require
+Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`). Leave
+servers stopped at handoff unless the user explicitly wants
+concurrent servers left running; say so in the handoff.
 
 ## Verification — agent's discretion, feedback-first
 

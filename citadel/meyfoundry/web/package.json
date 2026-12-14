@@ -8,32 +8,43 @@
     "build": "next build",
     "start": "next start --port 3129",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "foundry:render": "node tooling/foundry-render/cli.mjs"
   },
   "dependencies": {
     "@meymatrix/auth": "workspace:*",
     "@meymatrix/font": "workspace:*",
+    "@meymatrix/opencode": "workspace:^",
     "@meymatrix/pwa": "workspace:*",
     "@meymatrix/supabase": "workspace:*",
     "@meymatrix/ui": "workspace:*",
+    "@poqpoq/voxel-skinner": "^0.1.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.119.0",
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "isosurface": "^1.0.0",
+    "next": "16.3.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "three-simplecloth": "^0.0.6",
+    "typescript": "^5",
+    "vitest": "^5.0.1"
   },
   "engines": {
     "node": ">=20"

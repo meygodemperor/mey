@@ -65,9 +65,10 @@ Give the builder a **user-style brief** (what they want, how it should
 feel — no protocol scaffolding; ground rules are implicit in the
 workspace) and require self-iteration: it screenshots every page,
 fixes what it sees, and only hands back when verified visually.
-One server at a time on this machine: check `ss -ltnp` before starting
-dev servers, stop helper/showcase servers first, and NEVER auto-restart
-a server the coordinator shut down. After handoff the coordinator
+Dev servers: check `node scripts/dev.mjs status` before starting
+(tracked concurrent servers are allowed on Node 24 — `dev.mjs start`
+refuses only duplicates), stop helper/showcase servers you started
+first, and NEVER auto-restart a server the coordinator shut down. After handoff the coordinator
 reviews (skill `mey-design-review`) — it does not iterate fixes itself.
 
 ## Screenshot artifacts vs real defects

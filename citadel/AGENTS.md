@@ -28,6 +28,15 @@ server is also registered in root `/mey/opencode.json` with absolute paths.
   `/mey-usage`.
 - Root law lives in `/mey/AGENTS.md` + `/mey/.opencode/skills/`.
 
+## Dev servers
+
+`node scripts/dev.mjs start <slug> [<slug>…]` tracks multiple
+concurrent servers (refuses only a slug already listening; starts
+require Node ≥24 — nvm 24.18.0). `status` lists every listening
+app port; `stop <slug>` / `stop-all` kill only tool-tracked pids
+(`.dev-servers/`). Servers started elsewhere are reported, never
+killed by the tool. Root law: `/mey/AGENTS.md` § Dev servers.
+
 ## Verify
 
 Scoped only: `pnpm --filter <pkg> typecheck`, `pnpm --filter @meymatrix/ui test`,
