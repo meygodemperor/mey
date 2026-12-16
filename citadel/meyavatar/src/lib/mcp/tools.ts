@@ -10,6 +10,8 @@ import { z } from "zod";
 import { GATEWAY_ELEMENTS, type MeyGatewayElement } from "@meymatrix/ui";
 import { meyMcpRequestStore } from "./ctx";
 import * as data from "./data";
+import * as questData from "./data-quests";
+import { QUEST_SCRIPT_GRAMMAR, QUEST_SCRIPT_VERSION, parseQuestScript } from "../quest-script";
 import { MEY_MCP_DAY_PATTERN, meyMcpDaysBefore, meyMcpToday } from "./day";
 
 export interface MeyMcpCtx {
@@ -69,7 +71,14 @@ const setStatusSchema = z.object({
 async function meyMcpSetStatus(input: unknown): Promise<MeyMcpToolResult> {
   const { element, status, note, day } = setStatusSchema.parse(input);
   return meyMcpText(
-    await data.meyMcpSetBoardStatus(meyMcpCtx().userId, element, day ?? meyMcpToday(meyMcpCtx().timezone), status, note),
+    await data.meyMcpSetBoardStatus(
+      meyMcpCtx().userId,
+      element,
+      day ?? meyMcpToday(meyMcpCtx().timezone),
+      status,
+      note,
+      meyMcpCtx().timezone,
+    ),
   );
 }
 
@@ -281,6 +290,160 @@ async function meyMcpSetSeatState(input: unknown): Promise<MeyMcpToolResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Quest scripts + manifestations — AI-authored quests. Scripts are data
+// interpreted by the cloud evaluator at runtime; creating a quest needs no
+// deploy. Validate before saving; node completions converge bound parts.
+// ---------------------------------------------------------------------------
+
+const bonusMarkSchema = z.object({ element: elementSchema, points: z.number().int().min(0) });
+
+const questPartInputSchema = z.object({
+  name: z.string(),
+  manifestationId: z.string().nullable().optional(),
+  bonusMarks: z.array(bonusMarkSchema).optional(),
+});
+
+async function meyMcpGetQuestScriptGrammar(): Promise<MeyMcpToolResult> {
+  return meyMcpText({ version: QUEST_SCRIPT_VERSION, grammar: QUEST_SCRIPT_GRAMMAR });
+}
+
+const validateScriptSchema = z.object({ script: z.string() });
+
+async function meyMcpValidateQuestScript(input: unknown): Promise<MeyMcpToolResult> {
+  const { script } = validateScriptSchema.parse(input);
+  const parsed = parseQuestScript(script);
+  return meyMcpText({ ok: parsed.ok, version: parsed.version, rules: parsed.rules.length, errors: parsed.errors });
+}
+
+async function meyMcpListQuests(): Promise<MeyMcpToolResult> {
+  return meyMcpText(await questData.meyMcpListQuests(meyMcpCtx().userId));
+}
+
+async function meyMcpGetQuest(input: unknown): Promise<MeyMcpToolResult> {
+  const { id } = idSchema.parse(input);
+  return meyMcpText((await questData.meyMcpGetQuest(meyMcpCtx().userId, id)) ?? { error: "Quest not found." });
+}
+
+const createQuestSchema = z.object({
+  name: z.string(),
+  description: z.string().default(""),
+  multi: z.boolean().default(false),
+  primaryEye: elementSchema.default("sun"),
+  bonusMarks: z.array(bonusMarkSchema).default([]),
+  script: z.string().default(""),
+  parts: z.array(questPartInputSchema).default([]),
+});
+
+async function meyMcpCreateQuest(input: unknown): Promise<MeyMcpToolResult> {
+  const quest = createQuestSchema.parse(input);
+  const parsed = parseQuestScript(quest.script);
+  if (!parsed.ok) return meyMcpText({ error: "Invalid quest script.", errors: parsed.errors });
+  return meyMcpText(await questData.meyMcpCreateQuest(meyMcpCtx().userId, quest));
+}
+
+const updateQuestSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().optional(),
+  description: z.string().optional(),
+  multi: z.boolean().optional(),
+  primaryEye: elementSchema.optional(),
+  bonusMarks: z.array(bonusMarkSchema).optional(),
+  script: z.string().optional(),
+  status: z.enum(["backlog", "active", "completed"]).optional(),
+  parts: z.array(questPartInputSchema).optional(),
+});
+
+async function meyMcpUpdateQuest(input: unknown): Promise<MeyMcpToolResult> {
+  const { id, ...patch } = updateQuestSchema.parse(input);
+  if (patch.script != null) {
+    const parsed = parseQuestScript(patch.script);
+    if (!parsed.ok) return meyMcpText({ error: "Invalid quest script.", errors: parsed.errors });
+  }
+  return meyMcpText((await questData.meyMcpUpdateQuest(meyMcpCtx().userId, id, patch)) ?? { error: "Quest not found." });
+}
+
+async function meyMcpDeleteQuest(input: unknown): Promise<MeyMcpToolResult> {
+  const { id } = idSchema.parse(input);
+  return meyMcpText({ deleted: await questData.meyMcpDeleteQuest(meyMcpCtx().userId, id) });
+}
+
+const questPartSchema = z.object({ questId: z.string().min(1), partId: z.string().min(1) });
+
+async function meyMcpCompleteQuestPart(input: unknown): Promise<MeyMcpToolResult> {
+  const { questId, partId } = questPartSchema.parse(input);
+  return meyMcpText(
+    (await questData.meyMcpCompleteQuestPart(meyMcpCtx().userId, questId, partId, meyMcpCtx().timezone)) ?? {
+      error: "Quest or part not found.",
+    },
+  );
+}
+
+async function meyMcpUncompleteQuestPart(input: unknown): Promise<MeyMcpToolResult> {
+  const { questId, partId } = questPartSchema.parse(input);
+  return meyMcpText(
+    (await questData.meyMcpUncompleteQuestPart(meyMcpCtx().userId, questId, partId)) ?? { error: "Quest or part not found." },
+  );
+}
+
+async function meyMcpListRecipes(): Promise<MeyMcpToolResult> {
+  return meyMcpText(questData.meyMcpListRecipes());
+}
+
+const instantiateSchema = z.object({
+  recipeId: z.string().min(1),
+  params: z.record(z.string(), z.string()).optional(),
+  questId: z.string().min(1).optional(),
+  partName: z.string().optional(),
+  partBonusMarks: z.array(bonusMarkSchema).optional(),
+});
+
+async function meyMcpInstantiateManifestation(input: unknown): Promise<MeyMcpToolResult> {
+  const body = instantiateSchema.parse(input);
+  return meyMcpText(await questData.meyMcpInstantiateManifestation(meyMcpCtx().userId, body));
+}
+
+async function meyMcpListManifestations(): Promise<MeyMcpToolResult> {
+  return meyMcpText(await questData.meyMcpListManifestations(meyMcpCtx().userId));
+}
+
+async function meyMcpGetManifestation(input: unknown): Promise<MeyMcpToolResult> {
+  const { id } = idSchema.parse(input);
+  return meyMcpText((await questData.meyMcpGetManifestation(meyMcpCtx().userId, id)) ?? { error: "Manifestation not found." });
+}
+
+const setManifestNodeSchema = z.object({
+  id: z.string().min(1),
+  nodeId: z.string().min(1),
+  mode: z.enum(["completed", "mystery", "clear"]),
+});
+
+async function meyMcpSetManifestationNode(input: unknown): Promise<MeyMcpToolResult> {
+  const { id, nodeId, mode } = setManifestNodeSchema.parse(input);
+  return meyMcpText(
+    (await questData.meyMcpSetManifestationNode(meyMcpCtx().userId, id, nodeId, mode, meyMcpCtx().timezone)) ?? {
+      error: "Manifestation not found.",
+    },
+  );
+}
+
+const setManifestParamsSchema = z.object({
+  id: z.string().min(1),
+  params: z.record(z.string(), z.string()),
+});
+
+async function meyMcpSetManifestationParams(input: unknown): Promise<MeyMcpToolResult> {
+  const { id, params } = setManifestParamsSchema.parse(input);
+  return meyMcpText(
+    (await questData.meyMcpSetManifestationParams(meyMcpCtx().userId, id, params)) ?? { error: "Manifestation not found." },
+  );
+}
+
+async function meyMcpDeleteManifestation(input: unknown): Promise<MeyMcpToolResult> {
+  const { id } = idSchema.parse(input);
+  return meyMcpText({ deleted: await questData.meyMcpDeleteManifestation(meyMcpCtx().userId, id) });
+}
+
+// ---------------------------------------------------------------------------
 // Registration — one line per tool, name first. Empty schemas are explicit:
 // the executor's calling convention stays uniform across every tool.
 // ---------------------------------------------------------------------------
@@ -463,5 +626,85 @@ export function meyMcpRegisterTools(server: { registerTool: MeyMcpRegisterTool }
     "set_seat_state",
     { description: "Merge a patch into one seat's stored state.", inputSchema: setSeatSchema },
     (input) => meyMcpSetSeatState(input),
+  );
+  server.registerTool(
+    "get_quest_script_grammar",
+    { description: "The quest-script DSL spec — events, variables, actions, threshold semantics and worked examples. Read this before authoring any quest script.", inputSchema: emptySchema },
+    () => meyMcpGetQuestScriptGrammar(),
+  );
+  server.registerTool(
+    "validate_quest_script",
+    { description: "Parse-check a quest script without saving — returns ok, rule count, and line-numbered errors.", inputSchema: validateScriptSchema },
+    (input) => meyMcpValidateQuestScript(input),
+  );
+  server.registerTool(
+    "list_quests",
+    { description: "All quests for this account — parts, bound manifestations, script text and engine state, newest first.", inputSchema: emptySchema },
+    () => meyMcpListQuests(),
+  );
+  server.registerTool(
+    "get_quest",
+    { description: "One quest by id — full row including its script and part↔manifestation bindings.", inputSchema: idSchema },
+    (input) => meyMcpGetQuest(input),
+  );
+  server.registerTool(
+    "create_quest",
+    { description: "Create a quest (backlog). The script is validated first and rejected if invalid. Multi quests take parts (each may bind a manifestationId); single quests take bonusMarks. Scripts run in the cloud evaluator at runtime — no deploy needed.", inputSchema: createQuestSchema },
+    (input) => meyMcpCreateQuest(input),
+  );
+  server.registerTool(
+    "update_quest",
+    { description: "Update a quest — any fields given replace the row's (script revalidated when present).", inputSchema: updateQuestSchema },
+    (input) => meyMcpUpdateQuest(input),
+  );
+  server.registerTool(
+    "delete_quest",
+    { description: "Delete a quest and its banked awards.", inputSchema: idSchema },
+    (input) => meyMcpDeleteQuest(input),
+  );
+  server.registerTool(
+    "complete_quest_part",
+    { description: "Manually complete one part of a multi quest — marks the primary eye done and banks the part bonus. Note: parts bound to a manifestation converge to that manifestation's root state on the next cloud evaluation.", inputSchema: questPartSchema },
+    (input) => meyMcpCompleteQuestPart(input),
+  );
+  server.registerTool(
+    "uncomplete_quest_part",
+    { description: "Reopen one part of a multi quest and retract its banked bonus.", inputSchema: questPartSchema },
+    (input) => meyMcpUncompleteQuestPart(input),
+  );
+  server.registerTool(
+    "list_manifestation_recipes",
+    { description: "The manifestation recipes (parameterized graph templates) with their param fields and node labels.", inputSchema: emptySchema },
+    () => meyMcpListRecipes(),
+  );
+  server.registerTool(
+    "instantiate_manifestation",
+    { description: "Mint a manifestation from a recipe with params substituted into labels. Pass questId to auto-add a bound part to that quest (with partBonusMarks).", inputSchema: instantiateSchema },
+    (input) => meyMcpInstantiateManifestation(input),
+  );
+  server.registerTool(
+    "list_manifestations",
+    { description: "All manifestations for this account — graphs, params and node states, newest first.", inputSchema: emptySchema },
+    () => meyMcpListManifestations(),
+  );
+  server.registerTool(
+    "get_manifestation",
+    { description: "One manifestation by id — graph with per-node completed/mystery states.", inputSchema: idSchema },
+    (input) => meyMcpGetManifestation(input),
+  );
+  server.registerTool(
+    "set_manifestation_node",
+    { description: "Set a node's mode (completed | mystery | clear). Completing the root triggers cloud quest evaluation immediately — bound parts complete, eyes mark, awards bank.", inputSchema: setManifestNodeSchema },
+    (input) => meyMcpSetManifestationNode(input),
+  );
+  server.registerTool(
+    "set_manifestation_params",
+    { description: "Edit an instance's params — labels re-render from the recipe template, node states survive.", inputSchema: setManifestParamsSchema },
+    (input) => meyMcpSetManifestationParams(input),
+  );
+  server.registerTool(
+    "delete_manifestation",
+    { description: "Delete a manifestation by id.", inputSchema: idSchema },
+    (input) => meyMcpDeleteManifestation(input),
   );
 }

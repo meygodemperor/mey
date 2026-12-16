@@ -42,6 +42,9 @@ export function meyToday(): string {
   return meyDayKey(now);
 }
 
+/** Fired after every board write so quest evaluation can converge scripts. */
+export const MEY_TRANSCEND_CHANGED_EVENT = "meytranscendchanged";
+
 const transcendStore = createMeySyncedStore<MeyTranscendRow>("transcend");
 
 /** Live mirror — backs `useMeyStoreRows` so the board paints stored rows on first render. */
@@ -68,6 +71,11 @@ export async function writeMeyTranscend(
     note,
     updated_at: new Date().toISOString(),
   });
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(MEY_TRANSCEND_CHANGED_EVENT, { detail: { element, day, status } }),
+    );
+  }
 }
 
 export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlushResult> {

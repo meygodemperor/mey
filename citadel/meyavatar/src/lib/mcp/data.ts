@@ -8,6 +8,8 @@
 import { randomUUID } from "node:crypto";
 import type { MeyGatewayElement } from "@meymatrix/ui";
 import { meyMcpService } from "./service";
+import { evaluateMeyQuestsForUser } from "./quest-eval";
+import { meyMcpToday } from "./day";
 
 const nowIso = (): string => new Date().toISOString();
 
@@ -69,6 +71,7 @@ export async function meyMcpSetBoardStatus(
   day: string,
   status: "off" | "done",
   note: string,
+  timezone?: string | null,
 ): Promise<MeyMcpBoardRow> {
   const { data, error } = await meyMcpService()
     .from("meyavatar_transcend")
@@ -76,6 +79,9 @@ export async function meyMcpSetBoardStatus(
     .select("element, day, status, note, updated_at")
     .single();
   if (error) throw error;
+  // Board writes converge scripted quests (e.g. Microtranscendents) inline.
+  // Best-effort: the write already landed, and the next evaluation catches up.
+  await evaluateMeyQuestsForUser(userId, meyMcpToday(timezone ?? null)).catch(() => {});
   return data as MeyMcpBoardRow;
 }
 

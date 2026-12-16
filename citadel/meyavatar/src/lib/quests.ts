@@ -7,11 +7,27 @@
  * per part) holding the bonus points. Bonus marks are pure score: they never
  * mark eyes done. The daily score is board dones + today's award points.
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MeyGatewayElement } from "@meymatrix/ui";
-import { createMeySyncedStore } from "@meymatrix/pwa/sync";
+import {
+  createMeySyncedStore,
+  meyDbDelete,
+  meyDbGet,
+  meyDbPut,
+  meyFlushOutbox,
+  meyPendingOps,
+  type MeyFlushResult,
+} from "@meymatrix/pwa/sync";
 import { GATEWAY_TAGS } from "./gateway-tags";
 import { randomUUID } from "./id";
-import { meyToday, readMeyTranscendToday, writeMeyTranscend } from "./transcend";
+import { MEY_MANIFEST_EVENT } from "./manifest";
+import {
+  MEY_TRANSCEND_CHANGED_EVENT,
+  meyToday,
+  meyTranscendStore,
+  readMeyTranscendToday,
+  writeMeyTranscend,
+} from "./transcend";
 
 export type MeyQuestStatus = "backlog" | "active" | "completed";
 
@@ -25,6 +41,16 @@ export interface MeyQuestPart {
   name: string;
   done: boolean;
   bonusMarks: MeyQuestBonusMark[];
+  /** Bound manifestation — completing its root completes this part (convergent). */
+  manifestationId?: string | null;
+}
+
+/** Engine state a script accumulates (threshold roll). Lives on the row. */
+export interface MeyQuestScriptState {
+  threshold?: number;
+  closedThroughDay?: string;
+  pendingThreshold?: number;
+  pendingDay?: string;
 }
 
 export interface MeyQuestRow {
@@ -42,6 +68,10 @@ export interface MeyQuestRow {
   /** Single quests only — multi quests carry bonus marks per part. */
   bonusMarks: MeyQuestBonusMark[];
   parts: MeyQuestPart[];
+  /** Interpreted quest script (data, not code) — see `quest-script.ts`. */
+  script?: string;
+  /** Engine-accumulated state (threshold roll). Server-owned in practice. */
+  scriptState?: MeyQuestScriptState;
 }
 
 export interface MeyQuestAwardRow {
@@ -60,10 +90,12 @@ export interface MeyQuestInput {
   multi: boolean;
   primaryEye: MeyGatewayElement;
   bonusMarks: MeyQuestBonusMark[];
+  script?: string;
   parts: Array<{
     id?: string;
     name: string;
     bonusMarks: MeyQuestBonusMark[];
+    manifestationId?: string | null;
   }>;
 }
 
@@ -113,14 +145,31 @@ function seedPart(
   index: number,
   name: string,
   bonusMarks: MeyQuestBonusMark[],
+  manifestationId?: string,
 ): MeyQuestPart {
   return {
     id: `${questId}-part-${index + 1}`,
     name,
     done: false,
     bonusMarks,
+    manifestationId: manifestationId ?? null,
   };
 }
+
+/** The two production scripts — also the grammar's worked examples. */
+export const MEY_CHRISTMAS_GIFTS_SCRIPT = [
+  "# Christmas Gifts — one part per gift manifestation",
+  "on manifestation.completed",
+  'when event.recipeId = "christmas-gift"',
+  "do complete-part event.manifestationId",
+].join("\n");
+
+export const MEY_MICROTRANSCENDENTS_SCRIPT = [
+  "# Microtranscendents — +1 standing bonus while today beats the bar",
+  "on transcend.changed",
+  "when score.todayRaw > threshold",
+  "do award 1 while-holds",
+].join("\n");
 
 const SEED_JESUS_SACRIFICE: MeyQuestRow = {
   id: "seed-jesus-sacrifice",
@@ -163,6 +212,41 @@ const SEED_MEYAVATAR_MVP: MeyQuestRow = {
   ),
 };
 
+const SEED_CHRISTMAS_GIFTS: MeyQuestRow = {
+  id: "seed-christmas-gifts",
+  updated_at: "2026-12-16T00:00:00.000Z",
+  name: "Christmas Gifts",
+  description: "Manifest a wrapped gift for Corrie, Christa and Wendy.",
+  multi: true,
+  status: "active",
+  done: false,
+  primaryEye: "earth",
+  bonusMarks: [],
+  script: MEY_CHRISTMAS_GIFTS_SCRIPT,
+  parts: [
+    ["Corrie", "seed-gift-corrie"],
+    ["Christa", "seed-gift-christa"],
+    ["Wendy", "seed-gift-wendy"],
+  ].map(([name, manifestationId], i) =>
+    seedPart("seed-christmas-gifts", i, name, [{ element: "earth", points: 1 }], manifestationId),
+  ),
+};
+
+const SEED_MICROTRANSCENDENTS: MeyQuestRow = {
+  id: "seed-microtranscendents",
+  updated_at: "2026-12-16T00:00:00.000Z",
+  name: "Microtranscendents",
+  description:
+    "Finish stronger than yesterday. Beat the bar and the day pays a standing bonus — lose it, and the bonus goes with it.",
+  multi: false,
+  status: "active",
+  done: false,
+  primaryEye: "sky",
+  bonusMarks: [],
+  script: MEY_MICROTRANSCENDENTS_SCRIPT,
+  parts: [],
+};
+
 const SEED_STILL_WATER: MeyQuestRow = {
   id: "seed-still-water",
   updated_at: "2026-11-21T00:00:00.000Z",
@@ -179,7 +263,13 @@ const SEED_STILL_WATER: MeyQuestRow = {
 /** Write the seed quests if they are missing; backfill fields introduced after
  * they first landed. Progress (status, done flags) is never touched. */
 export async function ensureMeyQuestSeeds(): Promise<void> {
-  for (const seed of [SEED_JESUS_SACRIFICE, SEED_MEYAVATAR_MVP, SEED_STILL_WATER]) {
+  for (const seed of [
+    SEED_JESUS_SACRIFICE,
+    SEED_MEYAVATAR_MVP,
+    SEED_STILL_WATER,
+    SEED_CHRISTMAS_GIFTS,
+    SEED_MICROTRANSCENDENTS,
+  ]) {
     const existing = await questsStore.read(seed.id);
     if (!existing) {
       await questsStore.write(seed);
@@ -187,9 +277,21 @@ export async function ensureMeyQuestSeeds(): Promise<void> {
     }
     const parts = seed.parts.map((seedPart) => {
       const kept = existing.parts.find((p) => p.id === seedPart.id);
-      return { ...seedPart, done: kept?.done ?? false };
+      return {
+        ...seedPart,
+        done: kept?.done ?? false,
+        manifestationId: seedPart.manifestationId ?? kept?.manifestationId ?? null,
+      };
     });
-    const merged: MeyQuestRow = { ...seed, status: existing.status, done: existing.done, parts };
+    // Script + engine state are author/server-owned once present — seeds never clobber them.
+    const merged: MeyQuestRow = {
+      ...seed,
+      status: existing.status,
+      done: existing.done,
+      parts,
+      script: existing.script ?? seed.script,
+      scriptState: existing.scriptState,
+    };
     if (JSON.stringify(merged) !== JSON.stringify(existing)) {
       await questsStore.write({ ...merged, updated_at: nowIso() });
     }
@@ -329,12 +431,14 @@ export async function createMeyQuest(input: MeyQuestInput): Promise<MeyQuestRow>
     done: false,
     primaryEye: input.primaryEye,
     bonusMarks: input.multi ? [] : [...input.bonusMarks],
+    script: input.script?.trim() ?? "",
     parts: input.multi
       ? input.parts.map((part, i) => ({
           id: `${id}-part-${i + 1}`,
           name: part.name.trim(),
           done: false,
           bonusMarks: [...part.bonusMarks],
+          manifestationId: part.manifestationId ?? null,
         }))
       : [],
   };
@@ -355,6 +459,7 @@ export async function updateMeyQuest(questId: string, input: MeyQuestInput): Pro
           name: part.name.trim(),
           done: kept?.done ?? false,
           bonusMarks: [...part.bonusMarks],
+          manifestationId: part.manifestationId ?? kept?.manifestationId ?? null,
         };
       })
     : [];
@@ -373,6 +478,7 @@ export async function updateMeyQuest(questId: string, input: MeyQuestInput): Pro
     primaryEye: input.primaryEye,
     done: input.multi ? false : quest.done,
     bonusMarks: input.multi ? [] : [...input.bonusMarks],
+    script: input.script?.trim() ?? "",
     parts,
     status,
     updated_at: nowIso(),
@@ -412,15 +518,19 @@ export interface MeyQuestScore {
   bonus: number;
 }
 
-/** Today's score split — board dones plus banked bonus points. */
-export async function readMeyQuestScoreBreakdownToday(): Promise<MeyQuestScore> {
-  const day = meyToday();
-  const [board, awards] = await Promise.all([readMeyTranscendToday(), awardsStore.readAll()]);
-  const dones = board.filter((row) => row.status === "done").length;
+/** Score split for any day — board dones plus banked bonus points that day. */
+export async function readMeyQuestScoreBreakdownForDay(day: string): Promise<MeyQuestScore> {
+  const [board, awards] = await Promise.all([meyTranscendStore.readAll(), awardsStore.readAll()]);
+  const dones = board.filter((row) => row.day === day && row.status === "done").length;
   const bonus = awards
     .filter((award) => award.day === day)
     .reduce((sum, award) => sum + award.points, 0);
   return { score: dones + bonus, dones, bonus };
+}
+
+/** Today's score split — board dones plus banked bonus points. */
+export async function readMeyQuestScoreBreakdownToday(): Promise<MeyQuestScore> {
+  return readMeyQuestScoreBreakdownForDay(meyToday());
 }
 
 // ---------------------------------------------------------------------------
@@ -429,4 +539,214 @@ export async function readMeyQuestScoreBreakdownToday(): Promise<MeyQuestScore> 
 
 export async function readMeyQuestScoreToday(): Promise<number> {
   return (await readMeyQuestScoreBreakdownToday()).score;
+}
+
+// ---------------------------------------------------------------------------
+// Cloud evaluation ping — after any quest-relevant local write, ask the
+// server to converge scripts against state. Online-only and silent on
+// failure: an offline write simply gets caught up by the next evaluation
+// once its rows sync (evaluation is state-based, nothing is ever missed).
+// ---------------------------------------------------------------------------
+
+export async function pingMeyQuestEvaluation(): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    await fetch("/api/quests/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ day: meyToday() }),
+    });
+  } catch {
+    // Offline or transient — the next ping converges from state.
+  }
+}
+
+/** Subscribe to board/manifestation/quest change events and ping (debounced). */
+export function subscribeMeyQuestEvaluationTriggers(): () => void {
+  if (typeof window === "undefined") return () => {};
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const kick = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => void pingMeyQuestEvaluation(), 600);
+  };
+  window.addEventListener(MEY_TRANSCEND_CHANGED_EVENT, kick);
+  window.addEventListener(MEY_MANIFEST_EVENT, kick);
+  window.addEventListener(MEY_QUESTS_EVENT, kick);
+  return () => {
+    if (timer) clearTimeout(timer);
+    window.removeEventListener(MEY_TRANSCEND_CHANGED_EVENT, kick);
+    window.removeEventListener(MEY_MANIFEST_EVENT, kick);
+    window.removeEventListener(MEY_QUESTS_EVENT, kick);
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Flush — converge the mirrors with Supabase (LWW). Server-side retractions
+// (standing buffs, part convergence) propagate as missing rows, so drops
+// land locally whenever nothing is pending.
+// ---------------------------------------------------------------------------
+
+interface MeyQuestServerRow {
+  id: string;
+  name: string;
+  description: string;
+  multi: boolean;
+  status: string;
+  primary_eye: string;
+  done: boolean;
+  bonus_marks: MeyQuestBonusMark[];
+  parts: MeyQuestPart[];
+  script: string;
+  script_state: MeyQuestScriptState;
+  updated_at: string;
+}
+
+export async function flushMeyQuests(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox<MeyQuestRow>({
+    stores: ["quests"],
+    async pushOp(op) {
+      if (op.store !== "quests") return;
+      if (op.op === "remove") {
+        const { error } = await client
+          .from("meyavatar_quests")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("id", op.rowId);
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyQuestRow>;
+      const { error } = await client.from("meyavatar_quests").upsert(
+        {
+          user_id: user.id,
+          id: op.rowId,
+          name: payload.name ?? "",
+          description: payload.description ?? "",
+          multi: payload.multi ?? false,
+          status: payload.status ?? "backlog",
+          primary_eye: payload.primaryEye ?? "sun",
+          done: payload.done ?? false,
+          bonus_marks: payload.bonusMarks ?? [],
+          parts: payload.parts ?? [],
+          script: payload.script ?? "",
+          script_state: payload.scriptState ?? {},
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,id" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const pending = new Set(
+    (await meyPendingOps()).filter((op) => op.store === "quests").map((op) => op.rowId),
+  );
+  const { data: rows, error } = await client
+    .from("meyavatar_quests")
+    .select("id,name,description,multi,status,primary_eye,done,bonus_marks,parts,script,script_state,updated_at")
+    .eq("user_id", user.id);
+  if (error) throw error;
+  const serverIds = new Set<string>();
+  for (const row of (rows ?? []) as MeyQuestServerRow[]) {
+    serverIds.add(row.id);
+    if (pending.has(row.id)) continue;
+    const local = await meyDbGet<MeyQuestRow>("quests", row.id);
+    if (!local || row.updated_at >= local.updated_at) {
+      await meyDbPut("quests", {
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        multi: row.multi,
+        status: (row.status as MeyQuestStatus) || "backlog",
+        primaryEye: (row.primary_eye as MeyGatewayElement) || "sun",
+        done: row.done,
+        bonusMarks: row.bonus_marks ?? [],
+        parts: row.parts ?? [],
+        script: row.script ?? "",
+        scriptState: row.script_state ?? {},
+        updated_at: row.updated_at,
+      });
+    }
+  }
+  if (pending.size === 0) {
+    const local = await questsStore.readAll();
+    for (const row of local) {
+      if (!serverIds.has(row.id)) await meyDbDelete("quests", row.id);
+    }
+  }
+  return result;
+}
+
+export async function flushMeyQuestAwards(client: SupabaseClient): Promise<MeyFlushResult> {
+  const { data } = await client.auth.getUser();
+  const user = data.user;
+  if (!user) return { pushed: 0, failed: 0, errors: [] };
+
+  const result = await meyFlushOutbox<MeyQuestAwardRow>({
+    stores: ["quest-awards"],
+    async pushOp(op) {
+      if (op.store !== "quest-awards") return;
+      if (op.op === "remove") {
+        const { error } = await client
+          .from("meyavatar_quest_awards")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("id", op.rowId);
+        if (error) throw error;
+        return;
+      }
+      const payload = (op.payload ?? {}) as Partial<MeyQuestAwardRow>;
+      const { error } = await client.from("meyavatar_quest_awards").upsert(
+        {
+          user_id: user.id,
+          id: op.rowId,
+          quest_id: payload.questId ?? "",
+          part_id: payload.partId ?? null,
+          day: payload.day ?? "",
+          points: payload.points ?? 0,
+          updated_at: (payload.updated_at as string) ?? op.updatedAt,
+        },
+        { onConflict: "user_id,id" },
+      );
+      if (error) throw error;
+    },
+  });
+
+  const pending = new Set(
+    (await meyPendingOps()).filter((op) => op.store === "quest-awards").map((op) => op.rowId),
+  );
+  const { data: rows, error } = await client
+    .from("meyavatar_quest_awards")
+    .select("id,quest_id,part_id,day,points,updated_at")
+    .eq("user_id", user.id);
+  if (error) throw error;
+  const serverIds = new Set<string>();
+  for (const row of (rows ?? []) as Array<{
+    id: string; quest_id: string; part_id: string | null; day: string; points: number; updated_at: string;
+  }>) {
+    serverIds.add(row.id);
+    if (pending.has(row.id)) continue;
+    const local = await meyDbGet<MeyQuestAwardRow>("quest-awards", row.id);
+    if (!local || row.updated_at >= local.updated_at) {
+      await meyDbPut("quest-awards", {
+        id: row.id,
+        questId: row.quest_id,
+        partId: row.part_id,
+        day: row.day,
+        points: row.points,
+        updated_at: row.updated_at,
+      });
+    }
+  }
+  if (pending.size === 0) {
+    const local = await awardsStore.readAll();
+    for (const row of local) {
+      if (!serverIds.has(row.id)) await awardsStore.remove(row.id);
+    }
+  }
+  return result;
 }

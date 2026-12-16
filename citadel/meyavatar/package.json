@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start --port 1111",
     "typecheck": "tsc --noEmit",
+    "test": "node --test src/lib/quest-engine.test.ts",
     "gen:map": "node ../meymatrix/ui/scripts/gen-map.mjs --venue=bellville --out=public/maps"
   },
   "dependencies": {
