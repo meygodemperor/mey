@@ -29,6 +29,7 @@ import {
   uncompleteMeyQuestPart,
   type MeyQuestRow,
 } from "@/lib/quests";
+import { meyManifestationsStore } from "@/lib/manifest";
 import { parseQuestScript } from "@/lib/quest-script";
 import { useMeyToday } from "@/lib/use-mey-today";
 
@@ -129,6 +130,9 @@ function QuestDetail({
     ? "abyss"
     : "sky";
   const triggerLabel = triggerEye === "abyss" ? "manifest" : "transcend";
+  const manifestationRows = useMeyStoreRows(meyManifestationsStore);
+  const manifestationName = (id: string) =>
+    manifestationRows?.find((m) => m.id === id)?.name ?? null;
   return (
     <MeyCard element="sun" className="w-full" style={{ "--card-radius": "0px" } as CSSProperties}>
       <div className="grid justify-items-center gap-4 pt-2 text-center">
@@ -141,7 +145,7 @@ function QuestDetail({
             <p className="av-body m-0 max-w-[42ch] text-balance">{quest.description}</p>
           ) : null}
           {!quest.multi && scripted ? (
-            <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.18em] text-av-ink/70 uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded border-2 border-black px-2 py-1 font-mono text-[0.7rem] tracking-[0.18em] text-av-ink/80 uppercase">
               <MeyEye element={triggerEye} size={18} crop label={GATEWAY_TAGS[triggerEye]} />
               {triggerLabel}
             </span>
@@ -151,37 +155,24 @@ function QuestDetail({
         {quest.multi ? (
           <div className="grid w-full gap-2">
             {quest.parts.map((part) => (
-              <div key={part.id} className="flex flex-wrap items-center gap-2">
-                <span className="av-body m-0 flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                  <span>
+              <div key={part.id} className="grid gap-2 rounded border-2 border-black p-3 text-left">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="av-body m-0 flex-1">
                     {part.done ? "✓ " : ""}
                     {part.name}
                   </span>
-                  {part.manifestationId ? (
-                    <span
-                      className="inline-flex items-center gap-1 font-mono text-[0.65rem] tracking-[0.18em] text-av-ink/70 uppercase"
-                      role="img"
-                      aria-label="Triggered by a manifestation"
-                      title="Triggered by a manifestation"
-                    >
-                      <MeyEye element="abyss" size={16} crop label="Manifest" />
-                      manifest
-                    </span>
-                  ) : null}
                   {part.bonusMarks.map((mark) => (
                     <span
                       key={mark.element}
                       className="inline-flex items-center gap-0.5"
                       role="img"
                       aria-label={`Reward ${mark.points} ${GATEWAY_TAGS[mark.element] ?? mark.element}`}
-                      title={`Reward ${mark.points} ${GATEWAY_TAGS[mark.element] ?? mark.element}`}
                     >
                       {Array.from({ length: Math.min(Math.max(mark.points, 1), 9) }).map((_, i) => (
                         <MeyEye key={i} element={mark.element} size={16} crop label="" />
                       ))}
                     </span>
                   ))}
-                </span>
                   {!scripted ? (
                     part.done ? (
                       <MeyActionButton
@@ -203,6 +194,21 @@ function QuestDetail({
                       />
                     )
                   ) : null}
+                </div>
+                {part.manifestationId ? (
+                  <div
+                    className="flex items-center gap-2 border-t border-av-line pt-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-av-ink/70"
+                    role="img"
+                    aria-label="Triggered by a manifestation"
+                    title="Triggered by a manifestation"
+                  >
+                    <MeyEye element="abyss" size={18} crop label="Manifest" />
+                    <span className="min-w-0 flex-1 truncate text-[0.78rem] normal-case tracking-normal text-av-ink">
+                      {manifestationName(part.manifestationId) ?? "Manifestation"}
+                    </span>
+                    <span>manifest</span>
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>
