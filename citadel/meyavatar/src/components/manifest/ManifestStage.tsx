@@ -308,6 +308,7 @@ export default function ManifestStage() {
                       key={variant.id}
                       element="sun"
                       color={variant.id === selected.id ? "sun" : "air"}
+                      icon={variant.id === selected.id ? "check" : "arrowRight"}
                       text={variant.params.recipient?.trim() || `Variant ${index + 1}`}
                       label={`Show variant ${variant.params.recipient?.trim() || index + 1}`}
                       size="sm"
