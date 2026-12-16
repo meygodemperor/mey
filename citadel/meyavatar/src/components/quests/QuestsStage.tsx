@@ -16,6 +16,7 @@ import {
   MeyMasterDetailLayout,
   SHARED_VIEW_BOX,
   viewportForEye,
+  type MeyGatewayElement,
 } from "@meymatrix/ui";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
@@ -294,6 +295,17 @@ export default function QuestsStage() {
           ) : (
             quests.map((quest) => {
               const eye = questPrimaryEye(quest);
+              const bonusTotals = new Map<MeyGatewayElement, number>();
+              const addMarks = (marks: MeyQuestRow["bonusMarks"]) => {
+                for (const mark of marks) {
+                  bonusTotals.set(mark.element, (bonusTotals.get(mark.element) ?? 0) + mark.points);
+                }
+              };
+              if (quest.multi) {
+                for (const part of quest.parts) addMarks(part.bonusMarks);
+              } else {
+                addMarks(quest.bonusMarks);
+              }
               return (
                 <MeyActionCard
                   key={quest.id}
@@ -310,6 +322,25 @@ export default function QuestsStage() {
                   }
                   kicker={quest.multi ? "Multi" : "Quest"}
                   title={quest.name}
+                  actions={
+                    bonusTotals.size > 0 ? (
+                      <span
+                        className="flex items-center gap-2"
+                        role="img"
+                        aria-label={`Bonus ${[...bonusTotals.entries()]
+                          .map(([element, points]) => `${points} ${GATEWAY_TAGS[element] ?? element}`)
+                          .join(", ")}`}
+                      >
+                        {[...bonusTotals.entries()].map(([element, points]) => (
+                          <span key={element} className="flex items-center gap-0.5">
+                            {Array.from({ length: Math.min(Math.max(points, 1), 9) }).map((_, i) => (
+                              <MeyEye key={i} element={element} size={18} crop label="" />
+                            ))}
+                          </span>
+                        ))}
+                      </span>
+                    ) : undefined
+                  }
                   data-quest-card
                   data-quest-id={quest.id}
                 />
