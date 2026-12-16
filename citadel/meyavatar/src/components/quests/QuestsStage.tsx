@@ -169,7 +169,7 @@ function QuestDetail({
                       aria-label={`Reward ${mark.points} ${GATEWAY_TAGS[mark.element] ?? mark.element}`}
                     >
                       {Array.from({ length: Math.min(Math.max(mark.points, 1), 9) }).map((_, i) => (
-                        <MeyEye key={i} element={mark.element} size={16} crop label="" />
+                        <MeyEye key={i} element={mark.element} size={20} crop label="" />
                       ))}
                     </span>
                   ))}
@@ -196,17 +196,14 @@ function QuestDetail({
                   ) : null}
                 </div>
                 {part.manifestationId ? (
-                  <div
-                    className="flex items-center gap-2 border-t border-av-line pt-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-av-ink/70"
-                    role="img"
-                    aria-label="Triggered by a manifestation"
-                    title="Triggered by a manifestation"
-                  >
-                    <MeyEye element="abyss" size={18} crop label="Manifest" />
-                    <span className="min-w-0 flex-1 truncate text-[0.78rem] normal-case tracking-normal text-av-ink">
+                  <div className="flex items-center gap-2.5 rounded border-2 border-black bg-av-paper-2 p-2.5">
+                    <MeyEye element="abyss" size={28} crop label="Manifest" />
+                    <span className="min-w-0 flex-1 truncate font-heading text-base font-bold text-av-ink">
                       {manifestationName(part.manifestationId) ?? "Manifestation"}
                     </span>
-                    <span>manifest</span>
+                    <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-av-ink/70">
+                      manifest
+                    </span>
                   </div>
                 ) : null}
               </div>
