@@ -36,6 +36,7 @@ import { useMeyToday } from "@/lib/use-mey-today";
 import DayMarkEye from "./DayMarkEye";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import {
+  MEY_SCORE_TAG_CSS_VARS,
   meyScoreElement,
   meyScoreGrade,
   meyQuestAwardsStore,
@@ -380,7 +381,7 @@ function CitadelDayCard({
                 </MeyEyeTag>
               )}
             </span>
-            <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="md" className="shrink-0">
+            <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="md" className="shrink-0" cssVars={MEY_SCORE_TAG_CSS_VARS}>
               <span className="font-heading text-xl leading-none font-bold">{grade}</span>
             </MeyEyeTag>
           </div>

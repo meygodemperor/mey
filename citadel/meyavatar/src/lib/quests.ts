@@ -7,6 +7,7 @@
  * per part) holding the bonus points. Bonus marks are pure score: they never
  * mark eyes done. The daily score is board dones + today's award points.
  */
+import type { CSSProperties } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MeyGatewayElement } from "@meymatrix/ui";
 import {
@@ -326,6 +327,18 @@ async function markEyesDone(elements: MeyGatewayElement[]): Promise<number> {
   }
   return newly;
 }
+
+/**
+ * Scorecard grade type — the water element's override, scoped to score
+ * tags only via MeyEyeTag `cssVars`: Unbounded heading on the grade
+ * glyphs, IBM Plex Mono label on the tag. Everywhere else the bound
+ * theme's Oswald voice rules; the scorecard is the one deliberate
+ * exception (element voicing must never leak fonts app-wide).
+ */
+export const MEY_SCORE_TAG_CSS_VARS = {
+  "--font-label": '"IBM Plex Mono", ui-monospace, monospace',
+  "--font-heading": '"Unbounded", system-ui, sans-serif',
+} as CSSProperties;
 
 /** Letter grade for a daily score. 12 caps the letter scale (A+);
  * beyond it the S tiers run 13–15, 16–20, 21–30, 31+. */

@@ -17,7 +17,7 @@ import {
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { meyTranscendStore } from "@/lib/transcend";
-import { meyScoreElement, meyScoreGrade, meyQuestAwardsStore } from "@/lib/quests";
+import { MEY_SCORE_TAG_CSS_VARS, meyScoreElement, meyScoreGrade, meyQuestAwardsStore } from "@/lib/quests";
 import { meyDayLabel, meyDayScore } from "@/lib/citadel";
 import { calendarFromIsoDay, formatCalendarShort } from "@/lib/calendar";
 
@@ -86,7 +86,7 @@ export default function CitadelDayStage({ day }: { day: string }) {
           className="pointer-events-auto cursor-pointer bg-transparent p-0"
           disabled={loading}
         >
-          <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="lg">
+          <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="lg" cssVars={MEY_SCORE_TAG_CSS_VARS}>
             <span className="font-heading text-[3rem] leading-none font-bold text-av-paper sm:text-[3.75rem]">
               {loading ? "…" : meyScoreGrade(score.score)}
             </span>
