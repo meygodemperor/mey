@@ -761,6 +761,9 @@ section[id] {
   align-self: flex-start;
   padding-top: 0.125rem;
 }
+.quests-stage [data-mey-master-detail-list] .mey-action-card__title {
+  white-space: normal;
+}
 
 /* Mobile shelves have no split layout, so list cards never read as
  * selected: resting ink border/shadow only — including the sticky
