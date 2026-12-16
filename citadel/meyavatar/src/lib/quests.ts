@@ -239,7 +239,7 @@ const SEED_MEYAVATAR_FESTIVAL: MeyQuestRow = {
   id: "seed-meyavatar-festival",
   updated_at: "2026-12-16T00:00:00.000Z",
   name: "MeyAvatar Festival",
-  description: "Craft the MeyAvatar Festival — manifest it on the Manifest shelf.",
+  description: "Complete the festival.",
   multi: true,
   status: "active",
   done: false,
@@ -250,7 +250,7 @@ const SEED_MEYAVATAR_FESTIVAL: MeyQuestRow = {
     seedPart(
       "seed-meyavatar-festival",
       0,
-      "Craft the MeyAvatar Festival",
+      "Complete",
       [{ element: "sun", points: 5 }],
       "seed-meyavatar-festival",
     ),
