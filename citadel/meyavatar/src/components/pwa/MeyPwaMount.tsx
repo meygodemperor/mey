@@ -11,6 +11,7 @@ import { MEY_SYNC_EVENT } from "@meymatrix/pwa/config";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
 import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
 import { getBrowserClient } from "@meymatrix/supabase/client";
+import { subscribeTableChanges } from "@meymatrix/supabase/realtime";
 import { MEY_GUARDED_PREFIXES } from "@/lib/pwa";
 import { flushMeySeatState } from "@/lib/seat-state";
 import { flushMeyEnlightenJournals } from "@/lib/enlighten";
@@ -105,6 +106,23 @@ export default function MeyPwaMount() {
       console.error("[mey-pwa] seed ensure failed:", err),
     );
     const unsubscribeQuestTriggers = subscribeMeyQuestEvaluationTriggers();
+    // Realtime pull for the quest tables — server-side changes (MCP writes,
+    // renames, evaluator awards) converge long-lived surfaces like the
+    // wallpaper mandala, whose flush timers may be throttled. Debounced
+    // into the same flush the interval/foreground triggers already run.
+    let pullTimer: ReturnType<typeof setTimeout> | null = null;
+    const pullOnRemoteChange = () => {
+      if (pullTimer) clearTimeout(pullTimer);
+      pullTimer = setTimeout(() => kickMeyFlush(), 1000);
+    };
+    const realtimeClient = getBrowserClient();
+    const unsubscribeRealtime = [
+      "meyavatar_quests",
+      "meyavatar_quest_awards",
+      "meyavatar_manifestations",
+    ].map((table) =>
+      subscribeTableChanges(realtimeClient, { table, onEvent: () => pullOnRemoteChange() }),
+    );
     // Offline guard — the worker serves cached seats with no server to ask,
     // so a missing local session bounces to login like the proxy would.
     const guard = async () => {
@@ -117,7 +135,11 @@ export default function MeyPwaMount() {
     };
     void guard();
     window.addEventListener("offline", () => void guard());
-    return unsubscribeQuestTriggers;
+    return () => {
+      unsubscribeQuestTriggers();
+      if (pullTimer) clearTimeout(pullTimer);
+      for (const unsubscribe of unsubscribeRealtime) unsubscribe();
+    };
   }, []);
 
   return (
