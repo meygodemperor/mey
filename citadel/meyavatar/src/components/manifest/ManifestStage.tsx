@@ -300,17 +300,21 @@ export default function ManifestStage() {
         selected ? (
           <div className="grid gap-2">
             {recipe && recipe.paramFields.length > 0 ? (
-              <div className="grid gap-3 rounded-lg border-2 border-black p-3" data-manifest-variants>
-                <p className="av-kicker-tight m-0">Variants</p>
-                <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2" data-manifest-variants>
+                <p className="av-kicker-tight m-0">Variant</p>
+                <div className="flex flex-wrap gap-2">
                   {selectedVariants.map((variant, index) => (
-                    <MeyActionCard
+                    <MeyActionButton
                       key={variant.id}
                       element="sun"
-                      selected={variant.id === selected.id}
-                      onSelect={() => setSelectedId(variant.id)}
-                      title={variant.params.recipient?.trim() || `Variant ${index + 1}`}
-                      kicker={variant.params.gift?.trim() || "No gift yet"}
+                      color={variant.id === selected.id ? "sun" : "air"}
+                      text={variant.params.recipient?.trim() || `Variant ${index + 1}`}
+                      label={`Show variant ${variant.params.recipient?.trim() || index + 1}`}
+                      size="sm"
+                      onClick={() => {
+                        setSelectedId(variant.id);
+                        setAttemptId(null);
+                      }}
                       data-manifest-variant
                       data-manifest-id={variant.id}
                     />
@@ -319,7 +323,7 @@ export default function ManifestStage() {
               </div>
             ) : null}
             {recipe && recipe.paramFields.length > 0 ? (
-              <div className="grid gap-3 rounded-lg border-2 border-black p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <p className="av-kicker-tight m-0 sm:col-span-full">Parameters</p>
                 <div className="grid gap-1.5">
                   <MeyLabel element="sun" htmlFor="manifest-param-recipient">

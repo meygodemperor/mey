@@ -166,7 +166,7 @@ const SEED_GIFTS: Array<{ id: string; recipient: string; gift: string }> = [
   { id: "seed-gift-corrie", recipient: "Corrie", gift: "Red whirlybird" },
   { id: "seed-gift-christa", recipient: "Christa", gift: "Blue whirlybird" },
   { id: "seed-gift-wendy", recipient: "Wendy", gift: "Yellow whirlybird" },
-  { id: "seed-gift-brother", recipient: "Brother", gift: "Green whirlybird" },
+  { id: "seed-gift-brother", recipient: "Ruben", gift: "Green whirlybird" },
 ];
 
 /**
@@ -220,14 +220,41 @@ export async function ensureMeyManifestSeeds(): Promise<void> {
     if (!existing) {
       await instantiateMeyManifestation(
         "christmas-gift",
-        { recipient: gift.recipient, gift: gift.gift },
-        { id: gift.id },
+        { recipient: gift.recipient, gift: gift.gift, _ideaSeeded: "1" },
+        { id: gift.id, initialModes: { ideate: "completed" } },
       );
     } else {
       await syncManifestationTemplate(existing);
-      // Backfill the whirlybird gift for rows minted before the plan was set.
-      if (!(existing.params.gift ?? "").trim()) {
-        await setMeyManifestationParams(existing.id, { gift: gift.gift });
+      // One-time backfill for rows minted before the plan was set: the
+      // whirlybird gift param, and Idea done (the idea phase is finished
+      // for every gift). Marker keeps later manual clears respected.
+      const fresh = await manifestationsStore.read(gift.id);
+      if (fresh) {
+        const params = { ...fresh.params };
+        let nodes = fresh.nodes;
+        let status = fresh.status;
+        let changed = false;
+        if (!(params.gift ?? "").trim()) {
+          params.gift = gift.gift;
+          changed = true;
+        }
+        if (fresh.id === "seed-gift-brother" && params.recipient === "Brother") {
+          params.recipient = "Ruben";
+          const recipe = getMeyManifestRecipe(fresh.recipeId);
+          if (recipe) nodes = relabelManifestNodes(recipe, nodes, params);
+          changed = true;
+        }
+        if (params._ideaSeeded !== "1") {
+          const applied = applyManifestNodeState(nodes, fresh.rootId, "ideate", "completed");
+          nodes = applied.nodes;
+          status = applied.status;
+          params._ideaSeeded = "1";
+          changed = true;
+        }
+        if (changed) {
+          await manifestationsStore.write({ ...fresh, params, nodes, status, updated_at: nowIso() });
+          notifyManifestChanged();
+        }
       }
     }
   }
