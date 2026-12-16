@@ -131,6 +131,7 @@ still override it.
 | struggle | Struggle | abyss | dark, light | base | src/themes/struggle/theme.css | experimental |
 | study | Study | quill | dark, light | base | src/themes/study/theme.css | experimental |
 | terminal | Terminal | shadow | dark, light | base | src/themes/terminal/theme.css | experimental |
+| water | Water | water | dark, light | base | src/themes/water/theme.css | experimental |
 | way | Way | way | dark | base | src/themes/way/theme.css | stable |
 
 ## Other exports (non-slot surfaces)

@@ -120,6 +120,7 @@ import "@meymatrix/ui/themes/flare";
 import "@meymatrix/ui/themes/struggle";
 import "@meymatrix/ui/themes/orrery";
 import "@meymatrix/ui/themes/earth";
+import "@meymatrix/ui/themes/water";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",

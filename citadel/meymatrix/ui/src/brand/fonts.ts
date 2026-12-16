@@ -79,7 +79,7 @@ const GENERIC_FONTS: MeyElementFonts = {
 export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   fire: { heading: "rajdhani", body: "rajdhani", logo: "chakra", label: "rajdhani", cult: "newrocker", frieze: "egyptian", mono: "mono" },
   earth: { heading: "rajdhani", body: "space", label: "chakra", logo: "chakra", hero: "rajdhani", mono: "ibmplexmono" },
-  water: GENERIC_FONTS,
+  water: { heading: "unbounded", label: "ibmplexmono", logo: "chakra", mono: "ibmplexmono" },
   air: GENERIC_FONTS,
   sun: { heading: "oswald", body: "oswald", logo: "chakra", label: "oswald", cult: "newrocker" },
   abyss: { heading: "space", body: "space", label: "mono", logo: "chakra", mono: "mono" },

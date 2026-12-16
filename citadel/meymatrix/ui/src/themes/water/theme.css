@@ -1,0 +1,588 @@
+/* water — the MeyHero water voice: a dark knight in blue and black.
+ * Near-black deep-sea ground (#020617), electric identity blue #0066ff as
+ * the one hot edge light, cyan #7df0f8 / sky #38bdf8 as cool fill, and gold
+ * #f5c542 rationed to verified deeds and Hero Points only — the Batman
+ * discipline: black armour, blue optics, gold for what is earned.
+ * Dark is canonical (the live MeyHero site is dark-only); the light block
+ * is the "Ice" register: pale foam ground, deep-sea ink, stepped-down blue.
+ * Unbounded display (section titles), Exo 2 body (host-loaded by the app),
+ * IBM Plex Mono machine labels + points, Chakra Petch logo, Philosopher
+ * hero (host-loaded by the app).
+ *
+ * Inspire: https://meyhero.meyempire.com/
+ * Measured from the live site (computed styles + shipped CSS): body ground
+ * rgb(2,6,23); glass cards rgba(10,24,48,.72) blur(24px) saturate(160%)
+ * border rgba(0,102,255,.28) radius 16px; nav glass rgba(10,24,48,.6)
+ * blur(12px); text #e8eef9 / muted #a8b3c7 / caption #8a93a6; lines
+ * #172540 / #1e2e52; section titles Unbounded 600 32px; composite fixed
+ * stage (horizon glow, wind currents, sky rays, sky spots, city skyline,
+ * embers canvas, grain) — stage layers are voiced below and completed by
+ * the app's stage composition via MeyShell backgroundLayers, never by
+ * app-globals pseudo-elements.
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered porcelain-style, because controls.css is deliberately
+ * unlayered and layered voices would silently lose. */
+@layer mey.theme {
+[data-mey-theme="water"] {
+  color-scheme: dark;
+  --mey-bg: #020617;
+  --mey-surface: #0a1830;
+  --mey-surface-muted: #0e2242;
+  --mey-overlay: #0a1830;
+  --mey-line: rgba(56, 130, 246, 0.22);
+  --mey-line-strong: rgba(0, 102, 255, 0.45);
+  --mey-shadow: 0 18px 48px rgba(1, 5, 17, 0.65), 0 0 40px rgba(0, 102, 255, 0.12);
+  --mey-text: #e8eef9;
+  --mey-text-muted: #a8b3c7;
+  --mey-text-contrast: #e8eef9;
+  --mey-accent: #0066ff;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #38bdf8;
+  --mey-highlight: #0e2a52;
+  --mey-highlight-ink: #e8eef9;
+  --mey-ring: #3b82f6;
+  --mey-danger: #f87171;
+  --mey-success: #3ecf8e;
+  --mey-warning: #f5c542;
+  --mey-info: #7df0f8;
+  --mey-element-accent: #0066ff;
+  --mey-radius-md: 1rem;
+  --mey-font-heading: "Unbounded", system-ui, sans-serif;
+  --mey-font-body: "Exo 2", "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Philosopher", Georgia, serif;
+  --mey-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, rgba(13, 33, 72, 0.94) 0%, rgba(10, 24, 48, 0.88) 100%);
+  --mey-nav-line: rgba(0, 102, 255, 0.35);
+  --mey-nav-shadow: 0 12px 40px rgba(1, 5, 17, 0.55), 0 0 32px rgba(0, 102, 255, 0.14);
+}
+
+[data-mey-theme="water"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #e8f1ff;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #dcebfb;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(0, 82, 204, 0.18);
+  --mey-line-strong: rgba(0, 82, 204, 0.38);
+  --mey-shadow: 0 18px 48px rgba(0, 60, 140, 0.16), 0 0 32px rgba(0, 102, 255, 0.1);
+  --mey-text: #0a1830;
+  --mey-text-muted: #4a5a75;
+  --mey-text-contrast: #0a1830;
+  --mey-accent: #0052cc;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #0284c7;
+  --mey-highlight: #dbeafe;
+  --mey-highlight-ink: #0a2a5e;
+  --mey-ring: #0052cc;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a6d00;
+  --mey-info: #0369a1;
+  --mey-element-accent: #0066ff;
+  --mey-radius-md: 1rem;
+  --mey-font-heading: "Unbounded", system-ui, sans-serif;
+  --mey-font-body: "Exo 2", "Space Grotesk", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Philosopher", Georgia, serif;
+  --mey-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #ffffff 0%, #dcebfb 100%);
+  --mey-nav-line: rgba(0, 82, 204, 0.3);
+  --mey-nav-shadow: 0 12px 40px rgba(0, 60, 140, 0.14);
+}
+}
+
+/* ---- voice: the dark knight plate (unlayered, porcelain-style) ---- */
+/* buttons: pill armour in the stencil display cut — Unbounded caps with a
+ * diagonal optic gradient and a cold sheen line; hover raises the glow so
+ * the plate reads lit, never flat (round-2 rework: first pass was a plain
+ * blue recolour and read generic on the theme-check matrix). */
+[data-mey-theme="water"] [data-mey-button] {
+  font-family: "Unbounded", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  --mey-button-radius: 999px;
+  box-shadow: 0 0 24px rgba(0, 102, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -2px 6px rgba(1, 5, 17, 0.35);
+}
+[data-mey-theme="water"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: linear-gradient(135deg, var(--mey-accent2) 0%, var(--mey-accent) 52%, #0052cc 100%);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: linear-gradient(135deg, var(--mey-info) 0%, var(--mey-accent2) 45%, var(--mey-accent) 100%);
+  --mey-button-line: transparent;
+}
+[data-mey-theme="water"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="water"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-mey-theme="water"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  box-shadow: none;
+}
+[data-mey-theme="water"] [data-mey-button]:hover {
+  box-shadow: 0 0 36px rgba(0, 102, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+[data-mey-theme="water"] [data-mey-button][data-variant="ghost"]:hover {
+  box-shadow: none;
+}
+
+/* cards: frosted black-blue plates with a cold optic sheen falling from
+ * the top edge and a hot blue hairline on hover; interactive plates lift
+ * toward the light (round-2 rework — resting plates were flat and dark). */
+[data-mey-theme="water"] [data-mey-card] {
+  --mey-card-bg: color-mix(in srgb, var(--mey-surface) 78%, transparent);
+  --mey-card-line: var(--mey-line-strong);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 1rem;
+  --mey-card-shadow: inset 0 1px rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(0, 102, 255, 0.08), 0 0 40px rgba(0, 102, 255, 0.12);
+  --mey-card-shadow-hover: inset 0 1px rgba(255, 255, 255, 0.14), 0 0 56px rgba(0, 102, 255, 0.28);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+/* sheen plate (flow cards keep their animated conic border gradient) */
+[data-mey-theme="water"] [data-mey-card]:not([data-flow="true"]) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mey-info) 9%, transparent) 0%, transparent 26%), color-mix(in srgb, var(--mey-surface) 78%, transparent);
+}
+[data-mey-theme="water"] [data-mey-card][data-interactive="true"] {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-mey-theme="water"] [data-mey-card][data-interactive="true"]:hover {
+  transform: translateY(-3px);
+}
+
+/* action cards: the list-row plate in the same armour (the kit default
+ * frame renders a light paper plate — unvoiced on a dark pack). Fixtures
+ * seat this card on the sun element, whose inline vars would resolve
+ * --mey-surface to paper white, so the plate paints explicit per-mode
+ * grounds rather than token vars. */
+[data-mey-theme="water"] [data-mey-action-card].mey-action-card {
+  background-image: linear-gradient(180deg, rgba(125, 240, 248, 0.09) 0%, transparent 26%);
+  background-color: #0a1830;
+  color: #e8eef9;
+  border: 1px solid rgba(0, 102, 255, 0.45);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.09), 0 0 32px rgba(0, 102, 255, 0.1);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+[data-mey-theme="water"][data-mey-mode="light"] [data-mey-action-card].mey-action-card {
+  background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, transparent 26%);
+  background-color: #ffffff;
+  color: #0a1830;
+  border-color: rgba(0, 82, 204, 0.38);
+}
+[data-mey-theme="water"] .mey-action-card__kicker {
+  color: var(--mey-warning);
+}
+[data-mey-theme="water"] .mey-action-card__title {
+  color: inherit;
+}
+
+/* dialog: the same plate, darker and deeper */
+[data-mey-theme="water"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 1rem;
+  box-shadow: var(--mey-shadow), 0 0 64px rgba(0, 102, 255, 0.18);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* controls: black wells with a blue ring on focus — the kit sheet is
+ * unlayered, so these slot vars ride a theme-scoped selector. Pill wells
+ * match the live waitlist field. */
+[data-mey-theme="water"] .mey-input,
+[data-mey-theme="water"] .mey-textarea,
+[data-mey-theme="water"] .mey-select .mey-select__control {
+  --mey-control-bg: color-mix(in srgb, var(--mey-bg) 62%, transparent);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 999px;
+  --mey-control-shadow: inset 0 2px 10px rgba(1, 5, 17, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --mey-control-shadow-focus: inset 0 2px 10px rgba(1, 5, 17, 0.55), 0 0 0 3px color-mix(in srgb, var(--mey-ring) 35%, transparent), 0 0 24px rgba(0, 102, 255, 0.35);
+}
+
+/* tabs: recessed glass rail, stencilled mono triggers, hot active pill */
+[data-mey-theme="water"] .mey-tabs {
+  --mey-tabs-bg: color-mix(in srgb, var(--mey-surface) 72%, transparent);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent-ink);
+  --mey-tabs-active-bg: var(--mey-accent);
+  --mey-tabs-active-line: var(--mey-accent);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 999px;
+}
+[data-mey-theme="water"] .mey-tabs__trigger {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* tags: gold is earned (verified/points), blue is structural */
+[data-mey-theme="water"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-warning);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-warning) 12%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-warning) 42%, transparent);
+}
+[data-mey-theme="water"] .mey-tag--secondary {
+  --mey-tag-sec-bg: color-mix(in srgb, var(--mey-accent) 16%, transparent);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="water"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* textareas keep a plate radius (the pill well is for single-line fields) */
+[data-mey-theme="water"] .mey-textarea {
+  --mey-control-radius: 0.75rem;
+}
+
+/* labels read as mono stencils on the armour */
+[data-mey-theme="water"] .mey-label {
+  --mey-label-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.7rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
+  --mey-label-bg: transparent;
+  --mey-label-color: var(--mey-text-muted);
+  --mey-label-border: transparent;
+}
+
+/* tablet + glyph plates: the same armour, glyphs lit sky-blue */
+[data-mey-theme="water"] .meycult-tablet,
+[data-mey-theme="water"] .meycult-glyph-card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mey-info) 9%, transparent) 0%, transparent 26%), color-mix(in srgb, var(--mey-surface) 82%, transparent);
+  border-color: var(--mey-line-strong);
+  color: var(--mey-text);
+}
+[data-mey-theme="water"] .meycult-frieze,
+[data-mey-theme="water"] .meycult-tablet-frieze,
+[data-mey-theme="water"] .meycult-glyph-card-frieze {
+  color: var(--mey-accent2);
+}
+
+/* table: knight-plate header, blue optic row wash */
+[data-mey-theme="water"] .mey-table th {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-mey-theme="water"] .mey-table {
+  --mey-table-radius: 1rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* console: the deep well under the armour, mono rows */
+[data-mey-theme="water"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 1rem;
+}
+[data-mey-theme="water"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: dark plates, electric-blue user voice */
+[data-mey-theme="water"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 0 0 32px rgba(0, 102, 255, 0.18);
+}
+[data-mey-theme="water"] .mey-chat-bubble {
+  border-radius: 1rem;
+}
+[data-mey-theme="water"] .mey-chat-bubble--user {
+  background: linear-gradient(135deg, var(--mey-accent2) 0%, var(--mey-accent) 55%, #0052cc 100%);
+  color: var(--mey-accent-ink);
+  border-color: transparent;
+  box-shadow: 0 0 24px rgba(0, 102, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+[data-mey-theme="water"] .mey-chat-bubble--assistant {
+  background: color-mix(in srgb, var(--mey-surface) 82%, transparent);
+  border-color: var(--mey-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-mey-theme="water"] .mey-permission-card,
+[data-mey-theme="water"] .mey-chat-composer__card {
+  background: color-mix(in srgb, var(--mey-surface) 82%, transparent);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 1rem;
+  box-shadow: var(--mey-shadow);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+[data-mey-theme="water"] .mey-composer__plate {
+  background: color-mix(in srgb, var(--mey-surface) 82%, transparent);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 999px;
+  box-shadow: var(--mey-shadow);
+}
+
+/* axial bar: the optic hairline along the top edge of the eye row */
+[data-mey-theme="water"] .mey-axial-nav {
+  box-shadow: inset 0 1px 0 rgba(125, 240, 248, 0.28), var(--mey-nav-shadow);
+}
+
+/* nav bar: frosted armour under the element entry's own font voice */
+[data-mey-theme="water"] [data-mey-nav],
+[data-mey-theme="water"] .mey-nav {
+  background: var(--mey-nav-bg);
+  border-bottom: 1px solid var(--mey-nav-line);
+  box-shadow: var(--mey-nav-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* page header: the live 32px Unbounded cut */
+[data-mey-theme="water"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2rem, 4vw, 3rem);
+}
+
+/* eye glow: nav/axial eyes carry the blue optic halo (scoped to nav
+ * surfaces — a global .mey-eye glow smudges every mandala fixture eye) */
+[data-mey-theme="water"] [data-mey-nav] .mey-eye,
+[data-mey-theme="water"] .mey-axial-nav .mey-eye {
+  --mey-eye-glow: drop-shadow(0 0 8px rgba(0, 102, 255, 0.55));
+}
+
+/* ---- composite stage: the live MeyHero night sky, layer by layer ---- */
+/* blooms = horizon glow: blue dawn band + rationed gold kiss, top-anchored */
+[data-mey-theme="water"] .mey-stage__layer--blooms {
+  background:
+    radial-gradient(60% 45% at 50% 30%, rgba(0, 102, 255, 0.22), transparent 70%),
+    radial-gradient(35% 25% at 50% 38%, rgba(245, 197, 66, 0.08), transparent 70%);
+}
+
+/* rays = sky rays: conic wedges from above the frame, masked to a dawn
+ * fan; breathe + sway (never a full spin — the light source is fixed) */
+[data-mey-theme="water"] .mey-stage__layer--rays {
+  background: repeating-conic-gradient(
+    from 0deg at 50% -12%,
+    transparent 0deg,
+    transparent 7deg,
+    rgba(125, 200, 255, var(--water-rays-opacity, 0.048)) 7deg,
+    rgba(125, 200, 255, var(--water-rays-opacity, 0.048)) 8.5deg,
+    transparent 8.5deg,
+    transparent 16deg
+  );
+  transform-origin: 50% -12%;
+  -webkit-mask-image: radial-gradient(90% 60% at 50% 0, black 0%, transparent 70%);
+  mask-image: radial-gradient(90% 60% at 50% 0, black 0%, transparent 70%);
+  animation: water-rays-breathe 9s ease-in-out infinite alternate,
+    water-rays-sway var(--water-rays-duration, 28s) ease-in-out infinite alternate;
+}
+@keyframes water-rays-breathe {
+  0% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+@keyframes water-rays-sway {
+  0% { transform: rotate(-4deg) scale(1.05); }
+  100% { transform: rotate(4deg) scale(1.05); }
+}
+
+/* grain = the live film grain tile at 5%, no blend trickery */
+[data-mey-theme="water"] .mey-stage__layer--grain {
+  --mey-stage-grain-opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: normal;
+}
+
+/* wind currents: diagonal cape-flutter lines drifting on a 115deg shear.
+ * Kit layers have no wind equivalent — the app stage composition renders
+ * these divs (see the MeyHero app); the paint lives here in the pack. */
+[data-mey-theme="water"] .water-stage-wind {
+  position: absolute;
+  inset: -20%;
+  background: repeating-linear-gradient(
+    var(--water-wind-angle, 115deg),
+    transparent 0px,
+    transparent 90px,
+    rgba(56, 189, 248, var(--water-wind-opacity, 0.05)) 90px,
+    rgba(56, 189, 248, var(--water-wind-opacity, 0.05)) 92px,
+    transparent 92px,
+    transparent 220px,
+    rgba(0, 102, 255, var(--water-wind-opacity, 0.05)) 220px,
+    rgba(0, 102, 255, var(--water-wind-opacity, 0.05)) 222px,
+    transparent 222px,
+    transparent 340px
+  );
+  animation: water-wind-drift var(--water-wind-duration, 26s) linear infinite;
+}
+[data-mey-theme="water"] .water-stage-wind--soft {
+  background: repeating-linear-gradient(
+    var(--water-wind-angle, 115deg),
+    transparent 0px,
+    transparent 160px,
+    rgba(125, 240, 248, 0.035) 160px,
+    rgba(125, 240, 248, 0.035) 162px,
+    transparent 162px,
+    transparent 420px
+  );
+  animation-duration: calc(var(--water-wind-duration, 26s) * 1.6);
+  animation-direction: reverse;
+}
+@keyframes water-wind-drift {
+  0% { transform: translate(-4%, 2%); }
+  100% { transform: translate(4%, -2%); }
+}
+
+/* sky spots: two blurred optic blooms haunting the corners */
+[data-mey-theme="water"] .water-stage-spot {
+  position: absolute;
+  width: 45vw;
+  height: 45vw;
+  border-radius: 9999px;
+  filter: blur(100px);
+}
+[data-mey-theme="water"] .water-stage-spot--left {
+  background: rgba(0, 102, 255, 0.16);
+  top: -8vw;
+  left: -12vw;
+  animation: water-spot-sway 18s ease-in-out infinite alternate;
+}
+[data-mey-theme="water"] .water-stage-spot--right {
+  background: rgba(125, 240, 248, 0.08);
+  top: 6vh;
+  right: -12vw;
+  animation: water-spot-sway 22s ease-in-out infinite alternate-reverse;
+}
+@keyframes water-spot-sway {
+  0% { transform: translate(0); }
+  100% { transform: translate(4vw, 3vh); }
+}
+
+/* city skyline: the fixed silhouette anchored to the stage floor */
+[data-mey-theme="water"] .water-stage-city {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+}
+
+/* embers canvas: rising deed-sparks (app component paints; pack only
+ * guarantees the layer box + stillness under reduced motion) */
+[data-mey-theme="water"] .water-stage-embers {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- app-opt-in utilities (live signature moves, pack-homed) ---- */
+/* lit display word: the electric-blue Hero gradient */
+[data-mey-theme="water"] .water-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 55%, #0052cc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* shiny headline sweep (live .shiny-text): light travelling the words */
+[data-mey-theme="water"] .water-shiny {
+  color: transparent;
+  background: linear-gradient(110deg, var(--mey-text) 30%, #93c5fd 45%, #ffffff 50%, #93c5fd 55%, var(--mey-text) 70%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: water-shine-sweep 3.5s linear infinite;
+}
+@keyframes water-shine-sweep {
+  to { background-position: -200% 0; }
+}
+
+/* floating hero mark (live .mey-float) */
+[data-mey-theme="water"] .water-float {
+  animation: water-float 6s ease-in-out infinite;
+}
+@keyframes water-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(-1.2deg); }
+}
+
+/* optic glow pulse (live .mey-glow / --mark-glow) */
+[data-mey-theme="water"] .water-glow {
+  filter: drop-shadow(0 0 18px rgba(0, 102, 255, 0.55));
+  animation: water-glow 3.2s ease-in-out infinite;
+}
+@keyframes water-glow {
+  50% { filter: drop-shadow(0 0 34px rgba(0, 102, 255, 0.85)); }
+}
+
+/* beam frame (live .beam-card): a conic light-sheet orbiting the plate
+ * edge; the card face paints over it leaving a 1px hot rim. */
+[data-mey-theme="water"] .water-beam {
+  position: relative;
+  overflow: hidden;
+}
+[data-mey-theme="water"] .water-beam::before {
+  content: "";
+  pointer-events: none;
+  background: conic-gradient(transparent 0deg 300deg, rgba(125, 200, 255, 0.5) 330deg, transparent 360deg);
+  animation: water-beam-spin 5s linear infinite;
+  position: absolute;
+  inset: -100%;
+}
+[data-mey-theme="water"] .water-beam::after {
+  content: "";
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--mey-surface);
+  position: absolute;
+  inset: 1px;
+}
+[data-mey-theme="water"] .water-beam > * {
+  position: relative;
+  z-index: 1;
+}
+@keyframes water-beam-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* blinking watcher eye (live .mey-blink on the hero mark pupil group) */
+[data-mey-theme="water"] .water-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: water-blink 4.6s infinite;
+}
+@keyframes water-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  95%, 96% { transform: scaleY(0.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mey-theme="water"] .water-stage-wind,
+  [data-mey-theme="water"] .mey-stage__layer--rays,
+  [data-mey-theme="water"] .water-stage-spot--left,
+  [data-mey-theme="water"] .water-stage-spot--right,
+  [data-mey-theme="water"] .water-float,
+  [data-mey-theme="water"] .water-glow,
+  [data-mey-theme="water"] .water-shiny,
+  [data-mey-theme="water"] .water-beam::before {
+    animation: none !important;
+  }
+}

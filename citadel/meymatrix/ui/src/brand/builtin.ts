@@ -198,7 +198,20 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     } as CSSProperties,
     nav: { background: "linear-gradient(180deg, #2a1656 0%, #1a0e28 100%)", backgroundDark: "linear-gradient(180deg, #2a1656 0%, #1a0e28 100%)", backgroundLight: "linear-gradient(180deg, #ffffff 0%, #ece2ff 100%)", font: "\"Rajdhani\", system-ui, sans-serif" },
   },
-  water: generic("water", "Water", "#0066ff", "#fafafa"),
+  water: {
+    element: "water",
+    label: "Water",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#0066ff", "#e8eef9").dark, ...PACK_LEGACY_TOKENS.water.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#0066ff", "#0a1830").light, ...PACK_LEGACY_TOKENS.water.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#0066ff",
+      "--color-accent2": "#38bdf8",
+      "--mey-nav-line": "rgba(0, 102, 255, 0.35)",
+      "--mey-nav-shadow": "0 12px 40px rgba(1, 5, 17, 0.55), 0 0 32px rgba(0, 102, 255, 0.14)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, rgba(13, 33, 72, 0.94) 0%, rgba(10, 24, 48, 0.88) 100%)", backgroundDark: "linear-gradient(180deg, rgba(13, 33, 72, 0.94) 0%, rgba(10, 24, 48, 0.88) 100%)", backgroundLight: "linear-gradient(180deg, #ffffff 0%, #dcebfb 100%)", font: "\"Unbounded\", system-ui, sans-serif" },
+  },
   air: generic("air", "Air", "#22e06a", "#0a0a0a"),
   sun: {
     element: "sun",

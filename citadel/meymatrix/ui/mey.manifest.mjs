@@ -155,6 +155,7 @@ export const themes = {
   struggle: { label: "Struggle", identity: "abyss", modes: ["dark","light"], extends: "base", css: "src/themes/struggle/theme.css", status: "experimental" },
   orrery: { label: "Orrery", identity: "orbit", modes: ["dark","light"], extends: "base", css: "src/themes/orrery/theme.css", status: "experimental" },
   earth: { label: "Earth", identity: "earth", modes: ["dark","light"], extends: "base", css: "src/themes/earth/theme.css", status: "experimental" },
+  water: { label: "Water", identity: "water", modes: ["dark","light"], extends: "base", css: "src/themes/water/theme.css", status: "experimental" },
 };
 
 /**
