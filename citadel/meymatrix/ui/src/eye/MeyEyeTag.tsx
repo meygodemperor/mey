@@ -38,8 +38,10 @@ export interface MeyEyeTagImplProps extends MeyEyeTagProps {
  * MeyEyeTag — the tag box that rides an eye's top or bottom rim.
  *
  * Theme-aware by default: it self-scopes to its element (the enclosing eye's
- * element unless `element` overrides it), so colours, border, shadow and label
- * font match the eye. `variant` and `size` are the presets; `cssVars`,
+ * element unless `element` overrides it), so colours, border and shadow match
+ * the eye. Typography always inherits the bound theme pack — element
+ * voicing never carries fonts, so themes can never mix or clobber each
+ * other's type. `variant` and `size` are the presets; `cssVars`,
  * `className` and `style` are the escape hatches for voice-specific work.
  * Position is owned by `MeyEye`'s `topTag` / `bottomTag` slots.
  */
@@ -74,12 +76,17 @@ function MeyEyeTagFallback({
   ...rest
 }: MeyEyeTagImplProps) {
   const theme = useMeyElementTheme(element);
+  // Colour-only voicing: strip the element's font vars so the bound
+  // theme pack's typography always wins (no theme mixing).
+  const scopedVars = Object.fromEntries(
+    Object.entries(theme.vars).filter(([key]) => !key.startsWith("--font-")),
+  ) as CSSProperties;
   return (
     <span
       {...rest}
       className={cn("mey-eye-tag", `mey-eye-tag--${variant}`, `mey-eye-tag--${size}`, className)}
       style={{
-        ...theme.vars,
+        ...scopedVars,
         ...cssVars,
         ...(rotate ? ({ "--mey-eye-tag-tilt": `${rotate}deg` } as CSSProperties) : {}),
         ...style,
