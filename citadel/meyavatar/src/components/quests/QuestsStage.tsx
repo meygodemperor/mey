@@ -306,6 +306,20 @@ export default function QuestsStage() {
               } else {
                 addMarks(quest.bonusMarks);
               }
+              // Script awards carry no element of their own — they pay out
+              // on the quest's primary eye (Microtranscendents: one sky).
+              const parsedScript = parseQuestScript(quest.script ?? "");
+              if (parsedScript.ok) {
+                for (const rule of parsedScript.rules) {
+                  for (const action of rule.actions) {
+                    if (action.name !== "award") continue;
+                    const points = Math.floor(Number(action.args[0]));
+                    if (Number.isFinite(points) && points > 0) {
+                      bonusTotals.set(eye, (bonusTotals.get(eye) ?? 0) + points);
+                    }
+                  }
+                }
+              }
               return (
                 <MeyActionCard
                   key={quest.id}
