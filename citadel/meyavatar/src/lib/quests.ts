@@ -204,7 +204,7 @@ const SEED_CHRISTMAS_GIFTS: MeyQuestRow = {
   id: "seed-christmas-gifts",
   updated_at: "2026-12-16T00:00:00.000Z",
   name: "Christmas Gifts",
-  description: "Manifest a wrapped gift for Corrie, Christa and Wendy.",
+  description: "Manifest a whirlybird for Corrie, Christa, Wendy and Brother.",
   multi: true,
   status: "active",
   done: false,
@@ -215,6 +215,7 @@ const SEED_CHRISTMAS_GIFTS: MeyQuestRow = {
     ["Corrie", "seed-gift-corrie"],
     ["Christa", "seed-gift-christa"],
     ["Wendy", "seed-gift-wendy"],
+    ["Brother", "seed-gift-brother"],
   ].map(([name, manifestationId], i) =>
     seedPart("seed-christmas-gifts", i, name, [{ element: "earth", points: 1 }], manifestationId),
   ),

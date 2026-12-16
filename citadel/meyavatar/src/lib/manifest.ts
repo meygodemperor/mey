@@ -154,12 +154,19 @@ export async function toggleMeyManifestMystery(manifestationId: string, nodeId: 
 // plus one Christmas-gift manifestation per recipient, fixed ids.
 // ---------------------------------------------------------------------------
 
-export const SEED_GIFT_IDS = ["seed-gift-corrie", "seed-gift-christa", "seed-gift-wendy"] as const;
+export const SEED_GIFT_IDS = [
+  "seed-gift-corrie",
+  "seed-gift-christa",
+  "seed-gift-wendy",
+  "seed-gift-brother",
+] as const;
 
-const SEED_GIFTS: Array<{ id: string; recipient: string }> = [
-  { id: "seed-gift-corrie", recipient: "Corrie" },
-  { id: "seed-gift-christa", recipient: "Christa" },
-  { id: "seed-gift-wendy", recipient: "Wendy" },
+/** One whirlybird per person, each in its own colour (editable per variant). */
+const SEED_GIFTS: Array<{ id: string; recipient: string; gift: string }> = [
+  { id: "seed-gift-corrie", recipient: "Corrie", gift: "Red whirlybird" },
+  { id: "seed-gift-christa", recipient: "Christa", gift: "Blue whirlybird" },
+  { id: "seed-gift-wendy", recipient: "Wendy", gift: "Yellow whirlybird" },
+  { id: "seed-gift-brother", recipient: "Brother", gift: "Green whirlybird" },
 ];
 
 /**
@@ -211,11 +218,17 @@ export async function ensureMeyManifestSeeds(): Promise<void> {
   for (const gift of SEED_GIFTS) {
     const existing = await manifestationsStore.read(gift.id);
     if (!existing) {
-      await instantiateMeyManifestation("christmas-gift", { recipient: gift.recipient, gift: "" }, {
-        id: gift.id,
-      });
+      await instantiateMeyManifestation(
+        "christmas-gift",
+        { recipient: gift.recipient, gift: gift.gift },
+        { id: gift.id },
+      );
     } else {
       await syncManifestationTemplate(existing);
+      // Backfill the whirlybird gift for rows minted before the plan was set.
+      if (!(existing.params.gift ?? "").trim()) {
+        await setMeyManifestationParams(existing.id, { gift: gift.gift });
+      }
     }
   }
 }
