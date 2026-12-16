@@ -753,6 +753,12 @@ section[id] {
   [data-mey-shell]:not(:has([data-mey-shell]))::before { animation: none; }
 }
 
+/* Quest-list bonus eyes ride the card's top right, not its middle. */
+.quests-stage [data-mey-master-detail-list] .mey-action-card__actions {
+  align-self: flex-start;
+  padding-top: 0.125rem;
+}
+
 /* Mobile shelves have no split layout, so list cards never read as
  * selected: resting ink border/shadow only — including the sticky
  * touch hover the flare pack would otherwise leave orange. */

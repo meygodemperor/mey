@@ -46,6 +46,16 @@ export default function MeyPwaMount() {
   const { canInstall, updateAvailable, install, dismissInstall, applyUpdate } = useMeyPwa();
 
   useEffect(() => {
+    // Dev hygiene beyond the kit's unregister: drop any mey-* shell caches
+    // a stray worker left behind, so live reload never serves stale assets.
+    if (process.env.NODE_ENV !== "production" && "caches" in window) {
+      void caches
+        .keys()
+        .then((keys) =>
+          Promise.all(keys.filter((key) => key.startsWith("mey-")).map((key) => caches.delete(key))),
+        )
+        .catch(() => {});
+    }
     registerMeyServiceWorker("/sw.js");
     registerMeyFlush(async () => {
       const client = getBrowserClient();
