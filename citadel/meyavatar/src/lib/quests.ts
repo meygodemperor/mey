@@ -156,27 +156,49 @@ function seedPart(
   };
 }
 
-/** The two production scripts — also the grammar's worked examples. */
+/** The production scripts — also the grammar's worked examples. */
 export const MEY_CHRISTMAS_GIFTS_SCRIPT = [
   "# Christmas Gifts — one part per gift manifestation",
   "on manifestation.completed",
-  'when event.recipeId = "christmas-gift"',
-  "do complete-part event.manifestationId",
+  '  when event.recipeId = "christmas-gift"',
+  "  do complete-part event.manifestationId",
 ].join("\n");
 
 export const MEY_MICROTRANSCENDENTS_SCRIPT = [
   "# Microtranscendents — +1 standing bonus while today beats the bar",
   "on transcend.changed",
-  "when score.todayRaw > threshold",
-  "do award 1 while-holds",
+  "  when score.todayRaw > threshold",
+  "  do award 1 while-holds",
 ].join("\n");
 
 export const MEY_FESTIVAL_SCRIPT = [
   "# MeyAvatar Festival — crafting the festival completes the quest",
   "on manifestation.completed",
-  'when event.recipeId = "meyavatar-festival"',
-  "do complete-part event.manifestationId",
+  '  when event.recipeId = "meyavatar-festival"',
+  "  do complete-part event.manifestationId",
 ].join("\n");
+
+/** Pre-indentation seed scripts — migrated to the formatted form on sight. */
+const LEGACY_SEED_SCRIPTS: Record<string, string> = {
+  "seed-christmas-gifts": [
+    "# Christmas Gifts — one part per gift manifestation",
+    "on manifestation.completed",
+    'when event.recipeId = "christmas-gift"',
+    "do complete-part event.manifestationId",
+  ].join("\n"),
+  "seed-microtranscendents": [
+    "# Microtranscendents — +1 standing bonus while today beats the bar",
+    "on transcend.changed",
+    "when score.todayRaw > threshold",
+    "do award 1 while-holds",
+  ].join("\n"),
+  "seed-meyavatar-festival": [
+    "# MeyAvatar Festival — crafting the festival completes the quest",
+    "on manifestation.completed",
+    'when event.recipeId = "meyavatar-festival"',
+    "do complete-part event.manifestationId",
+  ].join("\n"),
+};
 
 const SEED_CHRISTMAS_GIFTS: MeyQuestRow = {
   id: "seed-christmas-gifts",
@@ -271,7 +293,8 @@ export async function ensureMeyQuestSeeds(): Promise<void> {
       status: existing.status,
       done: existing.done,
       parts,
-      script: existing.script ?? seed.script,
+      script:
+        existing.script === LEGACY_SEED_SCRIPTS[seed.id] ? seed.script : existing.script ?? seed.script,
       scriptState: existing.scriptState,
     };
     if (JSON.stringify(merged) !== JSON.stringify(existing)) {

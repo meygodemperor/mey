@@ -245,6 +245,13 @@ test("christmas gifts: mystery root and wrong recipe never advance the part", ()
 test("christmas gift graph is sequential: Ideate → Create → Wrap → gift", () => {
   const data = instantiateManifestationData("christmas-gift", { recipient: "Corrie", gift: "" });
   assert.ok(data);
+  const byId = new Map(data.nodes.map((n) => [n.id, n] as const));
+  assert.equal(byId.get("ideate")?.label, "Idea");
+  assert.ok(
+    byId.get("wrap")!.y < byId.get("create")!.y &&
+      byId.get("create")!.y < byId.get("ideate")!.y,
+    "steps run bottom to top: Idea, Create, Wrap",
+  );
   const at = (nodes: typeof data.nodes) => (id: string) => manifestNodeState(nodes, data.edges, id);
 
   assert.equal(at(data.nodes)("ideate"), "available");

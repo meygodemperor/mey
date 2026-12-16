@@ -279,8 +279,8 @@ FORMAT (one rule per block, in order)
 
   # comment lines start with #
   on <event>
-  when <variable> <op> <variable | number | "string">     (optional, max one)
-  do <action> [args]                                        (one or more)
+    when <variable> <op> <variable | number | "string">     (optional, max one)
+    do <action> [args]                                        (one or more)
 
 EVENTS
   transcend.changed       — the daily board changed (any eye toggled)
@@ -334,13 +334,13 @@ EXAMPLES
 
   # Christmas Gifts — one part per gift manifestation
   on manifestation.completed
-  when event.recipeId = "christmas-gift"
-  do complete-part event.manifestationId
+    when event.recipeId = "christmas-gift"
+    do complete-part event.manifestationId
 
   # Microtranscendents — +1 standing bonus while today beats the bar
   on transcend.changed
-  when score.todayRaw > threshold
-  do award 1 while-holds
+    when score.todayRaw > threshold
+    do award 1 while-holds
 
 RULES OF THE ROAD
 - Unknown events, variables, or actions are parse errors — validate with

@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
   MeyActionButton,
   MeyActionCard,
@@ -41,7 +41,7 @@ const HEIGHT_STYLE = {
 const CARD_EYE_SIZE = 33;
 const CARD_FRAME_WIDTH = viewportForEye(SHARED_VIEW_BOX, CARD_EYE_SIZE);
 
-const DETAIL_EYE_SIZE = 66;
+const DETAIL_EYE_SIZE = 48;
 
 const STATUS_RANK: Record<MeyQuestRow["status"], number> = { active: 0, backlog: 1, completed: 2 };
 
@@ -50,7 +50,76 @@ function bonusText(marks: Array<{ element: string; points: number }>): string {
   return marks.map((m) => `+${m.points} ${GATEWAY_TAGS[m.element as keyof typeof GATEWAY_TAGS] ?? m.element}`).join(" · ");
 }
 
-/** The selected quest's panel — eye, kicker, name, description, progress, script. */
+const SCRIPT_TOKEN =
+  /"[^"]*"|#[^\n]*|\b(?:on|when|do)\b|\b(?:score|event|quest)(?:\.[A-Za-z]+)+\b|\bthreshold\b|\b\d+(?:\.\d+)?\b/g;
+
+/** Syntax-tinted nodes for one script line — keywords, strings, vars, numbers, comments. */
+function scriptLineNodes(line: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  let tokenIndex = 0;
+  for (const match of line.matchAll(SCRIPT_TOKEN)) {
+    const start = match.index ?? 0;
+    if (start > cursor) nodes.push(line.slice(cursor, start));
+    const token = match[0];
+    const className = token.startsWith("#")
+      ? "text-white/40 italic"
+      : token.startsWith('"')
+        ? "text-[#f9c440]"
+        : token === "on" || token === "when" || token === "do"
+          ? "font-bold text-[#ff6a3d]"
+          : /^\d/.test(token)
+            ? "text-[#22e06a]"
+            : "text-[#5fdcff]";
+    nodes.push(
+      <span key={tokenIndex} className={className}>
+        {token}
+      </span>,
+    );
+    tokenIndex += 1;
+    cursor = start + token.length;
+  }
+  if (cursor < line.length) nodes.push(line.slice(cursor));
+  return nodes;
+}
+
+/** The quest's script as a proper code block — numbered, tinted, nothing around it. */
+function ScriptCode({
+  script,
+  threshold,
+  awardedToday,
+}: {
+  script: string;
+  threshold?: number;
+  awardedToday: number;
+}) {
+  const lines = script.replace(/\n+$/, "").split("\n");
+  return (
+    <div className="w-full max-w-[34rem] overflow-hidden rounded border-2 border-black bg-[#101010] text-left text-[#f3efe6]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 px-3 py-2 font-mono text-[0.7rem] tracking-wide text-white/60">
+        <span>quest.script</span>
+        <span className="flex gap-3">
+          {threshold != null ? <span>threshold {threshold}</span> : null}
+          {awardedToday > 0 ? <span className="text-[#22e06a]">+{awardedToday} today</span> : null}
+        </span>
+      </div>
+      <pre className="overflow-x-auto p-3 font-mono text-[0.82rem] leading-6" aria-label="Quest script">
+        <code className="grid min-w-max">
+          {lines.map((line, index) => (
+            <span key={index} className="flex gap-3 whitespace-pre">
+              <span aria-hidden="true" className="w-6 shrink-0 text-right text-white/30 select-none">
+                {index + 1}
+              </span>
+              <span>{scriptLineNodes(line)}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+/** The selected quest's panel — name, parts, and (for scripted quests) the script itself. */
 function QuestDetail({
   quest,
   awardedToday,
@@ -63,31 +132,16 @@ function QuestDetail({
   const eye = questPrimaryEye(quest);
   const scripted = (quest.script ?? "").trim() !== "";
   const parsed = scripted ? parseQuestScript(quest.script ?? "") : null;
-  const doneParts = quest.parts.filter((p) => p.done).length;
-
   return (
     <MeyCard element="sun" className="w-full" style={{ "--card-radius": "0px" } as CSSProperties}>
-      <div className="grid justify-items-center gap-4 pt-2 text-center">
-        <MeyEye element={eye} size={DETAIL_EYE_SIZE} crop label={GATEWAY_TAGS[eye]} />
-        <div className="grid justify-items-center gap-0.5">
-          <p className="av-kicker-tight m-0">
-            {[quest.status, quest.multi ? `multi · ${doneParts}/${quest.parts.length}` : null]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <h1 className="font-heading m-0 max-w-[28ch] text-balance text-3xl leading-tight font-bold">
-            {quest.name}
-          </h1>
-          <p className="av-body m-0 mt-2 max-w-[42ch] text-balance">{quest.description}</p>
-          {awardedToday > 0 ? (
-            <p className="av-body m-0 mt-1">
-              Buff active today · +{awardedToday}
-            </p>
-          ) : null}
+      <div className="grid gap-5 text-left">
+        <div className="flex items-center gap-3">
+          <MeyEye element={eye} size={DETAIL_EYE_SIZE} crop label={GATEWAY_TAGS[eye]} />
+          <h1 className="font-heading m-0 text-2xl leading-tight font-bold">{quest.name}</h1>
         </div>
 
         {quest.multi ? (
-          <div className="grid w-full max-w-[30rem] gap-2 text-left">
+          <div className="grid w-full gap-2">
             {quest.parts.map((part) => {
               const bound = part.manifestationId ? manifestationName(part.manifestationId) : null;
               return (
@@ -126,7 +180,7 @@ function QuestDetail({
             })}
           </div>
         ) : !scripted ? (
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap gap-3">
             {quest.done ? (
               <MeyActionButton
                 element="sun"
@@ -152,24 +206,20 @@ function QuestDetail({
         ) : null}
 
         {scripted ? (
-          <div className="grid w-full max-w-[30rem] gap-2 text-left">
-            <p className="av-kicker-tight m-0">Script — runs in the cloud</p>
-            <pre className="m-0 overflow-x-auto rounded border-2 border-black p-3 text-left font-mono text-[0.8rem] leading-relaxed whitespace-pre">
-              {quest.script}
-            </pre>
+          <div className="grid gap-2">
+            <ScriptCode
+              script={quest.script ?? ""}
+              threshold={quest.scriptState?.threshold}
+              awardedToday={awardedToday}
+            />
             {parsed && !parsed.ok ? (
-              <div className="grid gap-1">
+              <div className="grid gap-1 font-mono text-xs leading-relaxed text-[#a31313]">
                 {parsed.errors.map((err) => (
-                  <p key={`${err.line}-${err.message}`} className="av-body m-0">
-                    Line {err.line}: {err.message}
+                  <p key={`${err.line}-${err.message}`} className="m-0">
+                    line {err.line}: {err.message}
                   </p>
                 ))}
               </div>
-            ) : null}
-            {scripted && quest.scriptState?.threshold != null ? (
-              <p className="av-body m-0 opacity-70">
-                Bar to beat today: {quest.scriptState.threshold}
-              </p>
             ) : null}
           </div>
         ) : null}
@@ -211,8 +261,6 @@ export default function QuestsStage() {
       listLabel="Quests"
       detailLabel="Quest detail"
       mobileView={mobileView}
-      onBack={() => setMobileView("list")}
-      backLabel="Quests"
       list={
         <div className="grid gap-4">
           {questRows === null ? (

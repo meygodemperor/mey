@@ -35,6 +35,7 @@ import {
   meyManifestationsStore,
   setMeyManifestationParams,
   toggleMeyManifestMystery,
+  type MeyManifestationRow,
 } from "@/lib/manifest";
 import {
   getMeyManifestRecipe,
@@ -52,6 +53,14 @@ const CARD_FRAME_WIDTH = viewportForEye(SHARED_VIEW_BOX, CARD_EYE_SIZE);
 
 /** Seed order — festival first, then the three gifts. */
 const SEED_ORDER = ["seed-meyavatar-festival", "seed-gift-corrie", "seed-gift-christa", "seed-gift-wendy"];
+
+/** One shelf entry — parameterized recipes group their instances as variants. */
+interface ManifestListEntry {
+  key: string;
+  recipeId: string;
+  representative: MeyManifestationRow;
+  variants: MeyManifestationRow[];
+}
 
 /** Depth of every node from the graph roots (cycle-safe breadth-first). */
 function graphDepths(
@@ -91,6 +100,37 @@ export default function ManifestStage() {
 
   const selected = manifestations.find((m) => m.id === selectedId) ?? manifestations[0] ?? null;
   const recipe = selected ? getMeyManifestRecipe(selected.recipeId) : null;
+
+  // Parameterized recipes (e.g. Christmas Gift) are one shelf entry whose
+  // instances surface as variants in the detail; other rows stand alone.
+  const listEntries = useMemo(() => {
+    const entries: ManifestListEntry[] = [];
+    const byRecipe = new Map<string, ManifestListEntry>();
+    for (const row of manifestations) {
+      const rowRecipe = getMeyManifestRecipe(row.recipeId);
+      if (!rowRecipe || rowRecipe.paramFields.length === 0) {
+        entries.push({ key: row.id, recipeId: row.recipeId, representative: row, variants: [row] });
+        continue;
+      }
+      const grouped = byRecipe.get(row.recipeId);
+      if (grouped) {
+        grouped.variants.push(row);
+      } else {
+        const entry: ManifestListEntry = {
+          key: row.recipeId,
+          recipeId: row.recipeId,
+          representative: row,
+          variants: [row],
+        };
+        byRecipe.set(row.recipeId, entry);
+        entries.push(entry);
+      }
+    }
+    return entries;
+  }, [manifestations]);
+
+  const selectedVariants =
+    listEntries.find((entry) => entry.recipeId === selected?.recipeId)?.variants ?? [];
 
   useEffect(() => {
     if (!selectedId && manifestations[0]) setSelectedId(manifestations[0].id);
@@ -216,16 +256,23 @@ export default function ManifestStage() {
           ) : manifestations.length === 0 ? (
             <p className="av-body m-0">No manifestations yet.</p>
           ) : (
-            manifestations.map((row) => {
-              const rowRecipe = getMeyManifestRecipe(row.recipeId);
+            listEntries.map((entry) => {
+              const row = entry.representative;
+              const rowRecipe = getMeyManifestRecipe(entry.recipeId);
               const eye = (rowRecipe?.eye ?? row.eye) as MeyGatewayElement;
+              const isVariantGroup = !!rowRecipe && rowRecipe.paramFields.length > 0;
+              const isSelected = isVariantGroup
+                ? selected?.recipeId === entry.recipeId
+                : selected?.id === row.id;
               return (
                 <MeyActionCard
-                  key={row.id}
+                  key={entry.key}
                   element="sun"
-                  selected={row.id === selected?.id}
+                  selected={isSelected}
                   onSelect={() => {
-                    setSelectedId(row.id);
+                    if (!(isVariantGroup && selected?.recipeId === entry.recipeId)) {
+                      setSelectedId(row.id);
+                    }
                     setMobileView("detail");
                   }}
                   eye={
@@ -233,10 +280,15 @@ export default function ManifestStage() {
                       <MeyEye element={eye} fluid crop centerPupil label={GATEWAY_TAGS[eye]} />
                     </span>
                   }
-                  kicker={rowRecipe?.kicker ?? "Manifestation"}
-                  title={row.name}
+                  kicker={
+                    isVariantGroup
+                      ? `Recipe · ${entry.variants.length} variants`
+                      : (rowRecipe?.kicker ?? "Manifestation")
+                  }
+                  title={isVariantGroup ? (rowRecipe?.name ?? row.name) : row.name}
                   data-manifest-card
-                  data-manifest-id={row.id}
+                  data-manifest-id={entry.key}
+                  data-manifest-recipe-id={entry.recipeId}
                 />
               );
             })
@@ -247,7 +299,27 @@ export default function ManifestStage() {
         selected ? (
           <div className="grid gap-2">
             {recipe && recipe.paramFields.length > 0 ? (
+              <div className="grid gap-3 rounded-lg border-2 border-black p-3" data-manifest-variants>
+                <p className="av-kicker-tight m-0">Variants</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {selectedVariants.map((variant, index) => (
+                    <MeyActionCard
+                      key={variant.id}
+                      element="sun"
+                      selected={variant.id === selected.id}
+                      onSelect={() => setSelectedId(variant.id)}
+                      title={variant.params.recipient?.trim() || `Variant ${index + 1}`}
+                      kicker={variant.params.gift?.trim() || "No gift yet"}
+                      data-manifest-variant
+                      data-manifest-id={variant.id}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {recipe && recipe.paramFields.length > 0 ? (
               <div className="grid gap-3 rounded-lg border-2 border-black p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <p className="av-kicker-tight m-0 sm:col-span-full">Parameters</p>
                 <div className="grid gap-1.5">
                   <MeyLabel element="sun" htmlFor="manifest-param-recipient">
                     Recipient
