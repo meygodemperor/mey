@@ -56,6 +56,24 @@ export default function MeyPwaMount() {
         )
         .catch(() => {});
     }
+    // Dev phone PWA suspends in the background and its HMR socket dies
+    // with it; on resume (or bfcache restore) reload fresh rather than
+    // trusting a wedged client shell. Production is untouched.
+    let devHiddenAt = 0;
+    const onDevVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        devHiddenAt = Date.now();
+      } else if (devHiddenAt > 0 && Date.now() - devHiddenAt > 15000) {
+        window.location.reload();
+      }
+    };
+    const onDevPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    if (process.env.NODE_ENV !== "production") {
+      document.addEventListener("visibilitychange", onDevVisibility);
+      window.addEventListener("pageshow", onDevPageShow);
+    }
     registerMeyServiceWorker("/sw.js");
     registerMeyFlush(async () => {
       const client = getBrowserClient();
@@ -147,6 +165,8 @@ export default function MeyPwaMount() {
     window.addEventListener("offline", () => void guard());
     return () => {
       unsubscribeQuestTriggers();
+      document.removeEventListener("visibilitychange", onDevVisibility);
+      window.removeEventListener("pageshow", onDevPageShow);
       if (pullTimer) clearTimeout(pullTimer);
       for (const unsubscribe of unsubscribeRealtime) unsubscribe();
     };

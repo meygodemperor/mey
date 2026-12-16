@@ -754,6 +754,9 @@ section[id] {
 }
 
 /* Quest-list bonus eyes ride the card's top right, not its middle. */
+.quests-stage [data-mey-master-detail-list] .mey-action-card__row {
+  align-items: flex-start;
+}
 .quests-stage [data-mey-master-detail-list] .mey-action-card__actions {
   align-self: flex-start;
   padding-top: 0.125rem;
