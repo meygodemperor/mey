@@ -15,8 +15,9 @@ export default function JournalPage() {
   return (
     <>
       <MeyPageChrome fabs />
-      <section className="av-section-tight" style={{ paddingBottom: 0 }}>
+      <section className="av-section-tight" style={{ paddingTop: 0, paddingBottom: 0 }}>
         <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
+          <div className="relative z-20">
           <SeatSlugHeader
             title="Journal"
             centerHref="/enlighten"
@@ -27,6 +28,7 @@ export default function JournalPage() {
             prev={{ label: "Mandala", href: "/enlighten/mandala" }}
             next={{ label: "Mandala", href: "/enlighten/mandala" }}
           />
+          </div>
           <EnlightenStage />
         </div>
       </section>

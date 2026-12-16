@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { MeyActionButton, MeyPageChrome } from "@meymatrix/ui";
+import { MeyPageChrome } from "@meymatrix/ui";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import QuestsStage from "@/components/quests/QuestsStage";
 
 export const metadata: Metadata = {
   title: "Quests",
@@ -9,13 +10,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The water seat shelf — blank until its stage lands. The bench lives in the dev lab for now. */
+/** The water seat shelf — mock quest cards left, empty detail panel right. */
 export default function QuestsShelfPage() {
   return (
     <>
       <MeyPageChrome />
-      <section className="av-section-tight">
-        <div className="av-container grid gap-6">
+      <section className="av-section-tight" style={{ paddingBottom: 0 }}>
+        <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
           <SeatSlugHeader
             title="Quests"
             centerHref="/quests"
@@ -24,22 +25,7 @@ export default function QuestsShelfPage() {
               { element: "water", label: "Quests", href: "/quests/quests" },
             ]}
           />
-          <div>
-            <p className="av-kicker">Water seat</p>
-            <h1 className="av-h1">Quests</h1>
-            {process.env.NODE_ENV === "development" && (
-              <p className="m-0 mt-4">
-                <MeyActionButton
-                  element="sun"
-                  color="water"
-                  icon="pencil"
-                  label="Open dev bench"
-                  text="Open dev bench"
-                  href="/dev/quests"
-                />
-              </p>
-            )}
-          </div>
+          <QuestsStage />
         </div>
       </section>
     </>

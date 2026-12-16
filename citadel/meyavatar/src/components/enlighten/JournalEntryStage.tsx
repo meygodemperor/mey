@@ -30,7 +30,8 @@ const JournalReader = dynamic(() => import("./JournalReader"), {
 const ENTRY_EYE_SIZE = 66;
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px))",
+  ["--mey-master-detail-pad-top"]: "8.75rem",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -136,8 +137,9 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
   if (embedded) return <JournalEntryBody id={id} embedded />;
 
   return (
-    <section className="av-section-tight" style={{ paddingBottom: 0 }}>
+    <section className="av-section-tight" style={{ paddingTop: 0, paddingBottom: 0 }}>
       <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
+        <div className="relative z-20">
         <SeatSlugHeader
           title="Journal"
           centerHref="/enlighten"
@@ -148,7 +150,9 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
           prev={{ label: "Mandala", href: "/enlighten/mandala" }}
           next={{ label: "Mandala", href: "/enlighten/mandala" }}
         />
+        </div>
         <MeyMasterDetailLayout
+          className="md:-mt-[140px]"
           style={HEIGHT_STYLE}
           mobileView="detail"
           onBack={() => router.push("/enlighten/journal")}

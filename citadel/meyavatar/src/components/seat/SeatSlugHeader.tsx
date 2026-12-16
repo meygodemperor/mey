@@ -55,7 +55,7 @@ export default function SeatSlugHeader({ title, eyes, centerHref, prev, next }: 
               const isOwn = i === eyes.length - 1;
               return (
                 <Link
-                  key={eye.label}
+                  key={`${eye.href}-${i}`}
                   href={isOwn ? centerHref : eye.href}
                   aria-label={isOwn ? `${eye.label} — back to the mandala` : eye.label}
                   title={eye.label}

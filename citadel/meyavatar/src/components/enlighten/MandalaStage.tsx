@@ -17,7 +17,8 @@ import MandalaDetailStage from "./MandalaDetailStage";
 import NewMandalaDialog from "./NewMandalaDialog";
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px))",
+  ["--mey-master-detail-pad-top"]: "8.75rem",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -28,8 +29,8 @@ export default function MandalaStage() {
 
   return (
     <>
-      <section className="av-section-tight" style={{ paddingBottom: 0 }}>
-        <div className="av-container">
+      <section className="av-section-tight" style={{ paddingTop: 0, paddingBottom: 0 }}>
+        <div className="av-container relative z-20">
           <SeatSlugHeader
             title="Mandala"
             centerHref="/enlighten"
@@ -93,7 +94,7 @@ export default function MandalaStage() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 px-[clamp(1.15rem,4vw,3rem)]">
+          <div className="mt-6 px-[clamp(1.15rem,4vw,3rem)] md:-mt-[116px]">
             <MeyMasterDetailLayout
               style={HEIGHT_STYLE}
               detailScroll={false}

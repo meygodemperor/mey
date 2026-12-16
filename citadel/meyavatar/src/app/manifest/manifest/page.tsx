@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { MeyActionButton, MeyPageChrome } from "@meymatrix/ui";
+import { MeyPageChrome } from "@meymatrix/ui";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import ManifestStage from "@/components/manifest/ManifestStage";
 
 export const metadata: Metadata = {
   title: "Manifest",
@@ -9,13 +10,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The abyss seat shelf — blank until its stage lands. */
+/** The abyss seat shelf — mock crafting recipes left, empty detail panel right. */
 export default function ManifestShelfPage() {
   return (
     <>
       <MeyPageChrome />
-      <section className="av-section-tight">
-        <div className="av-container grid gap-6">
+      <section className="av-section-tight" style={{ paddingBottom: 0 }}>
+        <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
           <SeatSlugHeader
             title="Manifest"
             centerHref="/manifest"
@@ -24,22 +25,7 @@ export default function ManifestShelfPage() {
               { element: "abyss", label: "Manifest", href: "/manifest/manifest" },
             ]}
           />
-          <div>
-            <p className="av-kicker">Abyss seat</p>
-            <h1 className="av-h1">Manifest</h1>
-            {process.env.NODE_ENV === "development" && (
-              <p className="m-0 mt-4">
-                <MeyActionButton
-                  element="sun"
-                  color="water"
-                  icon="pencil"
-                  label="Open dev bench"
-                  text="Open dev bench"
-                  href="/dev/manifest"
-                />
-              </p>
-            )}
-          </div>
+          <ManifestStage />
         </div>
       </section>
     </>

@@ -17,7 +17,8 @@ import JournalDeleteDialog from "./JournalDeleteDialog";
 import JournalEntryStage from "./JournalEntryStage";
 
 const HEIGHT_STYLE = {
-  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px) - 11.25rem)",
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px))",
+  ["--mey-master-detail-pad-top"]: "8.75rem",
   ["--mey-master-detail-max"]: "77.5rem",
 } as CSSProperties;
 
@@ -97,6 +98,7 @@ export default function EnlightenStage() {
       </div>
     ) : (
       <MeyMasterDetailLayout
+        className="md:-mt-[140px]"
         style={HEIGHT_STYLE}
         listLabel="Journal entries"
         detailLabel="Journal entry"
