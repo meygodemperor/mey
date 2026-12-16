@@ -197,12 +197,9 @@ function QuestDetail({
                 </div>
                 {part.manifestationId ? (
                   <div className="flex items-center gap-2.5 rounded border-2 border-black bg-av-paper-2 p-2.5">
-                    <MeyEye element="abyss" size={28} crop label="Manifest" />
+                    <MeyEye element="abyss" size={28} crop label="" />
                     <span className="min-w-0 flex-1 truncate font-heading text-base font-bold text-av-ink">
                       {manifestationName(part.manifestationId) ?? "Manifestation"}
-                    </span>
-                    <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-av-ink/70">
-                      manifest
                     </span>
                   </div>
                 ) : null}
