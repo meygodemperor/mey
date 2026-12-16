@@ -1,0 +1,76 @@
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Philosopher:wght@400;700&display=swap");
+@import "tailwindcss";
+
+/* Host-loaded faces the water pack names but @meymatrix/font does not vend
+ * (Exo 2 body, Philosopher hero) — loaded here so the pack stacks resolve. */
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — the MeyHero water voice (dark-knight plates,
+ * composite night-sky stage). */
+@import "@meymatrix/ui/themes/water";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* Pre-paint ground (canonical dark): overscroll and first paint take the
+ * deep-sea void, never white. Light mode flips with the pack scope. */
+html {
+  background: #020617;
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--mey-bg, #020617);
+  color: var(--mey-text, #e8eef9);
+  /* Exo 2 is host-loaded above; the shell scope bridges --mey-font-body
+   * for kit components, the document itself takes the face directly. */
+  font-family: "Exo 2", "Space Grotesk", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+:root:has([data-mey-mode="light"]) {
+  background: #e8f1ff;
+}
+:root:has([data-mey-mode="light"]) body {
+  background: var(--mey-bg, #e8f1ff);
+}
+
+::selection {
+  background: var(--mey-accent, #0066ff);
+  color: var(--mey-accent-ink, #ffffff);
+}
+
+/* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
+   (offline, auth) drop the shell nav/clearance. */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* Anchor clearance under the fixed glass nav (h-16 + top-4 offset). */
+section[id] {
+  scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
