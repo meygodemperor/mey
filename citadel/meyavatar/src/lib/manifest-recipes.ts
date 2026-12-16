@@ -112,10 +112,14 @@ export const MEY_MANIFEST_RECIPES: Record<string, MeyManifestRecipe> = {
       { id: "create", label: "Create", x: 50, y: 62, widthPct: 14 },
       { id: "wrap", label: "Wrap", x: 78, y: 62, widthPct: 14 },
     ],
+    // Sequential craft: Ideate → Create → Wrap → gift. Edges point from
+    // dependent to prerequisite (unlock flows leaf-up), so the chain is
+    // root → wrap → create → ideate: Wrap unlocks only after Create,
+    // Create only after Ideate, and the gift only after Wrap.
     edges: [
-      { from: "gift-root", to: "ideate" },
-      { from: "gift-root", to: "create" },
       { from: "gift-root", to: "wrap" },
+      { from: "wrap", to: "create" },
+      { from: "create", to: "ideate" },
     ],
   },
 };

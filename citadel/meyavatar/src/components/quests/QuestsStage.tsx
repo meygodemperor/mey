@@ -71,7 +71,7 @@ function QuestDetail({
         <MeyEye element={eye} size={DETAIL_EYE_SIZE} crop label={GATEWAY_TAGS[eye]} />
         <div className="grid justify-items-center gap-0.5">
           <p className="av-kicker-tight m-0">
-            {[quest.status, quest.multi ? `multi · ${doneParts}/${quest.parts.length}` : null, scripted ? "scripted · cloud" : null]
+            {[quest.status, quest.multi ? `multi · ${doneParts}/${quest.parts.length}` : null]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -184,6 +184,8 @@ export default function QuestsStage() {
   const manifestationRows = useMeyStoreRows(meyManifestationsStore);
   const today = useMeyToday();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Mobile flips between the list and the quest detail page; desktop shows both.
+  const [mobileView, setMobileView] = useState<"list" | "detail">("list");
 
   const quests = useMemo(() => {
     if (!questRows) return [];
@@ -208,6 +210,9 @@ export default function QuestsStage() {
       style={HEIGHT_STYLE}
       listLabel="Quests"
       detailLabel="Quest detail"
+      mobileView={mobileView}
+      onBack={() => setMobileView("list")}
+      backLabel="Quests"
       list={
         <div className="grid gap-4">
           {questRows === null ? (
@@ -217,21 +222,21 @@ export default function QuestsStage() {
           ) : (
             quests.map((quest) => {
               const eye = questPrimaryEye(quest);
-              const scripted = (quest.script ?? "").trim() !== "";
               return (
                 <MeyActionCard
                   key={quest.id}
                   element="sun"
                   selected={quest.id === selectedQuest?.id}
-                  onSelect={() => setSelectedId(quest.id)}
+                  onSelect={() => {
+                    setSelectedId(quest.id);
+                    setMobileView("detail");
+                  }}
                   eye={
                     <span style={{ width: CARD_FRAME_WIDTH }} className="block shrink-0">
                       <MeyEye element={eye} fluid crop centerPupil label={GATEWAY_TAGS[eye]} />
                     </span>
                   }
-                  kicker={[quest.multi ? "Multi" : "Quest", scripted ? "Scripted" : null]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  kicker={quest.multi ? "Multi" : "Quest"}
                   title={quest.name}
                   data-quest-card
                   data-quest-id={quest.id}

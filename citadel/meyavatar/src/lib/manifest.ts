@@ -23,6 +23,7 @@ import {
   instantiateManifestationData,
   manifestationName,
   relabelManifestNodes,
+  substituteManifestLabel,
   getMeyManifestRecipe,
   type MeyManifestationData,
   type MeyManifestNode,
@@ -161,9 +162,39 @@ const SEED_GIFTS: Array<{ id: string; recipient: string }> = [
   { id: "seed-gift-wendy", recipient: "Wendy" },
 ];
 
-/** Write seed manifestations if missing; existing rows (progress) are never touched. */
+/**
+ * Re-derive an existing instance's template fields (layout, labels, edges)
+ * from its recipe while preserving node states — this is how recipe fixes
+ * (e.g. the Christmas-gift step order) reach gifts already minted.
+ */
+async function syncManifestationTemplate(row: MeyManifestationRow): Promise<void> {
+  const recipe = getMeyManifestRecipe(row.recipeId);
+  if (!recipe) return;
+  const byId = new Map(row.nodes.map((node) => [node.id, node] as const));
+  const nodes: MeyManifestNode[] = recipe.nodes.map((template) => {
+    const existing = byId.get(template.id);
+    return {
+      ...template,
+      label: substituteManifestLabel(template.label, row.params),
+      completed: existing?.completed ?? false,
+      mystery: existing?.mystery ?? false,
+    };
+  });
+  const edges = recipe.edges.map((edge) => ({ ...edge }));
+  if (
+    JSON.stringify(nodes) === JSON.stringify(row.nodes) &&
+    JSON.stringify(edges) === JSON.stringify(row.edges)
+  ) {
+    return;
+  }
+  await manifestationsStore.write({ ...row, nodes, edges, updated_at: nowIso() });
+  notifyManifestChanged();
+}
+
+/** Write seed manifestations if missing; existing rows get template updates, progress preserved. */
 export async function ensureMeyManifestSeeds(): Promise<void> {
-  if (!(await manifestationsStore.read("seed-meyavatar-festival"))) {
+  const festival = await manifestationsStore.read("seed-meyavatar-festival");
+  if (!festival) {
     await instantiateMeyManifestation("meyavatar-festival", {}, {
       id: "seed-meyavatar-festival",
       initialModes: {
@@ -174,12 +205,17 @@ export async function ensureMeyManifestSeeds(): Promise<void> {
         security: "mystery",
       },
     });
+  } else {
+    await syncManifestationTemplate(festival);
   }
   for (const gift of SEED_GIFTS) {
-    if (!(await manifestationsStore.read(gift.id))) {
+    const existing = await manifestationsStore.read(gift.id);
+    if (!existing) {
       await instantiateMeyManifestation("christmas-gift", { recipient: gift.recipient, gift: "" }, {
         id: gift.id,
       });
+    } else {
+      await syncManifestationTemplate(existing);
     }
   }
 }

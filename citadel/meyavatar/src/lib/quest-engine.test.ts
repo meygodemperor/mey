@@ -15,6 +15,11 @@ import {
   type MeyEngineQuest,
   type MeyEngineSnapshot,
 } from "./quest-engine.ts";
+import {
+  applyManifestNodeState,
+  instantiateManifestationData,
+  manifestNodeState,
+} from "./manifest-recipes.ts";
 
 const EYES = [
   "wheel", "fire", "air", "earth", "water", "cross",
@@ -235,6 +240,31 @@ test("christmas gifts: mystery root and wrong recipe never advance the part", ()
     ],
   };
   assert.ok(!evaluateQuestScripts(wrongRecipe).some((a) => a.kind === "complete-part"));
+});
+
+test("christmas gift graph is sequential: Ideate → Create → Wrap → gift", () => {
+  const data = instantiateManifestationData("christmas-gift", { recipient: "Corrie", gift: "" });
+  assert.ok(data);
+  const at = (nodes: typeof data.nodes) => (id: string) => manifestNodeState(nodes, data.edges, id);
+
+  assert.equal(at(data.nodes)("ideate"), "available");
+  assert.equal(at(data.nodes)("create"), "locked");
+  assert.equal(at(data.nodes)("wrap"), "locked");
+  assert.equal(at(data.nodes)("gift-root"), "locked");
+
+  let applied = applyManifestNodeState(data.nodes, data.rootId, "ideate", "completed");
+  assert.equal(at(applied.nodes)("create"), "available");
+  assert.equal(at(applied.nodes)("wrap"), "locked");
+
+  applied = applyManifestNodeState(applied.nodes, data.rootId, "create", "completed");
+  assert.equal(at(applied.nodes)("wrap"), "available");
+  assert.equal(at(applied.nodes)("gift-root"), "locked");
+
+  applied = applyManifestNodeState(applied.nodes, data.rootId, "wrap", "completed");
+  assert.equal(at(applied.nodes)("gift-root"), "available");
+
+  applied = applyManifestNodeState(applied.nodes, data.rootId, "gift-root", "completed");
+  assert.equal(applied.status, "completed");
 });
 
 test("award modes: once-per-day is idempotent against an existing bank", () => {

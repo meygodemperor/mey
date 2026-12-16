@@ -171,46 +171,12 @@ export const MEY_MICROTRANSCENDENTS_SCRIPT = [
   "do award 1 while-holds",
 ].join("\n");
 
-const SEED_JESUS_SACRIFICE: MeyQuestRow = {
-  id: "seed-jesus-sacrifice",
-  updated_at: "2026-11-21T00:00:00.000Z",
-  name: "Jesus Sacrifice",
-  description: "Reveal yourself to those in the local area.",
-  multi: true,
-  status: "active",
-  done: false,
-  primaryEye: "cross",
-  bonusMarks: [],
-  parts: [
-    "Bellville Presbyterian Church",
-    "Bellville Methodist Church (Boston Society)",
-    "Ethiopian Orthodox Church",
-    "Our Lady of Fatima Catholic Church",
-    "NG Kerk Bellville-Wes",
-    "NG Kerk Bellville (Moedergemeente)",
-    "Church of the Transfiguration (Anglican)",
-    "Bellville Baptist Church",
-    "Kingdom Hall of Jehovah's Witnesses",
-    "Vredelust NG Kerk",
-    "Shofar Boston",
-  ].map((name, i) => seedPart("seed-jesus-sacrifice", i, name, [{ element: "cross", points: 1 }])),
-};
-
-const SEED_MEYAVATAR_MVP: MeyQuestRow = {
-  id: "seed-meyavatar-mvp",
-  updated_at: "2026-11-21T00:00:00.000Z",
-  name: "MeyAvatar MVP",
-  description: "Build out MeyAvatar.",
-  multi: true,
-  status: "active",
-  done: false,
-  primaryEye: "sun",
-  bonusMarks: [],
-  parts: ["Manifest", "Evolve", "Fire", "Transcend", "Quests", "Citadel", "Enlighten"].map(
-    (name, i) =>
-      seedPart("seed-meyavatar-mvp", i, name, [{ element: "sun", points: 1 }]),
-  ),
-};
+export const MEY_FESTIVAL_SCRIPT = [
+  "# MeyAvatar Festival — crafting the festival completes the quest",
+  "on manifestation.completed",
+  'when event.recipeId = "meyavatar-festival"',
+  "do complete-part event.manifestationId",
+].join("\n");
 
 const SEED_CHRISTMAS_GIFTS: MeyQuestRow = {
   id: "seed-christmas-gifts",
@@ -247,29 +213,45 @@ const SEED_MICROTRANSCENDENTS: MeyQuestRow = {
   parts: [],
 };
 
-const SEED_STILL_WATER: MeyQuestRow = {
-  id: "seed-still-water",
-  updated_at: "2026-11-21T00:00:00.000Z",
-  name: "Still Water",
-  description: "Sit still for eleven minutes.",
-  multi: false,
+const SEED_MEYAVATAR_FESTIVAL: MeyQuestRow = {
+  id: "seed-meyavatar-festival",
+  updated_at: "2026-12-16T00:00:00.000Z",
+  name: "MeyAvatar Festival",
+  description: "Craft the MeyAvatar Festival — manifest it on the Manifest shelf.",
+  multi: true,
   status: "active",
   done: false,
-  primaryEye: "air",
-  bonusMarks: [{ element: "air", points: 1 }],
-  parts: [],
+  primaryEye: "sun",
+  bonusMarks: [],
+  script: MEY_FESTIVAL_SCRIPT,
+  parts: [
+    seedPart(
+      "seed-meyavatar-festival",
+      0,
+      "Craft the MeyAvatar Festival",
+      [{ element: "sun", points: 1 }],
+      "seed-meyavatar-festival",
+    ),
+  ],
 };
+
+/** Seeds retired for having no logic yet — rows a previous seed wrote are
+ * deleted (awards included) so they leave the shelf for good. */
+const RETIRED_QUEST_IDS = ["seed-jesus-sacrifice", "seed-meyavatar-mvp", "seed-still-water"] as const;
 
 /** Write the seed quests if they are missing; backfill fields introduced after
  * they first landed. Progress (status, done flags) is never touched. */
 export async function ensureMeyQuestSeeds(): Promise<void> {
-  for (const seed of [
-    SEED_JESUS_SACRIFICE,
-    SEED_MEYAVATAR_MVP,
-    SEED_STILL_WATER,
-    SEED_CHRISTMAS_GIFTS,
-    SEED_MICROTRANSCENDENTS,
-  ]) {
+  for (const retiredId of RETIRED_QUEST_IDS) {
+    if (!(await questsStore.read(retiredId))) continue;
+    const awards = await awardsStore.readAll();
+    for (const award of awards.filter((a) => a.questId === retiredId)) {
+      await awardsStore.remove(award.id);
+    }
+    await questsStore.remove(retiredId);
+    notifyQuestsChanged();
+  }
+  for (const seed of [SEED_CHRISTMAS_GIFTS, SEED_MICROTRANSCENDENTS, SEED_MEYAVATAR_FESTIVAL]) {
     const existing = await questsStore.read(seed.id);
     if (!existing) {
       await questsStore.write(seed);
