@@ -246,6 +246,7 @@ export default function ManifestStage() {
     <>
     <MeyMasterDetailLayout
       style={HEIGHT_STYLE}
+      className="manifest-stage"
       listLabel="Manifestations"
       detailLabel="Manifestation detail"
       mobileView={mobileView}

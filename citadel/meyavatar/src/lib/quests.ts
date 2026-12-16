@@ -251,7 +251,7 @@ const SEED_MEYAVATAR_FESTIVAL: MeyQuestRow = {
       "seed-meyavatar-festival",
       0,
       "Craft the MeyAvatar Festival",
-      [{ element: "sun", points: 1 }],
+      [{ element: "sun", points: 5 }],
       "seed-meyavatar-festival",
     ),
   ],

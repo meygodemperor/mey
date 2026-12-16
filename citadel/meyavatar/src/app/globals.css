@@ -358,6 +358,9 @@ body:has(.calendar-page-lock) {
 /* Manifest recipe tabs: selected pill carries a 2px ink border,
  * and the panel sits flush under the bar (the gap above the bar
  * and the gap below it stay even in the layout). */
+.manifest-tabs .mey-tabs__trigger {
+  font-family: var(--font-heading);
+}
 .manifest-tabs .mey-tabs__trigger[data-state="active"] {
   border: 2px solid var(--color-av-ink);
 }
@@ -748,4 +751,21 @@ section[id] {
 @keyframes av-pool4 { from { --av-x4: 84%; --av-y4: 72%; } to { --av-x4: 56%; --av-y4: 92%; } }
 @media (prefers-reduced-motion: reduce) {
   [data-mey-shell]:not(:has([data-mey-shell]))::before { animation: none; }
+}
+
+/* Mobile shelves have no split layout, so list cards never read as
+ * selected: resting ink border/shadow only — including the sticky
+ * touch hover the flare pack would otherwise leave orange. */
+@media (max-width: 767.98px) {
+  .quests-stage [data-mey-master-detail-list] [data-mey-action-card][data-selected="true"],
+  .manifest-stage [data-mey-master-detail-list] [data-mey-action-card][data-selected="true"] {
+    border-color: var(--mey-text, #1a0b0b);
+  }
+  .quests-stage [data-mey-master-detail-list] [data-mey-action-card][data-interactive="true"]:hover,
+  .quests-stage [data-mey-master-detail-list] [data-mey-action-card][data-interactive="true"]:focus-visible,
+  .manifest-stage [data-mey-master-detail-list] [data-mey-action-card][data-interactive="true"]:hover,
+  .manifest-stage [data-mey-master-detail-list] [data-mey-action-card][data-interactive="true"]:focus-visible {
+    border-color: var(--mey-text, #1a0b0b);
+    box-shadow: var(--mey-shadow, 6px 6px 0 rgba(26, 11, 11, 0.9));
+  }
 }

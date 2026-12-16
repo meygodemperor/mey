@@ -29,7 +29,6 @@ import {
   uncompleteMeyQuestPart,
   type MeyQuestRow,
 } from "@/lib/quests";
-import { meyManifestationsStore } from "@/lib/manifest";
 import { parseQuestScript } from "@/lib/quest-script";
 import { useMeyToday } from "@/lib/use-mey-today";
 
@@ -41,14 +40,9 @@ const HEIGHT_STYLE = {
 const CARD_EYE_SIZE = 33;
 const CARD_FRAME_WIDTH = viewportForEye(SHARED_VIEW_BOX, CARD_EYE_SIZE);
 
-const DETAIL_EYE_SIZE = 48;
+const DETAIL_EYE_SIZE = 66;
 
 const STATUS_RANK: Record<MeyQuestRow["status"], number> = { active: 0, backlog: 1, completed: 2 };
-
-function bonusText(marks: Array<{ element: string; points: number }>): string {
-  if (marks.length === 0) return "";
-  return marks.map((m) => `+${m.points} ${GATEWAY_TAGS[m.element as keyof typeof GATEWAY_TAGS] ?? m.element}`).join(" · ");
-}
 
 const SCRIPT_TOKEN =
   /"[^"]*"|#[^\n]*|\b(?:on|when|do)\b|\b(?:score|event|quest)(?:\.[A-Za-z]+)+\b|\bthreshold\b|\b\d+(?:\.\d+)?\b/g;
@@ -96,13 +90,14 @@ function ScriptCode({
   const lines = script.replace(/\n+$/, "").split("\n");
   return (
     <div className="w-full max-w-[34rem] overflow-hidden rounded border-2 border-black bg-[#101010] text-left text-[#f3efe6]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 px-3 py-2 font-mono text-[0.7rem] tracking-wide text-white/60">
-        <span>quest.script</span>
-        <span className="flex gap-3">
-          {threshold != null ? <span>threshold {threshold}</span> : null}
-          {awardedToday > 0 ? <span className="text-[#22e06a]">+{awardedToday} today</span> : null}
-        </span>
-      </div>
+      {threshold != null || awardedToday > 0 ? (
+        <div className="flex flex-wrap items-center justify-end gap-2 border-b border-white/15 px-3 py-2 font-mono text-[0.7rem] tracking-wide text-white/60">
+          <span className="flex gap-3">
+            {threshold != null ? <span>threshold {threshold}</span> : null}
+            {awardedToday > 0 ? <span className="text-[#22e06a]">+{awardedToday} today</span> : null}
+          </span>
+        </div>
+      ) : null}
       <pre className="overflow-x-auto p-3 font-mono text-[0.82rem] leading-6" aria-label="Quest script">
         <code className="grid min-w-max">
           {lines.map((line, index) => (
@@ -123,37 +118,70 @@ function ScriptCode({
 function QuestDetail({
   quest,
   awardedToday,
-  manifestationName,
 }: {
   quest: MeyQuestRow;
   awardedToday: number;
-  manifestationName: (id: string) => string | null;
 }) {
   const eye = questPrimaryEye(quest);
   const scripted = (quest.script ?? "").trim() !== "";
   const parsed = scripted ? parseQuestScript(quest.script ?? "") : null;
+  const triggerEye: "abyss" | "sky" = (quest.script ?? "").includes("manifestation.completed")
+    ? "abyss"
+    : "sky";
+  const triggerLabel = triggerEye === "abyss" ? "manifest" : "transcend";
   return (
     <MeyCard element="sun" className="w-full" style={{ "--card-radius": "0px" } as CSSProperties}>
-      <div className="grid gap-5 text-left">
-        <div className="flex items-center gap-3">
-          <MeyEye element={eye} size={DETAIL_EYE_SIZE} crop label={GATEWAY_TAGS[eye]} />
-          <h1 className="font-heading m-0 text-2xl leading-tight font-bold">{quest.name}</h1>
+      <div className="grid justify-items-center gap-4 pt-2 text-center">
+        <MeyEye element={eye} size={DETAIL_EYE_SIZE} crop label={GATEWAY_TAGS[eye]} />
+        <div className="grid justify-items-center gap-2">
+          <h1 className="font-heading m-0 max-w-[28ch] text-balance text-3xl leading-tight font-bold">
+            {quest.name}
+          </h1>
+          {quest.description ? (
+            <p className="av-body m-0 max-w-[42ch] text-balance">{quest.description}</p>
+          ) : null}
+          {!quest.multi && scripted ? (
+            <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.18em] text-av-ink/70 uppercase">
+              <MeyEye element={triggerEye} size={18} crop label={GATEWAY_TAGS[triggerEye]} />
+              {triggerLabel}
+            </span>
+          ) : null}
         </div>
 
         {quest.multi ? (
           <div className="grid w-full gap-2">
-            {quest.parts.map((part) => {
-              const bound = part.manifestationId ? manifestationName(part.manifestationId) : null;
-              return (
-                <div key={part.id} className="flex flex-wrap items-center gap-2">
-                  <span className="av-body m-0 flex-1">
+            {quest.parts.map((part) => (
+              <div key={part.id} className="flex flex-wrap items-center gap-2">
+                <span className="av-body m-0 flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>
                     {part.done ? "✓ " : ""}
                     {part.name}
-                    {bound ? <span className="opacity-70"> — {bound}</span> : null}
-                    {bonusText(part.bonusMarks) ? (
-                      <span className="opacity-70"> · {bonusText(part.bonusMarks)}</span>
-                    ) : null}
                   </span>
+                  {part.manifestationId ? (
+                    <span
+                      className="inline-flex items-center gap-1 font-mono text-[0.65rem] tracking-[0.18em] text-av-ink/70 uppercase"
+                      role="img"
+                      aria-label="Triggered by a manifestation"
+                      title="Triggered by a manifestation"
+                    >
+                      <MeyEye element="abyss" size={16} crop label="Manifest" />
+                      manifest
+                    </span>
+                  ) : null}
+                  {part.bonusMarks.map((mark) => (
+                    <span
+                      key={mark.element}
+                      className="inline-flex items-center gap-0.5"
+                      role="img"
+                      aria-label={`Reward ${mark.points} ${GATEWAY_TAGS[mark.element] ?? mark.element}`}
+                      title={`Reward ${mark.points} ${GATEWAY_TAGS[mark.element] ?? mark.element}`}
+                    >
+                      {Array.from({ length: Math.min(Math.max(mark.points, 1), 9) }).map((_, i) => (
+                        <MeyEye key={i} element={mark.element} size={16} crop label="" />
+                      ))}
+                    </span>
+                  ))}
+                </span>
                   {!scripted ? (
                     part.done ? (
                       <MeyActionButton
@@ -175,9 +203,8 @@ function QuestDetail({
                       />
                     )
                   ) : null}
-                </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         ) : !scripted ? (
           <div className="flex flex-wrap gap-3">
@@ -231,7 +258,6 @@ function QuestDetail({
 export default function QuestsStage() {
   const questRows = useMeyStoreRows(meyQuestsStore);
   const awardRows = useMeyStoreRows(meyQuestAwardsStore);
-  const manifestationRows = useMeyStoreRows(meyManifestationsStore);
   const today = useMeyToday();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Mobile flips between the list and the quest detail page; desktop shows both.
@@ -247,9 +273,6 @@ export default function QuestsStage() {
   const selectedQuest =
     quests.find((quest) => quest.id === selectedId) ?? quests[0] ?? null;
 
-  const manifestationName = (id: string) =>
-    manifestationRows?.find((m) => m.id === id)?.name ?? null;
-
   const buffToday = (quest: MeyQuestRow) =>
     (awardRows ?? [])
       .filter((a) => a.questId === quest.id && a.day === today && a.id.includes(":script:"))
@@ -258,6 +281,7 @@ export default function QuestsStage() {
   return (
     <MeyMasterDetailLayout
       style={HEIGHT_STYLE}
+      className="quests-stage"
       listLabel="Quests"
       detailLabel="Quest detail"
       mobileView={mobileView}
@@ -296,11 +320,7 @@ export default function QuestsStage() {
       }
       detail={
         selectedQuest ? (
-          <QuestDetail
-            quest={selectedQuest}
-            awardedToday={buffToday(selectedQuest)}
-            manifestationName={manifestationName}
-          />
+          <QuestDetail quest={selectedQuest} awardedToday={buffToday(selectedQuest)} />
         ) : (
           <></>
         )
