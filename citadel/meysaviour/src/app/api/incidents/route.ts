@@ -7,7 +7,11 @@ const KINDS: IncidentKind[] = ["flood", "storm", "fire", "earthquake", "medical"
 /**
  * POST /api/incidents — coordinator opens an incident directly, or moves
  * one along the lifecycle with { action: "status", id, status }.
- * Lifecycle: reported -> triaged -> active -> contained -> closed.
+ * Lifecycle: reported -> triaged -> active -> contained -> closed
+ * (contained -> active allowed). Moves go through the
+ * meysaviour_transition_incident RPC: adjacency + the close-gate
+ * (after-action review required) are validated in SQL, and the
+ * lifecycle-history trigger stamps the actor in the same transaction.
  */
 export async function POST(request: NextRequest) {
   const gate = await requireSeat(["coordinator"]);
@@ -25,15 +29,16 @@ export async function POST(request: NextRequest) {
     if (!isUuid(body.id)) return seatError("bad incident id", 400);
     const status = asString(body.status, 20) as IncidentStatus;
     if (!INCIDENT_STATUSES.includes(status)) return seatError("unknown status", 400);
-    const { data, error } = await client
-      .from("meysaviour_incidents")
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq("id", body.id)
-      .select("id,code,status")
-      .maybeSingle();
+    const { data, error } = await client.rpc("meysaviour_transition_incident", {
+      p_incident: body.id,
+      p_to: status,
+      p_actor: user.id,
+      p_note: asString(body.note, 500),
+    });
     if (error) return seatError(error.message, 400);
-    if (!data) return seatError("incident not found", 404);
-    return NextResponse.json(data);
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) return seatError("incident not found", 404);
+    return NextResponse.json({ id: row.id, code: row.code, status: row.status });
   }
 
   const title = asString(body.title, 160).trim();

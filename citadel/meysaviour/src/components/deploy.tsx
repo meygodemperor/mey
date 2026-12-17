@@ -162,7 +162,14 @@ export function DonationForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-3">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="grid gap-2"><MeyLabel htmlFor="d-donor">Donor alias (public)</MeyLabel><MeyInput id="d-donor" name="donor_label" required placeholder="e.g. Anonymous logistics donor" /></div>
+        <div className="grid gap-2">
+          <MeyLabel htmlFor="d-donor">Donor alias (public)</MeyLabel>
+          <MeyInput id="d-donor" name="donor_label" required maxLength={60} placeholder="e.g. Anonymous logistics donor" />
+          <p className="m-0 text-xs opacity-70">
+            Alias or organisation label only (max 60 characters) — never a person&apos;s full name,
+            email or phone number. The ledger is public and append-only.
+          </p>
+        </div>
         <div className="grid gap-2"><MeyLabel htmlFor="d-amount">Amount (rand)</MeyLabel><MeyInput id="d-amount" name="amount_rand" required inputMode="decimal" placeholder="10000.00" /></div>
         <div className="grid gap-2">
           <MeyLabel htmlFor="d-method">Method</MeyLabel>

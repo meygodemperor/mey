@@ -15,7 +15,7 @@ import {
   loadTeams,
 } from "@/lib/server-data";
 import { formatDateShort, formatNumber, formatRand } from "@/lib/format";
-import { StatusTag } from "@/components/tags";
+import { OriginTag, StatusTag } from "@/components/tags";
 
 export const metadata: Metadata = {
   title: "MeySaviour — superhero disaster aid",
@@ -52,8 +52,9 @@ export default async function Home() {
         description={
           <p>
             MeySaviour is the fund that arrives when the ground opens: rescue teams, shelter, clean
-            water and medicine — deployed from a public board and paid from an open ledger, so the
-            only thing a donor has to trust is the record.
+            water and medicine — deployed from a public board and recorded on an open ledger, so the
+            only thing a donor has to trust is the record. Funds are recorded by coordinators when
+            they land at the depot; MeySaviour moves no money in v1.
           </p>
         }
       />
@@ -67,7 +68,7 @@ export default async function Home() {
         {[
           ["Raised", formatRand(totals.raised_cents), `${donations.length} donations on record`],
           ["Funded to deployments", formatRand(totals.funded_cents), "allocated by coordinators"],
-          ["Spent in the field", formatRand(totals.spent_cents), "against receipts"],
+          ["Spent in the field", formatRand(totals.spent_cents), "recorded by teams"],
           ["Held unallocated", formatRand(totals.unallocated_cents), "ready for the next call"],
         ].map(([label, value, sub]) => (
           <MeyCard key={label}>
@@ -91,6 +92,7 @@ export default async function Home() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold tracking-widest">{inc.code}</span>
                     <StatusTag status={inc.status} />
+                    <OriginTag origin={inc.origin} />
                     <span className="text-sm opacity-70">{inc.area_name}</span>
                   </div>
                   <h3 className="mb-1 mt-2 text-lg font-bold">{inc.title}</h3>
@@ -151,7 +153,7 @@ export default async function Home() {
           ))}
         </div>
         <p className="m-0 text-sm opacity-75">
-          Latest spend receipt {expenditures[0] ? `${expenditures[0].receipt_ref} on ${formatDateShort(expenditures[0].spent_at)}` : "—"} ·
+          Latest recorded spend {expenditures[0] ? `${expenditures[0].receipt_ref} on ${formatDateShort(expenditures[0].spent_at)}` : "—"} ·
           every movement is derived from append-only records, never a hand-kept counter.
         </p>
       </section>

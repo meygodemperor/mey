@@ -15,6 +15,7 @@ import {
 import { formatDateShort, formatRand } from "@/lib/format";
 import { DonationForm, FundingForm, SpendForm } from "@/components/deploy";
 import RealtimeRefresh from "@/components/RealtimeRefresh";
+import { OriginTag } from "@/components/tags";
 
 export const metadata: Metadata = {
   title: "Public aid ledger",
@@ -52,8 +53,10 @@ export default async function LedgerPage() {
         title="The aid ledger"
         description={
           <p>
-            Donations are recorded under donor aliases, allocated to deployments by coordinators,
-            and spent against receipts in the field. Nothing here can be edited or deleted — a
+            Donations are recorded by coordinators under donor aliases when funds land at the
+            depot, allocated to deployments, and spent in the field — each entry tied to its
+            deployment. MeySaviour moves no money in v1: this ledger is the public record of what
+            was received, allocated and spent. Nothing here can be edited or deleted — a
             correction is a new entry. Raised {formatRand(totals.raised_cents)} = funded{" "}
             {formatRand(totals.funded_cents)} + unallocated {formatRand(totals.unallocated_cents)};
             funded − spent {formatRand(totals.spent_cents)} = {formatRand(totals.in_field_cents)} still
@@ -70,7 +73,9 @@ export default async function LedgerPage() {
             return (
               <MeyCard key={d.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="m-0 font-mono text-xs font-bold tracking-widest">{d.reference}</p>
+                  <p className="m-0 flex flex-wrap items-center gap-2 font-mono text-xs font-bold tracking-widest">
+                    {d.reference} <OriginTag origin={d.origin} />
+                  </p>
                   <p className="m-0 text-lg font-bold">{formatRand(d.amount_cents)}</p>
                 </div>
                 <p className="m-0 mt-1 text-sm opacity-85">
@@ -168,7 +173,8 @@ export default async function LedgerPage() {
       {!isSeat ? (
         <p className="m-0 text-sm opacity-75">
           Donations are recorded by coordinators at the depot when funds land — the public record
-          above is the receipt. Teams log their spend from their seats.
+          above is that recording. MeySaviour moves no money in v1. Teams log their spend from
+          their seats.
         </p>
       ) : null}
     </main>

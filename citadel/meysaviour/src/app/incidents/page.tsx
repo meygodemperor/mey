@@ -10,7 +10,7 @@ import {
 } from "@/lib/server-data";
 import { INCIDENT_STATUSES, type IncidentStatus } from "@/lib/board-types";
 import { formatDateShort, formatNumber } from "@/lib/format";
-import { SeverityDots, StatusTag } from "@/components/tags";
+import { OriginTag, SeverityDots, StatusTag } from "@/components/tags";
 import WeatherCard from "@/components/WeatherCard";
 import RealtimeRefresh from "@/components/RealtimeRefresh";
 
@@ -72,6 +72,7 @@ export default async function IncidentsPage() {
                     <MeyCard key={inc.id}>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold tracking-widest">{inc.code}</span>
+                        <OriginTag origin={inc.origin} />
                         <SeverityDots level={inc.severity} />
                         <span className="text-sm opacity-70">
                           {inc.kind} · {inc.area_name || "area unconfirmed"}

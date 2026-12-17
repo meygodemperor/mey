@@ -1,4 +1,4 @@
-import type { Availability, DeploymentStatus, IncidentStatus } from "@/lib/board-types";
+import type { Availability, DeploymentStatus, IncidentStatus, OriginKind } from "@/lib/board-types";
 
 const chip =
   "inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[0.66rem] font-bold tracking-[0.12em] uppercase";
@@ -68,6 +68,26 @@ export function SeverityDots({ level }: { level: number }) {
         />
       ))}
       <span className="ml-1 font-mono text-[0.66rem] font-bold tracking-widest uppercase opacity-70">sev {level}</span>
+    </span>
+  );
+}
+
+/** Seeded/probe rows must never render identically to live operations. */
+export function OriginTag({ origin }: { origin: OriginKind }) {
+  if (origin === "live") return null;
+  const bg = origin === "probe" ? "var(--mey-warning)" : "var(--mey-surface-muted)";
+  const fg = origin === "probe" ? "var(--mey-text-contrast)" : "var(--mey-text-muted)";
+  return (
+    <span
+      className={chip}
+      style={baseStyle(bg, fg)}
+      title={
+        origin === "probe"
+          ? "Created by a build verification probe — not a live operation"
+          : "Seeded founding-round demo data"
+      }
+    >
+      {origin}
     </span>
   );
 }

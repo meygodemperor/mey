@@ -8,7 +8,7 @@ import {
   requireSeatPage,
 } from "@/lib/server-data";
 import { formatDateShort, formatNumber } from "@/lib/format";
-import { SeverityDots, StatusTag } from "@/components/tags";
+import { OriginTag, SeverityDots, StatusTag } from "@/components/tags";
 import { CreateIncidentForm, StatusAdvance } from "@/components/ops";
 import { AvailabilitySelect } from "@/components/deploy";
 import SeatTabs from "@/components/SeatTabs";
@@ -94,6 +94,7 @@ export default async function DashboardPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold tracking-widest">{inc.code}</span>
                     <StatusTag status={inc.status} />
+                    <OriginTag origin={inc.origin} />
                     <SeverityDots level={inc.severity} />
                   </div>
                   <h3 className="mb-1 mt-2 text-lg font-bold">{inc.title}</h3>
@@ -129,6 +130,7 @@ export default async function DashboardPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-bold tracking-widest">{inc.code}</span>
                   <StatusTag status={inc.status} />
+                  <OriginTag origin={inc.origin} />
                   <SeverityDots level={inc.severity} />
                   <span className="text-sm font-bold">{inc.title}</span>
                 </div>

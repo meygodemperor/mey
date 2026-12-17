@@ -20,12 +20,11 @@ export function StatusAdvance({ incident }: { incident: Incident }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const next = NEXT_STATUS[incident.status];
-  if (!next) return null;
 
-  async function advance() {
+  async function move(to: string) {
     setBusy(true);
     setError(null);
-    const res = await postJson("/api/incidents", { action: "status", id: incident.id, status: next });
+    const res = await postJson("/api/incidents", { action: "status", id: incident.id, status: to });
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
@@ -36,9 +35,16 @@ export function StatusAdvance({ incident }: { incident: Incident }) {
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <MeyButton size="sm" variant="secondary" onClick={() => void advance()} disabled={busy}>
-        {busy ? "Moving…" : `Move to ${next}`}
-      </MeyButton>
+      {next ? (
+        <MeyButton size="sm" variant="secondary" onClick={() => void move(next)} disabled={busy}>
+          {busy ? "Moving…" : `Move to ${next}`}
+        </MeyButton>
+      ) : null}
+      {incident.status === "contained" ? (
+        <MeyButton size="sm" variant="outline" onClick={() => void move("active")} disabled={busy}>
+          Return to active
+        </MeyButton>
+      ) : null}
       {error ? <span className="text-sm" style={{ color: "var(--mey-danger)" }}>{error}</span> : null}
     </span>
   );

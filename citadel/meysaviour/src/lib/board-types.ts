@@ -8,6 +8,8 @@ export type IncidentKind = "flood" | "storm" | "fire" | "earthquake" | "medical"
 export type Availability = "available" | "deployed" | "standby" | "rest";
 export type DeploymentStatus = "enroute" | "onsite" | "complete" | "cancelled";
 export type SeatRole = "coordinator" | "responder";
+/** Where a row came from: live operations, seeded founding data, or a build probe. */
+export type OriginKind = "live" | "seeded" | "probe";
 
 export interface Profile {
   user_id: string;
@@ -33,6 +35,7 @@ export interface Incident {
   source: "public" | "coordinator" | "gdacs";
   source_ref: string;
   reporter_label: string;
+  origin: OriginKind;
   created_at: string;
   updated_at: string;
 }
@@ -66,6 +69,7 @@ export interface Donation {
   method: "bank_receipt" | "cash" | "card" | "in_kind";
   received_at: string;
   note: string;
+  origin: OriginKind;
 }
 
 export interface Funding {
