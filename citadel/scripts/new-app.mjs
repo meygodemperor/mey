@@ -394,7 +394,7 @@ if (!ws.includes(`"${dir}"`) && !ws.includes(`'${dir}'`)) {
 const tsvPath = join(here, "projects.tsv");
 const tsv = readFileSync(tsvPath, "utf8");
 if (!tsv.split("\n").some((l) => l.startsWith(`${slug}\t`))) {
-  writeFileSync(tsvPath, tsv.replace(/\s*$/, "\n") + `${slug}\t${dir}\tTODO_vercel_project_id\n`);
+  writeFileSync(tsvPath, tsv.replace(/\s*$/, "\n") + `${slug}\t${dir}\tTODO_vercel_project_id\t${slug}\n`);
 }
 
 /* Root dev script (text insert after dev:matrix so formatting is preserved). */

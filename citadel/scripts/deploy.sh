@@ -27,10 +27,12 @@ if [[ $# -eq 1 ]]; then
     echo "▸ project '$KEY' has no Vercel id yet — bootstrapping (round 12 lesson: was 3 hand-rolled python scripts)"
   fi
   PROJECT_NAME="$KEY"
-  # Domain/DNS derive from the registry KEY (foundry → foundry.meyempire.com),
-  # never basename(APP_REL): nested layouts (meyfoundry/web, meychess/app)
-  # would attach web.meyempire.com / app.meyempire.com and collide.
-  DOMAIN_SUB="$KEY"
+  # Domain/DNS derive from the registry domain-sub column (4th col, default
+  # = KEY: foundry → foundry.meyempire.com), never basename(APP_REL):
+  # nested layouts (meyfoundry/web, meychess/app) would attach
+  # web.meyempire.com / app.meyempire.com and collide.
+  DOMAIN_SUB="$(printf '%s' "$ROW" | cut -f4)"
+  [[ -n "$DOMAIN_SUB" ]] || DOMAIN_SUB="$KEY"
   IS_EXPLICIT=0
 else
   APP_REL="${1:?usage: deploy.sh <project-key> | <app-rel> <project-id> [name]}"
@@ -54,7 +56,31 @@ else
     fi
   fi
   KEY="$PROJECT_NAME"
-  DOMAIN_SUB="$PROJECT_NAME"
+  # Domain-sub from the registry row for this app-rel path (4th col) when
+  # one exists; otherwise the resolved project name (never basename).
+  DOMAIN_SUB="$(awk -F'\t' -v p="$APP_REL" '$2 == p { print $4; exit }' "$REGISTRY")"
+  [[ -n "$DOMAIN_SUB" ]] || DOMAIN_SUB="$PROJECT_NAME"
+fi
+
+# --- SW-bump preflight (report mode first) ----------------------------------
+# Installed PWAs keep serving cached paint until public/sw.js VERSION bumps
+# past the latest CSS/theme commit (scripts/check-sw-bump.mjs). The gate
+# always runs when the app has a worker and warns loudly; it FAILS the
+# deploy only under strict conditions: the app has a sw.js whose VERSION
+# is older than its latest CSS/theme commit AND the app was already
+# deployed once (a real Vercel project id — a TODO_* bootstrap/first
+# deploy has no installed clients to strand). Strictness is opt-out via
+# SW_BUMP_STRICT=0 (e.g. a docs-only CSS touch). Apps with no sw.js skip
+# the gate entirely (check-sw-bump exits 2 on those by design).
+if [[ -f "$ROOT/$APP_REL/public/sw.js" ]]; then
+  SW_BUMP_ARGS=("$APP_REL")
+  if [[ "$PROJECT_ID" != TODO_* && "${SW_BUMP_STRICT:-1}" != "0" ]]; then
+    SW_BUMP_ARGS+=(--strict)
+  fi
+  if ! node "$ROOT/scripts/check-sw-bump.mjs" "${SW_BUMP_ARGS[@]}"; then
+    echo "✖ sw-bump gate: $APP_REL/public/sw.js VERSION is older than its latest CSS/theme commit and the app is already deployed — installed PWAs would keep serving the cached paint. Bump VERSION in $APP_REL/public/sw.js (with the visual commit), or override with SW_BUMP_STRICT=0." >&2
+    exit 1
+  fi
 fi
 
 : "${VERCEL_TOKEN:?VERCEL_TOKEN must be set (see ~/.zshrc)}"
@@ -185,8 +211,8 @@ BOOTPYEOF
   # and reuses + re-pushes instead of stranding a bare project behind a
   # real id.
   ensure_prod_env "$PROJECT_ID" "$ROOT/$APP_REL/.env.local"
-  # Record the real id + attach <DOMAIN_SUB>.meyempire.com (registry KEY,
-  # never basename(APP_REL)) now that env is in place.
+  # Record the real id + attach <DOMAIN_SUB>.meyempire.com (registry
+  # domain-sub column, default KEY — never basename(APP_REL)).
   python3 - "$PROJECT_ID" "$ORG_ID" "$ROOT" "$KEY" "$DOMAIN_SUB" <<'BOOTPYEOF2'
 import json, os, pathlib, sys, urllib.request
 pid, team, root, key, domain_sub = sys.argv[1:6]
