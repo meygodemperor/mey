@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { MeyButton } from "@meymatrix/ui";
 import { MEY_SYNC_EVENT } from "@meymatrix/pwa/config";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
-import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
+import { MeyPwaPrompt, registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
 import { flushMeyChessGames, flushMeyChessMoves } from "@/lib/chess-db";
+import { SITE } from "@/lib/site";
 
 /**
  * Headless PWA mount — registers the worker, arms the sync flush (through
- * this app's own server routes; there is no login), and renders the
- * install + update banners. Lives in the root layout so every page is
- * covered.
+ * this app's own server routes; there is no login), and renders the kit
+ * install/update prompt (MeyPwaPrompt, top-anchored). Lives in the root
+ * layout so every page is covered.
  */
 export default function MeyPwaMount() {
   const { canInstall, updateAvailable, install, dismissInstall, applyUpdate } = useMeyPwa();
@@ -41,36 +41,13 @@ export default function MeyPwaMount() {
   }, []);
 
   return (
-    <>
-      {canInstall && (
-        <div
-          role="dialog"
-          aria-label="Install MeyChess"
-          className="fixed inset-x-4 bottom-4 z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-ch-ink bg-ch-panel p-4 text-ch-ink shadow-ch"
-        >
-          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">
-            The board in your pocket — install MeyChess.
-          </p>
-          <MeyButton element="sun" size="sm" onClick={() => void install()}>
-            Install app
-          </MeyButton>
-          <MeyButton element="sun" size="sm" variant="ghost" onClick={dismissInstall}>
-            Not now
-          </MeyButton>
-        </div>
-      )}
-      {updateAvailable && (
-        <div
-          role="dialog"
-          aria-label="Update available"
-          className="fixed inset-x-4 bottom-4 z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-ch-ink bg-ch-panel p-4 text-ch-ink shadow-ch"
-        >
-          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">A fresher board awaits — reload to update.</p>
-          <MeyButton element="sun" size="sm" onClick={applyUpdate}>
-            Update
-          </MeyButton>
-        </div>
-      )}
-    </>
+    <MeyPwaPrompt
+      siteName={SITE.name}
+      canInstall={canInstall}
+      updateAvailable={updateAvailable}
+      install={install}
+      dismissInstall={dismissInstall}
+      applyUpdate={applyUpdate}
+    />
   );
 }
