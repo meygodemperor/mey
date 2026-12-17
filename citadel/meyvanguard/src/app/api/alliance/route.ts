@@ -50,6 +50,10 @@ export async function POST(request: NextRequest) {
       kind: isPrivate ? "private" : "ward",
       status: isPrivate ? "applicant" : "active",
       purpose: String(body.purpose ?? "").trim().slice(0, 500),
+      province: String(body.province ?? hero.province ?? "").trim().slice(0, 80),
+      city: String(body.city ?? hero.city ?? "").trim().slice(0, 80),
+      suburb: String(body.suburb ?? hero.suburb ?? "").trim().slice(0, 80),
+      charter_version: "core-v1",
       x, y,
     }).select("id").maybeSingle();
     if (error || !created) return NextResponse.json({ error: error?.message ?? "The agency didn't take root." }, { status: 400 });
@@ -77,6 +81,16 @@ export async function POST(request: NextRequest) {
     }).select("id").maybeSingle();
     if (error || !created) return NextResponse.json({ error: error?.message ?? "The campaign didn't open." }, { status: 400 });
     return NextResponse.json({ ok: true, id: created.id });
+  }
+
+  if (body.action === "post") {
+    const allianceId = String(body.allianceId ?? "");
+    const postBody = String(body.body ?? "").trim();
+    if (!allianceId || postBody.length < 1) return NextResponse.json({ error: "Say something worth recording." }, { status: 400 });
+    const { error } = await sb.from("meyvanguard_alliance_posts")
+      .insert({ alliance_id: allianceId, hero_id: hero.heroId, body: postBody.slice(0, 2000) });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
   }
 
   return NextResponse.json({ error: "Unknown action." }, { status: 400 });
