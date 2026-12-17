@@ -80,7 +80,15 @@ export function GatewayMandala({ states }: { states: SerializedStates }) {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <VariantToggle value={variant} onChange={onVariant} />
+      <div className="flex w-[min(92vw,360px)] flex-wrap items-center justify-between gap-3">
+        <VariantToggle value={variant} onChange={onVariant} />
+        <a
+          href="/store"
+          className="gw-cta inline-flex items-center border border-gw-accent bg-gw-accent px-4 text-white no-underline transition-colors duration-150 hover:bg-gw-accent-2"
+        >
+          Open the App Store →
+        </a>
+      </div>
       <div className="relative w-[min(92vw,360px)] [&::before]:pointer-events-none [&::before]:absolute [&::before]:inset-[-14%_-20%] [&::before]:bg-[radial-gradient(ellipse_at_50%_46%,color-mix(in_srgb,var(--mey-accent)_24%,transparent),transparent_66%)] [&::before]:blur-[8px] [&::before]:content-['']">
         <div className="relative mb-[0.65rem] flex justify-between gap-4 font-label text-[0.53rem] tracking-[0.21em] uppercase text-gw-faint">
           <span>The gate</span>

@@ -22,6 +22,18 @@ export interface EyeTarget {
   detail: string;
 }
 
+/**
+ * Append the install-intent param to a target-origin URL. Cross-origin
+ * pages cannot fire another origin's install prompt, so the hop carries
+ * `?install=1` and the target app's MeyPwaPrompt shows its banner/sheet
+ * immediately on arrival — one tap on Install there completes it.
+ */
+export function withInstallIntent(href: string): string {
+  if (href.startsWith("/")) return href; // same-origin — no hop, no intent needed
+  const sep = href.includes("?") ? "&" : "?";
+  return `${href}${sep}install=1`;
+}
+
 export function eyeTarget(
   element: MeyGatewayElement,
   variant: GatewayVariant,
@@ -29,7 +41,7 @@ export function eyeTarget(
 ): EyeTarget {
   if (variant === "prod") {
     if (state?.status === "live" && state.liveUrl) {
-      return { href: state.liveUrl, external: true, detail: "live app" };
+      return { href: withInstallIntent(state.liveUrl), external: true, detail: "live app" };
     }
     return {
       href: `/twelve#${element}`,
@@ -40,7 +52,7 @@ export function eyeTarget(
   const fleetUrl = FLEET_URLS[element];
   if (fleetUrl) {
     return {
-      href: fleetUrl,
+      href: withInstallIntent(fleetUrl),
       external: true,
       detail: "dev fleet — wakes on demand",
     };
@@ -48,7 +60,7 @@ export function eyeTarget(
   const port = DEV_TARGETS[element]?.port ?? null;
   if (port !== null) {
     return {
-      href: `http://localhost:${port}`,
+      href: withInstallIntent(`http://localhost:${port}`),
       external: true,
       detail: `dev app on :${port}`,
     };

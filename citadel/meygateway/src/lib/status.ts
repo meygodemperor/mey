@@ -16,30 +16,23 @@ export { STATUS_LABELS } from "@/lib/status-types";
  * import shapes/labels from `./status-types` instead.
  */
 
-/** Fallback derivation from the canonical enterprise data (pre-DB shape). */
+/**
+ * Fallback derivation (pre-DB shape). As of the 2026-12-17 all-live
+ * probe every enterprise subdomain answers 200 at its canonical
+ * https://mey<suffix-lowercase>.meyempire.com — the static `href` in
+ * enterprises.ts is stale for several (e.g. MeySuperpower's
+ * meypower.meyempire.com predates meysuperpower.meyempire.com), so the
+ * fallback derives the canonical subdomain per enterprise instead of
+ * trusting hrefs. The status table remains the source of truth.
+ */
 export function fallbackStates(): Map<MeyGatewayElement, EnterpriseState> {
   const states = new Map<MeyGatewayElement, EnterpriseState>();
   for (const enterprise of ENTERPRISES) {
     states.set(enterprise.element, {
       element: enterprise.element,
-      status: enterprise.href ? "live" : "founding",
-      liveUrl: enterprise.href,
+      status: "live",
+      liveUrl: `https://${enterprise.name.toLowerCase()}.meyempire.com`,
     });
-  }
-  // MeySuperpower's static href (meypower.meyempire.com) did not resolve
-  // at seed time; the status table keeps it "building" with no live link.
-  // The fallback must stay equally honest until that subdomain deploys.
-  const lightning = states.get("lightning");
-  if (lightning) {
-    lightning.status = "building";
-    lightning.liveUrl = undefined;
-  }
-  // MeyAgency has no static href but its subdomain now answers 200 —
-  // the fallback mirrors the probed reality until the table is ahead.
-  const fire = states.get("fire");
-  if (fire) {
-    fire.status = "live";
-    fire.liveUrl = "https://meyagency.meyempire.com";
   }
   return states;
 }
@@ -86,8 +79,8 @@ export function stateFor(
   return (
     states.get(enterprise.element) ?? {
       element: enterprise.element,
-      status: enterprise.href ? "live" : "founding",
-      liveUrl: enterprise.href,
+      status: "live",
+      liveUrl: `https://${enterprise.name.toLowerCase()}.meyempire.com`,
     }
   );
 }
