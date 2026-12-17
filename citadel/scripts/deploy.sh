@@ -41,11 +41,15 @@ ORG_ID="${VERCEL_ORG_ID:-team_Clvo6a3wRORIuas3doFpfvTy}"
 # app's .env.local to production (small denylist — VERCEL_TOKEN /
 # VERCEL_ORG_ID stay local), attach <name>.meyempire.com, create the
 # CNAME via scripts/dns.sh in the same run, and write the real id back
-# into projects.tsv. Best-effort per step except creation, which must
-# succeed to continue. Real project ids are untouched by this block.
+# into projects.tsv. A 409 on create (project already exists by name —
+# half-finished earlier bootstrap) reuses that project: GET by name,
+# verify rootDirectory/framework, PATCH if mismatched. Creation/reuse
+# and the env push MUST succeed — an env-push failure aborts the deploy
+# (non-zero exit), never print-and-continue onto a bare project. Real
+# project ids are untouched by this block (TODO rows only).
 if [[ "$PROJECT_ID" == TODO_* ]]; then
   BOOT_OUT="$(python3 - "$PROJECT_NAME" "$ORG_ID" "$APP_REL" "$ROOT" "$ROOT/$APP_REL/.env.local" "$KEY" <<'BOOTPYEOF'
-import json, os, pathlib, sys, urllib.request
+import json, os, pathlib, sys, urllib.error, urllib.parse, urllib.request
 name, team, root_dir, root, env_path, key = sys.argv[1:7]
 token = os.environ["VERCEL_TOKEN"]
 def call(method, path, body=None):
@@ -54,17 +58,40 @@ def call(method, path, body=None):
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode() or "{}")
-proj = call("POST", f"/v9/projects?teamId={team}", {"name": name, "framework": "nextjs", "rootDirectory": root_dir})
-pid = proj["id"]
-print(f"  created Vercel project {name} ({pid})")
-reg = pathlib.Path(root) / "scripts/projects.tsv"
-lines = reg.read_text().splitlines()
-for i, line in enumerate(lines):
-    f = line.split("\t")
-    if len(f) >= 3 and f[0] == key and f[2].startswith("TODO_"):
-        f[2] = pid; lines[i] = "\t".join(f)
-reg.write_text("\n".join(lines) + "\n")
-print("  projects.tsv updated")
+def get_project_by_name():
+    # GET /v9/projects/:nameOrId, falling back to a name search of the list.
+    try:
+        proj = call("GET", f"/v9/projects/{urllib.parse.quote(name)}?teamId={team}")
+        return proj.get("project", proj) if isinstance(proj, dict) else proj
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    listed = call("GET", f"/v9/projects?teamId={team}&limit=100")
+    for p in listed.get("projects", []):
+        if p.get("name") == name:
+            return p
+    raise RuntimeError(f"Vercel project {name!r} not found by name after create 409")
+try:
+    proj = call("POST", f"/v9/projects?teamId={team}", {"name": name, "framework": "nextjs", "rootDirectory": root_dir})
+    pid = proj["id"]
+    print(f"  created Vercel project {name} ({pid})")
+except urllib.error.HTTPError as e:
+    if e.code != 409:
+        raise
+    # A project with this name already exists (half-finished bootstrap):
+    # reuse it, verifying rootDirectory + framework, PATCH if mismatched.
+    proj = get_project_by_name()
+    pid = proj["id"]
+    patch = {}
+    if proj.get("rootDirectory") != root_dir:
+        patch["rootDirectory"] = root_dir
+    if proj.get("framework") != "nextjs":
+        patch["framework"] = "nextjs"
+    if patch:
+        call("PATCH", f"/v9/projects/{pid}?teamId={team}", patch)
+        print(f"  reused existing Vercel project {name} ({pid}); patched {', '.join(patch)}")
+    else:
+        print(f"  reused existing Vercel project {name} ({pid}); rootDirectory/framework already correct")
 try:
     DENYLIST = {"VERCEL_TOKEN", "VERCEL_ORG_ID"}
     for line in pathlib.Path(env_path).read_text().splitlines():
@@ -79,7 +106,21 @@ try:
              {"key": k, "value": v.strip().strip('"'), "type": "encrypted", "target": ["production"]})
         print(f"  env pushed: {k}")
 except Exception as e:
-    print(f"  ! env push skipped ({e})", file=sys.stderr)
+    # A bare project without its env deploys broken — abort loudly.
+    print(f"✖ env push failed — aborting deploy: {e}", file=sys.stderr)
+    sys.exit(1)
+# Record the real id only after the env push succeeded: a failed run
+# leaves the TODO row in place, so the next deploy re-enters bootstrap,
+# hits the create 409, and reuses + re-pushes instead of stranding a
+# bare project behind a real id.
+reg = pathlib.Path(root) / "scripts/projects.tsv"
+lines = reg.read_text().splitlines()
+for i, line in enumerate(lines):
+    f = line.split("\t")
+    if len(f) >= 3 and f[0] == key and f[2].startswith("TODO_"):
+        f[2] = pid; lines[i] = "\t".join(f)
+reg.write_text("\n".join(lines) + "\n")
+print("  projects.tsv updated")
 try:
     domain = f"{pathlib.Path(root_dir).name}.meyempire.com"
     call("POST", f"/v9/projects/{pid}/domains?teamId={team}", {"name": domain})
