@@ -10,10 +10,10 @@ import type { Mission, Simulation } from "@/lib/board-types";
 interface Props {
   missions: Mission[];
   simulations: Simulation[];
-  labelFor: (mission: Mission) => string;
+  labels: Record<string, string>;
 }
 
-export default function SimulatePanel({ missions, simulations, labelFor }: Props) {
+export default function SimulatePanel({ missions, simulations, labels }: Props) {
   const router = useRouter();
   const [missionId, setMissionId] = useState(missions[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
@@ -88,7 +88,7 @@ export default function SimulatePanel({ missions, simulations, labelFor }: Props
             <MeySelect id="sim-mission" value={missionId} onChange={(e) => { setMissionId(e.target.value); setLastHash(null); }}>
               {missions.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {labelFor(m)}
+                  {labels[m.id] ?? m.name}
                 </option>
               ))}
             </MeySelect>

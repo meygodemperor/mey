@@ -20,8 +20,12 @@ export default async function SimulatePage() {
   ]);
   const designById = new Map(designs.map((d) => [d.id, d]));
   const worldById = new Map(worlds.map((w) => [w.id, w]));
-  const labelFor = (m: (typeof missions)[number]) =>
-    `${m.name} — ${designById.get(m.design_id)?.name ?? "design"} → ${worldById.get(m.world_id)?.name ?? "world"}`;
+  const labels: Record<string, string> = Object.fromEntries(
+    missions.map((m) => [
+      m.id,
+      `${m.name} — ${designById.get(m.design_id)?.name ?? "design"} → ${worldById.get(m.world_id)?.name ?? "world"}`,
+    ]),
+  );
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 sm:pt-[8.5rem]">
@@ -40,7 +44,7 @@ export default async function SimulatePage() {
           </p>
         }
       />
-      <SimulatePanel missions={missions} simulations={simulations} labelFor={labelFor} />
+      <SimulatePanel missions={missions} simulations={simulations} labels={labels} />
       <p className="text-sm" style={{ color: "var(--mey-text-muted)" }}>
         New mission? <Link href="/missions" className="font-semibold underline underline-offset-4">Plan it in Missions</Link> —
         a design, a world, and an ordered phase chain.
