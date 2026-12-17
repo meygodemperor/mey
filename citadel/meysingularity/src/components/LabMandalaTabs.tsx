@@ -7,9 +7,10 @@
  *
  * Origin is the lightning axial, whose seating includes the wheel
  * eye — the Laboratory tab seats on wheel, so the minimized card on
- * every seat page shows the wheel enthroned by default and the
- * dashboard (selector page) opens the full mandala with wheel
- * selected. `selectorHref` is that page (/dashboard).
+ * every seat page shows the Laboratory (wheel) card enthroned by
+ * default. On the dashboard (selector page) the mandala is
+ * uncontrolled inline: its card sits above the instruments and a
+ * pick routes to that bench.
  */
 import { useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -34,35 +35,46 @@ export default function LabMandalaTabs() {
   const value = matched?.value ?? "laboratory";
   const pickedRef = useRef(false);
 
-  return (
-    <>
-      {/* Flow slot for the fixed card (skipped on the selector page,
-          where the card is hidden and the mandala owns the screen). */}
-      {!isSelectorPage ? (
-        <div aria-hidden="true" style={{ height: "calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem)" }} />
-      ) : null}
+  // Selector page (/dashboard): uncontrolled inline mandala — the card
+  // sits in flow above the instruments; expanding opens the stage as an
+  // overlay and a pick routes. (Controlled open=true would fix the
+  // stage over the whole screen and bury the bench cards behind it.)
+  if (isSelectorPage) {
+    return (
       <MeyMandalaTabs
         origin="lightning"
         label="MeySingularity lab seats — pick a bench"
         tabs={LAB_TABS}
         value={value}
-        open={isSelectorPage}
-        showCard={!isSelectorPage}
+        onPick={(tab) => {
+          const href = LAB_TABS.find((t) => t.value === tab.value)?.href;
+          if (href && href !== pathname) router.push(href);
+        }}
+        onValueChange={(next) => {
+          const tab = LAB_TABS.find((t) => t.value === next);
+          if (tab && tab.href !== pathname) router.push(tab.href);
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      {/* Flow slot for the fixed card. */}
+      <div aria-hidden="true" style={{ height: "calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem)" }} />
+      <MeyMandalaTabs
+        origin="lightning"
+        label="MeySingularity lab seats — pick a bench"
+        tabs={LAB_TABS}
+        value={value}
+        open={false}
+        showCard
         onValueChange={(next) => {
           pickedRef.current = true;
           const tab = LAB_TABS.find((t) => t.value === next);
           if (tab && tab.href !== pathname) router.push(tab.href);
         }}
         onOpenChange={(nextOpen) => {
-          if (isSelectorPage) {
-            if (nextOpen) return;
-            if (pickedRef.current) {
-              pickedRef.current = false;
-              return;
-            }
-            router.back();
-            return;
-          }
           if (nextOpen) router.push(selectorHref);
         }}
       />
