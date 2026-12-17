@@ -47,6 +47,14 @@ interface McpResult {
   clean?: boolean;
   modes?: string[];
   contrast?: Record<string, Array<{ pair: string; ratio: number | null; pass: boolean | null }>>;
+  parity?: {
+    manifestModes: string[];
+    builtinModes: string[] | null;
+    registeredModes: string[] | null;
+    navBackgroundLight: boolean | null;
+    bagCoveredModes: string[];
+  };
+  unknownTokens?: string[];
 }
 
 let proc: ChildProcess;
@@ -380,6 +388,35 @@ describe("mey_pack_check", () => {
     expect(res.voice?.inspector).toBe("voiced");
     expect(res.voice?.calendar).toBe("voiced");
     expect(res.voice?.composer).toBe("voiced");
+  });
+
+  it("way parity: manifest = builtin = registered modes, light nav voiced", async () => {
+    const res = await call("mey_pack_check", { id: "way" });
+    expect(res.parity?.manifestModes).toEqual(["dark", "light"]);
+    expect(res.parity?.builtinModes).toEqual(["dark", "light"]);
+    expect(res.parity?.registeredModes).toEqual(["dark", "light"]);
+    expect(res.parity?.navBackgroundLight).toBe(true);
+    expect((res.warnings ?? []).join(" ")).not.toContain("parity:");
+  });
+
+  it("arcade parity: pack modes exceeding the fire element warn (bag-covered)", async () => {
+    const res = await call("mey_pack_check", { id: "arcade" });
+    expect(res.parity?.manifestModes).toEqual(["dark", "light"]);
+    expect(res.parity?.builtinModes).toEqual(["dark"]);
+    expect(res.parity?.bagCoveredModes).toEqual(["dark", "light"]);
+    expect((res.warnings ?? []).join(" ")).toContain("differ from builtin fire modes");
+  });
+
+  it("geist parity: dual-mode delta without nav.backgroundLight warns", async () => {
+    const res = await call("mey_pack_check", { id: "geist" });
+    expect(res.parity?.navBackgroundLight).toBe(false);
+    expect((res.warnings ?? []).join(" ")).toContain("backgroundLight");
+  });
+
+  it("flare declares no non-schema tokens (slot allowlist sanity)", async () => {
+    const res = await call("mey_pack_check", { id: "flare" });
+    expect(res.unknownTokens ?? []).toEqual([]);
+    expect((res.warnings ?? []).join(" ")).not.toContain("non-schema token");
   });
 });
 

@@ -33,10 +33,16 @@ let wildcardSpecs = [];
 let requiredTokens = [];
 let ELEMENT_ACCENTS = {};
 let DECLARED_SLOTS = new Set();
+let SLOT_ALLOWLIST = new Set();
+let SLOT_CONSUMED = new Set();
+let THEME_VAR_PACKS = {};
+let BUILTIN_MODES = {};
+let BUILTIN_NAV_LIGHT = {};
+let REGISTERED_MODES = {};
 let ROOT_EXPORTS = new Set();
 let PROPS = {};
 let generatedFrom = null;
-const loadedMtimes = { manifest: 0, tokens: 0, elements: 0, props: 0 };
+const loadedMtimes = { manifest: 0, tokens: 0, elements: 0, props: 0, builtin: 0, wordmark: 0 };
 
 function mtimeOf(path) {
   try { return statSync(path).mtimeMs; } catch { return 0; }
@@ -47,8 +53,10 @@ async function loadKit(force = false) {
   const tokensPath = join(uiRoot, "src/tokens.ts");
   const elementsPath = join(uiRoot, "src/elements.ts");
   const propsPath = join(uiRoot, "src/brand/props.gen.json");
-  const m = { manifest: mtimeOf(manifestPath), tokens: mtimeOf(tokensPath), elements: mtimeOf(elementsPath), props: mtimeOf(propsPath) };
-  if (!force && m.manifest === loadedMtimes.manifest && m.tokens === loadedMtimes.tokens && m.elements === loadedMtimes.elements && m.props === loadedMtimes.props) return;
+  const builtinPath = join(uiRoot, "src/brand/builtin.ts");
+  const wordmarkPath = join(uiRoot, "src/wordmark/MeyWordmark.tsx");
+  const m = { manifest: mtimeOf(manifestPath), tokens: mtimeOf(tokensPath), elements: mtimeOf(elementsPath), props: mtimeOf(propsPath), builtin: mtimeOf(builtinPath), wordmark: mtimeOf(wordmarkPath) };
+  if (!force && m.manifest === loadedMtimes.manifest && m.tokens === loadedMtimes.tokens && m.elements === loadedMtimes.elements && m.props === loadedMtimes.props && m.builtin === loadedMtimes.builtin && m.wordmark === loadedMtimes.wordmark) return;
   try {
     PROPS = JSON.parse(readFileSync(propsPath, "utf8")).components ?? {};
   } catch {
@@ -87,6 +95,85 @@ async function loadKit(force = false) {
       }
     }
   })(join(uiRoot, "src"));
+
+  // Component-slot allowlist for pack token checks: vars declared by
+  // NON-theme component sheets (plus the base theme every pack extends).
+  // A pack may declare L2 tokens or these slots; anything else is outside
+  // the button-slots schema pack_check can vouch for.
+  SLOT_ALLOWLIST = new Set();
+  SLOT_CONSUMED = new Set();
+  THEME_VAR_PACKS = {};
+  (function scanSlots(dir) {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      const inThemes = full.includes(`${join("src", "themes")}`);
+      if (e.isDirectory()) {
+        if (inThemes && !full.endsWith(join("themes", "base"))) continue;
+        scanSlots(full);
+        continue;
+      }
+      if (e.name.endsWith(".css")) {
+        const text = readFileSync(full, "utf8");
+        for (const mm of text.matchAll(/(--mey-[a-z0-9-]+)\s*:/g)) SLOT_ALLOWLIST.add(mm[1]);
+        for (const mm of text.matchAll(/var\(\s*(--mey-[a-z0-9-]+)/g)) SLOT_CONSUMED.add(mm[1]);
+      }
+    }
+  })(join(uiRoot, "src"));
+  // How many theme sheets declare each var: slot vocabulary packs share
+  // (>= 2 sheets) is schema even when no component sheet consumes it yet;
+  // a var declared by exactly one pack and consumed nowhere is that
+  // pack's private invention and should be namespaced instead.
+  (function scanThemeVars(dir) {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, e.name);
+      if (e.isDirectory()) { scanThemeVars(full); continue; }
+      if (!e.name.endsWith(".css")) continue;
+      const declared = new Set([...readFileSync(full, "utf8").matchAll(/(--mey-[a-z0-9-]+)\s*:/g)].map((mm) => mm[1]));
+      for (const name of declared) THEME_VAR_PACKS[name] = (THEME_VAR_PACKS[name] ?? 0) + 1;
+    }
+  })(join(uiRoot, "src", "themes"));
+
+  // Builtin element modes + nav light surfaces, parsed from builtin.ts.
+  // Entry shape is `element: "x", label: "…", modes: [...]`; generic()
+  // entries carry no literal modes (the helper is dual-mode by construction).
+  BUILTIN_MODES = {};
+  BUILTIN_NAV_LIGHT = {};
+  {
+    const builtinSrc = readFileSync(builtinPath, "utf8");
+    for (const mm of builtinSrc.matchAll(/element:\s*"(\w+)",\s*\n\s*label:\s*"[^"]+",\s*\n\s*modes:\s*\[([^\]]+)\]/g)) {
+      BUILTIN_MODES[mm[1]] = [...mm[2].matchAll(/"(\w+)"/g)].map((x) => x[1]);
+    }
+    for (const mm of builtinSrc.matchAll(/(\w+):\s*generic\(/g)) {
+      BUILTIN_MODES[mm[1]] = ["dark", "light"];
+    }
+    for (const el of Object.keys(BUILTIN_MODES)) {
+      const at = builtinSrc.indexOf(`  ${el}: {`) >= 0 ? builtinSrc.indexOf(`  ${el}: {`) : builtinSrc.indexOf("WAY_THEME");
+      if (at < 0) { BUILTIN_NAV_LIGHT[el] = false; continue; }
+      const rest = builtinSrc.slice(at);
+      // Entry span ends at the next ELEMENT entry — property keys inside an
+      // entry (nav:, extras:, …) share the 2-space indent and must not cut it.
+      const PROP_KEYS = new Set(["element", "label", "modes", "tokens", "tokensAlt", "extras", "nav", "components"]);
+      let spanEnd = rest.length;
+      for (const mm of rest.slice(10).matchAll(/\n {2}(\w+): (?:\{|generic\()/g)) {
+        if (!PROP_KEYS.has(mm[1])) { spanEnd = mm.index + 10; break; }
+      }
+      const span = rest.slice(0, Math.min(spanEnd, 6000));
+      BUILTIN_NAV_LIGHT[el] = span.includes("backgroundLight");
+    }
+  }
+
+  // Component-module registrations (the old hand-mirrored way bag lived in
+  // MeyWordmark.tsx): modes registered outside builtin.ts, per element.
+  REGISTERED_MODES = {};
+  {
+    let wordmarkSrc = "";
+    try { wordmarkSrc = readFileSync(wordmarkPath, "utf8"); } catch { /* absent — builtin-only */ }
+    for (const mm of wordmarkSrc.matchAll(/registerElementTheme\(\{([\s\S]*?)\n\}\);/g)) {
+      const el = mm[1].match(/element:\s*"(\w+)"/)?.[1];
+      const modes = mm[1].match(/modes:\s*\[([^\]]+)\]/)?.[1];
+      if (el && modes) REGISTERED_MODES[el] = [...modes.matchAll(/"(\w+)"/g)].map((x) => x[1]);
+    }
+  }
 
   // Root-barrel export names, parsed from src/index.ts. This is what makes
   // "root preferred, subpath only where the barrel does not export the name"
@@ -1254,7 +1341,62 @@ function packCheck(id) {
     if (m === scheme.canonical) return false;
     return m === "dark" ? !Object.keys(dark).length : !Object.keys(light).length;
   });
-  const overrideWarnings = unlayeredOverrideWarnings(cssText);
+  /* Registry parity gates: manifest pack modes vs the builtin element
+   * theme vs any component-module registration must agree, or the pack
+   * silently clamps to the element's modes at runtime (the MeyGateway way
+   * bug: pack dual-mode, registered element dark-only). Pack-wins runtime
+   * (explicit theme=) covers a modes mismatch ONLY when the generated
+   * legacy bag has a token block for every pack mode — uncovered modes
+   * warn harder. Dual-mode elements also need nav.backgroundLight or the
+   * bar keeps its dark ground in light mode. */
+  const parityWarnings = [];
+  const identity = t.identity;
+  const sameModes = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+  const builtinModes = identity && identity !== "any" && identity !== "none" ? (BUILTIN_MODES[identity] ?? null) : null;
+  const registeredModes = identity && REGISTERED_MODES[identity] ? REGISTERED_MODES[identity] : builtinModes;
+  const navBackgroundLight = identity ? (BUILTIN_NAV_LIGHT[identity] ?? null) : null;
+  if (identity && identity !== "any" && identity !== "none") {
+    if (!builtinModes) {
+      parityWarnings.push(`parity: no builtin element theme for identity "${identity}" — pack modes [${t.modes.join(", ")}] cannot paint through the element registry (add a builtin entry mirroring the pack)`);
+    } else {
+      if (!sameModes(builtinModes, t.modes)) {
+        if (modesMissingBlocks.length) {
+          parityWarnings.push(`parity: pack modes [${t.modes.join(", ")}] differ from builtin ${identity} modes [${builtinModes.join(", ")}] AND the pack has no token block for [${modesMissingBlocks.join(", ")}] — those modes will not paint`);
+        } else {
+          parityWarnings.push(`parity: pack modes [${t.modes.join(", ")}] differ from builtin ${identity} modes [${builtinModes.join(", ")}] — covered by pack-wins runtime + generated bags only; keep bag coverage for every pack mode`);
+        }
+      }
+      if (registeredModes && !sameModes(registeredModes, builtinModes)) {
+        parityWarnings.push(`parity: registered ${identity} modes [${registeredModes.join(", ")}] differ from builtin modes [${builtinModes.join(", ")}] (double-registration drift — single-source the registration in builtin.ts)`);
+      }
+      if ((builtinModes.length > 1 || t.modes.length > 1) && navBackgroundLight === false) {
+        parityWarnings.push(`parity: dual-mode ${identity} has no nav.backgroundLight — the nav bar keeps its dark ground in light mode`);
+      }
+    }
+  }
+  const parity = {
+    manifestModes: t.modes,
+    builtinModes,
+    registeredModes,
+    navBackgroundLight,
+    bagCoveredModes: t.modes.filter((mm) => !modesMissingBlocks.includes(mm)),
+  };
+  /* Declared-token gate: pack CSS may only declare L2 schema tokens,
+   * component slot vars, or its own namespaced private vars (allowed,
+   * not portable — same carve-out as validate/mey_new_theme). */
+  const unknownTokens = Object.keys(themeCssVars(cssPath)).filter(
+    (name) =>
+      !name.startsWith(`--${id}-`) &&
+      !name.startsWith(`--mey-${id}-`) &&
+      !isL2Token(name) &&
+      !SLOT_ALLOWLIST.has(name) &&
+      !SLOT_CONSUMED.has(name) &&
+      (THEME_VAR_PACKS[name] ?? 0) < 2,
+  );
+  for (const name of unknownTokens) {
+    parityWarnings.push(`theme ${id} declares non-schema token ${name} (outside the L2 + component-slots allowlist)`);
+  }
+  const overrideWarnings = [...parityWarnings, ...unlayeredOverrideWarnings(cssText)];
   if (voice.chat === "voiced" && !/mey-permission-card|mey-composer|mey-chat-composer/.test(cssText)) {
     overrideWarnings.push("chat is voiced but no permission/composer surface is — transcript cards will inherit the base chat voice (often the avatar comic plate); voice .mey-permission-card / .mey-chat-composer for a coherent chat family");
   }
@@ -1288,6 +1430,8 @@ function packCheck(id) {
     warningCount: overrideWarnings.length,
     clean: ok && overrideWarnings.length === 0,
     ...(overrideWarnings.length ? { warnings: overrideWarnings } : {}),
+    parity,
+    ...(unknownTokens.length ? { unknownTokens } : {}),
     registration: { manifest: true, cssFile: existsSync(cssPath), packageExport: pkgExport },
   };
 }
