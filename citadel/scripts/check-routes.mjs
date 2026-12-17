@@ -10,6 +10,7 @@
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, relative, sep } from "node:path";
+import { findSeedUuidDuplicates } from "./check-seed-uuids.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -82,6 +83,15 @@ for (const app of APPS) {
       failures++;
     }
   }
+}
+
+// Shared-project seed-UUID gate (error-level, same failures as
+// scripts/check-seed-uuids.mjs): fixed seed-auth UUIDs must be unique
+// across every app on the one Supabase project.
+const seedCheck = findSeedUuidDuplicates(root);
+for (const d of seedCheck.duplicates) {
+  console.error(`✗ duplicate seed UUID ${d.uuid} (${d.locations.join(", ")})`);
+  failures++;
 }
 
 if (checkedApps === 0) {
