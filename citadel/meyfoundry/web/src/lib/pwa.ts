@@ -18,6 +18,7 @@ export const MEY_PWA_CONFIG: MeyPwaConfig = {
   icons: standardMeyIcons("/icons"),
 };
 
-/** Routes behind login. The template is public — delete this (and the
- * guarded copy in src/proxy.ts) or keep it in sync when adding auth. */
-export const MEY_GUARDED_PREFIXES: string[] = [];
+/** Seat routes behind login online — and behind a local session offline.
+ * Keep in sync with PROTECTED_PREFIXES in src/proxy.ts — both lists guard
+ * the same seats. */
+export const MEY_GUARDED_PREFIXES = ["/orders", "/materials", "/loadout"];

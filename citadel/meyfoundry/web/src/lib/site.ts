@@ -2,10 +2,11 @@
  * SITE — canonical names, URLs and the axial seats. One place, so
  * metadata, the manifest, the PWA config and the nav never disagree.
  *
- * MeyFoundry is the earth (Haven) seat: the bar is voiced earth and the
- * earth eye stays enthroned centre. `/forge` is the creator page — the
- * earth seat's target; it is never the theme pack's name (the pack is
- * `earth`, the earth element pack).
+ * MeyFoundry is the earth (Haven) enterprise: Layer Equipment, mission
+ * "Superhero Gadgets & Suits", vision superhero infrastructure & aid.
+ * The earth eye stays enthroned centre in the axial row on every page
+ * (the app's seat); the other six eyes link the factory's own pages.
+ * The pack is `earth` — never a page name.
  */
 export const SITE = {
   name: "MeyFoundry",
@@ -13,10 +14,10 @@ export const SITE = {
   mark: "Foundry",
   url: "https://meyfoundry.meyempire.com",
   email: "hello@meyfoundry.meyempire.com",
-  title: "MeyFoundry — design your hero",
-  tagline: "Ons kan enigiets forge.",
+  title: "MeyFoundry — Superhero Gadgets & Suits",
+  tagline: "Set up the first fabrication factory.",
   description:
-    "MeyFoundry is the costume forge: build your superhero in 3D, piece by piece — suit, cape, mask, belt — in the browser, on any device.",
+    "MeyFoundry is the superhero equipment factory: a gadget and suit catalogue, fabrication orders from design to delivery, a materials ledger, and hero loadouts — forged in the browser, on any device.",
   legend: "MeyFoundry is part of Mey Empire.",
   locale: "en_ZA",
 } as const;
@@ -32,44 +33,24 @@ export type SeatElement =
 
 export interface Seat {
   label: string;
-  /** Absent href = select-only eye (Avatar fire precedent) — still in the row. */
-  href?: string;
+  href: string;
 }
 
 /**
- * The seven axial seats. Only sun (home) and earth (the forge) link in v1;
- * the other five stay select-only until their pages land. All seven are
- * always present — never subset the origin row.
+ * The seven axial seats, filled with this app's pages (all seven eyes
+ * always present — eyes only in the row; account/mode controls live in
+ * the footer surface). Earth is the enthroned centre eye.
  */
 export const SEATS: Record<SeatElement, Seat> = {
-  sun: { label: "Home", href: "/" },
-  fire: { label: "Academy" },
-  air: { label: "Call" },
-  water: { label: "Syndicate" },
-  earth: { label: "Forge", href: "/forge" },
-  sky: { label: "Council" },
-  abyss: { label: "Sword" },
+  sun: { label: "Factory", href: "/" },
+  fire: { label: "Workshop", href: "/orders" },
+  air: { label: "Loadout", href: "/loadout" },
+  water: { label: "Materials", href: "/materials" },
+  earth: { label: "Catalogue", href: "/catalogue" },
+  sky: { label: "Forge", href: "/forge" },
+  abyss: { label: "Settings", href: "/settings" },
 };
 
-/** Base row order (sun origin) — earth swaps to centre when enthroned. */
-export const NAV_ORDER: SeatElement[] = [
-  "abyss",
-  "earth",
-  "fire",
-  "sun",
-  "water",
-  "air",
-  "sky",
-];
-
-export function seatForPath(pathname: string): SeatElement {
-  if (pathname === SEATS.earth.href || pathname.startsWith(`${SEATS.earth.href}/`)) {
-    return "earth";
-  }
-  if (pathname === SEATS.sun.href) return "sun";
-  return "earth";
-}
-
 export function isSeatActive(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }

@@ -43,3 +43,38 @@ html, body { background: var(--background); }
 [data-mey-shell]:has([data-hide-nav]) [data-foundry-nav] {
   display: none;
 }
+
+/* Seat mandala tabs (SeatMandalaTabs): the minimized card pins below
+ * the axial nav; the flow spacer reserves its height so content never
+ * hides under it. (Avatar seat CSS, same contract.) */
+.seat-tabs-fixed {
+  position: fixed;
+  top: 1.5rem;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.seat-tabs-fixed > * {
+  pointer-events: auto;
+}
+.seat-tabs-spacer {
+  height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem);
+}
+@media (min-width: 640px) {
+  .seat-tabs-fixed {
+    top: 8.3rem;
+  }
+}
+
+/* Selector page (Avatar mandala-page contract): the expanded stage
+ * owns the viewport — no page scroll behind it, and the shell footer
+ * (account bar + enterprise line) yields instead of bleeding through
+ * the transparent stage. */
+html:has([data-factory-selector]),
+body:has([data-factory-selector]) {
+  overflow: hidden;
+}
+[data-mey-shell]:has([data-factory-selector]) footer {
+  display: none;
+}

@@ -8,6 +8,12 @@
  * IBM Plex Mono machine labels.
  *
  * Inspire: https://meyfoundry.meyempire.com/
+ * Deepened 2026-12-17 for the MeyFoundry factory build (builder loop):
+ * fabrication/industrial-craft register — CAD restraint
+ * (https://www.autodesk.com/products/fusion-360/overview) + print-shop
+ * violet (https://www.shapeways.com, harvested via mey_inspire) mapped
+ * onto the existing foundry tokens; new voices below cover the mandala
+ * seat tabs, terminal bench, calendar plate and skeleton sweep.
  * Token blocks live in @layer mey.theme; voice rules below the layer are
  * unlayered porcelain-style, because controls.css is deliberately
  * unlayered and layered voices would silently lose. */
@@ -266,6 +272,51 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* seat mandala tabs: the factory shelf card rides the same plates —
+ * violet line, foundry shadow, 12px plate radius */
+[data-mey-theme="earth"] .mey-mandala-tabs {
+  --mey-mandala-tabs-bg: var(--mey-surface);
+  --mey-mandala-tabs-ink: var(--mey-text);
+  --mey-mandala-tabs-card-line: var(--mey-line-strong);
+  --mey-mandala-tabs-card-line-hover: var(--mey-accent);
+  --mey-mandala-tabs-radius: 0.75rem;
+  --mey-mandala-tabs-card-shadow: var(--mey-shadow);
+  --mey-mandala-tabs-card-shadow-hover: var(--mey-shadow);
+}
+
+/* terminal bench: dark well, magenta prompt (kit slots win) */
+[data-mey-theme="earth"] .mey-terminal {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.75rem;
+  --mey-term-ink: var(--mey-text);
+  --mey-term-prompt: var(--mey-accent);
+  --mey-term-placeholder: var(--mey-text-muted);
+  --mey-term-selection-bg: color-mix(in srgb, var(--mey-accent) 40%, transparent);
+}
+
+/* calendar plate: blueprint sheet on the bench */
+[data-mey-theme="earth"] .mey-calendar {
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.75rem;
+  box-shadow: var(--mey-shadow);
+  color: var(--mey-text);
+}
+
+/* skeleton sweep: violet shimmer over the muted plate */
+[data-mey-theme="earth"] .mey-skeleton {
+  background: color-mix(in srgb, var(--mey-accent) 14%, var(--mey-surface-muted));
+}
+[data-mey-theme="earth"] .mey-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--mey-accent) 18%, transparent),
+    transparent
+  );
 }
 
 /* blueprint grid (app opt-in utility on a stage section) */

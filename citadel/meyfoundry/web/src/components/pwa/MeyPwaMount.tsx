@@ -2,58 +2,37 @@
 
 /**
  * Headless PWA mount — registers the worker, arms the sync flush, and
- * renders install/update banners. Mounted once via AppShell's `pwa` slot.
+ * renders the kit install/update prompt (MeyPwaPrompt, top-anchored
+ * below the safe area + axial nav — owner law, re-synced from
+ * templates/app). Mounted once via AppShell's `pwa` slot.
  *
- * Flush handler: when the app declares synced stores with
- * `createMeySyncedStore` (see meychess `lib/chess-db.ts` for the pattern),
- * wire per-store push/pull here; until then it reports zero pushed/failed.
+ * Flush: offline order advances queued in IndexedDB
+ * (meyfoundry-order-ops) drain here to /api/orders on reconnect.
  */
 import { useEffect } from "react";
-import { MeyButton } from "@meymatrix/ui";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
-import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
+import { MeyPwaPrompt, registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
+import { getBrowserClient } from "@meymatrix/supabase/client";
 import { SITE } from "@/lib/site";
+import { flushMeyFoundry } from "@/lib/offline";
 
 export default function MeyPwaMount() {
   const { canInstall, updateAvailable, install, dismissInstall, applyUpdate } = useMeyPwa();
 
   useEffect(() => {
     registerMeyServiceWorker("/sw.js");
-    registerMeyFlush(async () => ({ pushed: 0, failed: 0, errors: [] }));
+    registerMeyFlush(async () => flushMeyFoundry(getBrowserClient()));
     kickMeyFlush();
   }, []);
 
   return (
-    <>
-      {canInstall && (
-        <div
-          role="dialog"
-          aria-label={`Install ${SITE.name}`}
-          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 p-4"
-          style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)", boxShadow: "var(--mey-shadow, 4px 4px 0 #1a0b0b)" }}
-        >
-          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">Carry {SITE.name} in your pocket — install the app.</p>
-          <MeyButton size="sm" onClick={() => void install()}>
-            Install app
-          </MeyButton>
-          <MeyButton size="sm" variant="ghost" onClick={dismissInstall}>
-            Not now
-          </MeyButton>
-        </div>
-      )}
-      {updateAvailable && (
-        <div
-          role="dialog"
-          aria-label="Update available"
-          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 p-4"
-          style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)", boxShadow: "var(--mey-shadow, 4px 4px 0 #1a0b0b)" }}
-        >
-          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">A fresher version awaits — reload to update.</p>
-          <MeyButton size="sm" onClick={applyUpdate}>
-            Update
-          </MeyButton>
-        </div>
-      )}
-    </>
+    <MeyPwaPrompt
+      siteName={SITE.name}
+      canInstall={canInstall}
+      updateAvailable={updateAvailable}
+      install={install}
+      dismissInstall={dismissInstall}
+      applyUpdate={applyUpdate}
+    />
   );
 }
