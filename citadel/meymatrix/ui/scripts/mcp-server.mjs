@@ -792,6 +792,15 @@ function themeDraft(a = {}) {
     const cribCssPath = join(uiRoot, cribPack.css);
     if (!existsSync(cribCssPath)) return { error: `crib pack css missing at ${cribPack.css}` };
     let css = readFileSync(cribCssPath, "utf8");
+    // Original crib declarations per var — the leak check below compares
+    // the finished draft against these (a substituted token whose crib
+    // value still appears anywhere in the clone leaked through).
+    const cribOrigDecls = new Map();
+    for (const dm of css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+      const s = cribOrigDecls.get(dm[1]) ?? new Set();
+      s.add(dm[2].trim());
+      cribOrigDecls.set(dm[1], s);
+    }
     // Per-block substitution (round 11 fix): the old flat map let the
     // last mode processed overwrite every block, and the crib's
     // [data-mey-theme] selector was never renamed to the new pack.
@@ -956,6 +965,52 @@ function themeDraft(a = {}) {
     }
     const lbw = lightBgWarning(css, effectiveCanonical);
     if (lbw) cribWarnings.push(lbw);
+    // Crib-token leak warning: list every var the caller asked to
+    // substitute that SURVIVED unsubstituted — either its crib value
+    // still appears in the finished draft (token blocks or cloned voice
+    // rules), or it never landed because the crib has no block for that
+    // mode (e.g. lightBg against a dark-only crib). Callers must not
+    // ship a draft silently wearing the crib's palette. The per-block
+    // value check is skipped on the round-18 swap path (blockTokens are
+    // exchanged there); the whole-draft declaration scan still applies.
+    const unsubstituted = new Set();
+    const intendedVals = new Map();
+    for (const mode of ["light", "dark"]) {
+      for (const [tok, val] of Object.entries(subsForMode(mode))) {
+        const s = intendedVals.get(tok) ?? new Set();
+        s.add(String(val).trim());
+        intendedVals.set(tok, s);
+      }
+    }
+    const finalDecls = new Map();
+    for (const dm of css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+      const s = finalDecls.get(dm[1]) ?? new Set();
+      s.add(dm[2].trim());
+      finalDecls.set(dm[1], s);
+    }
+    for (const [tok, wanted] of intendedVals.entries()) {
+      const finals = finalDecls.get(tok) ?? new Set();
+      const leaked = [...(cribOrigDecls.get(tok) ?? [])].some((orig) => !wanted.has(orig) && finals.has(orig));
+      if (leaked) unsubstituted.add(tok);
+    }
+    if (!doSwap) {
+      for (const mode of ["light", "dark"]) {
+        const modeSub = subsForMode(mode);
+        if (!Object.keys(modeSubs[mode] ?? {}).length && mode !== paletteTarget) continue;
+        const toks = blockTokens[mode];
+        if (!toks) {
+          for (const tok of Object.keys(modeSub)) unsubstituted.add(tok);
+          continue;
+        }
+        for (const [tok, val] of Object.entries(modeSub)) {
+          if (toks[tok] !== String(val).trim()) unsubstituted.add(tok);
+        }
+      }
+    }
+    const unsubstitutedCribVars = [...unsubstituted].sort();
+    if (unsubstitutedCribVars.length) {
+      cribWarnings.push(`crib token(s) survived unsubstituted (crib "${a.crib}" values still in the draft, or no block for that mode): ${unsubstitutedCribVars.join(", ")} — re-draft against a crib with that block or drop the param, then mey_pack_check`);
+    }
     const cribHeader = `/* crib: ${a.crib} — structure + voices cloned, tokens substituted per mode (${Object.keys(subs).join(", ") || "none"}) */`;
     const full = (inspireHeader ? inspireHeader + "\n" : "") + cribHeader + "\n" + css;
     return {
@@ -967,6 +1022,7 @@ function themeDraft(a = {}) {
       crib: a.crib,
       ...(inspireUrls.length || inspireImages.length ? { inspire: { urls: inspireUrls, images: inspireImages } } : {}),
       css: full.endsWith("\n") ? full : full + "\n",
+      ...(unsubstitutedCribVars.length ? { unsubstitutedCribVars } : {}),
       ...(cribWarnings.length ? { warnings: cribWarnings } : {}),
       note: "Crib clone: selectors renamed to the new pack, tokens substituted per mode block. Retune values pack_check flags, then mey_new_theme + gen + mey_pack_check.",
     };

@@ -28,6 +28,7 @@ interface McpResult {
   themeUsage?: string;
   warnings?: string[];
   warningCount?: number;
+  unsubstitutedCribVars?: string[];
   canonicalMode?: string;
   completeness?: Record<string, string[]>;
   voice?: Record<string, string>;
@@ -313,6 +314,21 @@ describe("theme draft light-bg canonical assert (round 15)", () => {
   it("does not warn when lightBg lands in the light block (geist crib)", async () => {
     const res = await call("mey_theme_draft", { id: "criblightok", crib: "geist", lightBg: "#fafafa" });
     expect((res.warnings ?? []).join(" ")).not.toContain("did not land in the light block");
+  });
+});
+
+describe("theme draft crib-token leak warning", () => {
+  it("lists vars that survived unsubstituted (lightBg against a dark-only crib)", async () => {
+    const res = await call("mey_theme_draft", { id: "cribleak", crib: "brutal", lightBg: "#f2ead9" });
+    expect(res.unsubstitutedCribVars ?? []).toContain("--mey-bg");
+    expect((res.warnings ?? []).join(" ")).toContain("crib token(s) survived unsubstituted");
+    expect((res.warnings ?? []).join(" ")).toContain("--mey-bg");
+  });
+
+  it("does not leak-warn when the substitutions land (geist accent)", async () => {
+    const res = await call("mey_theme_draft", { id: "cribclean", crib: "geist", accent: "#ff8800" });
+    expect(res.unsubstitutedCribVars ?? []).not.toContain("--mey-accent");
+    expect((res.warnings ?? []).join(" ")).not.toContain("crib token(s) survived unsubstituted");
   });
 });
 
