@@ -67,7 +67,12 @@ export const PACK_LEGACY_TOKENS: Record<
       "--destructive": "#dc2626",
       "--border": "#e8d5d0",
       "--input": "#e8d5d0",
-      "--ring": "#ff4400"
+      "--ring": "#ff4400",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"Oswald\", system-ui, sans-serif",
+      "--color-accent": "#ff4400",
+      "--color-accent2": "#ff7a1a"
     }
   },
   "brutal": {
@@ -89,7 +94,12 @@ export const PACK_LEGACY_TOKENS: Record<
       "--destructive": "#e04a4a",
       "--border": "rgba(255, 230, 0, 0.18)",
       "--input": "rgba(255, 230, 0, 0.25)",
-      "--ring": "#ffe600"
+      "--ring": "#ffe600",
+      "--font-heading": "\"Rajdhani\", system-ui, sans-serif",
+      "--font-body": "\"Rajdhani\", system-ui, sans-serif",
+      "--font-label": "\"Rajdhani\", system-ui, sans-serif",
+      "--color-accent": "#ffe600",
+      "--color-accent2": "#fff7a1"
     }
   },
   "paper": {
@@ -112,7 +122,12 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "#0a0a0a",
       "--input": "#0a0a0a",
       "--ring": "#0a0a0a",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "var(--font-load-bricolage, \"Bricolage Grotesque\"), system-ui, sans-serif",
+      "--font-body": "var(--font-load-figtree, \"Figtree\"), system-ui, sans-serif",
+      "--font-label": "var(--font-load-mono, \"IBM Plex Mono\"), ui-monospace, monospace",
+      "--color-accent": "#f9c440",
+      "--color-accent2": "#ffe9a3"
     },
     "dark": {
       "--background": "#0a0a0a",
@@ -155,7 +170,14 @@ export const PACK_LEGACY_TOKENS: Record<
       "--destructive": "#ff2d4b",
       "--border": "#34215a",
       "--input": "#4b3184",
-      "--ring": "#6610f2"
+      "--ring": "#6610f2",
+      "--font-heading": "\"Anton\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Anton\", system-ui, sans-serif",
+      "--font-label": "\"Chakra Petch\", system-ui, sans-serif",
+      "--color-accent": "#6610f2",
+      "--color-accent2": "#ff2d4b"
     }
   },
   "way": {
@@ -178,7 +200,14 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(244, 241, 234, 0.12)",
       "--input": "rgba(244, 241, 234, 0.16)",
       "--ring": "#9146ef",
-      "--radius": "0.25rem"
+      "--radius": "0.25rem",
+      "--font-heading": "var(--font-oswald, \"Oswald\"), system-ui, sans-serif",
+      "--font-body": "var(--font-space-grotesk, \"Space Grotesk\"), system-ui, sans-serif",
+      "--font-logo": "var(--font-chakra-petch, \"Chakra Petch\"), system-ui, sans-serif",
+      "--font-label": "var(--font-chakra-petch, \"Chakra Petch\"), ui-monospace, monospace",
+      "--font-mono": "var(--font-chakra-petch, \"Chakra Petch\"), ui-monospace, monospace",
+      "--color-accent": "#9146ef",
+      "--color-accent2": "#c9a4ff"
     },
     "light": {
       "--background": "#f4f1ea",
@@ -199,7 +228,14 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(23, 16, 31, 0.16)",
       "--input": "rgba(109, 40, 217, 0.38)",
       "--ring": "#6d28d9",
-      "--radius": "0.25rem"
+      "--radius": "0.25rem",
+      "--font-heading": "var(--font-oswald, \"Oswald\"), system-ui, sans-serif",
+      "--font-body": "var(--font-space-grotesk, \"Space Grotesk\"), system-ui, sans-serif",
+      "--font-logo": "var(--font-chakra-petch, \"Chakra Petch\"), system-ui, sans-serif",
+      "--font-label": "var(--font-chakra-petch, \"Chakra Petch\"), ui-monospace, monospace",
+      "--font-mono": "var(--font-chakra-petch, \"Chakra Petch\"), ui-monospace, monospace",
+      "--color-accent": "#9146ef",
+      "--color-accent2": "#7c3aed"
     }
   },
   "geist": {
@@ -222,7 +258,12 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "#262626",
       "--input": "#333333",
       "--ring": "#0070f3",
-      "--radius": "0.375rem"
+      "--radius": "0.375rem",
+      "--font-heading": "\"Space Grotesk\", sans-serif",
+      "--font-body": "\"Space Grotesk\", sans-serif",
+      "--font-label": "ui-monospace, SFMono-Regular, Menlo, monospace",
+      "--color-accent": "#0070f3",
+      "--color-accent2": "#ffffff"
     },
     "light": {
       "--background": "#ffffff",
@@ -243,7 +284,12 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "#eaeaea",
       "--input": "#d4d4d4",
       "--ring": "#0070f3",
-      "--radius": "0.375rem"
+      "--radius": "0.375rem",
+      "--font-heading": "\"Space Grotesk\", sans-serif",
+      "--font-body": "\"Space Grotesk\", sans-serif",
+      "--font-label": "ui-monospace, SFMono-Regular, Menlo, monospace",
+      "--color-accent": "#0070f3",
+      "--color-accent2": "#ffffff"
     }
   },
   "lantern": {
@@ -266,7 +312,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(151, 187, 227, 0.16)",
       "--input": "rgba(151, 187, 227, 0.34)",
       "--ring": "#ffa92e",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ffa92e",
+      "--color-accent2": "#ffd38a"
     },
     "light": {
       "--background": "#f6efe3",
@@ -287,7 +341,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(122, 92, 40, 0.2)",
       "--input": "rgba(122, 92, 40, 0.42)",
       "--ring": "#9a5200",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ffa92e",
+      "--color-accent2": "#c77700"
     }
   },
   "furnace": {
@@ -310,7 +372,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(236, 231, 221, 0.16)",
       "--input": "rgba(236, 231, 221, 0.36)",
       "--ring": "#ff5a1f",
-      "--radius": "0.125rem"
+      "--radius": "0.125rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ff5a1f",
+      "--color-accent2": "#ffb37a"
     },
     "light": {
       "--background": "#dfe7ec",
@@ -331,7 +401,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(20, 48, 86, 0.24)",
       "--input": "rgba(20, 48, 86, 0.48)",
       "--ring": "#ad3a08",
-      "--radius": "0.125rem"
+      "--radius": "0.125rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ff5a1f",
+      "--color-accent2": "#c2410c"
     }
   },
   "terminal": {
@@ -354,7 +432,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(255, 255, 255, 0.10)",
       "--input": "rgba(255, 255, 255, 0.20)",
       "--ring": "#1456f7",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Inter\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Inter\", system-ui, sans-serif",
+      "--font-hero": "\"Inter\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#1456f7",
+      "--color-accent2": "#7aa5ff"
     },
     "light": {
       "--background": "#fafafa",
@@ -375,7 +461,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(0, 0, 0, 0.10)",
       "--input": "rgba(0, 0, 0, 0.20)",
       "--ring": "#1456f7",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Inter\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Inter\", system-ui, sans-serif",
+      "--font-hero": "\"Inter\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#1456f7",
+      "--color-accent2": "#2f6bff"
     }
   },
   "study": {
@@ -398,7 +492,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(240, 230, 200, 0.16)",
       "--input": "rgba(240, 230, 200, 0.34)",
       "--ring": "#e8a317",
-      "--radius": "0.9rem"
+      "--radius": "0.9rem",
+      "--font-heading": "\"Maname\", Georgia, \"Times New Roman\", serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Maname\", Georgia, serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#e8a317",
+      "--color-accent2": "#f5c86b"
     },
     "light": {
       "--background": "#f7efe0",
@@ -419,7 +521,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(90, 80, 40, 0.22)",
       "--input": "rgba(90, 80, 40, 0.42)",
       "--ring": "#8a5a06",
-      "--radius": "0.9rem"
+      "--radius": "0.9rem",
+      "--font-heading": "\"Maname\", Georgia, \"Times New Roman\", serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Maname\", Georgia, serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#e8a317",
+      "--color-accent2": "#b97a0a"
     }
   },
   "pow": {
@@ -442,7 +552,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(255, 248, 236, 0.28)",
       "--input": "rgba(255, 248, 236, 0.55)",
       "--ring": "#ffb300",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Oswald\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#f5a300",
+      "--color-accent2": "#ffb300"
     },
     "light": {
       "--background": "#fff8ec",
@@ -463,7 +581,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(20, 6, 9, 0.20)",
       "--input": "rgba(176, 26, 36, 0.45)",
       "--ring": "#b01a24",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Oswald\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#8a5a00",
+      "--color-accent2": "#f5a300"
     }
   },
   "flare": {
@@ -486,7 +612,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(26, 11, 11, 0.16)",
       "--input": "rgba(26, 11, 11, 0.45)",
       "--ring": "#ff4400",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Oswald\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ff4400",
+      "--color-accent2": "#ff7a1a"
     }
   },
   "struggle": {
@@ -509,7 +643,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(255, 0, 102, 0.18)",
       "--input": "rgba(255, 0, 102, 0.38)",
       "--ring": "#ff0066",
-      "--radius": "1rem"
+      "--radius": "1rem",
+      "--font-heading": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-body": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ff0066",
+      "--color-accent2": "#ff8ab5"
     },
     "light": {
       "--background": "#fbe9ef",
@@ -530,7 +672,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(66, 8, 28, 0.18)",
       "--input": "rgba(66, 8, 28, 0.38)",
       "--ring": "#c4004d",
-      "--radius": "1rem"
+      "--radius": "1rem",
+      "--font-heading": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-body": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Oswald\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ff0066",
+      "--color-accent2": "#ff0066"
     }
   },
   "orrery": {
@@ -553,7 +703,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(216, 226, 238, 0.22)",
       "--input": "rgba(201, 164, 92, 0.45)",
       "--ring": "#c9a45c",
-      "--radius": "0.35rem"
+      "--radius": "0.35rem",
+      "--font-heading": "\"Oswald\", sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "Georgia, serif",
+      "--font-label": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#b08a3e",
+      "--color-accent2": "#3aa99b"
     },
     "light": {
       "--background": "#f0e7d3",
@@ -574,7 +732,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(27, 42, 61, 0.24)",
       "--input": "rgba(134, 102, 42, 0.5)",
       "--ring": "#86662a",
-      "--radius": "0.35rem"
+      "--radius": "0.35rem",
+      "--font-heading": "\"Oswald\", sans-serif",
+      "--font-body": "\"Inter\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "Georgia, serif",
+      "--font-label": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#b08a3e",
+      "--color-accent2": "#2a7f76"
     }
   },
   "earth": {
@@ -597,7 +763,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(168, 85, 247, 0.22)",
       "--input": "rgba(168, 85, 247, 0.45)",
       "--ring": "#cc00ff",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Rajdhani\", system-ui, sans-serif",
+      "--font-body": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Rajdhani\", system-ui, sans-serif",
+      "--font-label": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--color-accent": "#cc00ff",
+      "--color-accent2": "#a855f7"
     },
     "light": {
       "--background": "#f3efff",
@@ -618,7 +792,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(147, 51, 234, 0.22)",
       "--input": "rgba(147, 51, 234, 0.42)",
       "--ring": "#9e00c4",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Rajdhani\", system-ui, sans-serif",
+      "--font-body": "\"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Rajdhani\", system-ui, sans-serif",
+      "--font-label": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--color-accent": "#cc00ff",
+      "--color-accent2": "#7e22ce"
     }
   },
   "water": {
@@ -641,7 +823,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(56, 130, 246, 0.22)",
       "--input": "rgba(0, 102, 255, 0.45)",
       "--ring": "#3b82f6",
-      "--radius": "1rem"
+      "--radius": "1rem",
+      "--font-heading": "\"Unbounded\", system-ui, sans-serif",
+      "--font-body": "\"Exo 2\", \"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Philosopher\", Georgia, serif",
+      "--font-label": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--font-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--color-accent": "#0066ff",
+      "--color-accent2": "#38bdf8"
     },
     "light": {
       "--background": "#e8f1ff",
@@ -662,7 +852,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(0, 82, 204, 0.18)",
       "--input": "rgba(0, 82, 204, 0.38)",
       "--ring": "#0052cc",
-      "--radius": "1rem"
+      "--radius": "1rem",
+      "--font-heading": "\"Unbounded\", system-ui, sans-serif",
+      "--font-body": "\"Exo 2\", \"Space Grotesk\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-hero": "\"Philosopher\", Georgia, serif",
+      "--font-label": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--font-mono": "\"IBM Plex Mono\", ui-monospace, monospace",
+      "--color-accent": "#0066ff",
+      "--color-accent2": "#0284c7"
     }
   },
   "arcade": {
@@ -685,7 +883,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "rgba(255, 159, 28, 0.22)",
       "--input": "rgba(255, 159, 28, 0.4)",
       "--ring": "#ff8a1e",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Unbounded\", system-ui, sans-serif",
+      "--font-body": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-logo": "\"Unbounded\", system-ui, sans-serif",
+      "--font-hero": "\"Unbounded\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#ffe600",
+      "--color-accent2": "#ffe600"
     },
     "light": {
       "--background": "#fff6ec",
@@ -706,7 +912,15 @@ export const PACK_LEGACY_TOKENS: Record<
       "--border": "#eecfa8",
       "--input": "#d99a55",
       "--ring": "#b34700",
-      "--radius": "0.75rem"
+      "--radius": "0.75rem",
+      "--font-heading": "\"Unbounded\", system-ui, sans-serif",
+      "--font-body": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-logo": "\"Unbounded\", system-ui, sans-serif",
+      "--font-hero": "\"Unbounded\", system-ui, sans-serif",
+      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--color-accent": "#c2410c",
+      "--color-accent2": "#ffe600"
     }
   }
 };

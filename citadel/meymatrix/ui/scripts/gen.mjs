@@ -190,6 +190,13 @@ const LEGACY_FROM_L2 = [
   ["--accent", "--mey-highlight"], ["--accent-foreground", "--mey-highlight-ink"],
   ["--destructive", "--mey-danger"], ["--border", "--mey-line"], ["--input", "--mey-line-strong"],
   ["--ring", "--mey-ring"], ["--radius", "--mey-radius-md"],
+  /* Fonts + element accent ride the bag too, so a pack-bound shell
+   * (theme= explicit) paints the pack's type voice through the legacy
+   * bridge aliases instead of the identity element's fonts. */
+  ["--font-heading", "--mey-font-heading"], ["--font-body", "--mey-font-body"],
+  ["--font-logo", "--mey-font-logo"], ["--font-hero", "--mey-font-hero"],
+  ["--font-label", "--mey-font-label"], ["--font-mono", "--mey-font-mono"],
+  ["--color-accent", "--mey-element-accent"], ["--color-accent2", "--mey-accent2"],
 ];
 function packBlockVars(cssText, selector) {
   const at = cssText.indexOf(selector);
