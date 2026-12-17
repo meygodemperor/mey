@@ -59,7 +59,7 @@ export default function MeyAvatarBackground({ element, contained, layers, fxExcl
   /* The stage follows the ambient mode (like the generic fallback):
    * sun is dual-mode via its flare dark bag, and a hardcoded light
    * token set would paint the paper ground over a dark-mode page. */
-  const { mode } = useMeyMode();
+  const { mode, packId } = useMeyMode();
   const theme = useMeyCustomizeOptional()?.theme;
   const fx: string[] = (theme?.effects ?? [...SUN_BACKGROUND_EFFECTS]).filter((e) => !fxExclude?.includes(e));
   const den = theme?.density ?? 66;
@@ -90,7 +90,7 @@ export default function MeyAvatarBackground({ element, contained, layers, fxExcl
     <div
       className={["mey-avatar-stage", className].filter(Boolean).join(" ")}
       style={{
-        ...themeVarsFor(element, mode),
+        ...themeVarsFor(element, mode, packId),
         ...(contained ? { position: "absolute", height: "100%" } : null),
         ...style,
       }}

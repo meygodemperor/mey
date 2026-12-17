@@ -35,6 +35,14 @@ export interface MeyModeState {
   mode: MeyMode;
   supported: MeyMode[];
   setMode: (mode: MeyMode) => void;
+  /**
+   * Explicit `theme=` pack bound at this scope (MeyShell/MeyTheme), if
+   * any. Self-scoping components (MeyButton, MeyCard, …) read it via
+   * useMeyElementTheme so the PACK's vars win over the identity
+   * element's inline bag — an explicit pack must never be overridden
+   * by a component's own element tokens (the charge-light-on-fire bug).
+   */
+  packId?: string;
 }
 
 const MeyModeContext = createContext<MeyModeState>({ mode: "dark", supported: ["dark", "light"], setMode: () => {} });
@@ -54,6 +62,13 @@ export interface MeyModeProviderProps {
    * fire) must not be clamped back to the element's one mode.
    */
   supported?: MeyMode[];
+  /**
+   * Explicit theme-pack id bound at this scope. Published on the mode
+   * context so self-scoping components paint the pack bag (see
+   * MeyModeState.packId). Inherited from an outer provider when omitted,
+   * so an element-only inner scope never silently drops the pack.
+   */
+  packId?: string;
   defaultMode?: MeyMode;
   children: ReactNode;
 }
@@ -63,8 +78,12 @@ export interface MeyModeProviderProps {
  * wrapper — no tokens. Theme vars live in override roots (self-spread);
  * the fallback inherits ambient tokens and must never be tinted here.
  */
-export function MeyModeProvider({ element: elementProp, supported: supportedProp, defaultMode, children }: MeyModeProviderProps) {
+export function MeyModeProvider({ element: elementProp, supported: supportedProp, packId: packIdProp, defaultMode, children }: MeyModeProviderProps) {
   const element = elementProp ?? useMeyElement();
+  // Inherit the pack binding from an outer scope when this one doesn't
+  // rebind it — nested element-only providers must not drop the pack.
+  const parentPackId = useContext(MeyModeContext).packId;
+  const packId = packIdProp ?? parentPackId;
   const supported = supportedProp ?? (element ? getElementTheme(element).modes : (["dark", "light"] as MeyMode[]));
   const clamp = (m: MeyMode): MeyMode => (supported.includes(m) ? m : supported[0]);
   const [mode, setModeState] = useState<MeyMode>(() => clamp(defaultMode ?? supported[0]));
@@ -93,7 +112,7 @@ export function MeyModeProvider({ element: elementProp, supported: supportedProp
   };
 
   return (
-    <MeyModeContext.Provider value={{ mode, supported, setMode }}>
+    <MeyModeContext.Provider value={{ mode, supported, setMode, packId }}>
       <div data-mey-mode data-mode={mode}>
         {children}
       </div>
@@ -183,12 +202,20 @@ export function themeVarsFor(element: MeyElement, mode: MeyMode, packId?: string
   return accent ?? "#737373";
 }
 
-/** Element tokens + accent for a component that self-scopes its theme. */
-export function useMeyElementTheme(element: MeyElement): {
+/**
+ * Element tokens + accent for a component that self-scopes its theme.
+ * When the ambient scope binds an explicit pack (`theme=` on
+ * MeyShell/MeyTheme), the pack bag wins — an explicit packId argument
+ * overrides the ambient binding; element-only usage (no pack anywhere)
+ * resolves exactly as before.
+ */
+export function useMeyElementTheme(element: MeyElement, packIdOverride?: string): {
   mode: MeyMode;
   accent: string;
   vars: CSSProperties;
 } {
-  const { mode } = useMeyMode();
-  return { mode, accent: elementAccent(element), vars: themeVarsFor(element, mode) };
+  const { mode, packId } = useMeyMode();
+  const vars = themeVarsFor(element, mode, packIdOverride ?? packId);
+  const packAccent = (vars as Record<string, unknown>)["--color-accent"];
+  return { mode, accent: typeof packAccent === "string" ? packAccent : elementAccent(element), vars };
 }

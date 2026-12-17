@@ -66,7 +66,7 @@ export function MeyDatePickerImpl({
   className,
   style,
 }: MeyDatePickerImplProps) {
-  const { mode } = useMeyMode();
+  const { mode, packId } = useMeyMode();
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value !== undefined ? value : inner;
   const [open, setOpen] = useState(false);
@@ -100,7 +100,7 @@ export function MeyDatePickerImpl({
       className={cn("relative", className)}
       data-mey-datepicker
       data-element={element}
-      style={{ ...themeVarsFor(element, mode), ...style }}
+      style={{ ...themeVarsFor(element, mode, packId), ...style }}
     >
       <button
         id={id}

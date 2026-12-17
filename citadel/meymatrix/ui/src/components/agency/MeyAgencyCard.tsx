@@ -19,9 +19,9 @@ const FRIEZE =
   "𓂀 𓆣 𓅓 𓇳 𓊵 𓆙 𓆄 ☥ △ ◉ 𓂀 𓆣 𓅓 𓇳 𓊵 𓆙 𓆄 ☥ △ ◉";
 
 export function MeyAgencyCard({ element = "fire", interactive, className, style, children, ...rest }: MeyCardImplProps) {
-  const { mode } = useMeyMode();
+  const { mode, packId } = useMeyMode();
   const classes = ["mey-card", "mey-card--agency", className].filter(Boolean).join(" ");
-  const merged: CSSProperties = { ...themeVarsFor(element, mode), ...style };
+  const merged: CSSProperties = { ...themeVarsFor(element, mode, packId), ...style };
 
   return (
     <div

@@ -76,8 +76,8 @@ export function MeyTreeViewImpl({
   className,
   style,
 }: MeyTreeViewProps & { element: MeyElement }) {
-  const { mode } = useMeyMode();
-  const theme = themeVarsFor(element, mode);
+  const { mode, packId } = useMeyMode();
+  const theme = themeVarsFor(element, mode, packId);
   const [inner, setInner] = useState<string | null>(defaultValue);
   const selected = value ?? inner;
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(defaultExpanded));

@@ -77,7 +77,7 @@ export function MeyLandingHeroImpl({
   className,
   style,
 }: MeyLandingHeroImplProps) {
-  const { mode } = useMeyMode();
+  const { mode, packId } = useMeyMode();
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -134,7 +134,7 @@ export function MeyLandingHeroImpl({
         className,
       )}
       style={{
-        ...themeVarsFor(element, mode),
+        ...themeVarsFor(element, mode, packId),
         ...(fit
           ? {
               height: `calc(100svh - ${offset})`,

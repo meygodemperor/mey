@@ -106,7 +106,7 @@ export function MeyShell(props: MeyShellProps) {
   if (props.config) {
     return (
       <MeyProvider element={element}>
-        <MeyModeProvider element={element}>
+        <MeyModeProvider element={element} packId={props.theme}>
           <MeyCustomizeProvider config={props.config}>
             <ShellFrame {...props} element={element} />
           </MeyCustomizeProvider>
@@ -121,7 +121,7 @@ function ShellFrame(props: MeyShellProps & { element: MeyElement }) {
   const { theme, cssVars } = useMeyCustomize();
   return (
     <MeyProvider element={theme.element}>
-      <MeyModeProvider element={theme.element} supported={props.theme ? getMeyTheme(props.theme)?.modes : undefined}>
+      <MeyModeProvider element={theme.element} supported={props.theme ? getMeyTheme(props.theme)?.modes : undefined} packId={props.theme}>
         <Frame
           {...props}
           element={theme.element}
@@ -143,7 +143,7 @@ function StaticFrame(props: MeyShellProps & { element: MeyElement }) {
   const packDefaultMode = packMeta?.modes[0];
   return (
     <MeyProvider element={props.element}>
-      <MeyModeProvider element={props.element} supported={packMeta?.modes} defaultMode={packDefaultMode}>
+      <MeyModeProvider element={props.element} supported={packMeta?.modes} packId={props.theme} defaultMode={packDefaultMode}>
         <Frame
           {...props}
           motion="auto"

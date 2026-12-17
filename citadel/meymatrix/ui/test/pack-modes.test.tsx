@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MeyTheme } from "../src/brand/MeyTheme";
 import { themeVarsFor, useMeyMode } from "../src/brand/MeyMode";
 import { MeyShell } from "../src/shell/MeyShell";
+import { MeyButton } from "../src/components/MeyButton";
 import { PACK_LEGACY_TOKENS } from "../src/brand/packs.gen";
 
 /**
@@ -62,5 +63,56 @@ describe("explicit pack modes win over element modes", () => {
       </MeyShell>,
     );
     expect(html).toContain("dark|dark,light");
+  });
+});
+
+/**
+ * Self-scoping pack vars: components that paint their own inline
+ * themeVarsFor bag (MeyButton via useMeyElementTheme) must paint the
+ * AMBIENT PACK's bag when `theme=` is explicit — the identity element's
+ * bag must not override the pack (Matrix/Superpower root cause).
+ */
+describe("self-scoping components paint the ambient pack, not the identity element", () => {
+  it("charge light button computes the charge light accent", () => {
+    const html = renderToStaticMarkup(
+      <MeyTheme theme="charge" mode="light">
+        <MeyButton>Charge</MeyButton>
+      </MeyTheme>,
+    );
+    // Pack light bag (packs.gen.ts charge.light), not lightning's own.
+    expect(html).toContain("--primary:#8a6100");
+    expect(html).toContain("--background:#faf5e9");
+    expect(html).toContain("--color-accent:#f9c440");
+  });
+
+  it("observatory dark button computes the observatory accent", () => {
+    const html = renderToStaticMarkup(
+      <MeyTheme theme="observatory" mode="dark">
+        <MeyButton>Observatory</MeyButton>
+      </MeyTheme>,
+    );
+    expect(html).toContain("--primary:#d90429");
+    expect(html).toContain("--color-accent:#990000");
+    expect(html).toContain("--background:#07060a");
+  });
+
+  it("element-only button keeps element resolution (backwards compat)", () => {
+    const html = renderToStaticMarkup(<MeyButton element="fire">Fire</MeyButton>);
+    // Builtin fire elements bag, no pack anywhere in scope.
+    expect(html).toContain("--background:#0d0505");
+    expect(html).not.toContain("--primary:#8a6100");
+  });
+
+  it("useMeyElementTheme inherits the pack through an element-only inner scope", () => {
+    function Probe() {
+      const { mode, packId } = useMeyMode();
+      return <span>{`${mode}|${packId ?? "none"}`}</span>;
+    }
+    const html = renderToStaticMarkup(
+      <MeyTheme theme="charge" mode="light">
+        <Probe />
+      </MeyTheme>,
+    );
+    expect(html).toContain("light|charge");
   });
 });

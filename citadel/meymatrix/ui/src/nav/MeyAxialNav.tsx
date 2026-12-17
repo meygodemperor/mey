@@ -161,7 +161,7 @@ export function MeyAxialNavImpl({
   className,
   style,
 }: MeyAxialNavImplProps) {
-  const { mode } = useMeyMode();
+  const { mode, packId } = useMeyMode();
   const [inner, setInner] = useState<MeyElement | null>(defaultValue ?? null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -172,7 +172,7 @@ export function MeyAxialNavImpl({
 
   const theme = getElementTheme(element);
   const barStyle: CSSProperties = {
-    ...themeVarsFor(element, mode),
+    ...themeVarsFor(element, mode, packId),
     ...({ "--nav-font": getElementFont(element, "label") } as CSSProperties),
     ...style,
   };

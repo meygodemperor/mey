@@ -88,7 +88,7 @@ export function MeyNavImpl({
   linkClassName,
   panelClassName,
 }: MeyNavImplProps) {
-  const { mode } = useMeyMode();
+  const { mode, packId } = useMeyMode();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const rawId = useId();
@@ -109,7 +109,7 @@ export function MeyNavImpl({
   const Link = LinkComponent;
 
   const barStyle: CSSProperties = {
-    ...themeVarsFor(element, mode),
+    ...themeVarsFor(element, mode, packId),
     ...({
       "--nav-font": theme.nav.font,
       "--nav-surface":

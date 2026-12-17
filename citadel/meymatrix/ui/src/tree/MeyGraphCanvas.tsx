@@ -95,8 +95,8 @@ export function MeyGraphCanvasImpl({
   className,
   style,
 }: MeyGraphCanvasProps & { element: MeyElement }) {
-  const { mode } = useMeyMode();
-  const theme = themeVarsFor(element, mode);
+  const { mode, packId } = useMeyMode();
+  const theme = themeVarsFor(element, mode, packId);
   const byId = new Map(nodes.map((n) => [n.id, n]));
 
   return (
