@@ -5,18 +5,17 @@
  * enthroned at centre (explicit order row), each eye linking its seat.
  * Sun=Agency HQ, Fire=Worlds, Air=Call, Water=Quests, Earth=Places,
  * Sky=Market, Abyss=Ledger. Signed-out, the personal Ledger eye points
- * at login (the proxy enforces regardless); mode switch + sign-out ride
- * the end-of-row slot.
+ * at login (the proxy enforces regardless). OWNER LAW: the axial row
+ * carries EYES ONLY — no sign-out, no mode switch, no rightSlot. Account
+ * and mode controls live in page surfaces (AccountBar in the footer).
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { MeyAxialNav, MeyButton, type MeyNavLinkProps } from "@meymatrix/ui";
+import { usePathname } from "next/navigation";
+import { MeyAxialNav, type MeyNavLinkProps } from "@meymatrix/ui";
 import type { MeyElement } from "@meymatrix/ui";
 import { getBrowserClient } from "@meymatrix/supabase/client";
-import { signOut } from "@meymatrix/auth/client";
 import { SEATS } from "@/lib/site";
-import ModeSwitcher from "./ModeSwitcher";
 
 function AgencyNavLink(props: MeyNavLinkProps) {
   return <Link {...props} />;
@@ -46,7 +45,6 @@ const LABELS: Partial<Record<MeyElement, string>> = {
 const GUARDED = new Set<string>(["/ledger"]);
 
 export function AgencyNav() {
-  const router = useRouter();
   const pathname = usePathname() ?? "/";
   const [authed, setAuthed] = useState<boolean | null>(null);
   useEffect(() => {
@@ -86,24 +84,6 @@ export function AgencyNav() {
       label="MeyAgency — seven directions"
       labels={LABELS}
       hrefs={hrefs}
-      rightSlot={
-        <span className="flex items-center gap-2">
-          {authed && (
-            <MeyButton
-              size="sm"
-              variant="ghost"
-              onClick={async () => {
-                await signOut();
-                router.push("/");
-                router.refresh();
-              }}
-            >
-              Sign out
-            </MeyButton>
-          )}
-          <ModeSwitcher />
-        </span>
-      }
       LinkComponent={AgencyNavLink}
     />
   );
