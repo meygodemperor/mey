@@ -39,7 +39,9 @@ function tsxFiles(dir: string): string[] {
 // 111 → 112: MeyActionCard (select handler + keyboard activation).
 // 112 → 113: MeyMasterDetailLayout (onBack callback).
 // 113 → 114: works/MeyRespondControl (onToggle callback crosses the boundary).
-const CLIENT_FILE_BUDGET = 114;
+// 114 → 115: MeyHashScroll (promoted from showcase theme-check; useEffect
+// scrolls the hashed element into view on mount — browser API only).
+const CLIENT_FILE_BUDGET = 115;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

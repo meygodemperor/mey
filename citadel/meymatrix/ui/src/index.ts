@@ -415,6 +415,7 @@ export {
   type MeyGlyphCardImplProps,
 } from "./components/MeyGlyphCard";
 export { MeyGlyphFrieze, type MeyGlyphFriezeProps } from "./components/MeyGlyphFrieze";
+export { MeyHashScroll } from "./components/MeyHashScroll";
 export {
   MeyLandingHero,
   type MeyLandingHeroProps,

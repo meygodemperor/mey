@@ -172,6 +172,7 @@ listed subpath).
 | MeyGateway | identity | @meymatrix/ui/gateway |
 | MeyGlyph | identity | @meymatrix/ui/glyph |
 | MeyGlyphFrieze | identity | @meymatrix/ui |
+| MeyHashScroll | module | @meymatrix/ui |
 | MeyMandalaTabChain | module | @meymatrix/ui/mandala-tabs |
 | MeyMapLegend | module | @meymatrix/ui |
 | MeyModeProvider | provider | @meymatrix/ui |

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MeyShell, MeyWordmark } from "@meymatrix/ui";
+import { MeyHashScroll, MeyShell, MeyWordmark } from "@meymatrix/ui";
 import { SITE } from "@/lib/site";
 import MeyPwaMount from "./pwa/MeyPwaMount";
 
@@ -31,6 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       )}
     >
+      <MeyHashScroll />
       {children}
     </MeyShell>
   );
