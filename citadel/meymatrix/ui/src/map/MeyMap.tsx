@@ -16,6 +16,7 @@ import { resolveMeyComponent } from "../brand/registry";
 import { useMeyElementTheme } from "../brand/MeyMode";
 import {
   meyMapBounds,
+  meyMapExpandMinSpan,
   meyMapClampCamera,
   meyMapClampWidth,
   meyMapFitCamera,
@@ -157,7 +158,9 @@ function MeyMapFallback({
     if (fit === "points") {
       const pts: MeyMapRing = worldPoints.map((p) => [p.x, p.y]);
       const zs: MeyMapRing[] = worldZones.map((z) => z.ring);
-      return meyMapBounds(pts, ...zs);
+      // Clusters/single points: expand to a minimum span so metre padding
+      // in the fit camera still means context instead of a smear.
+      return meyMapExpandMinSpan(meyMapBounds(pts, ...zs));
     }
     return worldBounds;
   }, [fit, basemap, worldBounds, worldPoints, worldZones]);

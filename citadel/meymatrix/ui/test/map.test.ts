@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   meyMapBounds,
+  meyMapExpandMinSpan,
   meyMapClampCamera,
   meyMapClampWidth,
   meyMapFitCamera,
@@ -74,6 +75,22 @@ describe("bounds + fit", () => {
 
   it("pads on every side", () => {
     expect(meyMapPadBounds(b, 10)).toEqual({ minX: -110, minY: -210, maxX: 310, maxY: 110 });
+  });
+
+  it("expands a point/cluster to a minimum span, centred on the cluster", () => {
+    const single = meyMapExpandMinSpan({ minX: 100, minY: 200, maxX: 100, maxY: 200 });
+    expect(single.maxX - single.minX).toBe(1000);
+    expect(single.maxY - single.minY).toBe(1000);
+    expect((single.minX + single.maxX) / 2).toBe(100);
+    expect((single.minY + single.maxY) / 2).toBe(200);
+    const cluster = meyMapExpandMinSpan({ minX: 0, minY: 0, maxX: 10, maxY: 20 });
+    expect(cluster.maxX - cluster.minX).toBe(1000);
+    expect(cluster.maxY - cluster.minY).toBe(1000);
+  });
+
+  it("leaves bounds at or above the minimum span untouched", () => {
+    const big = { minX: -2000, minY: -1500, maxX: 2000, maxY: 1500 };
+    expect(meyMapExpandMinSpan(big)).toEqual(big);
   });
 
   it("frames the padded bounds inside the viewport at zoom 1", () => {

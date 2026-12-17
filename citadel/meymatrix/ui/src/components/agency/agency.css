@@ -93,6 +93,10 @@
  * (set on the element), radius 16, agency shadow stack, root padding 1rem,
  * hieroglyph frieze strips top and bottom. */
 .mey-card--agency {
+  /* 390px law (kit-owned; apps must not re-bridge this in globals): the
+   * nowrap hieroglyph frieze strips below must never stretch a grid
+   * track — the card shrinks and the strips clip instead. */
+  min-width: 0;
   --mey-card-shadow-rest:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 0 40px rgba(0, 0, 0, 0.25);

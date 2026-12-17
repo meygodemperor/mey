@@ -55,6 +55,20 @@ export function meyMapPadBounds(b: MeyMapBounds, pad: number): MeyMapBounds {
   return { minX: b.minX - pad, minY: b.minY - pad, maxX: b.maxX + pad, maxY: b.maxY + pad };
 }
 
+/**
+ * Grow a bounds symmetrically to at least `minW` × `minH`. For a point
+ * cluster (or single point) meyMapFitCamera's metre padding is meaningless:
+ * the span is ~0, so the fitted camera zooms to a few metres of ground and
+ * the cluster renders as one smear. A 1 km minimum span keeps context.
+ */
+export function meyMapExpandMinSpan(b: MeyMapBounds, minW = 1000, minH = 1000): MeyMapBounds {
+  const cx = (b.minX + b.maxX) / 2;
+  const cy = (b.minY + b.maxY) / 2;
+  const w = Math.max(b.maxX - b.minX, minW);
+  const h = Math.max(b.maxY - b.minY, minH);
+  return { minX: cx - w / 2, minY: cy - h / 2, maxX: cx + w / 2, maxY: cy + h / 2 };
+}
+
 /** Camera that frames a bounds at `zoom` = 1, honouring the viewport aspect. */
 export function meyMapFitCamera(
   b: MeyMapBounds,

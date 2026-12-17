@@ -15,6 +15,7 @@ export {
   meyMapUnproject,
   meyMapBounds,
   meyMapPadBounds,
+  meyMapExpandMinSpan,
   meyMapFitCamera,
   meyMapClampWidth,
   meyMapZoomAt,
