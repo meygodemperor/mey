@@ -21,7 +21,12 @@ Typecheck is the agent's call, not a ritual.
 
 ## How
 
-- Cheap first: `node scripts/check-routes.mjs` takes a second, run before `tsc`
+- Cheap first: `node scripts/check-routes.mjs` takes a second, run before `tsc`.
+  In a multi-builder tree prefer the scoped form
+  `node scripts/check-routes.mjs --app <citadel-relative-dir>` (repeatable) —
+  it checks only that app's dead links AND only seed-UUID duplicates
+  involving it, so another builder's stub doesn't fail your verification
+  (unscoped remains the full-tree gate).
 - `citadel/scripts/brand-guard.sh <paths you touched>` — cheap Mey-name check on changed files, run with the final verification batch. Full-repo audit mode lists pre-existing findings in other apps: report-only, never mass-rename — the naming law is additive.
 - Anything past ~60s goes to background shell, never block conversation. Typecheck always in background.
 - Verify only parts changed: `pnpm --filter <pkg> typecheck`, `pnpm --filter <pkg> test`
@@ -42,13 +47,35 @@ Typecheck is the agent's call, not a ritual.
 - Deploy-bound work skips local typecheck — Vercel build type-checks, deploy is the gate. Confirm build clean after.
 - Screenshots via the browse tool are REQUIRED while designing anything new (element, theme, page, component) — permanent AGENTS.md rule, both modes where theming applies, desktop + 390px, taken *during* the build, not after. A design never screenshot during its creation is not done, however green the typecheck is.
 - Capture discipline (reconciled Round 18): path-less inline returns ONLY for single hero shots (≤3 per execute). Batch loops save to explicit paths and return paths only (they feed contact sheets) — never `cp` screenshots around afterwards.
+- **Screenshot paths: relative + private-owned, always.** Saved captures
+  go under a relative private working dir you own (e.g. `tmp/...` in the
+  session workspace) — never absolute paths (`/tmp/...`, `/mey/...`) in
+  tool calls or reports, never committed, never copied into app
+  `public/` dirs. Prefer **inline returns for heroes** (≤3 shots, eyeball
+  immediately) and **contact sheets for batches** (one sheet read beats
+  twenty inline returns blowing the context).
 - **Numeric 390px overflow eval, per seat, alongside screenshots:** at a
   390px viewport, evaluate both numbers and require equality —
   `document.documentElement.scrollWidth === document.documentElement.clientWidth`
   — reporting the pair (e.g. `427 vs 390`) for every seat/route checked.
   A mismatch is a defect to trace to the offender element (ancestor
   chain + hide-to-isolate), never to mask with new `overflow-x-hidden`.
-- `node scripts/check-sw-bump.mjs [app]` (citadel root, warning-only, exit 0): reports when an app's CSS/theme commits are newer than its `public/sw.js` VERSION bump — installed PWAs would keep serving cached paint. Run it in the final batch for any app whose visuals changed.
+- `node scripts/check-sw-bump.mjs [app]` (citadel root): reports when an app's CSS/theme commits are newer than its `public/sw.js` VERSION bump — installed PWAs would keep serving cached paint. Run it in the final batch for any app whose visuals changed. Args accept **projects.tsv keys** (`foundry` → `meyfoundry/web`) as well as dirs; an unknown key/dir or a dir with no `public/sw.js` now **exits 2** (was a silent NOTE + exit 0 that hid a wasted cycle) — WARN/OK for valid apps stays warning-only exit 0.
+- **Shared-localhost cookie-jar discriminating recipe** (session-drop /
+  "signed in but bounced" proofs across parallel seat apps): all apps on
+  `localhost` share one cookie host and the same `sb-<project-ref>-auth-token`
+  name (ports don't partition), so a session minted on app A is visible on
+  app B and B's rotation/sign-out can drop A's proof. To discriminate:
+  (1) in a FRESH isolated browser profile, sign in on app A via
+  `localhost:<A-port>` and confirm B (`localhost:<B-port>`, same profile)
+  also looks signed in — shared jar, NOT a B login; (2) interleave
+  `127.0.0.1:<B-port>` — a different host with its own jar — B must demand
+  a fresh sign-in there; if it doesn't, the session came from somewhere
+  else entirely; (3) repeat the proof under fleet hostnames
+  (`dev.<app>.meyempire.com`, one host per app) — the reliable parallel
+  setup. A failure that only appears when interleaving localhost apps is
+  a cookie-jar collision until proven otherwise; `<slug>.localhost`
+  loopbacks are not wired (see `scripts/dev.mjs` header).
 
 ## Never
 

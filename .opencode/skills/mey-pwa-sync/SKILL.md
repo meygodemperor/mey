@@ -40,6 +40,24 @@ Every app that installs the PWA kit is installable and works offline (static-var
 
 Per table: `createMeySyncedStore`, push/pull against Supabase, register once via `registerMeyFlush`.
 
+## Offline queue law
+
+- **Queue only on NETWORK failure** — a `TypeError` from fetch,
+  `navigator.onLine === false` at catch time, an abort/timeout, or a 5xx
+  (kit: `meyIsNetworkFailure` in `@meymatrix/pwa/sync`). Retry those.
+- **Never queue on a refusal the server answered** — 4xx, a Postgrest
+  error code, or a validation throw will never land on retry. Kit
+  `meyFlushOutbox` dead-letters refusals (and exhausted network retries)
+  to the `dead-letter` store instead of retrying to `MEY_MAX_ATTEMPTS`
+  and dropping silently; read them with `meyDeadLetterOps`, replay with
+  `meyReplayDeadLetters` only after fixing the cause.
+- Hand-rolled fetch queues in app code follow the same classification —
+  and must surface the dead-letter count honestly. A board that badges
+  every refused op as "pending" forever (pending-count UI with no
+  dead-letter path) is the anti-pattern: the badge lies, the queue
+  wedges behind poisoned ops, and the user can never tell a refusal
+  from a slow network.
+
 ## App-frame contract (round 11 — the "it's an app, not a page" rules)
 
 Installed PWAs must behave like apps, not documents:

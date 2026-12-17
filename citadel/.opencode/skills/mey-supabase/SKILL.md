@@ -107,12 +107,20 @@ shared tables are `mey_*`. The only client pipe in app code is
 - Write-path verification script (curl REST with anon key) is a good
   cheap gate before browser testing: insert → read back → clean up.
 
-- **Seed-UUID allocation (shared-project law):** fixed UUIDs in any
-  app's `scripts/seed-auth.mjs` live on the ONE shared Supabase project,
-  so allocate a per-app unique prefix (MeyHero: `7777…`/`8888…`) and run
-  `node scripts/check-seed-uuids.mjs` BEFORE adding or changing a seed —
-  duplicates across apps fail the gate (also wired into
-  `scripts/check-routes.mjs`). Never reuse another app's prefix.
+- **Seed-UUID preflight BEFORE writing seed-auth (shared-project law):**
+  fixed UUIDs in any app's `scripts/seed-auth.mjs` live on the ONE shared
+  Supabase project, so the order is: (1) grep the tree for UUIDs/prefixes
+  already allocated (`grep -rn "seed-auth" scripts/ */scripts/` + the
+  per-app prefix in each header), (2) run
+  `node scripts/check-seed-uuids.mjs` (and scoped
+  `node scripts/check-routes.mjs --app <dir>`) on the CURRENT tree,
+  (3) only then allocate this app's per-app unique prefix (MeyHero:
+  `7777…`/`8888…`) and WRITE the seed — never author first and preflight
+  after. Record the allocated prefix in the seed-auth.mjs header comment
+  so the next app's grep finds it. Duplicates across apps fail the gate
+  (also wired into `scripts/check-routes.mjs`, scopeable with `--app` so
+  another builder's stub doesn't fail your run). Never reuse another
+  app's prefix.
 - **Seed parity:** the UUIDs in `seed-auth.mjs` must match the profile
   rows (`user_id`) and every seed row that references them. After
   running a seed-auth script, verify its `id-matches=` lines and the
@@ -127,6 +135,28 @@ shared tables are `mey_*`. The only client pipe in app code is
   the RPC re-checks and commits atomically). Never sequence two client
   writes (flip, then insert): a mid-sequence failure leaves a verified
   deed unminted with no retry path — the latent hole this replaces.
+- **Atomic advance-RPC (canonical: `meyfoundry_advance_order`,
+  `20261217160009_meyfoundry_rpc_advance.sql`):** a status machine advances
+  ONLY through one `SECURITY DEFINER` RPC (`set search_path = ''`) that,
+  in ONE transaction: `SELECT … FOR UPDATE` row-locks the entity, replays
+  safely on a client op-id (same `p_client_op_id` returns current status,
+  no double side-effects), re-checks the actor + role + session ownership
+  inside the function, validates the transition against an explicit
+  allowlist (`raise` on anything else), lands every side-effect (ledger
+  reserve/consume/release rows, attribution stamps, history append) and
+  the status flip together, and returns the new status. App code never
+  sequences flip-then-side-effect writes and never trusts a client-sent
+  current status — the RPC re-reads it under lock.
+- **Floor-counts public-view pattern (canonical:
+  `meyfoundry_floor_counts`, `20261217160017_meyfoundry_floor_counts.sql`):**
+  when seat-only rows (authenticated read) need a signed-out presence
+  (landing-page tallies), expose an owner-run view that selects ONLY the
+  aggregates (`count(*) filter (where …)`) — no titles, owners, or costs —
+  and `grant select … to anon, authenticated`. The view deliberately runs
+  as owner (NO `security_invoker`) because the aggregate itself is the
+  public surface; per-user views keep `security_invoker = true` so RLS
+  still applies per row. Never loosen the base table's policy to publish
+  counts — publish the count-shaped view instead.
 
 ## Shared-project session inheritance (cookie role rule)
 

@@ -41,6 +41,20 @@ metadata:
    - **seat**: `--seat` (above) — proxy + auth routes + guarded prefixes
      land modelled on MeyAvatar (`updateSession`, `PROTECTED_PREFIXES`
      kept in sync with `MEY_GUARDED_PREFIXES` in `src/lib/pwa.ts`).
+     The generated proxy redirects via `redirectWithSessionCookies(url,
+     response)` — never a bare `NextResponse.redirect`, which discards
+     the cookies `updateSession` just refreshed (session-drop fix). The
+     generated `AuthForm` hard-navigates (`window.location.assign(next)`)
+     after sign-in instead of `router.push` + refresh racing the cookie
+     writes. **Shared-localhost cookie jar:** all seat apps on localhost
+     share one cookie host (same `sb-<project-ref>-auth-token` name,
+     ports don't partition) — parallel localhost proof sessions bleed
+     sessions into each other and a sibling's sign-out/rotation can drop
+     yours. Prefer fleet hostnames (`dev.<app>.meyempire.com`) for
+     parallel proof, or isolated browser profiles; `<slug>.localhost`
+     loopbacks are not wired (no hostname plumbing in dev.mjs, shared
+     project redirect allowlist) — see `scripts/dev.mjs` header +
+     `mey-verify-loop` discriminating-test recipe.
      Expand BOTH guarded lists together when adding seat routes; fill
      `AppSeatNav`'s `hrefs`/`labels` maps with the app's pages. Apps using
      `MeyMandalaTabs` mount `MeyAxialNav` as the top-level nav by default
@@ -155,5 +169,15 @@ metadata:
     `public/sw.js` VERSION to `mey<slug>-66` at generation time
     (templates pin next 16.3.8 / react 19.3.1) — bump it in the same
     commit as any CSS/theme paint change thereafter.
+
+14. **Check the Vercel project by name before any TODO bootstrap:**
+    `GET /v9/projects/<name>` (team-scoped) first — a half-finished earlier
+    bootstrap may already have created it. `scripts/deploy.sh` handles this
+    (create 409 → GET-by-name reuse, verifies rootDirectory/framework,
+    PATCHes drift, then the shared idempotent `ensure_prod_env` push) —
+    never hand-roll a second create/bootstrap script, and never assume a
+    `TODO_vercel_project_id` row means no project exists. Domains derive
+    from the registry KEY (foundry → foundry.meyempire.com), never
+    `basename(APP_REL)` (meyfoundry/web ≠ web.meyempire.com).
 
 Never copy an existing app as a starter — the template is the contract.

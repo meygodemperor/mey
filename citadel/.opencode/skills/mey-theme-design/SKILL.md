@@ -32,9 +32,10 @@ rules from that sheet, restated because theme loops keep breaking them:
 - **Screenshot paths are relative + private, always:** saved captures
   live under a relative private working dir (e.g. `tmp/...` inside the
   session workspace or the browser tool's own scratch root) — never
-  absolute paths in reports, never committed into the repo, never
-  copied into app `public/` dirs. Report captures by relative path;
-  an absolute path in a handoff breaks on any other machine.
+  absolute paths (no `/tmp/...`, no `/mey/...`) in reports or tool calls,
+  never committed into the repo, never copied into app `public/` dirs.
+  Report captures by relative path; an absolute path in a handoff breaks
+  on any other machine.
 - **New tab per origin** — `allowedOrigins` only applies when `navigate`
   opens the tab; reusing one tab across origins silently runs unreviewed.
 - **After any mode/viewport click, CONFIRM the state via eval/snapshot

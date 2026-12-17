@@ -20,6 +20,21 @@
  * plus `matrix` for meymatrix/dev. Servers started elsewhere (agent
  * shells, manual nohup) are reported but never killed by this tool.
  * Pids/logs live in .dev-servers/ (gitignored), one file per slug.
+ *
+ * SHARED-LOCALHOST COOKIE JAR (session-drop hazard): every seat app on
+ * localhost shares ONE cookie host — ports do not partition cookies, and
+ * the session cookie name (`sb-<project-ref>-auth-token`) is identical
+ * across apps on the one Supabase project. Parallel localhost seat apps
+ * therefore share a session: sign in on app A and app B looks signed in;
+ * token rotation/sign-out on B can HALF-LOGGED-OUT drop A's proof
+ * session mid-check. For parallel proof sessions prefer the fleet
+ * hostnames (dev.<app>.meyempire.com — one host per app), or an isolated
+ * browser profile per app. Per-app loopback hosts (<slug>.localhost) are
+ * deliberately NOT wired here: dev.mjs spawns fixed root `dev:<slug>`
+ * scripts with no hostname plumbing, binding a loopback alias would cut
+ * LAN/phone access, and the shared project's OAuth redirect allowlist
+ * does not cover arbitrary *.localhost origins — discriminating-test
+ * recipe lives in the mey-verify-loop skill.
  */
 import { spawn } from "node:child_process";
 import { execFileSync } from "node:child_process";
