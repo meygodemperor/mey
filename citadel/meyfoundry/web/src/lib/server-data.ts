@@ -44,22 +44,24 @@ export async function getAllProfiles(): Promise<ProfileRow[]> {
 export async function getHomeStats(): Promise<HomeStats | null> {
   try {
     const sb = await client();
-    const [items, materials, profiles, orders, stock] = await Promise.all([
+    const [items, materials, profiles, floor, stock] = await Promise.all([
       sb.from("meyfoundry_items").select("id", { count: "exact", head: true }).eq("active", true),
       sb.from("meyfoundry_materials").select("id", { count: "exact", head: true }).eq("active", true),
       sb.from("meyfoundry_profiles").select("id, role"),
-      sb.from("meyfoundry_orders").select("status"),
+      // Orders are seat data; the counts view exposes only tallies so
+      // the signed-out front door never shows a false zero.
+      sb.from("meyfoundry_floor_counts").select("*").maybeSingle(),
       sb.from("meyfoundry_stock").select("*"),
     ]);
     if (items.error || materials.error) return null;
-    const orderRows = (orders.data ?? []) as { status: string }[];
+    const floorRow = (floor.data ?? {}) as { orders_open?: number; orders_delivered?: number };
     const stockRows = (stock.data ?? []) as StockRow[];
     return {
       items: items.count ?? 0,
       materials: materials.count ?? 0,
       heroes: ((profiles.data ?? []) as { role: string }[]).filter((p) => p.role === "hero").length,
-      orders_open: orderRows.filter((o) => o.status !== "delivered" && o.status !== "cancelled").length,
-      orders_delivered: orderRows.filter((o) => o.status === "delivered").length,
+      orders_open: floorRow.orders_open ?? 0,
+      orders_delivered: floorRow.orders_delivered ?? 0,
       stock_value_cents: stockRows.reduce((n, s) => n + (s.stock_value_cents ?? 0), 0),
       low_stock_count: stockRows.filter((s) => Number(s.available) <= Number(s.reorder_threshold)).length,
     };
