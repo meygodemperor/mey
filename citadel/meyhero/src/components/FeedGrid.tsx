@@ -51,7 +51,7 @@ export function FeedGrid({
           No deeds under {filter} yet — log the first one.
         </p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((d) => (
             <DeedCard key={d.id} deed={d} signedIn={signedIn} myHeroId={myHeroId} />
           ))}

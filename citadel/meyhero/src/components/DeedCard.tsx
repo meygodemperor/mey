@@ -82,7 +82,7 @@ export function DeedCard({
   };
 
   return (
-    <MeyCard className={deed.status === "verified" ? "water-beam p-5 text-left" : "p-5 text-left"}>
+    <MeyCard className={deed.status === "verified" ? "water-beam min-w-0 p-5 text-left" : "min-w-0 p-5 text-left"}>
       <DeedPhoto deed={deed} />
       <div className="mb-2 flex items-center justify-between text-xs">
         <span className="font-medium" style={{ color: "var(--mey-text)" }}>
@@ -132,8 +132,8 @@ export function DeedCard({
           }}
         />
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs" style={{ color: "var(--mey-text-muted)" }}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 text-xs" style={{ color: "var(--mey-text-muted)" }}>
           {deed.status === "verified"
             ? `${attests} attests · office held`
             : `${attests}/${deed.quorum} attests to verify`}
@@ -143,8 +143,8 @@ export function DeedCard({
             Sealed ✓
           </MeyButton>
         ) : isMine ? (
-          <MeyButton size="sm" variant="outline" disabled>
-            Your deed — neighbours attest
+          <MeyButton size="sm" variant="outline" disabled aria-label="Your deed — neighbours attest">
+            Your deed
           </MeyButton>
         ) : !signedIn ? (
           <MeyButton size="sm" href="/login?next=%2Ffeed">
