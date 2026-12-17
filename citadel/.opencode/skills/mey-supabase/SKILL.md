@@ -68,6 +68,44 @@ shared tables are `mey_*`. The only client pipe in app code is
   Never ship permissive policies on tables holding real user data
   without an explicit owner decision recorded in the migration.
 
+## GRANT law — every table-creating migration carries its GRANTs
+
+- **Every migration that creates a table carries that table's GRANTs in
+  the same file, right after the CREATE TABLE** — never in a later
+  migration, never only applied live. RLS policies do not grant access;
+  without GRANTs the roles get permission denied despite perfect
+  policies. Match the grants to the RLS design (anon demo surface vs
+  authenticated seat surface):
+  ```sql
+  grant select, insert, update, delete on table public.mey<app>_things to authenticated;
+  -- demo/front-end surface only (see RLS patterns above):
+  grant select, insert, update on table public.mey<app>_things to anon;
+  ```
+  Sequences backing identity columns need their own grant
+  (`grant usage, select on sequence …`) when inserts run as a granted
+  role. Views follow the floor-counts pattern above (`grant select … to
+  anon, authenticated` in the creating migration).
+- **MCP/dashboard-created tables get SELECT-only defaults — warning:**
+  a table created outside a migration file (Supabase SQL editor,
+  dashboard table editor, an `apply_migration` payload that never lands
+  in `supabase/migrations/`) does NOT inherit the ALTER DEFAULT
+  PRIVILEGES you might expect: anon/authenticated typically hold SELECT
+  only (or nothing), so writes fail with `permission denied` while reads
+  mysteriously work and RLS looks guilty. After creating any table,
+  verify with `select * from information_schema.role_table_grants
+  where table_name = '…'` (or `\dp <table>`), then put the correct
+  GRANTs into the migration file and apply them — the file is the law,
+  the live DB is a copy.
+- **Storage delete law: never delete from `storage.objects` directly.**
+  `DELETE FROM storage.objects …` removes the index row while orphaning
+  the object's bytes (and skips bucket lifecycle hooks) — the file
+  becomes unaddressable garbage in the bucket. Deletes go through the
+  Storage API, which removes row + bytes consistently:
+  `supabase.storage.from(bucket).remove([path])` (server-side, service
+  client or owner session). Same rule in seeds/teardown: if you must
+  purge a bucket in SQL, re-create the bucket via API afterwards and
+  say so in the migration header.
+
 ## Commons photo seeds: pre-seed audit (before seeding ANY commons_url)
 
 - **Audit every `commons_query` before it enters a seed:** query Commons
