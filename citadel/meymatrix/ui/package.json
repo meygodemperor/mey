@@ -76,7 +76,11 @@
     "./themes/earth": "./src/themes/earth/theme.css",
     "./themes/water": "./src/themes/water/theme.css",
     "./og": "./src/brand/og.tsx",
-    "./themes/arcade": "./src/themes/arcade/theme.css"
+    "./themes/arcade": "./src/themes/arcade/theme.css",
+    "./gov": "./src/gov/index.ts",
+    "./ledger": "./src/ledger/index.ts",
+    "./works": "./src/works/index.ts",
+    "./academy": "./src/academy/index.ts"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",

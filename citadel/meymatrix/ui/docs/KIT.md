@@ -2,17 +2,21 @@
 
 # MeyMatrix UI — component index
 
-102 components across the manifest. `unresolved` = no
+112 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
 | Component | Category | Status | Subpath | CSS | Unresolved | Description |
 |---|---|---|---|---|---|---|
+| MeyAcademyCard | pattern | stable | academy | academy/academy.css |  | MeyAcademyCard — one guide: linked title, summary, reading time. Presentational companion to @meymatrix/academy. |
+| MeyAcademyContextCard | pattern | stable | academy | academy/academy.css |  | MeyAcademyContextCard — in-context guidance rail: heading plus matched guide links. Presentational companion to @meymatrix/academy. |
+| MeyAcademyDossier | pattern | stable | academy | academy/academy.css |  | MeyAcademyDossier — compiled matter/opportunity explainer: summary, affected line, clause chips. Presentational companion to @meymatrix/academy. |
 | MeyActionButton | control | stable | action-button | components/mey-action-button.css |  |  |
 | MeyActionCard | pattern | stable | — | components/mey-action-card.css |  |  |
 | MeyActivityBar | nav | stable | nav | nav/mey-activity-bar.css |  |  |
 | MeyAgentPicker | pattern | stable | — | chat/chat.css |  |  |
 | MeyAppMapNav | nav | stable | nav | nav/voices.css |  |  |
+| MeyArchiveTimeline | pattern | stable | gov | gov/gov.css |  | MeyArchiveTimeline — hash-chained closed decisions with outcome and short hash. Presentational companion to @meymatrix/gov. |
 | MeyAxialNav | nav | stable | — | nav/voices.css |  |  |
 | MeyBackground | ambient | stable | background | background/background.css |  |  |
 | MeyBlockNoteView | editor | stable | — | — | yes |  |
@@ -51,11 +55,13 @@ still override it.
 | MeyKbdSequence | control | stable | — | controls/controls.css |  |  |
 | MeyLabel | control | stable | label | controls/controls.css |  |  |
 | MeyLandingHero | pattern | stable | — | components/MeyLandingHero.css |  |  |
+| MeyLedgerTimeline | pattern | stable | ledger | ledger/ledger.css |  | MeyLedgerTimeline — open-record timeline: kind, label, date, short hash. Presentational companion to @meymatrix/ledger. |
 | MeyLogo | identity | stable | — | — | yes |  |
 | MeyMandalaTabs | control | stable | mandala-tabs | controls/mey-mandala-tabs.css |  | MeyMandalaTabs — mandala special case of MeyTabs: a tab strip that opens as its mandala. Traditional panel tabs use MeyTabs. |
 | MeyMap | pattern | stable | — | map/map.css |  |  |
 | MeyMarkdown | pattern | stable | — | chat/chat.css |  |  |
 | MeyMasterDetailLayout | pattern | stable | — | components/mey-master-detail-layout.css |  |  |
+| MeyMatterCard | pattern | stable | gov | gov/gov.css |  | MeyMatterCard — one Council matter: type/scope/status labels, linked title, weighted tally bar. Presentational companion to @meymatrix/gov. |
 | MeyMenu | workbench | stable | — | editor/mey-menu.css |  |  |
 | MeyMessageBubble | pattern | stable | — | chat/chat.css |  |  |
 | MeyMiniMandala | pattern | stable | — | chat/chat.css |  |  |
@@ -63,6 +69,7 @@ still override it.
 | MeyModelPicker | pattern | stable | — | chat/chat.css |  |  |
 | MeyNav | nav | stable | nav | nav/nav.css |  |  |
 | MeyOgCard | pattern | stable | og | — |  |  |
+| MeyOpportunityCard | pattern | stable | works | works/works.css |  | MeyOpportunityCard — one Call opportunity: kind/status labels, place, urgency. Presentational companion to @meymatrix/works. |
 | MeyOutline | workbench | stable | — | — |  |  |
 | MeyPageHeader | pattern | stable | page-header | components/mey-page-header.css |  |  |
 | MeyPane | workbench | stable | — | — |  |  |
@@ -71,6 +78,7 @@ still override it.
 | MeyQuestionCard | pattern | stable | — | chat/chat.css |  |  |
 | MeyQuickInput | workbench | stable | — | editor/mey-quick-input.css |  |  |
 | MeyRailNav | nav | stable | nav | nav/mey-rail-nav.css |  |  |
+| MeyRespondControl | control | stable | works | works/works.css |  | MeyRespondControl — client aria-pressed Respond/Responded toggle for an opportunity. Presentational companion to @meymatrix/works. |
 | MeyReviewList | control | stable | — | — |  |  |
 | MeyReviewPanel | pattern | stable | — | chat/chat.css |  |  |
 | MeyScrollbar | pattern | stable | scrollbar | scrollbar/scrollbar.css |  |  |
@@ -92,6 +100,7 @@ still override it.
 | MeyTablet | surface | stable | tablet | components/surfaces.css |  |  |
 | MeyTabs | control | stable | tabs | controls/mey-tabs.css |  | MeyTabs — traditional tabs management (strip + panels); the general system. MeyMandalaTabs is its mandala special case. |
 | MeyTag | control | stable | tag | controls/controls.css |  |  |
+| MeyTallyBar | pattern | stable | gov | gov/gov.css |  | MeyTallyBar — weighted for/against/abstain split as one labelled image. Presentational companion to @meymatrix/gov. |
 | MeyTerminal | workbench | stable | — | editor/mey-terminal.css |  |  |
 | MeyTextarea | control | stable | textarea | controls/controls.css |  |  |
 | MeyTitle | identity | stable | — | — |  |  |
@@ -107,6 +116,7 @@ still override it.
 | MeyUsageMeter | pattern | stable | — | chat/chat.css |  |  |
 | MeyVerdict | surface | stable | verdict | — |  |  |
 | MeyViewport | workbench | stable | — | — |  |  |
+| MeyWeightExplorer | pattern | stable | gov | gov/gov.css |  | MeyWeightExplorer — base × stake × competence = weight breakdown. Renders primitive factors structurally identical to @meymatrix/gov WeightFactors; ui stays engine-dependency-free. |
 | MeyWordmark | identity | stable | wordmark | wordmark/wordmark.css |  |  |
 | MeyWorkbench | workbench | stable | — | — |  |  |
 | MeyWorkingIndicator | pattern | stable | — | chat/chat.css |  |  |
@@ -133,7 +143,7 @@ still override it.
 | study | Study | quill | dark, light | base | src/themes/study/theme.css | experimental |
 | terminal | Terminal | shadow | dark, light | base | src/themes/terminal/theme.css | experimental |
 | water | Water | water | dark, light | base | src/themes/water/theme.css | experimental |
-| way | Way | way | dark | base | src/themes/way/theme.css | stable |
+| way | Way | way | dark, light | base | src/themes/way/theme.css | stable |
 
 ## Other exports (non-slot surfaces)
 

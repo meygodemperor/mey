@@ -616,6 +616,15 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  meymatrix/academy:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   meymatrix/auth:
     dependencies:
       '@meymatrix/supabase':
@@ -785,6 +794,24 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  meymatrix/gov:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  meymatrix/ledger:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   meymatrix/opencode:
     devDependencies:
       '@types/node':
@@ -883,6 +910,15 @@ importers:
       vitest:
         specifier: ^5.0.1
         version: 5.0.1(@types/node@24.19.5)(vite@8.3.0)
+
+  meymatrix/works:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
+      typescript:
+        specifier: ^5
+        version: 5.9.3
 
   meymultiverse:
     dependencies:
@@ -984,12 +1020,21 @@ importers:
 
   meyvanguard:
     dependencies:
+      '@meymatrix/academy':
+        specifier: workspace:*
+        version: link:../meymatrix/academy
       '@meymatrix/auth':
         specifier: workspace:*
         version: link:../meymatrix/auth
       '@meymatrix/font':
         specifier: workspace:*
         version: link:../meymatrix/font
+      '@meymatrix/gov':
+        specifier: workspace:*
+        version: link:../meymatrix/gov
+      '@meymatrix/ledger':
+        specifier: workspace:*
+        version: link:../meymatrix/ledger
       '@meymatrix/pwa':
         specifier: workspace:*
         version: link:../meymatrix/pwa
@@ -999,6 +1044,9 @@ importers:
       '@meymatrix/ui':
         specifier: workspace:*
         version: link:../meymatrix/ui
+      '@meymatrix/works':
+        specifier: workspace:*
+        version: link:../meymatrix/works
       '@supabase/supabase-js':
         specifier: ^2.119.0
         version: 2.119.2(@opentelemetry/api@1.9.1)

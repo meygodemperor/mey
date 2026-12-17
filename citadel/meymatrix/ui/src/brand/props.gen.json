@@ -1,6 +1,126 @@
 {
   "generatedFrom": "mey.manifest.mjs + src/**/*.tsx Props interfaces",
   "components": {
+    "MeyAcademyCard": {
+      "file": "src/academy/MeyAcademyCard.tsx",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Guide title."
+        },
+        {
+          "name": "summary",
+          "optional": false,
+          "type": "string",
+          "description": "One-line guide summary."
+        },
+        {
+          "name": "minutes",
+          "optional": true,
+          "type": "number",
+          "description": "Reading time in minutes (engine `Guide.minutes`); shown when set."
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "description": "When set, the title links to the guide."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyAcademyContextCard": {
+      "file": "src/academy/MeyAcademyContextCard.tsx",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Context heading (e.g"
+        },
+        {
+          "name": "items",
+          "optional": false,
+          "type": "MeyAcademyContextItem[]",
+          "description": "Relevant guides for this surface, in display order."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyAcademyDossier": {
+      "file": "src/academy/MeyAcademyDossier.tsx",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Dossier heading (usually the matter or opportunity it explains)."
+        },
+        {
+          "name": "summary",
+          "optional": true,
+          "type": "string",
+          "description": "Compiled explainer summary (engine `Dossier`); shown when set."
+        },
+        {
+          "name": "affectedLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Caller-formatted \"who this affects\" line (e.g"
+        },
+        {
+          "name": "clauseRefs",
+          "optional": true,
+          "type": "number[]",
+          "description": "Constitution clause numbers this dossier touches (engine `Guide.clauseRefs`)."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyActionButton": {
       "file": "src/components/MeyActionButton.tsx",
       "extends": [
@@ -244,6 +364,26 @@
           "optional": true,
           "type": "string",
           "description": "Accessible name"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyArchiveTimeline": {
+      "file": "src/gov/MeyArchiveTimeline.tsx",
+      "props": [
+        {
+          "name": "entries",
+          "optional": false,
+          "type": "MeyArchiveEntry[]"
         },
         {
           "name": "className",
@@ -2659,6 +2799,26 @@
         }
       ]
     },
+    "MeyLedgerTimeline": {
+      "file": "src/ledger/MeyLedgerTimeline.tsx",
+      "props": [
+        {
+          "name": "entries",
+          "optional": false,
+          "type": "MeyLedgerTimelineEntry[]"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyLogo": {
       "file": "src/lockups/MeyLogo.tsx",
       "props": [
@@ -3076,6 +3236,62 @@
         }
       ]
     },
+    "MeyMatterCard": {
+      "file": "src/gov/MeyMatterCard.tsx",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Matter title."
+        },
+        {
+          "name": "typeLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Caller-formatted matter type label (e.g"
+        },
+        {
+          "name": "scopeLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Caller-formatted scope label (e.g"
+        },
+        {
+          "name": "statusLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Caller-formatted status label (e.g"
+        },
+        {
+          "name": "tally",
+          "optional": true,
+          "type": "MeyMatterTally",
+          "description": "Weighted tally, when the matter has cast weight to show."
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "description": "When set, the title links to the matter."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyMenu": {
       "file": "src/editor/MeyMenu.tsx",
       "props": [
@@ -3388,6 +3604,62 @@
         },
         {
           "name": "accent",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyOpportunityCard": {
+      "file": "src/works/MeyOpportunityCard.tsx",
+      "props": [
+        {
+          "name": "title",
+          "optional": false,
+          "type": "string",
+          "description": "Opportunity title."
+        },
+        {
+          "name": "kindLabel",
+          "optional": false,
+          "type": "string",
+          "description": "Caller-formatted kind label (e.g"
+        },
+        {
+          "name": "placeLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Caller-formatted place label (e.g"
+        },
+        {
+          "name": "statusLabel",
+          "optional": false,
+          "type": "string",
+          "description": "Caller-formatted status label (e.g"
+        },
+        {
+          "name": "urgencyLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Caller-formatted urgency label (e.g"
+        },
+        {
+          "name": "href",
+          "optional": true,
+          "type": "string",
+          "description": "When set, the title links to the opportunity."
+        },
+        {
+          "name": "children",
+          "optional": true,
+          "type": "ReactNode"
+        },
+        {
+          "name": "className",
           "optional": true,
           "type": "string"
         },
@@ -4000,6 +4272,38 @@
           "optional": true,
           "type": "string",
           "description": "Accessible name for the nav landmark"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyRespondControl": {
+      "file": "src/works/MeyRespondControl.tsx",
+      "props": [
+        {
+          "name": "responded",
+          "optional": false,
+          "type": "boolean",
+          "description": "Whether the current hero has already responded."
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "onToggle",
+          "optional": true,
+          "type": "(next: boolean) => void",
+          "description": "Called with the next responded state on press"
         },
         {
           "name": "className",
@@ -5046,6 +5350,39 @@
         }
       ]
     },
+    "MeyTallyBar": {
+      "file": "src/gov/MeyTallyBar.tsx",
+      "props": [
+        {
+          "name": "forW",
+          "optional": false,
+          "type": "number",
+          "description": "Cast weight in favour."
+        },
+        {
+          "name": "againstW",
+          "optional": false,
+          "type": "number",
+          "description": "Cast weight against."
+        },
+        {
+          "name": "abstainW",
+          "optional": false,
+          "type": "number",
+          "description": "Cast weight abstaining."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeyTerminal": {
       "file": "src/editor/MeyTerminal.tsx",
       "props": [
@@ -5667,6 +6004,33 @@
           "name": "label",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeyWeightExplorer": {
+      "file": "src/gov/MeyWeightExplorer.tsx",
+      "props": [
+        {
+          "name": "factors",
+          "optional": false,
+          "type": "MeyWeightFactors",
+          "description": "Finished factor breakdown (see MeyWeightFactors)."
+        },
+        {
+          "name": "voterLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Whose weight this is (e.g"
         },
         {
           "name": "className",

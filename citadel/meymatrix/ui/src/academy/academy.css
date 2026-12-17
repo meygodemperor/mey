@@ -1,0 +1,91 @@
+@layer theme, base, components, utilities;
+
+/* Academy area — MeyAcademyCard, MeyAcademyContextCard, MeyAcademyDossier.
+ * Voices via L2 tokens only. */
+@layer components {
+  .mey-academy-card,
+  .mey-academy-context,
+  .mey-academy-dossier {
+    --mey-academy-bg: var(--mey-surface, var(--card, #141414));
+    --mey-academy-ink: var(--mey-text, var(--card-foreground, #fafafa));
+    --mey-academy-line: var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)));
+    --mey-academy-radius: var(--mey-radius-lg, var(--mey-radius-md, 0.625rem));
+    display: grid;
+    gap: var(--mey-space-2, 0.5rem);
+    background: var(--mey-academy-bg);
+    color: var(--mey-academy-ink);
+    border: 1px solid var(--mey-academy-line);
+    border-radius: var(--mey-academy-radius);
+    padding: var(--mey-space-5, 1.5rem);
+  }
+  .mey-academy-card__title,
+  .mey-academy-context__title,
+  .mey-academy-dossier__title {
+    margin: 0;
+    font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .mey-academy-card__title a,
+  .mey-academy-context__item a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mey-academy-card__title a:hover,
+  .mey-academy-context__item a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .mey-academy-card__summary,
+  .mey-academy-dossier__summary {
+    margin: 0;
+    line-height: 1.55;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+  }
+  .mey-academy-card__meta,
+  .mey-academy-dossier__affected {
+    margin: 0;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+  }
+  .mey-academy-card__body,
+  .mey-academy-context__body,
+  .mey-academy-dossier__body {
+    display: grid;
+    gap: var(--mey-space-3, 0.75rem);
+    line-height: 1.55;
+  }
+  .mey-academy-context__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--mey-space-2, 0.5rem);
+  }
+  .mey-academy-context__item {
+    line-height: 1.45;
+  }
+  .mey-academy-chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mey-accent, var(--primary, #737373));
+    border: 1px solid var(--mey-line-strong, var(--input, rgba(255, 255, 255, 0.2)));
+    border-radius: var(--mey-radius-full, 9999px);
+    padding: 0.2rem 0.6rem;
+  }
+  .mey-academy-dossier__clauses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mey-space-2, 0.5rem);
+  }
+}

@@ -1,0 +1,78 @@
+@layer theme, base, components, utilities;
+
+/* Ledger area — MeyLedgerTimeline. Voices via L2 tokens only. */
+@layer components {
+  .mey-ledger-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--mey-space-4, 1rem);
+  }
+  .mey-ledger-timeline__empty {
+    margin: 0;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+  }
+  .mey-ledger-timeline__item {
+    position: relative;
+    display: grid;
+    padding-inline-start: 1.5rem;
+  }
+  .mey-ledger-timeline__item::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.3rem;
+    top: 1.45rem;
+    bottom: -1rem;
+    width: 1px;
+    background: var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)));
+  }
+  .mey-ledger-timeline__item:last-child::before { display: none; }
+  .mey-ledger-timeline__dot {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.35rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: var(--mey-radius-full, 9999px);
+    background: var(--mey-accent, var(--primary, #737373));
+  }
+  .mey-ledger-timeline__label {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--mey-text, var(--foreground, #ededed));
+  }
+  .mey-ledger-timeline__label a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mey-ledger-timeline__label a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .mey-ledger-timeline__meta {
+    margin: 0.25rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mey-space-2, 0.5rem);
+    font-size: 0.8125rem;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+  }
+  .mey-ledger-timeline__kind {
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mey-accent, var(--primary, #737373));
+    border: 1px solid var(--mey-line-strong, var(--input, rgba(255, 255, 255, 0.2)));
+    border-radius: var(--mey-radius-full, 9999px);
+    padding: 0.15rem 0.55rem;
+  }
+  .mey-ledger-timeline__hash {
+    font-family: var(--mey-font-mono, monospace);
+    font-size: 0.75rem;
+  }
+}

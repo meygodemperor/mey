@@ -1,0 +1,93 @@
+@layer theme, base, components, utilities;
+
+/* Works area — MeyOpportunityCard, MeyRespondControl. Voices via L2 tokens. */
+@layer components {
+  .mey-works-card {
+    --mey-works-bg: var(--mey-surface, var(--card, #141414));
+    --mey-works-ink: var(--mey-text, var(--card-foreground, #fafafa));
+    --mey-works-line: var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)));
+    --mey-works-radius: var(--mey-radius-lg, var(--mey-radius-md, 0.625rem));
+    display: grid;
+    gap: var(--mey-space-3, 0.75rem);
+    background: var(--mey-works-bg);
+    color: var(--mey-works-ink);
+    border: 1px solid var(--mey-works-line);
+    border-radius: var(--mey-works-radius);
+    padding: var(--mey-space-5, 1.5rem);
+  }
+  .mey-works-card__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mey-space-2, 0.5rem);
+  }
+  .mey-works-chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+    background: var(--mey-surface-muted, var(--muted, #262626));
+    border: 1px solid var(--mey-line, var(--border, rgba(255, 255, 255, 0.12)));
+    border-radius: var(--mey-radius-full, 9999px);
+    padding: 0.2rem 0.6rem;
+  }
+  .mey-works-chip--accent {
+    color: var(--mey-accent, var(--primary, #737373));
+    border-color: var(--mey-line-strong, var(--input, rgba(255, 255, 255, 0.2)));
+  }
+  .mey-works-card__title {
+    margin: 0;
+    font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--mey-works-ink);
+  }
+  .mey-works-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mey-works-card__title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .mey-works-card__place {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+  }
+  .mey-works-card__body {
+    display: grid;
+    gap: var(--mey-space-3, 0.75rem);
+    color: var(--mey-text-muted, var(--muted-foreground, #a1a1a1));
+    line-height: 1.55;
+  }
+  .mey-works-respond {
+    justify-self: start;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--mey-text, var(--foreground, #ededed));
+    background: var(--mey-surface-muted, var(--muted, #262626));
+    border: 1px solid var(--mey-line-strong, var(--input, rgba(255, 255, 255, 0.2)));
+    border-radius: var(--mey-radius-full, 9999px);
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+  }
+  .mey-works-respond[data-responded="true"] {
+    color: var(--mey-accent-ink, var(--primary-foreground, #fafafa));
+    background: var(--mey-accent, var(--primary, #737373));
+    border-color: var(--mey-accent, var(--primary, #737373));
+  }
+  .mey-works-respond:focus-visible {
+    outline: 2px solid var(--mey-ring, var(--mey-accent, #737373));
+    outline-offset: 2px;
+  }
+  .mey-works-respond:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

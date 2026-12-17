@@ -38,7 +38,8 @@ function tsxFiles(dir: string): string[] {
 // 110 → 111: MeyGraphEditor (selection, drag, link mode, dialog state).
 // 111 → 112: MeyActionCard (select handler + keyboard activation).
 // 112 → 113: MeyMasterDetailLayout (onBack callback).
-const CLIENT_FILE_BUDGET = 113;
+// 113 → 114: works/MeyRespondControl (onToggle callback crosses the boundary).
+const CLIENT_FILE_BUDGET = 114;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

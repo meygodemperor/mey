@@ -179,6 +179,27 @@ export const PACK_LEGACY_TOKENS: Record<
       "--input": "rgba(244, 241, 234, 0.16)",
       "--ring": "#9146ef",
       "--radius": "0.25rem"
+    },
+    "light": {
+      "--background": "#f4f1ea",
+      "--foreground": "#17101f",
+      "--card": "#fffdf8",
+      "--card-foreground": "#17101f",
+      "--popover": "#fffdf8",
+      "--popover-foreground": "#17101f",
+      "--primary": "#6d28d9",
+      "--primary-foreground": "#ffffff",
+      "--secondary": "#e9e2d4",
+      "--secondary-foreground": "#17101f",
+      "--muted": "#e9e2d4",
+      "--muted-foreground": "#564e66",
+      "--accent": "#ede9fe",
+      "--accent-foreground": "#2e1065",
+      "--destructive": "#b3261e",
+      "--border": "rgba(23, 16, 31, 0.16)",
+      "--input": "rgba(109, 40, 217, 0.38)",
+      "--ring": "#6d28d9",
+      "--radius": "0.25rem"
     }
   },
   "geist": {
