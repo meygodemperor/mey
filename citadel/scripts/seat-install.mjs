@@ -22,8 +22,8 @@ export function seatFiles({ display, themeArg = "porcelain", seatPrefixes = ["/d
     files.push([rel, content.endsWith("\n") ? content : content + "\n"]);
   };
 
-  writeSeatFile("src/proxy.ts", `import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@meymatrix/supabase/server";
+  writeSeatFile("src/proxy.ts", `import { type NextRequest } from "next/server";
+import { redirectWithSessionCookies, updateSession } from "@meymatrix/supabase/server";
 
 /**
  * Seat pages need a Mey account; the landing stays public. Session
@@ -43,7 +43,9 @@ export default async function proxy(request: NextRequest) {
     // Keep the full incoming path (query included) so a re-login returns
     // to the exact seat, not just its pathname.
     url.searchParams.set("next", pathname + request.nextUrl.search);
-    return NextResponse.redirect(url);
+    // Session-drop fix: carry updateSession's refreshed cookies onto the
+    // redirect — a bare redirect response here would discard them.
+    return redirectWithSessionCookies(url, response);
   }
   return response;
 }
@@ -177,7 +179,7 @@ export async function GET(request: NextRequest) {
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
 import { safeNextPath } from "@/lib/auth";
@@ -188,7 +190,6 @@ import { safeNextPath } from "@/lib/auth";
  * check-your-inbox notice and returns through \`/auth/callback\`.
  */
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
-  const router = useRouter();
   const search = useSearchParams();
   const next = safeNextPath(search.get("next"));
   const urlError = search.get("error");
@@ -206,15 +207,20 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       if (mode === "login") {
         const { error: signInError } = await signInWithPassword(email, password);
         if (signInError) throw signInError;
-        router.push(next);
-        router.refresh();
+        // Sign-in race fix: the browser client writes the session cookies
+        // asynchronously — a soft client navigation + refresh can race those writes and
+        // land on the seat before the proxy sees a session (bounce back to
+        // /login, looking like a dropped sign-in). A hard navigation waits
+        // for the cookie jar, so the seat proxy sees the session first try.
+        // Demo one-tap sign-ins in apps with seeded seats keep their own
+        // flow — this template form has no demo buttons by design.
+        window.location.assign(next);
       } else {
         const redirectTo = window.location.origin + "/auth/callback?next=" + encodeURIComponent(next);
         const { data, error: signUpError } = await signUpWithPassword(email, password, redirectTo);
         if (signUpError) throw signUpError;
         if (data.session) {
-          router.push(next);
-          router.refresh();
+          window.location.assign(next);
         } else {
           setCheckInbox(true);
         }
@@ -375,7 +381,7 @@ export default function DashboardPage() {
   writeSeatFile("src/components/AppShell.tsx", `"use client";
 
 import type { ReactNode } from "react";
-import { MeyShell } from "@meymatrix/ui";
+import { MeyHashScroll, MeyShell } from "@meymatrix/ui";
 import { SITE } from "@/lib/site";
 import { AppSeatNav } from "./AppSeatNav";
 import MeyPwaMount from "./pwa/MeyPwaMount";
@@ -405,6 +411,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       )}
     >
+      <MeyHashScroll />
       {children}
     </MeyShell>
   );
