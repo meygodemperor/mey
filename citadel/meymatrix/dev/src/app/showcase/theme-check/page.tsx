@@ -121,6 +121,13 @@ import "@meymatrix/ui/themes/struggle";
 import "@meymatrix/ui/themes/orrery";
 import "@meymatrix/ui/themes/earth";
 import "@meymatrix/ui/themes/water";
+import "@meymatrix/ui/themes/cloister";
+import "@meymatrix/ui/themes/fortress";
+import "@meymatrix/ui/themes/observatory";
+import "@meymatrix/ui/themes/probe";
+import "@meymatrix/ui/themes/charge";
+import "@meymatrix/ui/themes/depot";
+import "@meymatrix/ui/themes/aperture";
 
 export const metadata: Metadata = {
   title: "Theme check — every component, every pack",

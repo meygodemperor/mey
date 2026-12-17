@@ -12,11 +12,11 @@ import { MeyAvatarDatePicker } from "../components/avatar/MeyAvatarDatePicker";
 import { MeyAvatarCalendarPicker } from "../components/avatar/MeyAvatarCalendarPicker";
 import { MeyAvatarWordmark } from "../components/avatar/MeyAvatarWordmark";
 import MeyAvatarBackground from "../components/avatar/MeyAvatarBackground";
-import { MeyStyleDivider } from "../components/style/MeyStyleDivider";
 import { MeyLightningNav } from "../components/lightning/MeyLightningNav";
 import { MeyLightningWordmark } from "../components/lightning/MeyLightningWordmark";
 import MeyLightningBackground from "../components/lightning/MeyLightningBackground";
 import { MeyLightningDivider } from "../components/lightning/MeyLightningDivider";
+import { MeyWaterWordmark } from "../components/water/MeyWaterWordmark";
 import { MeyWayWordmark } from "../components/way/MeyWayWordmark";
 import { MeyWayTitle } from "../components/way/MeyWayTitle";
 
@@ -24,8 +24,8 @@ import { MeyWayTitle } from "../components/way/MeyWayTitle";
  * Built-in element themes, one per element.
  *
  * Shape: canonical `tokens` + optional `tokensAlt` for dual elements.
- * Single-mode elements (fire, sun, style) carry ONE set — no dead
- * objects, no mode branching. Fire, sun, style and lightning carry
+ * Single-mode elements (fire, sun, way) carry ONE set — no dead
+ * objects, no mode branching. Fire, sun, way, water and lightning carry
  * component overrides; every other element resolves each Mey* to the generic
  * fallback.
  *
@@ -42,19 +42,6 @@ const GENERIC_FONTS = {
   "--font-heading": "'Inter', system-ui, sans-serif",
   "--font-body": "'Inter', system-ui, sans-serif",
 } as CSSProperties;
-
-function generic(element: MeyCoreElement, label: string, accent: string, primaryForeground: string): MeyElementTheme {
-  const tokens = themedTokens(accent, primaryForeground);
-  return {
-    element,
-    label,
-    modes: ["dark", "light"],
-    tokens: tokens.dark,
-    tokensAlt: tokens.light,
-    extras: { "--color-accent": accent, ...GENERIC_FONTS } as CSSProperties,
-    nav: { background: "rgba(10, 10, 10, 0.92)", font: "system-ui, sans-serif" },
-  };
-}
 
 const AGENCY_FONTS = {
   "--font-heading": '"Rajdhani"',
@@ -115,20 +102,6 @@ const AVATAR_TOKENS = {
   "--border": "#e8d5d0",
   "--input": "#e8d5d0",
   "--ring": "#ff4400",
-} as CSSProperties;
-
-/** KlipperKiller dark token layer — superhero stylist voice (purple / red / gold). */
-const STYLE_TOKENS = {
-  ...themedTokens("#6610f2", "#ffffff").dark,
-  ...PACK_LEGACY_TOKENS.signal.canonical,
-} as CSSProperties;
-
-const STYLE_FONTS = {
-  "--font-heading": "'Anton'",
-  "--font-body": "'Inter'",
-  "--font-logo": "'Chakra Petch'",
-  "--font-hero": "'Anton'",
-  "--font-killer": "'Maname'",
 } as CSSProperties;
 
 /**
@@ -213,8 +186,22 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       "--mey-nav-shadow": "0 12px 40px rgba(1, 5, 17, 0.55), 0 0 32px rgba(0, 102, 255, 0.14)",
     } as CSSProperties,
     nav: { background: "linear-gradient(180deg, rgba(13, 33, 72, 0.94) 0%, rgba(10, 24, 48, 0.88) 100%)", backgroundDark: "linear-gradient(180deg, rgba(13, 33, 72, 0.94) 0%, rgba(10, 24, 48, 0.88) 100%)", backgroundLight: "linear-gradient(180deg, #ffffff 0%, #dcebfb 100%)", font: "\"Unbounded\", system-ui, sans-serif" },
+    components: { MeyWordmark: MeyWaterWordmark },
   },
-  air: generic("air", "Air", "#22e06a", "#0a0a0a"),
+  air: {
+    element: "air",
+    label: "Cloister",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#22e06a", "#f0ead8").dark, ...PACK_LEGACY_TOKENS.cloister.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#22e06a", "#16251c").light, ...PACK_LEGACY_TOKENS.cloister.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#22e06a",
+      "--color-accent2": "#baa382",
+      "--mey-nav-line": "rgba(186, 163, 130, 0.32)",
+      "--mey-nav-shadow": "0 12px 40px rgba(1, 6, 3, 0.55)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #16291e 0%, #08110d 100%)", backgroundDark: "linear-gradient(180deg, #16291e 0%, #08110d 100%)", backgroundLight: "linear-gradient(180deg, #fbf8ee 0%, #e8e0cc 100%)", font: "\"Maname\", Georgia, serif" },
+  },
   sun: {
     element: "sun",
     label: "Sun",
@@ -249,7 +236,20 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     } as CSSProperties,
     nav: { background: "rgba(20,3,9,0.82)", backgroundDark: "rgba(20,3,9,0.82)", backgroundLight: "rgba(255,247,250,0.88)", font: "\"Space Grotesk\", system-ui, sans-serif" },
   },
-  sky: generic("sky", "Sky", "#44ffff", "#0a0a0a"),
+  sky: {
+    element: "sky",
+    label: "Fortress",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#38d6e8", "#eaf4fb").dark, ...PACK_LEGACY_TOKENS.fortress.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#38d6e8", "#12263f").light, ...PACK_LEGACY_TOKENS.fortress.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#38d6e8",
+      "--color-accent2": "#f2b544",
+      "--mey-nav-line": "rgba(56, 214, 232, 0.35)",
+      "--mey-nav-shadow": "0 12px 40px rgba(2, 10, 22, 0.5)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #16304d 0%, #0e2238 100%)", backgroundDark: "linear-gradient(180deg, #16304d 0%, #0e2238 100%)", backgroundLight: "linear-gradient(180deg, #f4fafd 0%, #c9dde9 100%)", font: "\"Oswald\", sans-serif" },
+  },
   // Shadow carries the terminal pack's tokens since round 11 (the
   // deprecated prompt element handed its pack over; see elements.ts).
   shadow: {
@@ -274,7 +274,20 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       font: '"Inter", sans-serif',
     },
   },
-  cross: generic("cross", "Cross", "#ff0606", "#0a0a0a"),
+  cross: {
+    element: "cross",
+    label: "Depot",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#e5483c", "#e9eef5").dark, ...PACK_LEGACY_TOKENS.depot.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#e5483c", "#1d2735").light, ...PACK_LEGACY_TOKENS.depot.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#e5483c",
+      "--color-accent2": "#d9a441",
+      "--mey-nav-line": "rgba(158, 178, 205, 0.32)",
+      "--mey-nav-shadow": "0 12px 36px rgba(2, 6, 12, 0.45)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #1e2a3a 0%, #121a26 100%)", backgroundDark: "linear-gradient(180deg, #1e2a3a 0%, #121a26 100%)", backgroundLight: "linear-gradient(180deg, #fbf8f0 0%, #efe7d3 100%)", font: "\"Oswald\", system-ui, sans-serif" },
+  },
   lightning: {
     element: "lightning",
     label: "Lightning",
@@ -296,157 +309,66 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
       MeyDivider: MeyLightningDivider,
     },
   },
-  tree: generic("tree", "Tree", "#00a86b", "#fafafa"),
-  wheel: generic("wheel", "Wheel", "#6c004b", "#fafafa"),
-  style: {
-    element: "style",
-    label: "Style",
-    modes: ["dark"],
-    tokens: STYLE_TOKENS,
+  tree: {
+    element: "tree",
+    label: "Probe",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#00a86b", "#e9f2ea").dark, ...PACK_LEGACY_TOKENS.probe.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#00a86b", "#143324").light, ...PACK_LEGACY_TOKENS.probe.light } as CSSProperties,
     extras: {
-      "--color-accent": "#6610f2",
-      "--color-accent2": "#FF2D4B",
-      "--color-premium": "#FFC300",
-      "--color-premium-hi": "#FFD859",
-      ...STYLE_FONTS,
+      "--color-accent": "#00a86b",
+      "--color-accent2": "#c9a45c",
+      "--mey-nav-line": "rgba(43, 212, 138, 0.35)",
+      "--mey-nav-shadow": "0 12px 40px rgba(2, 10, 6, 0.5)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #16281f 0%, #0b1512 100%)", backgroundDark: "linear-gradient(180deg, #16281f 0%, #0b1512 100%)", backgroundLight: "linear-gradient(180deg, #f7faef 0%, #e2ebd2 100%)", font: "\"Space Grotesk\", sans-serif" },
+  },
+  wheel: {
+    element: "wheel",
+    label: "Aperture",
+    modes: ["dark","light"],
+    tokens: { ...themedTokens("#6c004b", "#f5eaf2").dark, ...PACK_LEGACY_TOKENS.aperture.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#6c004b", "#2a0f22").light, ...PACK_LEGACY_TOKENS.aperture.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#6c004b",
+      "--color-accent2": "#2dd4bf",
+      "--mey-nav-line": "rgba(232, 53, 138, 0.35)",
+      "--mey-nav-shadow": "0 12px 40px rgba(5, 1, 6, 0.55)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #1e1220 0%, #140a12 100%)", backgroundDark: "linear-gradient(180deg, #1e1220 0%, #140a12 100%)", backgroundLight: "linear-gradient(180deg, #fff8fc 0%, #f3e2ee 100%)", font: "\"Oswald\", sans-serif" },
+  },
+  way: {
+    element: "way",
+    label: "Way",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#9146ef", "#ffffff").dark, ...PACK_LEGACY_TOKENS.way.canonical } as CSSProperties,
+    tokensAlt: { ...themedTokens("#9146ef", "#17101f").light, ...PACK_LEGACY_TOKENS.way.light } as CSSProperties,
+    extras: {
+      "--color-accent": "#9146ef",
+      "--color-accent2": "#c9a4ff",
+      "--color-accent-soft": "rgba(145, 70, 239, 0.16)",
+      "--color-void": "#07060a",
+      "--color-bone": "#f4f1ea",
+      "--font-heading": 'var(--font-oswald, "Oswald"), system-ui, sans-serif',
+      "--font-body": 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
+      "--font-logo": 'var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif',
+      "--font-label": 'var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace',
+      "--font-mono": 'var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace',
+      "--mey-wordmark-logo": 'var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif',
+      "--mey-wordmark-twitch": 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
+      "--mey-wordmark-oswald": 'var(--font-oswald, "Oswald"), system-ui, sans-serif',
     } as CSSProperties,
     nav: {
-      background: "rgba(10, 5, 19, 0.92)",
-      font: "'Anton'",
+      background: "rgba(7, 6, 10, 0.86)",
+      backgroundLight: "linear-gradient(180deg, #fffdf8 0%, #f4f1ea 100%)",
+      font: 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
     },
-    components: { MeyDivider: MeyStyleDivider },
-  },
-  delta: {
-    element: "delta",
-    label: "Delta",
-    modes: ["dark", "light"],
-    tokens: { ...themedTokens("#0070f3", "#ffffff").dark, ...PACK_LEGACY_TOKENS.geist.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#0070f3", "#ffffff").light, ...PACK_LEGACY_TOKENS.geist.light } as CSSProperties,
-    extras: { "--color-accent": "#0070f3", "--color-accent2": "#ffffff" } as CSSProperties,
-    nav: { background: "rgba(0, 0, 0, 0.9)", font: '"Space Grotesk"' },
-  },
-  halo: {
-    element: "halo",
-    label: "Halo",
-    modes: ["dark", "light"],
-    tokens: { ...themedTokens("#ffa92e", "#231300").dark, ...PACK_LEGACY_TOKENS.lantern.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#ffa92e", "#ffffff").light, ...PACK_LEGACY_TOKENS.lantern.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#ffa92e",
-      "--color-accent2": "#ffd38a",
-      "--font-heading": '"Oswald", system-ui, sans-serif',
-      "--font-body": '"Inter", system-ui, sans-serif',
-      "--font-logo": '"Chakra Petch", system-ui, sans-serif',
-      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
-      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
-    } as CSSProperties,
-    nav: {
-      background: "rgba(7, 17, 32, 0.9)",
-      backgroundDark: "rgba(7, 17, 32, 0.9)",
-      backgroundLight: "rgba(246, 239, 227, 0.92)",
-      font: '"Oswald", sans-serif',
-    },
-  },
-  ember: {
-    element: "ember",
-    label: "Ember",
-    modes: ["dark", "light"],
-    tokens: { ...themedTokens("#ff5a1f", "#200b02").dark, ...PACK_LEGACY_TOKENS.furnace.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#ff5a1f", "#ffffff").light, ...PACK_LEGACY_TOKENS.furnace.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#ff5a1f",
-      "--color-accent2": "#ffb37a",
-      "--font-heading": '"Oswald", system-ui, sans-serif',
-      "--font-body": '"Inter", system-ui, sans-serif',
-      "--font-logo": '"Chakra Petch", system-ui, sans-serif',
-      "--font-label": '"JetBrains Mono", ui-monospace, monospace',
-      "--font-mono": '"JetBrains Mono", ui-monospace, monospace',
-    } as CSSProperties,
-    nav: {
-      background: "rgba(22, 19, 15, 0.92)",
-      backgroundDark: "rgba(22, 19, 15, 0.92)",
-      backgroundLight: "rgba(223, 231, 236, 0.94)",
-      font: '"Oswald", sans-serif',
-    },
-  },
-  quill: {
-    element: "quill",
-    label: "Study",
-    modes: ["dark","light"],
-    tokens: { ...themedTokens("#e8a317", "#241a05").dark, ...PACK_LEGACY_TOKENS.study.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#e8a317", "#ffffff").light, ...PACK_LEGACY_TOKENS.study.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#e8a317",
-      "--color-accent2": "#f5c86b",
-    } as CSSProperties,
-    nav: { background: "rgba(18,33,26,0.92)", backgroundDark: "rgba(18,33,26,0.92)", backgroundLight: "rgba(255,250,240,0.94)", font: '"Maname", Georgia, serif' },
-  },
-  burst: {
-    element: "burst",
-    label: "Pow",
-    modes: ["dark","light"],
-    tokens: { ...themedTokens("#f5a300", "#140609").dark, ...PACK_LEGACY_TOKENS.pow.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#f5a300", "#fff8ec").light, ...PACK_LEGACY_TOKENS.pow.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#f5a300",
-      "--color-accent2": "#ffb300",
-    } as CSSProperties,
-    nav: { background: "rgba(20,6,9,0.92)", backgroundDark: "rgba(20,6,9,0.92)", backgroundLight: "#fff8ec", font: "\"Oswald\", system-ui, sans-serif" },
-  },
-  orbit: {
-    element: "orbit",
-    label: "Orrery",
-    modes: ["dark","light"],
-    tokens: { ...themedTokens("#b08a3e", "#e8eef4").dark, ...PACK_LEGACY_TOKENS.orrery.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#b08a3e", "#1b2a3d").light, ...PACK_LEGACY_TOKENS.orrery.light } as CSSProperties,
-    extras: {
-      "--color-accent": "#b08a3e",
-      "--color-accent2": "#2a7f76",
-      "--mey-nav-line": "rgba(201, 164, 92, 0.3)",
-      "--mey-nav-shadow": "0 12px 40px rgba(2, 8, 20, 0.45)",
-    } as CSSProperties,
-    nav: { background: "linear-gradient(180deg, #182a42 0%, #101c2c 100%)", backgroundDark: "linear-gradient(180deg, #182a42 0%, #101c2c 100%)", backgroundLight: "linear-gradient(180deg, #f8f1de 0%, #ece0c4 100%)", font: "\"Oswald\", \"Arial Narrow\", sans-serif" },
+    components: { MeyWordmark: MeyWayWordmark, MeyTitle: MeyWayTitle },
   },
 };
 
-/**
- * `way` (MeyGateway) — wordmark-only element: no eye, no glyph, no gateway
- * seat, so it is deliberately NOT a MeyCoreElement and cannot sit in
- * ELEMENT_THEMES. This export is its single registration home (the registry
- * resolves it as a fallback in getElementTheme): dual modes mirroring the
- * `way` pack in mey.manifest.mjs — canonical dark (void + violet) plus the
- * dawn `tokensAlt`, and a `nav.backgroundLight` so the bar flips with the
- * mode. Token bags derive from PACK_LEGACY_TOKENS.way (generated from
- * themes/way/theme.css) — never hand-mirror them here.
- */
-export const WAY_THEME: MeyElementTheme = {
-  element: "way",
-  label: "Way",
-  modes: ["dark", "light"],
-  tokens: { ...themedTokens("#9146ef", "#ffffff").dark, ...PACK_LEGACY_TOKENS.way.canonical } as CSSProperties,
-  tokensAlt: { ...themedTokens("#9146ef", "#17101f").light, ...PACK_LEGACY_TOKENS.way.light } as CSSProperties,
-  extras: {
-    "--color-accent": "#9146ef",
-    "--color-accent2": "#c9a4ff",
-    "--color-accent-soft": "rgba(145, 70, 239, 0.16)",
-    "--color-void": "#07060a",
-    "--color-bone": "#f4f1ea",
-    "--font-heading": 'var(--font-oswald, "Oswald"), system-ui, sans-serif',
-    "--font-body": 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
-    "--font-logo": 'var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif',
-    "--font-label": 'var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace',
-    "--font-mono": 'var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace',
-    "--mey-wordmark-logo": 'var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif',
-    "--mey-wordmark-twitch": 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
-    "--mey-wordmark-oswald": 'var(--font-oswald, "Oswald"), system-ui, sans-serif',
-  } as CSSProperties,
-  nav: {
-    background: "rgba(7, 6, 10, 0.86)",
-    backgroundLight: "linear-gradient(180deg, #fffdf8 0%, #f4f1ea 100%)",
-    font: 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
-  },
-  components: { MeyWordmark: MeyWayWordmark, MeyTitle: MeyWayTitle },
-};
+/** Compat re-export: registry.ts still imports the pre-refactor name. */
+export const WAY_THEME: MeyElementTheme = ELEMENT_THEMES.way;
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */
 export function genericTheme(element: string): MeyElementTheme {

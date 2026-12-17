@@ -1,0 +1,194 @@
+/* probe — the MeyGalaxy engineering-plate voice: deep nursery ink in dark
+ * mode, pale chart paper in light mode, jade (#00a86b tree seed) as the
+ * working ink and etched brass as the second ink. Plate captions (IBM Plex
+ * Mono, letterspaced small caps), Space Grotesk headings, Inter body,
+ * JetBrains Mono numerals. Tree/growth reads as life-seeding engineering,
+ * never nebula wallpaper.
+ * Inspire: NASA Solar System Exploration (science.nasa.gov/solar-system),
+ * NASA JPL Small-Body Database (ssd-api.jpl.nasa.gov/sbdb.api), USGS
+ * Astrogeology planetary map plates (astrogeology.usgs.gov). Crib: orrery
+ * structure+voices, retuned per mode.
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered because controls.css is deliberately unlayered and layered
+ * voices against .mey-input/.mey-label would silently lose. */
+@layer mey.theme {
+[data-mey-theme="probe"] {
+  color-scheme: dark;
+  --mey-bg: #0b1512;
+  --mey-surface: #12211b;
+  --mey-surface-muted: #182b23;
+  --mey-overlay: #16281f;
+  --mey-line: rgba(190, 220, 200, 0.18);
+  --mey-line-strong: rgba(43, 212, 138, 0.42);
+  --mey-shadow: 0 16px 48px rgba(2, 10, 6, 0.55);
+  --mey-text: #e9f2ea;
+  --mey-text-muted: #9db8a8;
+  --mey-text-contrast: #0b1512;
+  --mey-accent: #2bd48a;
+  --mey-accent-ink: #052e1b;
+  --mey-accent2: #c9a45c;
+  --mey-highlight: #1d3a2c;
+  --mey-highlight-ink: #e9f2ea;
+  --mey-ring: #2bd48a;
+  --mey-danger: #ff7a5c;
+  --mey-success: #35c48d;
+  --mey-warning: #c9a45c;
+  --mey-info: #9fc8b0;
+  --mey-source-key: #7fd8ff;
+  --mey-source-string: #8fe3a8;
+  --mey-source-literal: #e8b25c;
+  --mey-source-comment: #8fae94;
+  --mey-source-plain: inherit;
+  --mey-source-type: #2bd48a;
+  --mey-source-fn: #c9a45c;
+  --mey-element-accent: #00a86b;
+  --mey-radius-md: 0.3rem;
+  --mey-font-heading: "Space Grotesk", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #16281f 0%, #0b1512 100%);
+  --mey-nav-line: rgba(43, 212, 138, 0.35);
+  --mey-nav-shadow: 0 12px 40px rgba(2, 10, 6, 0.5);
+}
+
+[data-mey-theme="probe"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #edf2e4;
+  --mey-surface: #f7faef;
+  --mey-surface-muted: #e2ebd2;
+  --mey-overlay: #f7faef;
+  --mey-line: rgba(18, 51, 36, 0.22);
+  --mey-line-strong: rgba(0, 117, 74, 0.45);
+  --mey-shadow: 0 16px 48px rgba(20, 51, 36, 0.16);
+  --mey-text: #143324;
+  --mey-text-muted: #4d6a58;
+  --mey-text-contrast: #f7faef;
+  --mey-accent: #00754a;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #8a6d2f;
+  --mey-highlight: #d9ebc8;
+  --mey-highlight-ink: #143324;
+  --mey-ring: #00754a;
+  --mey-danger: #b23a1d;
+  --mey-success: #007a55;
+  --mey-warning: #8a6d2f;
+  --mey-info: #2f6b4f;
+  --mey-source-key: #00624d;
+  --mey-source-string: #14632b;
+  --mey-source-literal: #8a4d00;
+  --mey-source-comment: #5a6e3f;
+  --mey-source-plain: inherit;
+  --mey-source-type: #00754a;
+  --mey-source-fn: #7a5a12;
+  --mey-element-accent: #00a86b;
+  --mey-radius-md: 0.3rem;
+  --mey-font-heading: "Space Grotesk", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #f7faef 0%, #e2ebd2 100%);
+  --mey-nav-line: rgba(0, 117, 74, 0.35);
+  --mey-nav-shadow: 0 10px 30px rgba(20, 51, 36, 0.16);
+}
+}
+
+/* ---- voices: engraved plate, ruled hairlines, tabular numerals ---- */
+[data-mey-theme="probe"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  --mey-button-radius: 0.3rem;
+}
+[data-mey-theme="probe"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="probe"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="probe"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="probe"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+[data-mey-theme="probe"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.3rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+[data-mey-theme="probe"] .mey-input,
+[data-mey-theme="probe"] .mey-textarea,
+[data-mey-theme="probe"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+
+[data-mey-theme="probe"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+[data-mey-theme="probe"] .mey-tabs__trigger {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="probe"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="probe"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="probe"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+[data-mey-theme="probe"] .mey-label {
+  --mey-label-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
+}
+
+[data-mey-theme="probe"] .mey-table {
+  --mey-table-radius: 0.3rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+[data-mey-theme="probe"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(1.9rem, 5vw, 3rem);
+}
