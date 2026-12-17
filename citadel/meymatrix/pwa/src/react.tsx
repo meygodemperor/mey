@@ -5,14 +5,16 @@
  */
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  MEY_DEV_BOOT_DELAY_MS,
   MEY_FLUSH_MESSAGE,
   MEY_ONLINE_PROBE_MS,
   MEY_ONLINE_PROBE_TIMEOUT_MS,
   MEY_SW_UPDATE_MS,
+  meyIsDevTier,
 } from "./config";
-import type { MeySyncedStore } from "./sync";
+import { kickMeyFlush, registerMeyFlush, type MeyFlushFn, type MeySyncedStore } from "./sync";
 import "./prompt.css";
 
 export interface MeyPwaState {
@@ -30,19 +32,42 @@ interface BeforeInstallPrompt extends Event {
 const INSTALL_DISMISSED_KEY = "mey-pwa-install-dismissed";
 let deferredPrompt: BeforeInstallPrompt | null = null;
 let promptListeners = 0;
+/** Dev-tier hygiene sweep — once per page load, at idle (see below). */
+let devSweepDone = false;
+/** Flush-message listener — installed once however often apps re-mount. */
+let swMessageListenerInstalled = false;
+
+/** Boot work at idle on the dev tier — keeps first paint and route
+ *  compilation ahead of sweeps/probes on cold Pi nodes. Client-only. */
+function meyBootIdle(fn: () => void): void {
+  const ric = (
+    window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }
+  ).requestIdleCallback;
+  if (ric) ric.call(window, fn, { timeout: MEY_DEV_BOOT_DELAY_MS });
+  else setTimeout(fn, MEY_DEV_BOOT_DELAY_MS);
+}
 
 export function registerMeyServiceWorker(swUrl = "/sw.js"): void {
   if (typeof window === "undefined") return;
   if (!("serviceWorker" in navigator)) return;
-  if (process.env.NODE_ENV !== "production") {
+  if (meyIsDevTier()) {
     // Dev hygiene: this origin must never hold a worker. Clear strays left
-    // by older sessions so nothing half-cached answers for the page.
-    void navigator.serviceWorker
-      .getRegistrations()
-      .then((regs) => {
-        for (const reg of regs) void reg.unregister();
-      })
-      .catch(() => {});
+    // by older sessions so nothing half-cached answers for the page — once
+    // per load and at idle, never on the boot path. Covers `dev.*` hosts
+    // serving a production build as well as local `next dev`.
+    if (!devSweepDone) {
+      devSweepDone = true;
+      meyBootIdle(() => {
+        void navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => {
+            for (const reg of regs) void reg.unregister();
+          })
+          .catch(() => {});
+      });
+    }
     return;
   }
   // Hydration can land AFTER `load` already fired (heavy stage) — a bare
@@ -59,9 +84,12 @@ export function registerMeyServiceWorker(swUrl = "/sw.js"): void {
   } else {
     window.addEventListener("load", register, { once: true });
   }
-  navigator.serviceWorker.addEventListener("message", (event) => {
-    if (event.data === MEY_FLUSH_MESSAGE) window.dispatchEvent(new Event("mey-flush"));
-  });
+  if (!swMessageListenerInstalled) {
+    swMessageListenerInstalled = true;
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      if (event.data === MEY_FLUSH_MESSAGE) window.dispatchEvent(new Event("mey-flush"));
+    });
+  }
 }
 
 /**
@@ -70,6 +98,9 @@ export function registerMeyServiceWorker(swUrl = "/sw.js"): void {
  * no-store fetch bypasses the worker cache, so only a real round trip passes.
  */
 export async function probeMeyOnline(): Promise<boolean> {
+  // Dev tier: no worker caches the probe URL and no real uplink verdict is
+  // worth a boot-time round trip — trust the platform flag.
+  if (meyIsDevTier()) return typeof navigator === "undefined" ? true : navigator.onLine;
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), MEY_ONLINE_PROBE_TIMEOUT_MS);
@@ -99,18 +130,26 @@ export function useMeyPwa(): MeyPwaState & {
     const confirm = (value: boolean) => {
       if (alive) setOnline(value);
     };
+    // Dev tier skips the probe entirely (see probeMeyOnline): no fetch on
+    // the boot path, and the worker surface below never arms — there is
+    // no worker on `dev.*` hosts to poll for updates.
+    const devTier = meyIsDevTier();
     // Trust "offline" instantly; confirm "online" with a real round trip.
     const onOnline = () => {
-      void probeMeyOnline().then(confirm);
+      if (devTier) confirm(true);
+      else void probeMeyOnline().then(confirm);
     };
     const onOffline = () => confirm(false);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
-    // Correct any stuck initial state, then keep correcting drift.
-    void probeMeyOnline().then(confirm);
-    const timer = setInterval(() => {
-      void probeMeyOnline().then(confirm);
-    }, MEY_ONLINE_PROBE_MS);
+    // Correct any stuck initial state, then keep correcting drift. Hidden
+    // tabs skip ticks — foregrounding re-probes via the online path anyway.
+    if (!devTier) void probeMeyOnline().then(confirm);
+    const timer = devTier
+      ? null
+      : setInterval(() => {
+          if (document.visibilityState === "visible") void probeMeyOnline().then(confirm);
+        }, MEY_ONLINE_PROBE_MS);
     if (typeof localStorage !== "undefined" && localStorage.getItem(INSTALL_DISMISSED_KEY)) {
       setCanInstall(false);
     }
@@ -121,7 +160,7 @@ export function useMeyPwa(): MeyPwaState & {
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     promptListeners += 1;
-    if ("serviceWorker" in navigator) {
+    if (!devTier && "serviceWorker" in navigator) {
       void navigator.serviceWorker.ready.then(() => setWorkerReady(true)).catch(() => {});
       void navigator.serviceWorker.getRegistration().then((reg) => {
         // updatefound may already have fired before we listened.
@@ -150,7 +189,7 @@ export function useMeyPwa(): MeyPwaState & {
       const updateTimer = setInterval(checkForUpdate, MEY_SW_UPDATE_MS);
       return () => {
         alive = false;
-        clearInterval(timer);
+        if (timer) clearInterval(timer);
         clearInterval(updateTimer);
         window.removeEventListener("online", onOnline);
         window.removeEventListener("offline", onOffline);
@@ -162,7 +201,7 @@ export function useMeyPwa(): MeyPwaState & {
     }
     return () => {
       alive = false;
-      clearInterval(timer);
+      if (timer) clearInterval(timer);
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("beforeinstallprompt", onPrompt);
@@ -256,6 +295,51 @@ export function MeyPwaPrompt({
         </div>
       )}
     </>
+  );
+}
+
+/** Props for {@link MeyPwaMount} — the kit mount for apps that don't keep
+ *  their own: worker registration + flush arming + the prompt banner. */
+export interface MeyPwaMountProps {
+  /** Display name in the install copy — same text `MeyPwaPrompt` takes. */
+  siteName: string;
+  /** The app's flush (push + pull over its stores), registered once. */
+  flush?: MeyFlushFn;
+  swUrl?: string;
+  /** Kick a flush on mount. Default true; the kit defers the kick to idle
+   *  on the dev tier and runs it immediately in production. */
+  kickOnMount?: boolean;
+}
+
+/**
+ * Kit-owned PWA mount — registers the worker, arms the flush scheduler,
+ * optionally kicks a first flush, and renders `MeyPwaPrompt`. Existing
+ * app-level mounts keep working unchanged: the dev-tier fast paths live
+ * inside `registerMeyServiceWorker` / `registerMeyFlush` / `kickMeyFlush`
+ * / `useMeyPwa`, so a hand-rolled mount gets them for free.
+ */
+export function MeyPwaMount({ siteName, flush, swUrl = "/sw.js", kickOnMount = true }: MeyPwaMountProps) {
+  const { canInstall, updateAvailable, install, dismissInstall, applyUpdate } = useMeyPwa();
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+  useEffect(() => {
+    registerMeyServiceWorker(swUrl);
+    const fn = flushRef.current;
+    if (fn) registerMeyFlush(fn);
+    if (kickOnMount) kickMeyFlush();
+    // Mount-only: swUrl/kickOnMount are mount-time choices, flush identity
+    // rides the ref so inline handlers never re-arm per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <MeyPwaPrompt
+      siteName={siteName}
+      canInstall={canInstall}
+      updateAvailable={updateAvailable}
+      install={install}
+      dismissInstall={dismissInstall}
+      applyUpdate={applyUpdate}
+    />
   );
 }
 

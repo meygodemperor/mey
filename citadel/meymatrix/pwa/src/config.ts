@@ -44,6 +44,23 @@ export function standardMeyIcons(base = "/icons"): MeyPwaIcon[] {
   ];
 }
 
+/** True on the fleet dev tier — `dev.*` hosts, the same rule the naming
+ *  helper below has always used. The kit's fast boot/shutdown paths key
+ *  off this so production timing and behaviour never move. */
+export function meyIsDevHost(host: string | null | undefined): boolean {
+  return host?.startsWith("dev.") ?? false;
+}
+
+/**
+ * Client-side dev-tier check: a `dev.*` hostname, or any non-production
+ * build (local `next dev`). Server code passes the Host header to
+ * {@link meyIsDevHost} instead.
+ */
+export function meyIsDevTier(): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  return typeof window !== "undefined" && meyIsDevHost(window.location.hostname);
+}
+
 /**
  * Dev-tier display naming: on the fleet's dev.* hosts the installed PWA is
  * "<Name> Dev" so its home-screen label never collides with the production
@@ -51,7 +68,7 @@ export function standardMeyIcons(base = "/icons"): MeyPwaIcon[] {
  * routes and generateMetadata). Production hosts keep the plain name.
  */
 export function meyDevTierName(name: string, host: string | null | undefined): string {
-  return host?.startsWith("dev.") ? `${name} Dev` : name;
+  return meyIsDevHost(host) ? `${name} Dev` : name;
 }
 
 /** Background Sync tag the worker and the flush scheduler agree on. */
@@ -79,3 +96,13 @@ export const MEY_ONLINE_PROBE_MS = 33333;
 export const MEY_SW_UPDATE_MS = 3333333;
 /** Online probe timeout — a hung request counts as offline. */
 export const MEY_ONLINE_PROBE_TIMEOUT_MS = 6666;
+/** Dev-tier boot deferral — first flush/connectivity work waits for idle
+ *  so it never competes with the first paint on a cold Pi node, and the
+ *  idle callback is capped here so a busy main thread can't starve it. */
+export const MEY_DEV_BOOT_DELAY_MS = 3333;
+/** Dev-tier write coalescing — longer than production so HMR reload
+ *  storms don't turn every write burst into a network flush. */
+export const MEY_DEV_FLUSH_WRITE_DELAY_MS = 5555;
+/** Hard cap on the pagehide (last-chance) flush — fire-and-forget past
+ *  this so tab close / app eviction never waits on the network. */
+export const MEY_FLUSH_HIDE_TIMEOUT_MS = 3330;

@@ -5,12 +5,16 @@
  * every flush trigger (online, foreground, interval, worker sync message).
  */
 import {
+  MEY_DEV_BOOT_DELAY_MS,
+  MEY_DEV_FLUSH_WRITE_DELAY_MS,
+  MEY_FLUSH_HIDE_TIMEOUT_MS,
   MEY_FLUSH_INTERVAL_MS,
   MEY_FLUSH_MAX_INTERVAL_MS,
   MEY_FLUSH_MESSAGE,
   MEY_FLUSH_WRITE_DELAY_MS,
   MEY_MAX_ATTEMPTS,
   MEY_SYNC_TAG,
+  meyIsDevTier,
 } from "./config";
 import {
   meyDbAll as dbAll,
@@ -377,10 +381,31 @@ export function createMeySyncedStore<Row extends { id: string; updated_at: strin
   };
 }
 
-type MeyFlushFn = () => Promise<MeyFlushResult>;
+export type MeyFlushFn = () => Promise<MeyFlushResult>;
 let flushFn: MeyFlushFn | null = null;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let flushScheduled = false;
+/** Dev-tier boot kick queued at idle — coalesces mount/online kicks. */
+let kickIdleQueued = false;
+/** Named trigger listeners — removed by `unregisterMeyFlush` so HMR
+ *  remounts and teardown never accumulate duplicate handlers. */
+let flushOnOnline: (() => void) | null = null;
+let flushOnVisibility: (() => void) | null = null;
+let flushOnPagehide: (() => void) | null = null;
+let flushOnSwMessage: ((event: MessageEvent) => void) | null = null;
+
+/** Run boot work at idle (requestIdleCallback where available, else a
+ *  capped timeout) — first paint and route compilation stay ahead of
+ *  flush work on cold dev-tier nodes. Client-only; callers guard SSR. */
+function meyBootIdle(fn: () => void): void {
+  const ric = (
+    window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }
+  ).requestIdleCallback;
+  if (ric) ric.call(window, fn, { timeout: MEY_DEV_BOOT_DELAY_MS });
+  else setTimeout(fn, MEY_DEV_BOOT_DELAY_MS);
+}
 /** A flush currently on the wire — overlapping runs would double-push ops. */
 let flushInFlight: Promise<MeyFlushResult> | null = null;
 /** A kick that landed mid-flush — re-run once the wire clears. */
@@ -403,10 +428,11 @@ export function registerMeyFlush(fn: MeyFlushFn): void {
   if (flushScheduled) return;
   flushScheduled = true;
 
-  const kick = () => {
-    kickMeyFlush();
-  };
-  const arm = () => {
+  const devTier = meyIsDevTier();
+  // Dev tier polls at the idle ceiling and boots late: a cold `next dev`
+  // on a Pi should spend its first seconds compiling routes, not flushing.
+  const delayFloor = () => (meyIsDevTier() ? MEY_FLUSH_MAX_INTERVAL_MS : MEY_FLUSH_INTERVAL_MS);
+  const arm = (firstDelay?: number) => {
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = setTimeout(async () => {
       flushTimer = null;
@@ -420,20 +446,36 @@ export function registerMeyFlush(fn: MeyFlushFn): void {
       }
       writeHappened = false;
       if (flushScheduled) arm();
-    }, flushDelayMs);
+    }, firstDelay ?? Math.max(flushDelayMs, delayFloor()));
   };
-  window.addEventListener("online", kick);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") kick();
-  });
-  // Best-effort last push — a change made seconds before close still lands
-  // when the round trip fits; whatever misses stays queued for next open.
-  window.addEventListener("pagehide", kick);
-  navigator.serviceWorker?.addEventListener("message", (event) => {
-    if (event.data === MEY_FLUSH_MESSAGE) kick();
-  });
-  arm();
-  void requestMeyBackgroundSync();
+  flushOnOnline = () => kickMeyFlush();
+  flushOnVisibility = () => {
+    if (document.visibilityState === "visible") kickMeyFlush();
+  };
+  // Best-effort last push — capped and fire-and-forget: a change made
+  // seconds before close still lands when the round trip fits, whatever
+  // misses stays queued for next open, and unload never waits on it.
+  flushOnPagehide = () => kickMeyFlushOnHide();
+  flushOnSwMessage = (event: MessageEvent) => {
+    if (event.data === MEY_FLUSH_MESSAGE) kickMeyFlush();
+  };
+  window.addEventListener("online", flushOnOnline);
+  document.addEventListener("visibilitychange", flushOnVisibility);
+  window.addEventListener("pagehide", flushOnPagehide);
+  navigator.serviceWorker?.addEventListener("message", flushOnSwMessage);
+  arm(devTier ? MEY_DEV_BOOT_DELAY_MS : undefined);
+  if (!devTier) void requestMeyBackgroundSync();
+}
+
+/** Last-chance flush at pagehide — hard-capped, never awaited, and never
+ *  queued behind a live flush (no post-unload re-run). */
+function kickMeyFlushOnHide(): void {
+  if (!flushFn || flushInFlight) return;
+  const run = runMeyFlush();
+  void Promise.race([
+    run,
+    new Promise((resolve) => setTimeout(resolve, MEY_FLUSH_HIDE_TIMEOUT_MS)),
+  ]);
 }
 
 /** Run one flush serially; concurrent kicks collapse into a follow-up run. */
@@ -459,8 +501,21 @@ async function runMeyFlush(): Promise<MeyFlushResult | null> {
   }
 }
 
-/** Fire the registered flush on demand — a mount kick, not a schedule. */
+/**
+ * Fire the registered flush on demand — a mount kick, not a schedule.
+ * Dev tier: deferred to idle (coalesced) so boot kicks never steal the
+ * first paint; production runs immediately, exactly as before.
+ */
 export function kickMeyFlush(): void {
+  if (typeof window !== "undefined" && meyIsDevTier()) {
+    if (kickIdleQueued) return;
+    kickIdleQueued = true;
+    meyBootIdle(() => {
+      kickIdleQueued = false;
+      if (flushFn) void runMeyFlush();
+    });
+    return;
+  }
   void runMeyFlush();
 }
 
@@ -477,11 +532,14 @@ export function scheduleMeyFlush(): void {
   writeTimer = setTimeout(() => {
     writeTimer = null;
     kickMeyFlush();
-  }, MEY_FLUSH_WRITE_DELAY_MS);
+  }, meyIsDevTier() ? MEY_DEV_FLUSH_WRITE_DELAY_MS : MEY_FLUSH_WRITE_DELAY_MS);
 }
 
-/** Ask the worker to wake us for a sync — Chrome-only; harmless elsewhere. */
+/** Ask the worker to wake us for a sync — Chrome-only; harmless elsewhere.
+ *  No-op on the dev tier: no worker registers there, and awaiting
+ *  `serviceWorker.ready` would pend for the page's whole lifetime. */
 export async function requestMeyBackgroundSync(): Promise<void> {
+  if (meyIsDevTier()) return;
   try {
     const reg = await navigator.serviceWorker?.ready;
     const sync = (reg as ServiceWorkerRegistration & { sync?: { register: (t: string) => Promise<void> } }).sync;
@@ -496,6 +554,17 @@ export function unregisterMeyFlush(): void {
   if (writeTimer) clearTimeout(writeTimer);
   flushTimer = null;
   writeTimer = null;
+  if (typeof window !== "undefined") {
+    if (flushOnOnline) window.removeEventListener("online", flushOnOnline);
+    if (flushOnPagehide) window.removeEventListener("pagehide", flushOnPagehide);
+    if (flushOnVisibility) document.removeEventListener("visibilitychange", flushOnVisibility);
+    if (flushOnSwMessage) navigator.serviceWorker?.removeEventListener("message", flushOnSwMessage);
+  }
+  flushOnOnline = null;
+  flushOnVisibility = null;
+  flushOnPagehide = null;
+  flushOnSwMessage = null;
+  kickIdleQueued = false;
   flushScheduled = false;
   flushFn = null;
   flushInFlight = null;
