@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { MeyShell } from "@meymatrix/ui";
 import { SITE } from "@/lib/site";
+import "@/lib/register-fire-modes";
 import { AgencyNav } from "./AgencyNav";
 import AccountBar from "./AccountBar";
 import MeyPwaMount from "./pwa/MeyPwaMount";
