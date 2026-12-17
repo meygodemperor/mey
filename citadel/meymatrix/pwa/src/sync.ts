@@ -46,9 +46,76 @@ export interface MeyFlushResult {
   errors: string[];
   /** Rows merged from pullStore this flush (absent on older results). */
   pulled?: number;
+  /** Ops dead-lettered this flush (refused by the server, or retries exhausted). */
+  deadLettered?: number;
+}
+
+/** A refused op parked outside the outbox — replay it (meyReplayDeadLetters) once the cause is fixed; never badge it pending forever. */
+export interface MeyDeadLetterOp<TPayload = Record<string, unknown>> extends MeySyncOp<TPayload> {
+  deadLetteredAt: string;
 }
 
 const OUTBOX = "outbox";
+export const MEY_DEAD_LETTER_STORE = "dead-letter";
+
+/**
+ * Offline queue law: an op may only be (re)queued on a NETWORK failure —
+ * a TypeError from fetch, an AbortError/timeout, a 5xx, or
+ * `navigator.onLine === false` at catch time. A refusal the server
+ * actually answered (4xx, a Postgrest error code, a validation throw)
+ * is never a queueing reason: retrying it badges the UI "pending"
+ * forever for a write that will never land. Refusals dead-letter.
+ */
+export function meyIsNetworkFailure(err: unknown): boolean {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  if (err instanceof TypeError) return true;
+  if (err && typeof err === "object") {
+    const e = err as { name?: unknown; status?: unknown; statusCode?: unknown; code?: unknown };
+    if (e.name === "AbortError") return true;
+    const status = typeof e.status === "number" ? e.status : typeof e.statusCode === "number" ? e.statusCode : null;
+    if (status !== null) return status >= 500;
+    // Answered by the server (Postgrest/Fetch error shape with a code):
+    // a refusal, not a network failure — dead-letter, don't requeue.
+    if (typeof e.code === "string" && e.code) return false;
+  }
+  return false;
+}
+
+async function meyDeadLetter(op: MeySyncOp, message: string): Promise<void> {
+  const { id: _dropped, ...rest } = op;
+  await meyDbPut(MEY_DEAD_LETTER_STORE, {
+    ...rest,
+    attempts: op.attempts + 1,
+    lastError: message,
+    deadLetteredAt: new Date().toISOString(),
+  } as Record<string, unknown>);
+}
+
+/** Dead-lettered ops, oldest first — surface the count honestly in UI instead of a perpetual pending badge. */
+export async function meyDeadLetterOps<TPayload = Record<string, unknown>>(): Promise<MeyDeadLetterOp<TPayload>[]> {
+  const ops = await meyDbAll<MeyDeadLetterOp<TPayload>>(MEY_DEAD_LETTER_STORE);
+  return ops.sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+}
+
+/**
+ * Re-queue dead letters for the next flush — call only after the refusal
+ * cause is fixed (policy, payload, account). Returns how many were
+ * re-queued; a replay that refuses again dead-letters again, visibly.
+ */
+export async function meyReplayDeadLetters(): Promise<number> {
+  const dead = await meyDeadLetterOps();
+  for (const op of dead) {
+    if (op.id !== undefined) await meyDbDelete(MEY_DEAD_LETTER_STORE, op.id);
+    await meyEnqueueOp({
+      store: op.store,
+      op: op.op,
+      rowId: op.rowId,
+      ...(op.payload !== undefined ? { payload: op.payload } : {}),
+      updatedAt: op.updatedAt,
+    });
+  }
+  return dead.length;
+}
 
 /** Append an op; coalesce with an older pending op for the same row. */
 export async function meyEnqueueOp<TPayload = Record<string, unknown>>(
@@ -134,8 +201,18 @@ export async function meyFlushOutbox<TPayload = Record<string, unknown>>(
       result.failed += 1;
       result.errors.push(message);
       if (op.id === undefined) continue;
-      if (op.attempts + 1 >= MEY_MAX_ATTEMPTS) {
+      if (!meyIsNetworkFailure(err)) {
+        // Offline queue law: the server REFUSED this op (4xx/Postgrest/
+        // validation). Retrying never lands it — dead-letter it so the
+        // UI stops badging it pending; replay after fixing the cause.
+        await meyDeadLetter(op, message);
         await meyDbDelete(OUTBOX, op.id);
+        result.deadLettered = (result.deadLettered ?? 0) + 1;
+      } else if (op.attempts + 1 >= MEY_MAX_ATTEMPTS) {
+        // Network retries exhausted — dead-letter visibly, never drop silently.
+        await meyDeadLetter(op, message);
+        await meyDbDelete(OUTBOX, op.id);
+        result.deadLettered = (result.deadLettered ?? 0) + 1;
       } else {
         await meyDbPut(OUTBOX, { ...op, attempts: op.attempts + 1, lastError: message });
       }

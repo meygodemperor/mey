@@ -8,6 +8,15 @@
  * Flush handler: when the app declares synced stores with
  * `createMeySyncedStore` (see meychess `lib/chess-db.ts` for the pattern),
  * wire per-store push/pull here; until then it reports zero pushed/failed.
+ *
+ * Offline queue law (kit `meyFlushOutbox` enforces it for synced stores;
+ * hand-rolled fetch queues in app code must follow it too): queue ONLY
+ * on a network failure (`TypeError`, `navigator.onLine === false`, a
+ * 5xx/abort — see kit `meyIsNetworkFailure`), NEVER on a refusal the
+ * server answered (4xx, Postgrest error, validation throw). Refused ops
+ * go to the kit dead-letter store (`meyDeadLetterOps`, replay via
+ * `meyReplayDeadLetters` after fixing the cause) — a board that badges
+ * every refused op as pending forever is the anti-pattern this replaces.
  */
 import { useEffect } from "react";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
