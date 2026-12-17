@@ -18,10 +18,12 @@ export {
 } from "./MeyTabs";
 export {
   MeyMandalaTabs,
+  MeyMandalaTabsFlowSpacer,
   MeyMandalaTabChain,
   type MeyMandalaTab,
   type MeyMandalaTabsOrigin,
   type MeyMandalaTabsProps,
+  type MeyMandalaTabsFlowSpacerProps,
   type MeyMandalaTabsOpenReason,
   type MeyMandalaTabChainEye,
   type MeyMandalaTabChainProps,

@@ -2951,6 +2951,12 @@
           "description": "Render the previous/next action buttons inside the minimized card, stepping through the tabs in order"
         },
         {
+          "name": "flowSpacer",
+          "optional": true,
+          "type": "boolean",
+          "description": "Reserve the fixed card's (or open stage's) height in document flow with a kit spacer sibling — the flow-clearance contract that replaces per-app hand-rolled spacers (MeyGalaxy/MeySuperpower/ MeySingularity/MeyParadise each invented one)"
+        },
+        {
           "name": "className",
           "optional": true,
           "type": "string"
@@ -2983,6 +2989,33 @@
           "optional": true,
           "type": "(value: string) => void",
           "description": "Fired with the new selected tab value."
+        }
+      ]
+    },
+    "MeyMandalaTabsFlowSpacer": {
+      "file": "src/controls/MeyMandalaTabs.tsx",
+      "props": [
+        {
+          "name": "stage",
+          "optional": true,
+          "type": "boolean",
+          "description": "Selector-stage variant: reserve the full viewport (100dvh) the open fixed stage occupies"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        },
+        {
+          "name": "cssVars",
+          "optional": true,
+          "type": "CSSProperties",
+          "description": "Extra CSS custom properties applied to the root."
         }
       ]
     },
@@ -3437,6 +3470,12 @@
           "optional": true,
           "type": "MeyMode[]",
           "description": "Supported-modes override, winning over the element theme's modes"
+        },
+        {
+          "name": "packId",
+          "optional": true,
+          "type": "string",
+          "description": "Explicit theme-pack id bound at this scope"
         },
         {
           "name": "defaultMode",

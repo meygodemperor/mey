@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
 import {
   MeyMandalaTabs,
+  MeyMandalaTabsFlowSpacer,
   MeyMandalaTabChain,
   type MeyMandalaTab,
   type MeyMandalaTabsOpenReason,
@@ -228,5 +230,48 @@ describe("MeyMandalaTabs", () => {
     expect(bare).not.toContain("<button");
     expect(bare).not.toContain("<a ");
     expect(bare).toContain('aria-hidden="true"');
+  });
+
+  // Flow-clearance contract: seat pages reserve the fixed card/stage
+  // height in flow via the kit spacer (prop / standalone / CSS class),
+  // never a hand-rolled app spacer.
+  it("flowSpacer renders the card-clearance spacer before the tabs (closed)", () => {
+    const html = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="mandala" flowSpacer />);
+    expect(html).toContain("mey-mandala-tabs__flow-spacer");
+    expect(html).not.toContain("mey-mandala-tabs__flow-spacer--stage");
+    expect(html.indexOf("data-mey-mandala-tabs-flow-spacer")).toBeLessThan(html.indexOf('data-part="card"'));
+  });
+
+  it("flowSpacer renders the stage variant on the selector page (open, no card)", () => {
+    const html = renderToStaticMarkup(
+      <MeyMandalaTabs tabs={TABS} value="journal" open showCard={false} flowSpacer />,
+    );
+    expect(html).toContain("mey-mandala-tabs__flow-spacer--stage");
+    expect(html).toContain('data-stage="true"');
+  });
+
+  it("no spacer by default (uncontrolled inline usage untouched)", () => {
+    const html = renderToStaticMarkup(<MeyMandalaTabs tabs={TABS} value="mandala" />);
+    expect(html).not.toContain("mey-mandala-tabs__flow-spacer");
+  });
+
+  it("MeyMandalaTabsFlowSpacer standalone renders card and stage variants", () => {
+    const card = renderToStaticMarkup(<MeyMandalaTabsFlowSpacer />);
+    expect(card).toContain("mey-mandala-tabs__flow-spacer");
+    expect(card).not.toContain("--stage");
+    expect(card).toContain('aria-hidden="true"');
+    const stage = renderToStaticMarkup(<MeyMandalaTabsFlowSpacer stage />);
+    expect(stage).toContain("mey-mandala-tabs__flow-spacer--stage");
+  });
+
+  it("stylesheet declares the flow-spacer tokens and responsive heights", () => {
+    const css = readFileSync(new URL("../src/controls/mey-mandala-tabs.css", import.meta.url), "utf8");
+    expect(css).toContain("--mey-mandala-tabs-flow-spacer:");
+    expect(css).toContain("--mey-mandala-tabs-flow-spacer-sm:");
+    expect(css).toContain("--mey-mandala-tabs-flow-spacer-stage:");
+    // Desktop spacer = card height + axial top height (Paradise's
+    // hand-rolled rule, now kit-owned); mobile = card height only.
+    expect(css).toContain(".mey-mandala-tabs__flow-spacer:not(.mey-mandala-tabs__flow-spacer--stage)");
+    expect(css).toContain("var(--mey-axial-nav-top-height, 8.5rem)");
   });
 });

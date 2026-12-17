@@ -1,5 +1,18 @@
 @layer theme, base, components, utilities;
 
+/* Flow-clearance tokens, exported on :root (same pattern as the nav zone
+ * heights in voices.css) so a spacer rendered OUTSIDE .mey-mandala-tabs
+ * — the normal seat-page shape, spacer sibling of the fixed component —
+ * resolves the same geometry. The literals mirror the card-height /
+ * top-height defaults below; override at the app root to reflow. */
+:root {
+  --mey-mandala-tabs-flow-spacer: var(--mey-mandala-tabs-card-height, 5.75rem);
+  --mey-mandala-tabs-flow-spacer-sm: calc(
+    var(--mey-mandala-tabs-card-height, 5.75rem) + var(--mey-axial-nav-top-height, 8.5rem)
+  );
+  --mey-mandala-tabs-flow-spacer-stage: 100dvh;
+}
+
 /* MeyMandalaTabs — a tab strip that opens as its mandala.
  * Minimized: the selected tab's eye + name in a little card at the top.
  * Expanded: the mandala (axial for sun/lightning, gateway for way) fills
@@ -15,7 +28,19 @@
  * --mey-mandala-tabs-eye-box, --mey-mandala-tabs-title-size/-gap/-height,
  * --mey-mandala-tabs-desktop-scale, --mey-mandala-tabs-fixed-top/-top-sm/-z,
  * --mey-mandala-tabs-chain-eye/-gap (consumed clearances also read the
- * exported --mey-axial-nav-dock-height/-top-height zone tokens). */
+ * exported --mey-axial-nav-dock-height/-top-height zone tokens).
+ * Flow-clearance contract (seat pages): a fixed card/stage leaves the
+ * document flow, so the page reserves its height with
+ * MeyMandalaTabs' `flowSpacer` prop, <MeyMandalaTabsFlowSpacer>, or the
+ * .mey-mandala-tabs__flow-spacer class — never a hand-rolled app spacer.
+ * Tokens (exported on :root like the nav zone heights, and re-declared
+ * on .mey-mandala-tabs so in-tree overrides win):
+ * --mey-mandala-tabs-flow-spacer (mobile: card height only — the nav
+ * docks at the bottom), --mey-mandala-tabs-flow-spacer-sm (desktop:
+ * card height + axial top height — the fixed card rides below the top
+ * bar), --mey-mandala-tabs-flow-spacer-stage (selector page: the open
+ * stage's full-viewport reserve). Override --mey-mandala-tabs-card-height
+ * (or these tokens) at the app root to reflow every spacer. */
 @layer components {
   .mey-mandala-tabs {
     --mey-mandala-tabs-bg: var(--mey-surface, var(--card, #141414));
@@ -60,6 +85,14 @@
     /* Chain slot (Phase 5 MeyMandalaTabChain): pupil-centered eye boxes. */
     --mey-mandala-tabs-chain-eye: 2.75rem;
     --mey-mandala-tabs-chain-gap: 0.75rem;
+    /* Flow-clearance tokens, in-tree values (win over the :root exports
+     * for spacers inside this subtree; desktop -sm picked up by the
+     * spacer class's own @media below). */
+    --mey-mandala-tabs-flow-spacer: var(--mey-mandala-tabs-card-height);
+    --mey-mandala-tabs-flow-spacer-sm: calc(
+      var(--mey-mandala-tabs-card-height) + var(--mey-axial-nav-top-height, 8.5rem)
+    );
+    --mey-mandala-tabs-flow-spacer-stage: 100dvh;
 
     display: flex;
     justify-content: center;
@@ -82,6 +115,31 @@
     .mey-mandala-tabs__mandala {
       width: calc((100dvh - var(--mey-mandala-tabs-clear-top, 0px) - var(--mey-mandala-tabs-clear-bottom, 0px)) * var(--mey-mandala-tabs-aspect, 1) * var(--mey-mandala-tabs-desktop-scale, 0.85)) !important;
       max-width: 92%;
+    }
+  }
+
+  /* Flow spacer (seat-page clearance contract): reserves, in document
+   * flow, the height the fixed card (or open selector stage) occupies
+   * out of flow. Mobile: card height only (nav docks bottom). Desktop
+   * (sm+): card height + axial top height (card rides below the top
+   * bar). `--stage`: the selector page's full-viewport reserve.
+   * Rendered by MeyMandalaTabs' `flowSpacer` prop and by
+   * <MeyMandalaTabsFlowSpacer>; apps may also use the class directly. */
+  .mey-mandala-tabs__flow-spacer {
+    height: var(--mey-mandala-tabs-flow-spacer, var(--mey-mandala-tabs-card-height, 5.75rem));
+    flex: none;
+  }
+
+  .mey-mandala-tabs__flow-spacer--stage {
+    height: var(--mey-mandala-tabs-flow-spacer-stage, 100dvh);
+  }
+
+  @media (min-width: 640px) {
+    .mey-mandala-tabs__flow-spacer:not(.mey-mandala-tabs__flow-spacer--stage) {
+      height: var(
+        --mey-mandala-tabs-flow-spacer-sm,
+        calc(var(--mey-mandala-tabs-card-height, 5.75rem) + var(--mey-axial-nav-top-height, 8.5rem))
+      );
     }
   }
 

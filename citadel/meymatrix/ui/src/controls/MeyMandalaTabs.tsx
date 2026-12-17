@@ -104,6 +104,16 @@ export interface MeyMandalaTabsProps extends MeyTabsValueProps {
    * stepping through the tabs in order. Default true; with fewer than
    * two tabs they stay visible but disabled and faded. */
   showArrows?: boolean;
+  /** Reserve the fixed card's (or open stage's) height in document flow
+   * with a kit spacer sibling — the flow-clearance contract that
+   * replaces per-app hand-rolled spacers (MeyGalaxy/MeySuperpower/
+   * MeySingularity/MeyParadise each invented one). Closed: card clearance
+   * (mobile = card height, desktop = card + axial top height). Open
+   * with `showCard={false}` (selector page): the stage variant reserves
+   * the full viewport. Heights come from the
+   * --mey-mandala-tabs-flow-spacer/-sm/-stage tokens. Default false —
+   * uncontrolled inline usage stays spacer-free. */
+  flowSpacer?: boolean;
   className?: string;
   style?: CSSProperties;
   /** Extra CSS custom properties applied to the root. */
@@ -131,6 +141,7 @@ export function MeyMandalaTabs({
   label = "Mandala tabs",
   showCard = true,
   showArrows = true,
+  flowSpacer = false,
   className,
   style,
   cssVars,
@@ -336,7 +347,7 @@ export function MeyMandalaTabs({
     origin === "way" ? GATEWAY_UNITS.w / GATEWAY_UNITS.h : AXIAL_UNITS.w / AXIAL_UNITS.h;
   const mandalaWidth = `min(100%, calc((100dvh - var(--mey-mandala-tabs-clear-top, 0px) - var(--mey-mandala-tabs-clear-bottom, 0px)) * ${aspect.toFixed(4)}))`;
 
-  return (
+  const root = (
     <div
       className={cn(
         "mey-mandala-tabs",
@@ -447,6 +458,45 @@ export function MeyMandalaTabs({
         </div>
       ) : null}
     </div>
+  );
+
+  if (!flowSpacer) return root;
+  return (
+    <>
+      <MeyMandalaTabsFlowSpacer stage={isOpen && !showCard} />
+      {root}
+    </>
+  );
+}
+
+export interface MeyMandalaTabsFlowSpacerProps {
+  /** Selector-stage variant: reserve the full viewport (100dvh) the
+   * open fixed stage occupies. Default false = card clearance (mobile
+   * card height only; desktop card + axial top height). */
+  stage?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  /** Extra CSS custom properties applied to the root. */
+  cssVars?: CSSProperties;
+}
+
+/**
+ * MeyMandalaTabsFlowSpacer — the flow-clearance spacer for seat pages,
+ * standalone. MeyMandalaTabs' `flowSpacer` prop renders one for you;
+ * reach for this when the spacer must branch independently of the tabs
+ * component (e.g. an app wrapper choosing card vs selector page). The
+ * underlying class `.mey-mandala-tabs__flow-spacer` (+ `--stage`) is
+ * documented in mey-mandala-tabs.css for non-React contexts.
+ */
+export function MeyMandalaTabsFlowSpacer({ stage = false, className, style, cssVars }: MeyMandalaTabsFlowSpacerProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("mey-mandala-tabs__flow-spacer", stage && "mey-mandala-tabs__flow-spacer--stage", className)}
+      style={{ ...cssVars, ...style }}
+      data-mey-mandala-tabs-flow-spacer
+      data-stage={stage ? "true" : undefined}
+    />
   );
 }
 

@@ -203,6 +203,7 @@ export const exports = {
   MeyCornerGlow: { kind: "module" },
   MeySkeletonText: { kind: "module" },
   MeyMandalaTabChain: { kind: "module", subpath: "mandala-tabs" },
+  MeyMandalaTabsFlowSpacer: { kind: "module", subpath: "mandala-tabs" },
   MeyTabsList: { kind: "module" },
   MeyTabsTrigger: { kind: "module" },
   MeyTabsContent: { kind: "module" },

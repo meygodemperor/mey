@@ -174,6 +174,7 @@ listed subpath).
 | MeyGlyphFrieze | identity | @meymatrix/ui |
 | MeyHashScroll | module | @meymatrix/ui |
 | MeyMandalaTabChain | module | @meymatrix/ui/mandala-tabs |
+| MeyMandalaTabsFlowSpacer | module | @meymatrix/ui/mandala-tabs |
 | MeyMapLegend | module | @meymatrix/ui |
 | MeyModeProvider | provider | @meymatrix/ui |
 | MeyPageChrome | module | @meymatrix/ui |

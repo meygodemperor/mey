@@ -23,6 +23,11 @@ html, body { overscroll-behavior: none; }
   --font-label: var(--font-label);
 }
 
+/* Seat pages rendering MeyMandalaTabs: pass its `flowSpacer` prop (see
+ * src/components/seat/SeatMandalaTabs.tsx) — the kit owns the fixed
+ * card/stage flow clearance; do NOT add a hand-rolled spacer height
+ * rule here. */
+
 /* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
    (offline, auth) drop the shell nav/clearance. Avatar carries its own
    nav-clearance variant in its globals; these generic rules cover the
