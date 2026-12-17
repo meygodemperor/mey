@@ -260,9 +260,8 @@ server {
         add_header X-Fleet-Cache $upstream_cache_status;
         access_log off;
     }
-    location / {
-        proxy_intercept_errors on;
-        error_page 502 503 @starting;
+    location /_next/hmr {
+        auth_request /__wake_${r.key};
         proxy_pass http://fleet_${r.key};
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -275,6 +274,24 @@ server {
         proxy_buffering off;
         proxy_read_timeout 3600s;
         proxy_send_timeout 3600s;
+        access_log off;
+        error_log off;
+    }
+    location / {
+        proxy_intercept_errors on;
+        error_page 502 503 504 @starting;
+        proxy_pass http://fleet_${r.key};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
         access_log /var/log/nginx/mey-fleet-access.log;
         error_log /var/log/nginx/mey-fleet-error.log;
     }

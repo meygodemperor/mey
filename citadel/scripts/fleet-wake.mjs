@@ -20,7 +20,7 @@
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { connect as netConnect } from "node:net";
-import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpServer, get as httpGet } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +29,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.FLEET_WAKE_PORT || 8311);
 const IDLE_STOP_MS = Number(process.env.FLEET_IDLE_STOP_HOURS || 0) * 3600_000;
 const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
+/* Per-node concurrency caps for meydev units. chesspi wedged at 7 (swap
+ * thrash on SD, Dec 17) — caps keep every node comfortably resident; the
+ * 60s sweep + walker evict the least-recently-used app when full, and the
+ * evicted app simply wakes again on its next visit (placeholder covers). */
+const NODE_CAP = { naspi: 6, chesspi: 5, vps: 4, citadel: 2 };
 /* node -> admin ssh via its reverse tunnel (see fleet-node.mjs ADMIN_PORT) */
 const NODE_SSH = {
   naspi:   { port: 2221, user: "will" },
@@ -62,8 +67,38 @@ function listeningOn(port, timeoutMs = 400) {
     s.once("connect", () => finish(true));
   });
 }
+/* HTTP-level readiness: a stale tunnel listener accepts TCP long after the
+ * node behind it wedged (chesspi, Dec 17) — only an actual HTTP response
+ * (any status) means the app is serving. */
+function httpReady(port, timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    const req = httpGet({ host: "127.0.0.1", port, path: "/", timeout: timeoutMs }, (res) => {
+      res.resume();
+      finish(true);
+    });
+    req.on("timeout", () => { req.destroy(); finish(false); });
+    req.on("error", () => finish(false));
+  });
+}
 function execFileP(file, args) {
-  return new Promise((resolve) => execFile(file, args, { timeout: 60000 }, (err) => resolve(!err)));
+  return new Promise((resolve) => execFile(file, args, { timeout: 20000 }, (err) => resolve(!err)));
+}
+function execOut(file, args, timeout = 20000) {
+  return new Promise((resolve) => execFile(file, args, { timeout }, (err, stdout) => resolve(err ? "" : (stdout || ""))));
+}
+async function runningOn(node) {
+  let out = "";
+  if (node === "vps") {
+    out = await execOut("systemctl", ["--user", "list-units", "meydev@*", "--no-legend", "--plain", "--state=active", "--no-pager"]);
+  } else {
+    const ssh = NODE_SSH[node];
+    if (!ssh) return [];
+    out = await execOut("ssh", ["-p", String(ssh.port), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+      `${ssh.user}@127.0.0.1`, "systemctl --user list-units 'meydev@*' --no-legend --plain --state=active --no-pager 2>/dev/null"]);
+  }
+  return [...out.matchAll(/meydev@([\w-]+)\.service/g)].map((m) => m[1]);
 }
 async function startOnNode(row, node) {
   const unit = `meydev@${row.key}.service`;
@@ -112,6 +147,27 @@ async function setHome(row, node) {
     console.log(`[fleet-wake] ${row.key} -> ${node} (nginx ${ok ? "re-pointed" : "re-point FAILED"})`);
   }
 }
+async function evictOne(slug, node, why) {
+  const row = rows().find((r) => r.key === slug);
+  const seen = lastSeen.get(slug) || 0;
+  console.log(`[fleet-wake] LRU-evict ${slug} on ${node} (${why}, idle ${Math.round((Date.now() - seen) / 60000)}m)`);
+  if (row) await stopOnNode(row, node);
+  if (home.get(slug) === node) { home.delete(slug); saveHome(); }
+  upUntil.delete(slug);
+}
+/* Make room on `node` for one more app: stop least-recently-used others. */
+async function ensureCapacity(row, node) {
+  const cap = NODE_CAP[node];
+  if (!cap) return;
+  const running = (await runningOn(node)).filter((s) => s !== row.key);
+  const excess = running.length + 1 - cap;
+  if (excess <= 0) return;
+  const victims = running
+    .map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
+    .sort((a, b) => a.seen - b.seen)
+    .slice(0, excess);
+  for (const v of victims) await evictOne(v.slug, node, `cap ${cap} for ${row.key}`);
+}
 function currentNode(row) { return home.get(row.key) || row.node; }
 
 const lastSeen = new Map();
@@ -132,12 +188,13 @@ async function walk(slug) {
   const candidates = [row.node, ...NODE_ORDER.filter((n) => n !== row.node)];
   for (const node of candidates) {
     const port = targetPort(row, node);
-    if (await listeningOn(port)) { await setHome(row, node); lastSeen.set(slug, Date.now()); return true; }
+    if (await httpReady(port)) { await setHome(row, node); lastSeen.set(slug, Date.now()); return true; }
     console.log(`[fleet-wake] cold start ${slug} on ${node}`);
+    await ensureCapacity(row, node);
     await startOnNode(row, node);
     const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {
-      if (await listeningOn(port, 1200)) {
+      if (await httpReady(port, 2500)) {
         await setHome(row, node);
         lastSeen.set(slug, Date.now());
         console.log(`[fleet-wake] ${slug} up on ${node}`);
@@ -150,18 +207,33 @@ async function walk(slug) {
   return false;
 }
 
-if (IDLE_STOP_MS > 0) {
-  setInterval(async () => {
+/* 60s sweep: LRU capacity enforcement on every node (always), plus the
+ * optional idle-stop when FLEET_IDLE_STOP_HOURS is set. Evicted apps wake
+ * again on next visit behind the placeholder — eviction is invisible. */
+setInterval(async () => {
+  for (const node of NODE_ORDER) {
+    const cap = NODE_CAP[node];
+    if (!cap) continue;
+    const running = await runningOn(node);
+    if (running.length <= cap) continue;
+    const victims = running
+      .map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
+      .filter((v) => Date.now() - v.seen > 120000)
+      .sort((a, b) => a.seen - b.seen)
+      .slice(0, running.length - cap);
+    for (const v of victims) await evictOne(v.slug, node, `over cap ${cap}`);
+  }
+  if (IDLE_STOP_MS > 0) {
     for (const row of rows()) {
       const node = currentNode(row);
       const seen = lastSeen.get(row.key) || 0;
-      if (Date.now() - seen > IDLE_STOP_MS && await listeningOn(targetPort(row, node))) {
+      if (Date.now() - seen > IDLE_STOP_MS && await httpReady(targetPort(row, node))) {
         console.log(`[fleet-wake] idle-stop ${row.key} on ${node} (unvisited ${Math.round((Date.now() - seen) / 60000)}m)`);
         await stopOnNode(row, node);
       }
     }
-  }, 60000).unref?.();
-}
+  }
+}, 60000).unref?.();
 
 const server = createHttpServer(async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
@@ -178,7 +250,7 @@ const server = createHttpServer(async (req, res) => {
   if (!row) { res.writeHead(200, { "x-fleet-state": "unknown" }).end("unknown\n"); return; }
   let up = false;
   if (Date.now() < (upUntil.get(slug) || 0)) up = true;
-  else if (await listeningOn(targetPort(row, currentNode(row)))) { upUntil.set(slug, Date.now() + 2000); up = true; }
+  else if (await httpReady(targetPort(row, currentNode(row)), 1200)) { upUntil.set(slug, Date.now() + 2000); up = true; }
   if (up) {
     lastSeen.set(slug, Date.now());
     res.writeHead(200, { "content-type": "text/plain", "x-fleet-state": "up" }).end("up\n");
