@@ -17,7 +17,18 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient> {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (toSet) => {
-        for (const { name, value, options } of toSet) store.set(name, value, options);
+        // RSC renders are read-only: store.set throws there ("Cookies can
+        // only be modified in a Server Action or Route Handler") when
+        // supabase-js refreshes mid-render, killing requireSeat-style
+        // guards. Middleware already persisted refreshed cookies on the
+        // request, so swallow the RSC write and keep the session.
+        for (const { name, value, options } of toSet) {
+          try {
+            store.set(name, value, options);
+          } catch {
+            /* read-only RSC context — middleware owns cookie writes */
+          }
+        }
       },
     },
   });

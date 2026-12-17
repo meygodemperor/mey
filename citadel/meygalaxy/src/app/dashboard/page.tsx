@@ -40,7 +40,6 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 pb-16 pt-8 sm:px-6 sm:pt-[8.5rem]">
-      <GalaxySeatMandalaTabs />
       <MeyPageHeader
         kicker="Tree seat — Frontier layer"
         title={`Galaxy dashboard — ${profile.display_name}`}
@@ -52,6 +51,10 @@ export default async function DashboardPage() {
           </p>
         }
       />
+      <GalaxySeatMandalaTabs />
+      {/* Selector clearance: the expanded mandala stage centres on the
+          viewport (Avatar seat pattern) — keep the summary below it. */}
+      <div aria-hidden="true" className="min-h-[26rem] sm:min-h-[30rem]" />
 
       <section aria-label="Seat summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MeyCard>
