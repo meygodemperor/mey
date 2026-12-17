@@ -12,6 +12,12 @@ apps declare stores, the kit handles durability, ordering and triggers.
    NetworkFirst navigations with `/offline` fallback, `mey-sync` + push handlers).
 4. Add `app/manifest.ts` from `MeyPwaConfig`, an `/offline` page, and mount
    `registerMeyServiceWorker()` + `useMeyPwa()` in the root layout.
+5. Render the install/update banners with the kit's `MeyPwaPrompt` (from
+   `@meymatrix/pwa/react`, fed by `useMeyPwa()`). The banner anchors at the
+   TOP of the viewport (`prompt.css`): safe-area offset only on mobile —
+   where the axial nav is a bottom dock — and below the
+   `--mey-axial-nav-top-height` zone on desktop, where the bar rides the
+   top. Never copy prompt positioning into the app.
 5. Per table: `createMeySyncedStore("alias")` + push/pull against Supabase,
    registered once via `registerMeyFlush`.
 

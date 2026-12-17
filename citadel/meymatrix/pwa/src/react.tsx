@@ -13,6 +13,7 @@ import {
   MEY_SW_UPDATE_MS,
 } from "./config";
 import type { MeySyncedStore } from "./sync";
+import "./prompt.css";
 
 export interface MeyPwaState {
   online: boolean;
@@ -189,6 +190,73 @@ export function useMeyPwa(): MeyPwaState & {
   }, []);
 
   return { online, workerReady, canInstall, updateAvailable, install, dismissInstall, applyUpdate };
+}
+
+/** Props for {@link MeyPwaPrompt} — the prompt half of `useMeyPwa()` + the app name. */
+export interface MeyPwaPromptProps {
+  /** Display name in the install copy ("Carry MeyHero in your pocket…"). */
+  siteName: string;
+  canInstall: boolean;
+  updateAvailable: boolean;
+  install: () => void | Promise<void>;
+  dismissInstall: () => void;
+  applyUpdate: () => void;
+}
+
+/**
+ * Kit-owned install/update banner — the single prompt UI every app mounts
+ * (via its `MeyPwaMount`, which keeps worker registration + the sync flush
+ * and delegates rendering here). Anchoring lives in `prompt.css`: fixed at
+ * the top of the viewport — safe-area only on mobile (the axial nav is a
+ * bottom dock there), below the `--mey-axial-nav-top-height` zone on
+ * desktop (the axial bar rides the top) — so the banner never covers the
+ * eye row at any width. Behaviours are the historical ones: install fires
+ * the deferred prompt, "Not now" dismisses for good, update posts
+ * SKIP_WAITING to the waiting worker. Apps that must suppress a banner
+ * gate the corresponding boolean before passing it in.
+ */
+export function MeyPwaPrompt({
+  siteName,
+  canInstall,
+  updateAvailable,
+  install,
+  dismissInstall,
+  applyUpdate,
+}: MeyPwaPromptProps) {
+  return (
+    <>
+      {canInstall && (
+        <div
+          role="dialog"
+          aria-label={`Install ${siteName}`}
+          data-mey-pwa-prompt="install"
+          className="mey-pwa-prompt"
+        >
+          <p className="mey-pwa-prompt__text">
+            Carry {siteName} in your pocket — install the app.
+          </p>
+          <button type="button" className="mey-pwa-prompt__btn" onClick={() => void install()}>
+            Install app
+          </button>
+          <button
+            type="button"
+            className="mey-pwa-prompt__btn mey-pwa-prompt__btn--ghost"
+            onClick={dismissInstall}
+          >
+            Not now
+          </button>
+        </div>
+      )}
+      {updateAvailable && (
+        <div role="dialog" aria-label="Update available" data-mey-pwa-prompt="update" className="mey-pwa-prompt">
+          <p className="mey-pwa-prompt__text">A fresher version awaits — reload to update.</p>
+          <button type="button" className="mey-pwa-prompt__btn" onClick={applyUpdate}>
+            Update
+          </button>
+        </div>
+      )}
+    </>
+  );
 }
 
 /**

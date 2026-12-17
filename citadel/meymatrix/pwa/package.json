@@ -10,6 +10,7 @@
     "./package.json": "./package.json",
     "./sync": "./src/sync.ts",
     "./react": "./src/react.tsx",
+    "./prompt.css": "./src/prompt.css",
     "./push/client": "./src/push/client.ts",
     "./push/server": "./src/push/server.ts"
   },
