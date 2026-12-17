@@ -128,6 +128,62 @@ shared tables are `mey_*`. The only client pipe in app code is
   writes (flip, then insert): a mid-sequence failure leaves a verified
   deed unminted with no retry path — the latent hole this replaces.
 
+## Shared-project session inheritance (cookie role rule)
+
+All apps share ONE Supabase project, so a browser client can carry a
+**sibling app's** auth session (same project, same browser): writes that
+assume the `anon` role silently execute as `authenticated` (or the
+reverse), and RLS behaviour differs by surface for reasons that look
+like policy bugs but are not.
+
+- **Writes to anon-insert tables go through a server route + service
+  client** (`svc()`), never the browser client directly. The browser
+  session must never decide the role a write executes under.
+- **Discriminating test recipe (curl → in-page → Node), in that
+  order:** (1) curl the REST endpoint with the anon key — establishes
+  what the table/policy actually allows anon; (2) repeat the same write
+  from the page's browser client — if curl passes and in-page fails,
+  the inherited sibling session's role is the cause, not the policy;
+  (3) repeat via a Node server client (service key) — the route path —
+  which must pass. Fix the surface (route + service client), not the
+  policy, when (1) and (3) pass and (2) fails.
+
+## Money-RPC plpgsql traps (settlement/market functions)
+
+The meyagency settle fixes (20261217223001–03) are the reference set —
+one bug per migration, all in the payout path:
+
+- **Loop-var alias collision:** a `FOR s IN (SELECT …)` loop variable
+  named like a table alias or OUT param makes column references inside
+  the loop ambiguous or silently wrong. Name loop vars distinctly
+  (`stake_row`), alias query tables distinctly, and qualify every
+  column inside the loop body with its table alias.
+- **Dust/aggregate CTEs:** pro-rata payout rounding must be computed
+  in ONE ranked CTE (floor shares + window `sum()` for the dust in the
+  same pass, dust = pool − Σ floors applied +1 to the largest stakes)
+  so payouts sum EXACTLY to the pool on the first write. Computing
+  floors in one statement and dust in a second aggregate pass drifts
+  (the 223002 bug) and the payout-once index forbids top-up rows.
+- **Qualify OUT params:** assign `RETURNS TABLE` outputs explicitly
+  (`outcome := p_outcome;`) and never let a bare column name in a
+  `SELECT … INTO` collide with an OUT param of the same name (the
+  223003 outcome bug) — alias selected columns (`select outcome as o
+  into outcome`) or rename the local.
+
+## Migration list-before-apply (parallel sessions)
+
+Other sessions apply migrations to the same project concurrently.
+Before choosing a filename/version and applying:
+
+- `list_migrations` (live) AND `ls supabase/migrations/` (repo) —
+  a version chosen from the repo alone collides when a parallel
+  session applied theirs first (and vice versa: applied-but-uncommitted
+  files exist in neither list until you look).
+- Names are `YYYYMMDDHHMMSS_mey<app>_<thing>`; pick a timestamp after
+  BOTH lists' maxima, re-list immediately before `apply_migration`,
+  and apply the file's exact bytes named after the file (see the
+  mechanical apply-payload rule above).
+
 ## Teardown (loop apps)
 
 Drop in FK-safe order with CASCADE in one execute_sql, then re-list

@@ -60,23 +60,18 @@ metadata:
    live in page, footer, or settings surfaces (e.g. an account bar in
    the AppShell footer, mounted on every page) — NEVER in the nav row.
    `AppSeatNav` (template + `seat-install.mjs` copies) exposes no
-   end-of-row slot; `MeyAxialNav`'s legacy `rightSlot` prop is
-   **deprecated** (JSDoc + `mey_component` warn on it) and kept only so
-   not-yet-re-synced copies keep compiling — new code must not pass it.
+   end-of-row slot; `MeyAxialNav` has **no** `rightSlot` prop at all
+   (deleted with its render path — passing one is a type error).
    This law is axial-specific: the ordinary text nav `MeyNav` keeps its
    legitimate CTA `rightSlot` (e.g. MeyDelta login/signup, MeyChess
    sync dot, MeyGateway landing pitch-deck button). Before shipping,
    `grep -rn "rightSlot" <app>/src meymatrix/ui/src/nav` must show no
    `MeyAxialNav`/`AppSeatNav` usage in your app. Tree state at this
-   fix: template, MeyHero (`HeroNav` row → footer `HeroAccountBar`), and
-   MeyAgency (`AgencyNav` + footer `AccountBar`) are eyes-only; legacy
-   passthrough copies awaiting re-sync from the template remain in
-   `meymultiverse/src/components/AppSeatNav.tsx` and
-   `meyfoundry/web/src/components/AppSeatNav.tsx` (no live caller passes
-   them content), plus the kit's deprecated prop itself, its axial
-   `rightSlot` test (`meymatrix/ui/test/nav.test.tsx`), and the
-   explorer prop listing (`meymatrix/ui/src/explorer/registry.tsx`) —
-   all scheduled for removal once those copies re-sync.
+   fix: template, MeyHero, MeyAgency, MeyMultiverse, and MeyFoundry
+   copies are all eyes-only (MeyMultiverse/MeyFoundry passthrough slots
+   stripped — no live caller ever passed them content), and the kit
+   prop/render/test/explorer listing are deleted. `MeyNav` (text nav)
+   keeps its CTA `rightSlot`.
 
 4. Pick the theme pack: `theme=` in `AppShell.tsx` + matching
    `@import "@meymatrix/ui/themes/<pack>"` in `globals.css`. For a bespoke
@@ -141,11 +136,24 @@ metadata:
     re-probe, never seed a guessed URL. Record winning queries next to
     the seed (see `mey-supabase` pre-seed audit).
 
-12. **Verify the production service worker:** after deploy, on the
+12. **Delegation hygiene — one builder per directory (hard rule):**
+    NEVER relaunch a same-directory builder (app scaffold, theme build,
+    seat install) until the prior session is verifiably idle/finished —
+    check its session outcome first, and confirm no dev server or
+    generator from it still holds the tree. Two builders at once in one
+    directory cost the MeyAgency build 32 minutes of file collisions
+    (half-written files, clobbered scaffolds, duplicate wiring). If a
+    prior session's outcome is unknown, stop and inspect (git status,
+    file mtimes, its last message) — do not just spawn again louder.
+
+13. **Verify the production service worker:** after deploy, on the
     production origin confirm exactly one registration
     (`navigator.serviceWorker.getRegistrations()` → regs = 1).
     Registration is the kit's job alone (`registerMeyServiceWorker`
     handles an already-complete document) — an app-side copy registers
-    divergently and is a defect, not a fallback.
+    divergently and is a defect, not a fallback. Scaffolds stamp
+    `public/sw.js` VERSION to `mey<slug>-66` at generation time
+    (templates pin next 16.3.8 / react 19.3.1) — bump it in the same
+    commit as any CSS/theme paint change thereafter.
 
 Never copy an existing app as a starter — the template is the contract.

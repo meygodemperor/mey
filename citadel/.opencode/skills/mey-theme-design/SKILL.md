@@ -29,6 +29,12 @@ rules from that sheet, restated because theme loops keep breaking them:
   return paths only (they feed contact sheets); never `cp`
   screenshots around afterwards. (If a path is ever passed, it must be
   relative — never absolute.)
+- **Screenshot paths are relative + private, always:** saved captures
+  live under a relative private working dir (e.g. `tmp/...` inside the
+  session workspace or the browser tool's own scratch root) — never
+  absolute paths in reports, never committed into the repo, never
+  copied into app `public/` dirs. Report captures by relative path;
+  an absolute path in a handoff breaks on any other machine.
 - **New tab per origin** — `allowedOrigins` only applies when `navigate`
   opens the tab; reusing one tab across origins silently runs unreviewed.
 - **After any mode/viewport click, CONFIRM the state via eval/snapshot
@@ -110,9 +116,44 @@ rules from that sheet, restated because theme loops keep breaking them:
    in globals.css (doctor flags missing either). No `element=` for styling.
 9. **Sign-off:** pack_check ok, both-mode matrix screenshots reviewed,
    `gen:check` + typecheck green, fonts loaded or fallback deliberate.
+   **Light-mode-first gate:** for dual-mode packs the LIGHT captures are
+   reviewed and pass BEFORE dark sign-off — a pack with only dark
+   captures (or dark reviewed first) is not signed off, however clean
+   dark looks. Light defects (dark nav bars, washed source tokens,
+   low-contrast accents on paper) are the ones that ship silently.
    Any deployed visual change also bumps the service-worker `VERSION`
    (the app's `public/sw.js`) **in the same commit** — otherwise
    installed PWAs keep serving the cached old paint (Round 17).
+
+## Dual registration — element + pack together (Gateway/Agency lessons)
+
+A pack whose identity is an element registers in TWO places that must
+agree, or the pack silently clamps to the element's modes (the MeyGateway
+`way` bug: dual-mode pack, registered element dark-only → light never
+painted; the MeyAgency `arcade`→`fire` bug: same shape, worked around
+with app-local re-registration + `!important` CSS):
+
+- **Manifest pack** (`themes.<id>.modes` in mey.manifest.mjs) — the pack
+  contract.
+- **Builtin element theme** (`builtin.ts`): for core elements an
+  `ELEMENT_THEMES` entry; for wordmark-only elements the separate
+  `WAY_THEME` export the registry resolves — modes + `tokensAlt` +
+  `nav.backgroundLight` for dual-mode elements, token bags spread from
+  the generated `PACK_LEGACY_TOKENS` (never hand-mirrored elsewhere;
+  component modules like MeyWordmark register NOTHING).
+- **Parity test** pinning builtin modes = registered modes = manifest
+  modes (pattern: `ui/test/way-theme.test.ts`).
+- **`mey_pack_check` parity gates** warn on any drift: manifest ≠
+  builtin ≠ registered modes, dual-mode element missing
+  `nav.backgroundLight`, declared `--mey-*` vars outside the L2 +
+  component-slots allowlist. Covered mismatches (pack modes ⊄ element
+  modes but generated bags cover every pack mode) warn — explicit
+  `theme=` now wins at runtime via the `MeyModeProvider` `supported`
+  override + pack bag in `themeVarsFor`, so shell paint is correct, but
+  component-level self-scoping still resolves the ELEMENT bag: an app
+  binding a dual-mode pack to a single-mode element may still need its
+  app-local alias re-registration for those components. Document it in
+  the app when kept; never paper over it with `!important` globals.
 
 ## Stage layers + starter drift (Round 18)
 
@@ -161,8 +202,8 @@ false-positive family (labels take fonts from `--mey-font-label`).
   bar, font, and centre tag plate only. Account/sign-out and mode
   switchers are never nav-row content in any pack — they live in
   page/footer/settings surfaces (see `mey-new-app` §3, "Eyes-only
-  law"); `MeyAxialNav`'s `rightSlot` is deprecated legacy compat, not
-  a theming surface. (The ordinary text nav `MeyNav` is unaffected.)
+  law"); `MeyAxialNav` has no end-of-row slot at all. (The ordinary
+  text nav `MeyNav` keeps its CTA `rightSlot` — unaffected.)
 - New element + pack together: follow `meymatrix/ui/docs/ELEMENT-CREATION.md`
   and prefer the generated token bag (`PACK_LEGACY_TOKENS`) over a
   hand-mirrored one.
