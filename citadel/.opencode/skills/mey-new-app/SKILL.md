@@ -54,6 +54,30 @@ metadata:
    override dock positioning with `!important` CSS — re-voice through
    theme tokens.
 
+   **Eyes-only law (owner directive):** the axial nav row contains
+   ONLY eyes — the seven eyes plus the centre tag plate, nothing else.
+   Sign-out/account controls and mode switchers (Deep/Ice, Night/Day)
+   live in page, footer, or settings surfaces (e.g. an account bar in
+   the AppShell footer, mounted on every page) — NEVER in the nav row.
+   `AppSeatNav` (template + `seat-install.mjs` copies) exposes no
+   end-of-row slot; `MeyAxialNav`'s legacy `rightSlot` prop is
+   **deprecated** (JSDoc + `mey_component` warn on it) and kept only so
+   not-yet-re-synced copies keep compiling — new code must not pass it.
+   This law is axial-specific: the ordinary text nav `MeyNav` keeps its
+   legitimate CTA `rightSlot` (e.g. MeyDelta login/signup, MeyChess
+   sync dot, MeyGateway landing pitch-deck button). Before shipping,
+   `grep -rn "rightSlot" <app>/src meymatrix/ui/src/nav` must show no
+   `MeyAxialNav`/`AppSeatNav` usage in your app. Tree state at this
+   fix: template, MeyHero (`HeroNav` row → footer `HeroAccountBar`), and
+   MeyAgency (`AgencyNav` + footer `AccountBar`) are eyes-only; legacy
+   passthrough copies awaiting re-sync from the template remain in
+   `meymultiverse/src/components/AppSeatNav.tsx` and
+   `meyfoundry/web/src/components/AppSeatNav.tsx` (no live caller passes
+   them content), plus the kit's deprecated prop itself, its axial
+   `rightSlot` test (`meymatrix/ui/test/nav.test.tsx`), and the
+   explorer prop listing (`meymatrix/ui/src/explorer/registry.tsx`) —
+   all scheduled for removal once those copies re-sync.
+
 4. Pick the theme pack: `theme=` in `AppShell.tsx` + matching
    `@import "@meymatrix/ui/themes/<pack>"` in `globals.css`. For a bespoke
    look, use skill `mey-theme-design` first.
@@ -91,13 +115,15 @@ metadata:
    like this by default; agents hand-rolling bars with a plate
    under every item is the drift to avoid.
 
-8. **Mode switcher testids (round 13):** the template ships no
-   ModeSwitcher — when an app adds one, every mode button carries
-   `data-testid={`mode-${value}`}` (`mode-light`, `mode-dark`) so
-   browse/design-review can flip modes deterministically instead of
+8. **Mode switcher testids (round 13) + placement:** the template
+   ships no ModeSwitcher — when an app adds one, every mode button
+   carries `data-testid={`mode-${value}`}` (`mode-light`, `mode-dark`)
+   so browse/design-review can flip modes deterministically instead of
    guessing at duplicated header/footer controls. Do not restructure
    an existing app's switcher to add them; new switchers get them at
-   birth.
+   birth. Mount the switcher in a page/footer/settings surface, never
+   in the axial nav row (eyes-only law, §3) — a footer account bar
+   carrying sign-out + the switcher is the reference placement.
 
 9. Verify: `pnpm --filter @mey<slug>/app typecheck`, then `mey_validate`.
    The template declares `@supabase/supabase-js` — if typecheck says

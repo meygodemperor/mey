@@ -606,7 +606,7 @@
           "name": "rightSlot",
           "optional": true,
           "type": "ReactNode",
-          "description": "End-of-row slot (e.g"
+          "description": "DEPRECATED — eyes-only law: the axial row renders eyes only, so new code must never pass this"
         },
         {
           "name": "centerTagCssVars",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType } from "react";
 import { MeyAxialNav, type MeyElement, type MeyNavLinkProps } from "@meymatrix/ui";
 
 /**
@@ -19,6 +19,12 @@ import { MeyAxialNav, type MeyElement, type MeyNavLinkProps } from "@meymatrix/u
  * (prefix match) unless the caller passes `isActive`/`activeHref`; the
  * enthroned centre eye follows the active href's element, overridable via
  * `value`.
+ *
+ * Eyes only (owner law): the nav row carries the seven eyes and the
+ * centre tag plate — NO extra controls. Sign-out/account and mode
+ * switchers live in page/footer/settings surfaces (e.g. an account bar
+ * in the AppShell footer), never in this row; there is deliberately no
+ * end-of-row slot here.
  */
 
 /** Placeholder targets — replace with this app's seven direction pages. */
@@ -58,8 +64,6 @@ export interface AppSeatNavProps {
   activeHref?: string;
   /** Custom active test — wins over `activeHref` and the pathname default. */
   isActive?: (href: string) => boolean;
-  /** End-of-row slot (e.g. a sign-out button). Follows the last eye. */
-  rightSlot?: ReactNode;
   /** Accessible label for the nav landmark. */
   label?: string;
   /** Framework link component. Defaults to next/link. */
@@ -72,7 +76,6 @@ export function AppSeatNav({
   value,
   activeHref,
   isActive,
-  rightSlot,
   label,
   LinkComponent = SeatNavLink,
 }: AppSeatNavProps) {
@@ -97,7 +100,6 @@ export function AppSeatNav({
       value={derivedValue}
       activeHref={activeHref}
       isActive={derivedIsActive}
-      rightSlot={rightSlot}
       label={label}
       LinkComponent={LinkComponent}
     />

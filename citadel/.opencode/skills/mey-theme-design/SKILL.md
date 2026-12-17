@@ -157,6 +157,12 @@ false-positive family (labels take fonts from `--mey-font-label`).
   at pixels. `mey_pack_check` scores the pack; only screenshots judge it.
 - Element nav voices (bar background/font) live in `builtin.ts` element
   entries, not pack CSS — a pack alone cannot re-voice MeyNav's bar.
+- Axial nav is eyes only (owner law): theming voices `MeyAxialNav`'s
+  bar, font, and centre tag plate only. Account/sign-out and mode
+  switchers are never nav-row content in any pack — they live in
+  page/footer/settings surfaces (see `mey-new-app` §3, "Eyes-only
+  law"); `MeyAxialNav`'s `rightSlot` is deprecated legacy compat, not
+  a theming surface. (The ordinary text nav `MeyNav` is unaffected.)
 - New element + pack together: follow `meymatrix/ui/docs/ELEMENT-CREATION.md`
   and prefer the generated token bag (`PACK_LEGACY_TOKENS`) over a
   hand-mirrored one.

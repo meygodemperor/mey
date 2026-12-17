@@ -90,7 +90,9 @@ export interface MeyAxialNavProps {
   emblem?: boolean;
   /** Accessible label. */
   label?: string;
-  /** End-of-row slot (e.g. a mode toggle). Follows the last eye. */
+  /** DEPRECATED — eyes-only law: the axial row renders eyes only, so new code must never pass this. Sign-out/account and mode switchers belong in page, footer, or settings surfaces, never the nav row. Kept only so legacy AppSeatNav copies in apps not yet re-synced from the template keep compiling; removal follows their re-sync.
+   * @deprecated Eyes only — mount account/mode controls in a page/footer surface instead (see the mey-new-app skill, "Nav law").
+   */
   rightSlot?: ReactNode;
   /** CSS custom properties for the centre MeyEyeTag, applied after its
    * inline theme vars (via MeyEyeTag's `cssVars`) so an app can re-voice
@@ -129,6 +131,14 @@ const AnchorLink = ({ href, className, style, children, ...rest }: MeyNavLinkPro
  * + text font are theme-voiced; the selected centre is instance-local
  * unless `value` is supplied. An element may replace the whole
  * implementation via `components.MeyAxialNav`.
+ *
+ * Eyes only (owner law): the row renders the seven eyes and the centre
+ * tag plate — nothing else. Sign-out/account controls and Deep/Ice (or
+ * Night/Day) mode switchers live in page/footer/settings surfaces,
+ * never in this row. The deprecated `rightSlot` prop (below) is legacy
+ * compat for not-yet-re-synced AppSeatNav copies only; new code must
+ * not pass it. (This law is MeyAxialNav-specific — the ordinary text
+ * nav `MeyNav` keeps its legitimate CTA `rightSlot`.)
  */
 export function MeyAxialNav(props: MeyAxialNavProps) {
   const element = resolveMeyElement(props.element, useMeyElement(), "MeyAxialNav");

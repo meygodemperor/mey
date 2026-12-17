@@ -385,7 +385,10 @@ import MeyPwaMount from "./pwa/MeyPwaMount";
  * slot is AppSeatNav: a MeyAxialNav (origin="sun") with the FULL
  * seven-eye row. Fill its hrefs/labels maps with this app's direction
  * pages; never hand-roll a nav bar, never subset the row, and never
- * override dock positioning with !important CSS.
+ * override dock positioning with !important CSS. Eyes only: the nav
+ * row carries no sign-out/account or mode controls — those live in
+ * page/footer/settings surfaces (AppSeatNav is copied verbatim from
+ * templates/app, so scaffold output is eyes-only by construction).
  *
  * Guarded seat routes live behind login via src/proxy.ts; keep its
  * PROTECTED_PREFIXES in sync with MEY_GUARDED_PREFIXES in src/lib/pwa.ts.
@@ -592,6 +595,6 @@ export function installSeat({ dest, root, display, themeArg = "porcelain", seatP
     }
   }
 
-  log(`✓ seat wiring installed (guarded: ${seatPrefixes.join(", ")}) — fill AppSeatNav hrefs/labels + expand both guarded lists together.`);
+  log(`✓ seat wiring installed (guarded: ${seatPrefixes.join(", ")}) — fill AppSeatNav hrefs/labels + expand both guarded lists together. Nav row = eyes only (account/mode controls go in page/footer surfaces).`);
   return { installed, skipped };
 }
