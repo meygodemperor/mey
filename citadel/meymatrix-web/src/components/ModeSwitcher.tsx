@@ -38,7 +38,7 @@ export default function ModeSwitcher() {
             className="inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-[0.68rem] font-bold tracking-[0.14em] uppercase transition"
             style={
               active
-                ? { background: "var(--mey-accent)", color: "var(--mey-accent-ink)" }
+                ? { background: "var(--observatory-accent)", color: "var(--mey-accent-ink)" }
                 : { color: "var(--mey-text-muted)" }
             }
           >

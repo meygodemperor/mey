@@ -6,7 +6,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p
       className="font-mono text-xs font-bold tracking-[0.22em] uppercase"
-      style={{ color: "var(--mey-accent)" }}
+      style={{ color: "var(--observatory-accent)" }}
     >
       {children}
     </p>
@@ -51,7 +51,7 @@ export function LevelPips({ level }: { level: number }) {
           style={{
             borderRadius: 2,
             border: "1px solid var(--mey-line-strong)",
-            background: n <= level ? "var(--mey-accent)" : "transparent",
+            background: n <= level ? "var(--observatory-accent)" : "transparent",
           }}
         />
       ))}

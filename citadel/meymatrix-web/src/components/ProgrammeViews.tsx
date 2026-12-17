@@ -66,7 +66,7 @@ export function ProgrammeStages({
                   style={{ borderColor: "var(--mey-line)" }}
                 >
                   <div>
-                    <p className="font-mono text-xs font-bold tracking-[0.16em] uppercase" style={{ color: "var(--mey-accent)" }}>
+                    <p className="font-mono text-xs font-bold tracking-[0.16em] uppercase" style={{ color: "var(--observatory-accent)" }}>
                       Stage {st.sort} · {st.scenario_slug}
                     </p>
                     <p className="font-heading text-lg font-semibold uppercase">{st.title}</p>
@@ -76,7 +76,7 @@ export function ProgrammeStages({
                   </div>
                   <p className="font-mono text-sm">
                     {st.cleared ? (
-                      <span style={{ color: "var(--mey-accent)" }}>cleared · best {st.best}</span>
+                      <span style={{ color: "var(--observatory-accent)" }}>cleared · best {st.best}</span>
                     ) : (
                       <span style={{ color: "var(--mey-text-muted)" }}>
                         best {st.best ?? "—"} of {st.target_score} to clear

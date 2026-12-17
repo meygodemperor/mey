@@ -63,9 +63,9 @@ export default function AssistantChat({ context }: { context: AssistantContext }
                 m.role === "user"
                   ? {
                       justifySelf: "end",
-                      background: "var(--mey-accent)",
+                      background: "var(--observatory-accent)",
                       color: "var(--mey-accent-ink)",
-                      borderColor: "var(--mey-accent)",
+                      borderColor: "var(--observatory-accent)",
                       borderRadius: 6,
                     }
                   : {
@@ -73,7 +73,7 @@ export default function AssistantChat({ context }: { context: AssistantContext }
                       background: "var(--mey-surface-muted)",
                       color: "var(--mey-text)",
                       borderColor: "var(--mey-line-strong)",
-                      borderLeft: "3px solid var(--mey-accent)",
+                      borderLeft: "3px solid var(--observatory-accent)",
                       borderRadius: 6,
                     }
               }

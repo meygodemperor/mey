@@ -75,7 +75,7 @@ export default async function Home() {
               <ol className="mt-5 grid gap-3 sm:grid-cols-2">
                 {starterStages.map((st) => (
                   <li key={st.id} className="border p-4" style={{ borderColor: "var(--mey-line)", borderRadius: 6 }}>
-                    <p className="font-mono text-xs font-bold tracking-[0.18em] uppercase" style={{ color: "var(--mey-accent)" }}>
+                    <p className="font-mono text-xs font-bold tracking-[0.18em] uppercase" style={{ color: "var(--observatory-accent)" }}>
                       Stage {st.sort} · clears at {st.target_score}
                     </p>
                     <p className="mt-1 font-heading text-lg font-semibold uppercase">{st.title}</p>

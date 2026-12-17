@@ -7,11 +7,13 @@ import type { ImportRow } from "@/lib/board-types";
 
 const DEMO_CSV = [
   "scenario,score,duration_sec,heart_rate_avg,heart_rate_max,attempts,played_at",
-  "night-route,72,720,88,101,2,2026-12-15T19:04:00",
-  "night-route,78,700,85,97,2,2026-12-16T19:22:00",
-  "target-range-101,82,560,89,102,2,2026-12-16T20:05:00",
-  "breathing-room,77,390,74,83,1,2026-12-17T08:10:00",
-  "night-route,84,680,83,95,1,2026-12-17T19:31:00",
+  "night-route,88,700,86,98,2,2026-12-15T19:04:00",
+  "target-range-101,90,540,88,100,2,2026-12-15T19:40:00",
+  "breathing-room,85,380,72,81,1,2026-12-16T08:10:00",
+  "night-route,92,680,84,95,2,2026-12-16T19:22:00",
+  "target-range-101,93,530,87,99,1,2026-12-16T20:05:00",
+  "breathing-room,88,370,70,79,1,2026-12-17T08:10:00",
+  "night-route,95,660,82,93,1,2026-12-17T19:31:00",
 ].join("\n");
 
 /**

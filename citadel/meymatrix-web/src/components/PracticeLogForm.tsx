@@ -172,7 +172,7 @@ export default function PracticeLogForm({ scenarios }: { scenarios: Scenario[] }
       <MeyCard className="p-5">
         <p className="font-mono text-sm">
           connection: <strong>{online ? "online" : "offline"}</strong> · sessions waiting to sync:{" "}
-          <strong style={{ color: "var(--mey-accent)" }}>{pending ?? "…"}</strong>
+          <strong style={{ color: "var(--observatory-accent)" }}>{pending ?? "…"}</strong>
         </p>
         <p className="mt-1 text-sm" style={{ color: "var(--mey-text-muted)" }}>
           Offline runs queue in IndexedDB with a client id and sync exactly once — the server

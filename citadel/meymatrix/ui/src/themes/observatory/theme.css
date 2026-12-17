@@ -471,3 +471,16 @@
 [data-mey-theme="observatory"] .mey-label {
   --mey-label-shadow: 3px 3px 0 var(--observatory-accent);
 }
+/* controls direct voices: inputs self-scope builtin control vars
+ * too (pale wells on the dark ground) — pin bg/ink/line directly. */
+[data-mey-theme="observatory"] .mey-input,
+[data-mey-theme="observatory"] .mey-textarea,
+[data-mey-theme="observatory"] .mey-select__control {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border-color: var(--mey-line-strong);
+}
+[data-mey-theme="observatory"] .mey-input::placeholder,
+[data-mey-theme="observatory"] .mey-textarea::placeholder {
+  color: var(--mey-text-muted);
+}
