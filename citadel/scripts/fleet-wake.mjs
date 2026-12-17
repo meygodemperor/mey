@@ -33,7 +33,7 @@ const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
  * thrash on SD, Dec 17) — caps keep every node comfortably resident; the
  * 60s sweep + walker evict the least-recently-used app when full, and the
  * evicted app simply wakes again on its next visit (placeholder covers). */
-const NODE_CAP = { naspi: 6, chesspi: 5, vps: 4, citadel: 2 };
+const NODE_CAP = { naspi: 6, chesspi: 5, vps: 3, citadel: 2 };
 /* node -> admin ssh via its reverse tunnel (see fleet-node.mjs ADMIN_PORT) */
 const NODE_SSH = {
   naspi:   { port: 2221, user: "will" },
@@ -41,6 +41,18 @@ const NODE_SSH = {
   citadel: { port: 2220, user: "annekin" },
 };
 const STATE_FILE = join(homedir(), ".config/meyfleet/wake-state.json");
+mkdirSync(dirname(STATE_FILE), { recursive: true });
+/* Per-node known_hosts: every node's admin tunnel lands on 127.0.0.1:<port>
+ * with a DIFFERENT host key — a shared file would conflict. accept-new
+ * trusts on first contact (the tunnel itself is already authenticated). */
+function sshArgs(node) {
+  const ssh = NODE_SSH[node];
+  if (!ssh) return null;
+  return ["-p", String(ssh.port), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+    "-o", "StrictHostKeyChecking=accept-new",
+    "-o", `UserKnownHostsFile=${join(homedir(), `.config/meyfleet/known_hosts-${node}`)}`,
+    `${ssh.user}@127.0.0.1`];
+}
 const CONF = (slug) => `/etc/nginx/conf.d/fleet-${slug}.conf`;
 
 function rows() {
@@ -93,28 +105,25 @@ async function runningOn(node) {
   if (node === "vps") {
     out = await execOut("systemctl", ["--user", "list-units", "meydev@*", "--no-legend", "--plain", "--state=active", "--no-pager"]);
   } else {
-    const ssh = NODE_SSH[node];
-    if (!ssh) return [];
-    out = await execOut("ssh", ["-p", String(ssh.port), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
-      `${ssh.user}@127.0.0.1`, "systemctl --user list-units 'meydev@*' --no-legend --plain --state=active --no-pager 2>/dev/null"]);
+    const args = sshArgs(node);
+    if (!args) return [];
+    out = await execOut("ssh", [...args, "systemctl --user list-units 'meydev@*' --no-legend --plain --state=active --no-pager 2>/dev/null"]);
   }
   return [...out.matchAll(/meydev@([\w-]+)\.service/g)].map((m) => m[1]);
 }
 async function startOnNode(row, node) {
   const unit = `meydev@${row.key}.service`;
   if (node === "vps") return execFileP("systemctl", ["--user", "start", unit]);
-  const ssh = NODE_SSH[node];
-  if (!ssh) return false;
-  return execFileP("ssh", ["-p", String(ssh.port), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
-    `${ssh.user}@127.0.0.1`, "systemctl", "--user", "start", unit]);
+  const args = sshArgs(node);
+  if (!args) return false;
+  return execFileP("ssh", [...args, "systemctl", "--user", "start", unit]);
 }
 async function stopOnNode(row, node) {
   const unit = `meydev@${row.key}.service`;
   if (node === "vps") return execFileP("systemctl", ["--user", "stop", unit]);
-  const ssh = NODE_SSH[node];
-  if (!ssh) return false;
-  return execFileP("ssh", ["-p", String(ssh.port), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
-    `${ssh.user}@127.0.0.1`, "systemctl", "--user", "stop", unit]);
+  const args = sshArgs(node);
+  if (!args) return false;
+  return execFileP("ssh", [...args, "systemctl", "--user", "stop", unit]);
 }
 async function applyConf(row, node) {
   const port = targetPort(row, node);
@@ -191,8 +200,13 @@ async function walk(slug) {
     if (await httpReady(port)) { await setHome(row, node); lastSeen.set(slug, Date.now()); return true; }
     console.log(`[fleet-wake] cold start ${slug} on ${node}`);
     await ensureCapacity(row, node);
-    await startOnNode(row, node);
-    const deadline = Date.now() + 30000;
+    const started = await startOnNode(row, node);
+    /* Reachable node (ssh ok): give Pi first-compile the full 90s grace —
+     * Dec 17 lesson: a 30s window skipped naspi and overflowed meychess
+     * onto the VPS, melting its 3.8GB. Unreachable node: ~3 polls then move
+     * on (wedged chesspi must not stall the walk). */
+    const deadline = Date.now() + (started ? 90000 : 20000);
+    let polls = 0;
     while (Date.now() < deadline) {
       if (await httpReady(port, 2500)) {
         await setHome(row, node);
@@ -200,6 +214,8 @@ async function walk(slug) {
         console.log(`[fleet-wake] ${slug} up on ${node}`);
         return true;
       }
+      polls++;
+      if (!started && polls >= 3) break;
       await sleep(1500);
     }
     console.log(`[fleet-wake] ${slug} did not come up on ${node} — trying next in priority`);
