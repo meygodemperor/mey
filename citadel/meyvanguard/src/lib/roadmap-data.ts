@@ -18,7 +18,7 @@ export const NORTH_STAR: RoadmapMilestone[] = [
     n: "Milestone 1",
     when: "2026",
     title: "Found & register nationally",
-    body: "Adopt the Constitution, form the non-profit company, and register the Party under section 15 of the Electoral Commission Act, 51 of 1996, for the entire Republic.",
+    body: "Adopt the Constitution, form the non-profit company, and register the Party under section 15 of the Electoral Commission Act, 51 of 1996, for the entire Republic. (Sequencing note: the Platform ships first — Milestone 2 — registration follows the running machine.)",
     notes: [
       "Registration needs the names and signatures of 1 000 registered voters and a registration fee (about R5 000 in 2024).",
       "Registration is not ballot access — it is the licence to stand.",
@@ -27,9 +27,10 @@ export const NORTH_STAR: RoadmapMilestone[] = [
   {
     n: "Milestone 2",
     when: "2026 – 2028",
-    title: "Build the machine",
-    body: "Stand up the Agencies, Squads and Alliances, open the Platform and the open ledger, and recruit and vet the slate — so the campaign is a movement, not a head office.",
+    title: "Build the platform",
+    body: "The Platform comes first: liquid democracy open to the South African public — raise a concern, answer a Call, vote or delegate (to a hero, or your own AI proxy), pass a mandate, execute it in the open, archive everything. Agencies, Alliances and the open ledger grow on the platform — so the campaign is a movement, not a head office.",
     notes: [
+      "Party registration (Milestone 1) and slate recruitment follow once the machine is running.",
       "Recruit about 200 vetted heroes for the lists (the lean option is about 130).",
       "Build the signature engine long before the OCNS window opens.",
     ],

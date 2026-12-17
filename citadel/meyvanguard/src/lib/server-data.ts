@@ -320,7 +320,7 @@ export async function getCouncilData(): Promise<CouncilData> {
   const viewer = await viewerHero();
   const heroId = viewer?.heroId ?? null;
   const maps = await derivedMaps(sb);
-  const [issuesRes, votesRes, heroesRes, delegationsRes, decisionsRes, postsRes, proxiesRes, positionsRes] = await Promise.all([
+  const [issuesRes, votesRes, heroesRes, delegationsRes, decisionsRes, postsRes, proxiesRes, positionsRes, scopeAgenciesRes, scopeAlliancesRes] = await Promise.all([
     sb.from("meyvanguard_issues").select("*").order("sort_order"),
     sb.from("meyvanguard_votes").select("hero_id, issue_id, choice"),
     sb.from("meyvanguard_heroes").select("id, name, handle, town").order("name"),
@@ -331,6 +331,8 @@ export async function getCouncilData(): Promise<CouncilData> {
     sb.from("meyvanguard_issue_posts").select("id, issue_id, hero_id, body, created_at, meyvanguard_heroes(name)").order("created_at", { ascending: true }).limit(200),
     sb.from("meyvanguard_ai_proxies").select("*").order("slug"),
     sb.from("meyvanguard_proxy_positions").select("*"),
+    sb.from("meyvanguard_agencies").select("id, name").eq("status", "active").order("name"),
+    sb.from("meyvanguard_alliances").select("id, name").order("name"),
   ]);
   const issuesRaw = issuesRes.data ?? [];
   // v2: tallies + weights are computed by the @meymatrix/gov engine in
@@ -444,9 +446,14 @@ export async function getCouncilData(): Promise<CouncilData> {
     myHeroId: heroId,
     signedIn: !!heroId,
     isCustodian: !!viewer?.isCustodian,
+    isAdmin: !!viewer?.appAdmin,
+    scopes: {
+      agencies: (scopeAgenciesRes.data ?? []).map((a) => ({ id: a.id, name: a.name })),
+      alliances: (scopeAlliancesRes.data ?? []).map((a) => ({ id: a.id, name: a.name })),
+    },
     decisions,
     postsByIssue,
-    proxies: (proxiesRes.data ?? []).map((p) => ({
+    proxies: (proxiesRes.data ?? []).filter((p) => !p.owner_hero_id).map((p) => ({
       slug: p.slug, label: p.label, description: p.description, positions: positions.get(p.slug) ?? {},
     })),
     topics,

@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
 import { AllianceSection } from "@/components/LandingSections";
 import AllianceForms from "@/components/AllianceForms";
-import DirectionTail from "@/components/DirectionTail";
-import { directionPage } from "@/lib/directions";
+import AllianceThreads from "@/components/AllianceThreads";
 import { getAgencyData, getAllianceData } from "@/lib/server-data";
 
-const spec = directionPage("water");
-
 export const metadata: Metadata = {
-  title: spec.title.replace(/^The /, ""),
-  description: spec.intro,
+  title: "Alliance",
+  description: "Agencies together — how local agencies communicate and coordinate action with one another.",
   alternates: { canonical: "/alliance" },
 };
 
-/** The alliance seat — network diagram + directory rendered from
- *  agency/alliance rows, found-an-agency, private applications,
- *  pooled campaigns. */
+/** The alliance seat (PLAN §7): agencies coordinating horizontally —
+ *  network directory, pooled campaigns, comms threads, founding. */
 export default async function Page() {
   const [data, agency] = await Promise.all([getAllianceData(), getAgencyData()]);
   return (
@@ -23,10 +19,10 @@ export default async function Page() {
       <div style={{ paddingBottom: "1rem" }}>
         <AllianceSection data={data} />
       </div>
-      <div className="mx-auto w-full max-w-5xl px-6 pb-4" style={{ "--dir-accent": "#0066ff" } as React.CSSProperties}>
+      <AllianceThreads data={data} />
+      <div className="mx-auto w-full max-w-5xl px-6 pb-4 pt-6" style={{ "--dir-accent": "#0066ff" } as React.CSSProperties}>
         <AllianceForms data={data} wards={agency.wards} />
       </div>
-      <DirectionTail spec={spec} />
     </>
   );
 }

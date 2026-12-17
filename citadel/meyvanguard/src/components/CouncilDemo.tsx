@@ -3,22 +3,23 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MeyButton, MeyCard, MeyInput, MeyLabel, MeySelect, MeyTextarea } from "@meymatrix/ui";
+import { MeyAcademyContextCard, MeyArchiveTimeline, MeyButton, MeyCard, MeyInput, MeyLabel, MeySelect, MeyTallyBar, MeyTextarea, MeyWeightExplorer } from "@meymatrix/ui";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 import { subscribeTableChanges } from "@meymatrix/supabase/realtime";
+import { matchGuides } from "@meymatrix/academy";
 import { COUNCIL_MODES } from "@/lib/landing";
+import { GUIDES } from "@/lib/academy-content";
 import type { CouncilData, VoteChoice } from "@/lib/board-types";
 
 type ModeId = (typeof COUNCIL_MODES)[number]["id"];
 
 /**
- * CouncilDemo — the Council seat, full deliberation workflow:
- * issues with Clause 32 quorums (distinct participants AND weighted
- * turnout from the SQL tally, delegated weight projected in), votes
- * for/against/abstain, per-topic revocable delegations to heroes or
- * AI proxies with inspectable positions, realtime debate threads,
- * propose/close, the custodian's Avatar Vision Veto on Party issues,
- * and the immutable decision ledger.
+ * CouncilDemo — the Council seat (PLAN §7/§8): matters decided by
+ * weighted liquid voting (@meymatrix/gov, WEIGHT_POLICY_V1), per-topic
+ * revocable delegations to heroes or AI proxies, realtime debate,
+ * instant proposals with scope/basis/type, mandate execution tracking
+ * after a pass, and the hash-chained decision archive. The symbolic
+ * Avatar seat holds no powers here — close is proposer or app-admin.
  */
 export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData; selectedSlug?: string }) {
   const router = useRouter();
@@ -29,8 +30,12 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [postBody, setPostBody] = useState("");
-  const [propose, setPropose] = useState({ title: "", body: "", topic: "general", realm: "community", constitutional: false });
-  const [confirmVeto, setConfirmVeto] = useState(false);
+  const [propose, setPropose] = useState({
+    title: "", body: "", topic: "general", realm: "community", constitutional: false,
+    matterType: "advisory", authorityBasis: "community-voice", scope: "national",
+    topicTags: "", adultReserved: false, disclosure: "", closesInDays: "14",
+  });
+  const [declareInterest, setDeclareInterest] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   const issue = data.issues.find((i) => i.slug === issueSlug) ?? firstOpen;
@@ -42,8 +47,12 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
   const decision = data.decisions.find((d) => d.issueSlug === issue?.slug);
   const posts = issue ? (data.postsByIssue[issue.id] ?? []) : [];
   const isOpen = issue?.status === "open";
-  const canClose = !!issue && isOpen && (issue.proposerId === data.myHeroId || data.isCustodian);
-  const canVeto = !!issue && isOpen && data.isCustodian && issue.realm === "party";
+  const canClose = !!issue && isOpen && (issue.proposerId === data.myHeroId || data.isAdmin);
+  const canManageMandate = !!issue && issue.status === "closed" &&
+    (issue.ownerHeroId === data.myHeroId || issue.proposerId === data.myHeroId || data.isAdmin);
+  const contextGuides = issue
+    ? matchGuides(GUIDES, { surface: "council/vote", tags: [issue.topic, ...(issue.topicTags ?? [])] }, 3)
+    : [];
 
   const [channelSuffix] = useState(() => Math.random().toString(36).slice(2, 8));
 
@@ -104,6 +113,12 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
 
   return (
     <div className="grid gap-4" data-council-board>
+      {contextGuides.length > 0 && (
+        <MeyAcademyContextCard
+          title="Before you vote — relevant guidance"
+          items={contextGuides.map((g) => ({ title: `${g.title} · ${g.minutes} min`, href: "/academy" }))}
+        />
+      )}
       <MeyCard className="p-5 text-left sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.25em]" style={{ color: "var(--mey-text-muted)" }}>
@@ -113,7 +128,7 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
             <label htmlFor="council-issue" className="font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--mey-text-muted)" }}>
               Issue
             </label>
-            <MeySelect id="council-issue" value={issue?.slug ?? ""} onChange={(e) => { setIssueSlug(e.target.value); setConfirmVeto(false); }} aria-label="Council issue">
+            <MeySelect id="council-issue" value={issue?.slug ?? ""} onChange={(e) => setIssueSlug(e.target.value)} aria-label="Council issue">
               {data.issues.map((i) => (
                 <option key={i.slug} value={i.slug}>
                   {i.title}{i.status === "closed" ? " — closed" : ""}
@@ -141,6 +156,19 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
                 </span>
               )}
               <span className="rounded-full border px-2 py-0.5" style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text-muted)" }}>
+                {issue.scopeLabel}
+              </span>
+              <span className="rounded-full border px-2 py-0.5" style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text-muted)" }}>
+                {issue.matterType === "treasury" ? "Treasury" : issue.matterType === "binding-movement" ? "Binding" : issue.matterType === "constitutional" ? "Constitutional" : "Advisory"}
+                {" · "}
+                {issue.authorityBasis === "movement-binding" ? "binds the movement" : issue.authorityBasis === "open-position" ? "open position" : "community mandate"}
+              </span>
+              {issue.adultReserved && (
+                <span className="rounded-full border px-2 py-0.5" style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text-muted)" }}>
+                  Adult-reserved
+                </span>
+              )}
+              <span className="rounded-full border px-2 py-0.5" style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text-muted)" }}>
                 {issue.status === "closed"
                   ? `Closed · ${decision?.outcome ?? "decided"}`
                   : issue.closesAt
@@ -149,37 +177,87 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
               </span>
             </div>
 
-            {/* SQL tally with quorum (Clause 32) */}
+            {/* Weighted tally (gov engine, WEIGHT_POLICY_V1) */}
             <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--mey-line)" }}>
-              <div className="grid gap-1.5 text-xs" style={{ color: "var(--mey-text-muted)" }}>
-                <div className="flex items-center gap-2">
-                  <span className="w-16 shrink-0">For</span>
-                  <span className="h-2 rounded-full" style={{ width: bar(issue.forWeight), background: "#16a34a", minWidth: issue.forWeight ? 8 : 0 }} />
-                  <strong style={{ color: "var(--mey-text)" }}>{issue.forWeight}</strong>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-16 shrink-0">Against</span>
-                  <span className="h-2 rounded-full" style={{ width: bar(issue.againstWeight), background: "var(--mey-danger)", minWidth: issue.againstWeight ? 8 : 0 }} />
-                  <strong style={{ color: "var(--mey-text)" }}>{issue.againstWeight}</strong>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-16 shrink-0">Abstain</span>
-                  <span className="h-2 rounded-full" style={{ width: bar(issue.abstainWeight), background: "var(--mey-text-muted)", minWidth: issue.abstainWeight ? 8 : 0 }} />
-                  <strong style={{ color: "var(--mey-text)" }}>{issue.abstainWeight}</strong>
-                </div>
-              </div>
+              <MeyTallyBar forW={issue.forWeight} againstW={issue.againstWeight} abstainW={issue.abstainWeight} />
               <p className="mt-2 text-xs" style={{ color: "var(--mey-text-muted)" }}>
                 {issue.participants} participants · turnout {issue.turnoutWeight} weight ({issue.delegatedWeight} delegated) ·{" "}
                 <strong style={{ color: issue.quorumMet ? "#16a34a" : "var(--mey-text)" }}>
-                  quorum {issue.quorumMet ? "met" : "not yet"} — {issue.participants}/{issue.quorumParticipants} people, {issue.turnoutWeight}/{issue.quorumWeight} weight
+                  quorum {issue.quorumMet ? "met" : "not yet"} — {issue.participants}/{issue.quorumParticipants} people needed
                 </strong>
-                {data.signedIn && issue.myWeight != null ? ` · your weight here: ${issue.myWeight}` : ""}
               </p>
+              {data.signedIn && issue.myFactors && (
+                <div className="mt-3 max-w-md">
+                  <MeyWeightExplorer
+                    factors={issue.myFactors}
+                    voterLabel="Your weight on this matter"
+                  />
+                  <p className="mt-1 text-xs" style={{ color: "var(--mey-text-muted)" }}>
+                    {issue.myFactors.stakeReason}
+                    {issue.myFactors.competenceActs > 0 ? ` ${issue.myFactors.competenceActs} verified act(s) in this domain.` : ""}
+                  </p>
+                </div>
+              )}
               {issue.status === "closed" && decision && (
-                <p className="mt-2 text-sm font-semibold" style={{ color: "var(--mey-text)" }} role="status">
-                  Decided: {decision.outcome}
-                  {decision.vetoedByName ? ` — Avatar Vision Veto by ${decision.vetoedByName}` : ""}. {decision.reason}
-                </p>
+                <div className="mt-2">
+                  <p className="text-sm font-semibold" style={{ color: "var(--mey-text)" }} role="status">
+                    Decided: {decision.outcome}. {decision.reason}
+                    {decision.snapshotHash ? (
+                      <span className="ml-2 font-mono text-[11px] font-normal" style={{ color: "var(--mey-text-muted)" }}>
+                        archive #{decision.snapshotHash.slice(0, 10)}
+                      </span>
+                    ) : null}{" "}
+                    <Link href="/council/archive" className="text-xs underline underline-offset-4" style={{ color: "var(--mey-text-muted)" }}>Open the archive</Link>
+                  </p>
+                  {/* Mandate & execution (PLAN §8.5) */}
+                  <div className="mt-3 rounded-lg border p-3" style={{ borderColor: "var(--mey-line)" }}>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em]" style={{ color: "var(--mey-text-muted)" }}>
+                      Mandate · execution
+                    </p>
+                    {decision.outcome === "passed" ? (
+                      <>
+                        <p className="mt-1 text-sm" style={{ color: "var(--mey-text)" }}>
+                          Owner: <strong>{issue.ownerName ?? "the proposer"}</strong>
+                          {issue.executionStatus ? ` · status: ${issue.executionStatus.replace("_", " ")}` : ""}
+                        </p>
+                        {issue.executionNote && (
+                          <p className="mt-1 text-sm" style={{ color: "var(--mey-text-muted)" }}>{issue.executionNote}</p>
+                        )}
+                        {canManageMandate && (
+                          <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => {
+                            e.preventDefault();
+                            const fd = new FormData(e.currentTarget);
+                            void act({
+                              action: "mandate-update",
+                              issueSlug: issue.slug,
+                              executionStatus: String(fd.get("executionStatus") ?? "in_progress"),
+                              executionNote: String(fd.get("executionNote") ?? ""),
+                            }, "Mandate updated — recorded in the open.");
+                          }}>
+                            <label className="grid gap-1 text-xs" style={{ color: "var(--mey-text-muted)" }}>
+                              Status
+                              <MeySelect name="executionStatus" defaultValue={issue.executionStatus ?? "mandated"} aria-label="Execution status">
+                                <option value="mandated">Mandated</option>
+                                <option value="in_progress">In progress</option>
+                                <option value="done">Done</option>
+                                <option value="failed_openly">Failed — openly</option>
+                              </MeySelect>
+                            </label>
+                            <label className="grid min-w-52 flex-1 gap-1 text-xs" style={{ color: "var(--mey-text-muted)" }}>
+                              Update note
+                              <MeyInput name="executionNote" defaultValue={issue.executionNote} placeholder="What's happening…" aria-label="Execution update note" />
+                            </label>
+                            <MeyButton type="submit" size="sm" disabled={busy}>Save update</MeyButton>
+                          </form>
+                        )}
+                      </>
+                    ) : (
+                      <p className="mt-1 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+                        This matter did not pass — no mandate was issued.
+                      </p>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -192,7 +270,8 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
                     key={choice}
                     type="button"
                     disabled={busy}
-                    onClick={() => void act({ action: "vote", issueSlug: issue.slug, choice })}
+                    onClick={() => void act({ action: "vote", issueSlug: issue.slug, choice, declaredInterest: declareInterest })}
+
                     className="rounded-full px-4 py-1.5 text-xs font-semibold capitalize disabled:opacity-60"
                     style={
                       issue.myChoice === choice
@@ -209,30 +288,17 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
                     Clear vote
                   </button>
                 )}
+                <label className="flex items-center gap-1.5 text-xs" style={{ color: "var(--mey-text-muted)" }}>
+                  <input type="checkbox" checked={declareInterest} onChange={(e) => setDeclareInterest(e.target.checked)} />
+                  I have an interest — abstain &amp; declare
+                </label>
                 <span className="flex-1" />
                 {canClose && (
-                  <button type="button" disabled={busy} onClick={() => void act({ action: "close", issueSlug: issue.slug, reason: "Closed into the open ledger." })}
+                  <button type="button" disabled={busy} onClick={() => void act({ action: "close", issueSlug: issue.slug, reason: "Closed into the archive." })}
                     className="rounded-full border px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
                     style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text)" }}>
                     Close &amp; decide
                   </button>
-                )}
-                {canVeto && !confirmVeto && (
-                  <button type="button" disabled={busy} onClick={() => setConfirmVeto(true)}
-                    className="rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-                    style={{ background: "var(--mey-danger)" }}>
-                    Avatar Vision Veto
-                  </button>
-                )}
-                {canVeto && confirmVeto && (
-                  <span className="flex items-center gap-2">
-                    <span className="text-xs" style={{ color: "var(--mey-danger)" }}>Veto this Party issue absolutely?</span>
-                    <button type="button" disabled={busy} onClick={() => void act({ action: "veto", issueSlug: issue.slug })}
-                      className="rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60" style={{ background: "var(--mey-danger)" }}>
-                      Yes — veto, recorded
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => setConfirmVeto(false)} className="text-xs underline underline-offset-4">Stand down</button>
-                  </span>
                 )}
               </div>
             ) : data.signedIn ? (
@@ -368,10 +434,27 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
           <p className="font-mono text-[10px] uppercase tracking-[0.25em]" style={{ color: "var(--mey-text-muted)" }}>Propose an issue</p>
           <form className="mt-3 grid gap-3" onSubmit={(e) => {
             e.preventDefault();
-            void act({ action: "propose", ...propose }).then((r) => {
+            const [scopeType, scopeId] = propose.scope === "national"
+              ? ["national", null] as const
+              : propose.scope.split(":", 2) as unknown as [string, string];
+            void act({
+              action: "propose",
+              title: propose.title, body: propose.body, topic: propose.topic, realm: propose.realm,
+              matterType: propose.constitutional ? "constitutional" : propose.matterType,
+              authorityBasis: propose.authorityBasis,
+              scopeType, scopeId,
+              topicTags: propose.topicTags.split(",").map((t) => t.trim()).filter(Boolean),
+              adultReserved: propose.adultReserved,
+              disclosure: propose.disclosure,
+              closesInDays: Number(propose.closesInDays) || 14,
+            }).then((r) => {
               if (r && typeof r.slug === "string") {
                 setIssueSlug(r.slug);
-                setPropose({ title: "", body: "", topic: "general", realm: "community", constitutional: false });
+                setPropose({
+                  title: "", body: "", topic: "general", realm: "community", constitutional: false,
+                  matterType: "advisory", authorityBasis: "community-voice", scope: "national",
+                  topicTags: "", adultReserved: false, disclosure: "", closesInDays: "14",
+                });
               }
             });
           }}>
@@ -393,19 +476,69 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
             <div className="flex flex-wrap items-end gap-3">
               <div className="grid gap-1.5">
                 <MeyLabel htmlFor="propose-realm">Realm</MeyLabel>
-                <MeySelect id="propose-realm" value={propose.realm} onChange={(e) => setPropose({ ...propose, realm: e.target.value })}>
+                <MeySelect id="propose-realm" value={propose.realm} onChange={(e) => setPropose({ ...propose, realm: e.target.value, authorityBasis: e.target.value === "party" ? "movement-binding" : propose.authorityBasis })}>
                   <option value="community">Community — weighted 1–100</option>
                   <option value="party">Party — equal votes</option>
                 </MeySelect>
               </div>
+              <div className="grid gap-1.5">
+                <MeyLabel htmlFor="propose-scope">Scope</MeyLabel>
+                <MeySelect id="propose-scope" value={propose.scope} onChange={(e) => setPropose({ ...propose, scope: e.target.value })}>
+                  <option value="national">South Africa (national)</option>
+                  {data.scopes.agencies.map((a) => (<option key={a.id} value={`agency:${a.id}`}>{a.name}</option>))}
+                  {data.scopes.alliances.map((a) => (<option key={a.id} value={`alliance:${a.id}`}>{a.name} (alliance)</option>))}
+                </MeySelect>
+              </div>
+              <div className="grid gap-1.5">
+                <MeyLabel htmlFor="propose-type">Type</MeyLabel>
+                <MeySelect id="propose-type" value={propose.matterType} onChange={(e) => setPropose({ ...propose, matterType: e.target.value })}>
+                  <option value="advisory">Advisory</option>
+                  <option value="binding-movement">Binding on the movement</option>
+                  <option value="treasury">Treasury (needs disclosure)</option>
+                </MeySelect>
+              </div>
+              <div className="grid gap-1.5">
+                <MeyLabel htmlFor="propose-basis">Authority basis</MeyLabel>
+                <MeySelect id="propose-basis" value={propose.authorityBasis} onChange={(e) => setPropose({ ...propose, authorityBasis: e.target.value })}>
+                  <option value="movement-binding">Binding on the movement</option>
+                  <option value="community-voice">Community mandate</option>
+                  <option value="open-position">Open position (statement)</option>
+                </MeySelect>
+              </div>
+              <div className="grid gap-1.5">
+                <MeyLabel htmlFor="propose-closes">Closes in</MeyLabel>
+                <MeySelect id="propose-closes" value={propose.closesInDays} onChange={(e) => setPropose({ ...propose, closesInDays: e.target.value })}>
+                  <option value="3">3 days</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                  <option value="30">30 days</option>
+                </MeySelect>
+              </div>
               <label className="flex items-center gap-2 pb-2 text-sm" style={{ color: "var(--mey-text-muted)" }}>
                 <input type="checkbox" checked={propose.constitutional} onChange={(e) => setPropose({ ...propose, constitutional: e.target.checked })} />
-                Constitutional (⅔ to carry)
+                Constitutional (⅔)
+              </label>
+              <label className="flex items-center gap-2 pb-2 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+                <input type="checkbox" checked={propose.adultReserved} onChange={(e) => setPropose({ ...propose, adultReserved: e.target.checked })} />
+                Adult-reserved
               </label>
               <MeyButton type="submit" size="sm" disabled={busy}>Propose</MeyButton>
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <MeyLabel htmlFor="propose-tags">Topic tags (comma-separated)</MeyLabel>
+                <MeyInput id="propose-tags" value={propose.topicTags} onChange={(e) => setPropose({ ...propose, topicTags: e.target.value })} placeholder="water, tariffs, clinic" />
+              </div>
+              {(propose.matterType === "treasury" || propose.constitutional) && (
+                <div className="grid gap-1.5">
+                  <MeyLabel htmlFor="propose-disclosure">Disclosure (source · amount · purpose)</MeyLabel>
+                  <MeyInput id="propose-disclosure" value={propose.disclosure} onChange={(e) => setPropose({ ...propose, disclosure: e.target.value })} placeholder="Community fund — R5,000 — water repairs" />
+                </div>
+              )}
+            </div>
             <p className="text-xs" style={{ color: "var(--mey-text-muted)" }}>
-              Opens with Clause 32 quorum stored on the issue. No vote may be bought, sold or traded (Clause 31.6).
+              Anyone can propose, instantly. Quorum is set by matter type (Clause 32). No vote may be bought,
+              sold or traded (Clause 31.6). This platform never simulates or replaces a state election.
             </p>
           </form>
         </MeyCard>
@@ -413,24 +546,22 @@ export default function CouncilDemo({ data, selectedSlug }: { data: CouncilData;
 
       {data.decisions.length > 0 && (
         <MeyCard className="p-5 text-left sm:p-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em]" style={{ color: "var(--mey-text-muted)" }}>Decision ledger · immutable</p>
-          <ul className="mt-3 grid gap-2">
-            {data.decisions.map((d) => (
-              <li key={d.issueSlug} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-                <button type="button" onClick={() => setIssueSlug(d.issueSlug)} className="font-semibold underline-offset-4 hover:underline" style={{ color: "var(--mey-text)" }}>
-                  {d.issueTitle}
-                </button>
-                <span className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase"
-                  style={d.outcome === "vetoed" ? { background: "var(--mey-danger)", color: "#fff" } : d.outcome === "passed" ? { background: "rgba(22,163,74,.18)", color: "#16a34a" } : { border: "1px solid var(--mey-line-strong)", color: "var(--mey-text-muted)" }}>
-                  {d.outcome}
-                </span>
-                <span style={{ color: "var(--mey-text-muted)" }}>
-                  For {d.forWeight} · Against {d.againstWeight} · Abstain {d.abstainWeight} · {d.participants} participants ({d.quorumMet ? "quorum met" : "no quorum"})
-                  {d.vetoedByName ? ` · vetoed by ${d.vetoedByName}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em]" style={{ color: "var(--mey-text-muted)" }}>Decision archive · hash-chained</p>
+            <Link href="/council/archive" className="text-xs underline underline-offset-4" style={{ color: "var(--mey-text-muted)" }}>Full archive &amp; export</Link>
+          </div>
+          <div className="mt-3">
+            <MeyArchiveTimeline
+              entries={data.decisions.slice(0, 8).map((d) => ({
+                id: d.issueSlug,
+                title: d.issueTitle,
+                outcome: d.outcome,
+                dateLabel: new Date(d.decidedAt).toLocaleDateString("en-ZA"),
+                hashShort: d.snapshotHash ? d.snapshotHash.slice(0, 10) : undefined,
+                href: `/council?issue=${d.issueSlug}`,
+              }))}
+            />
+          </div>
         </MeyCard>
       )}
     </div>

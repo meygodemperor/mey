@@ -235,6 +235,9 @@ export interface CouncilData {
   myHeroId: string | null;
   signedIn: boolean;
   isCustodian: boolean;
+  /** v2: app-admin office (replaces custodian powers in the UI). */
+  isAdmin: boolean;
+  scopes: { agencies: { id: string; name: string }[]; alliances: { id: string; name: string }[] };
   decisions: DecisionLine[];
   postsByIssue: Record<string, PostLine[]>;
   proxies: ProxyLine[];

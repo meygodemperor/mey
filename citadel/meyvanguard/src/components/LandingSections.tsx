@@ -336,13 +336,13 @@ export function CouncilSection({ data, selectedSlug }: { data: CouncilData; sele
         element="sky"
         title="The Council"
         accentLine="Votes you can take back."
-        intro="Liquid democracy: vote every issue yourself, or lend your voice — to a hero you trust, or an AI that votes like you. Revoke it any time."
+        intro="Where the voting happens: vote every issue yourself, or lend your voice — to a hero you trust, or to your own AI proxy that abstains rather than guesses. Revoke it any time."
       />
       <div className="mx-auto grid w-full max-w-4xl gap-4 sm:grid-cols-3">
         {[
-          { title: "Vote yourself", body: "You decide, issue by issue — directly, with your own weight." },
+          { title: "Vote yourself", body: "You decide, issue by issue — directly, with your own weight (1–100 by relevance)." },
           { title: "Follow a hero", body: "Lend your voice to someone you trust — per topic, and revoke it any time." },
-          { title: "Delegate to an AI", body: "An AI that votes as you would. Inspect it, override it, recall it — it never holds office." },
+          { title: "Delegate to your proxy", body: "Your rule-based AI delegate votes only from positions you recorded, explains why, and never holds office." },
         ].map((c) => (
           <MeyCard key={c.title} className="p-6 text-left">
             <h3 className="mb-2 font-semibold" style={ink}>
@@ -364,8 +364,9 @@ export function CouncilSection({ data, selectedSlug }: { data: CouncilData; sele
           weights level out.
         </p>
         <p>
-          <strong style={ink}>Guarded, not owned.</strong> A reasoned veto protects the founding values — nothing
-          else. Every decision lands in the open ledger, so power never quietly changes hands.
+          <strong style={ink}>Decided in the open.</strong> Every passed vote becomes a mandate with a named owner
+          who executes it in the open — and every decision lands hash-chained in the archive, so power never
+          quietly changes hands.
         </p>
       </div>
     </section>

@@ -2,22 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@meymatrix/supabase/server";
 
 /**
- * Session refresh on every route + the seat gate: the seven direction
- * pages are sign-in only. Landing, constitution, roadmap and
- * certificate verification stay public; hitting a guarded prefix
- * signed-out redirects to login with a return-to (`next`). The one
- * public exception under a guarded prefix is the public Hero Card
- * (/hero/<slug>). Keep MEY_GUARDED_PREFIXES in src/lib/pwa.ts in sync.
+ * Session refresh on every route + the account gate: browsing is public
+ * (PLAN §7 — matters, opportunities, agencies and heroes are readable
+ * signed-out; acting needs a seat). Only the Sword — your own account —
+ * is sign-in only; hitting it signed-out redirects to login with a
+ * return-to (`next`). Keep MEY_GUARDED_PREFIXES in src/lib/pwa.ts in sync.
  */
-const PROTECTED_PREFIXES: string[] = [
-  "/hero",
-  "/academy",
-  "/call",
-  "/alliance",
-  "/agency",
-  "/council",
-  "/sword",
-];
+const PROTECTED_PREFIXES: string[] = ["/sword"];
 
 function isPublicHeroCard(pathname: string): boolean {
   // /hero/<slug> — a public card, not the editor at /hero.

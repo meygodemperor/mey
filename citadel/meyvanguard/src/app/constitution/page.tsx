@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MeyWordmark } from "@meymatrix/ui";
 import DocumentHero from "@/components/DocumentHero";
 import { CONSTITUTION_PARTS, CONSTITUTION_PREAMBLE } from "@/lib/constitution-data";
+import { CONSTITUTION_CORE, CONSTITUTION_STATUS_BANNER, CONSTITUTION_SYMBOLIC } from "@/lib/constitution-core";
 
 export const metadata: Metadata = {
   title: "The Constitution",
@@ -85,6 +86,31 @@ export default function ConstitutionPage() {
         </aside>
 
         <div className="const-doc">
+          <section id="core" className="scroll-mt-40" aria-label="The constitution core">
+            <div className="const-part-head">
+              <span className="const-part-label">The Core</span>
+              <h2>What the platform runs on</h2>
+            </div>
+            <p className="mb-4 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+              {CONSTITUTION_STATUS_BANNER}
+            </p>
+            {CONSTITUTION_CORE.map((c) => (
+              <div key={c.clause} className="const-clause">
+                <h3>
+                  Clause {c.clause} {c.label}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: "var(--mey-text-muted)" }}>{c.text}</p>
+              </div>
+            ))}
+            <p className="mt-4 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+              Published as founding text, symbolic in the app:{" "}
+              {CONSTITUTION_SYMBOLIC.map((s) => `clauses ${s.clauses} (${s.label})`).join(" · ")}.
+              The Avatar seat holds no powers in the platform — no veto, no solo amendment, no fund control.
+              The full founding text follows; where the core above and the text differ, the renegotiation
+              happens in the open, clause by clause.
+            </p>
+          </section>
+
           <section id="preamble" className="scroll-mt-40" aria-label="Preamble">
             <div className="const-preamble">
               {CONSTITUTION_PREAMBLE.map((para, i) => (

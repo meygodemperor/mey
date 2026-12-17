@@ -33,9 +33,9 @@ const spec = (element: MeyCoreElement, rest: Omit<DirectionPageSpec, "element">)
 export const DIRECTION_PAGES: DirectionPageSpec[] = [
   spec("sun", {
     title: "The Hero",
-    accentLine: "Arrive as a hero, not a follower.",
+    accentLine: "Anyone can be a hero.",
     intro:
-      "Membership is free — you arrive as a hero, not a follower. The Hero seat is identity: who you are in the movement, what you believe, and how your voice is held in trust.",
+      "A hero is a guardian of society — not a politician, not a caste. Anyone who steps in and helps, in any form. This seat is the roll of those people and the record of their acts.",
     blocks: [
       {
         kind: "cards",
@@ -112,7 +112,7 @@ export const DIRECTION_PAGES: DirectionPageSpec[] = [
     title: "The Council",
     accentLine: "Votes you can take back.",
     intro:
-      "Liquid democracy: vote every issue yourself, or lend your voice — to a hero you trust, or an AI that votes like you. Revoke it any time. The Council is the Platform: weighted, guarded, recorded.",
+      "Where the voting happens: vote every issue yourself, or lend your voice — to a hero you trust, or to your own AI proxy that abstains rather than guesses. Weighted 1–100 by relevance, recorded in the hash-chained archive.",
     blocks: [
       {
         kind: "cards",
@@ -182,9 +182,9 @@ export const DIRECTION_PAGES: DirectionPageSpec[] = [
   }),
   spec("air", {
     title: "The Call",
-    accentLine: "Squad up with other heroes.",
+    accentLine: "Opportunities to help, open to anyone.",
     intro:
-      "A Squad is a team of heroes inside your Agency, formed around a campaign. Find your people here — or raise your hand and let them find you.",
+      "Available opportunities to help others: raise a need, or answer one. No vote is required to help — and helping earns real stake in the connected Council vote.",
     blocks: [
       {
         kind: "paras",
@@ -219,9 +219,9 @@ export const DIRECTION_PAGES: DirectionPageSpec[] = [
   }),
   spec("fire", {
     title: "The Academy",
-    accentLine: "Become a hero, module by module.",
+    accentLine: "How everything works.",
     intro:
-      "Short lessons that turn a recruit into an organizer. Finish one, unlock the next — this is where the forging happens.",
+      "In-app guidance for the whole platform — and the information relevant to whatever you're voting on, right where you vote. Nothing gates anything; anyone can act instantly.",
     blocks: [
       {
         kind: "paras",

@@ -18,15 +18,6 @@ export const MEY_PWA_CONFIG: MeyPwaConfig = {
   icons: standardMeyIcons("/icons"),
 };
 
-/** Routes behind login — the seven direction seats. Keep in sync with
- * src/proxy.ts (landing, constitution, roadmap and /verify stay public;
- * /hero/<slug> public cards are excepted in the proxy). */
-export const MEY_GUARDED_PREFIXES: string[] = [
-  "/hero",
-  "/academy",
-  "/call",
-  "/alliance",
-  "/agency",
-  "/council",
-  "/sword",
-];
+/** Routes behind login — only the Sword (your own account). Browsing is
+ * public elsewhere; acting needs a seat. Keep in sync with src/proxy.ts. */
+export const MEY_GUARDED_PREFIXES: string[] = ["/sword"];

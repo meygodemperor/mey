@@ -1,38 +1,31 @@
-import {
-  AcademySection,
-  AgencySection,
-  AllianceSection,
-  CallSection,
-  CouncilSection,
-  HeroSection,
-  SwordSection,
-} from "@/components/LandingSections";
-import { getAcademyData, getAgencyData, getAllianceData, getCallData, getCouncilData } from "@/lib/server-data";
+import FrontDoor from "@/components/FrontDoor";
+import { getAllianceData, getCouncilData, getHeroDirectory, getOpportunitiesData } from "@/lib/server-data";
 
 /**
- * The landing — the Sword page at home: hero, then the machine
- * (Vision + Mission, How it works 01–06, the main components), then
- * each direction's live board read from Supabase (agency services +
- * backs/reports, council issues + tallies, call squads + signups,
- * academy modules + progress).
+ * The front door (PLAN §7) — the loop in miniature with live previews.
+ * Signed-out visitors see the work and the invitation; heroes land
+ * one tap from their matters and Calls.
  */
 export default async function HomePage() {
-  const [agency, council, alliance, call, academy] = await Promise.all([
-    getAgencyData(),
+  const [council, opportunities, directory, alliance] = await Promise.all([
     getCouncilData(),
+    getOpportunitiesData(),
+    getHeroDirectory(),
     getAllianceData(),
-    getCallData(),
-    getAcademyData(),
   ]);
+  const openMatters = council.issues
+    .filter((i) => i.status === "open")
+    .sort((a, b) => (a.closesAt ?? "").localeCompare(b.closesAt ?? "") || a.title.localeCompare(b.title))
+    .slice(0, 3);
+  const openOpps = opportunities.opportunities.filter((o) => o.status === "open" || o.status === "claimed").slice(0, 3);
   return (
-    <>
-      <HeroSection />
-      <SwordSection />
-      <AgencySection data={agency} />
-      <CouncilSection data={council} />
-      <AllianceSection data={alliance} />
-      <CallSection squads={call.squads} signedIn={call.signedIn} />
-      <AcademySection data={academy} />
-    </>
+    <FrontDoor
+      signedIn={council.signedIn}
+      heroesCount={directory.length}
+      agenciesCount={alliance.agencies.filter((a) => a.status === "active").length}
+      openMatters={openMatters}
+      openOpportunities={openOpps}
+      decisions={council.decisions}
+    />
   );
 }
