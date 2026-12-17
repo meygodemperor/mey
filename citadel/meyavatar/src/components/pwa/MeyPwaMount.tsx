@@ -1,18 +1,19 @@
 /**
  * Headless PWA mount — registers the worker, arms the sync flush, guards
- * cached seats offline, and renders the install + update banners. Lives in
- * the root layout so every page is covered.
+ * cached seats offline, and renders the kit install/update prompt
+ * (MeyPwaPrompt, top-anchored). Lives in the root layout so every page is
+ * covered.
  */
 "use client";
 
 import { useEffect } from "react";
-import { MeyButton } from "@meymatrix/ui";
 import { MEY_SYNC_EVENT } from "@meymatrix/pwa/config";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
-import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
+import { MeyPwaPrompt, registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 import { subscribeTableChanges } from "@meymatrix/supabase/realtime";
 import { MEY_GUARDED_PREFIXES } from "@/lib/pwa";
+import { SITE } from "@/lib/site";
 import { flushMeySeatState } from "@/lib/seat-state";
 import { flushMeyEnlightenJournals } from "@/lib/enlighten";
 import { flushMeyMandalas } from "@/lib/mandala";
@@ -173,36 +174,13 @@ export default function MeyPwaMount() {
   }, []);
 
   return (
-    <>
-      {canInstall && (
-        <div
-          role="dialog"
-          aria-label="Install MeyAvatar"
-          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
-        >
-          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">
-            Carry the festival in your pocket — install MeyAvatar.
-          </p>
-          <MeyButton element="sun" size="sm" onClick={() => void install()}>
-            Install app
-          </MeyButton>
-          <MeyButton element="sun" size="sm" variant="ghost" onClick={dismissInstall}>
-            Not now
-          </MeyButton>
-        </div>
-      )}
-      {updateAvailable && (
-        <div
-          role="dialog"
-          aria-label="Update available"
-          className="fixed inset-x-4 [bottom:calc(1rem+var(--mey-wallpaper-inset,0px))] z-[66] flex flex-wrap items-center gap-3 rounded border-2 border-av-ink bg-white p-4 shadow-aw"
-        >
-          <p className="m-0 flex-[1_1_22rem] text-[0.88rem]">A fresher festival awaits — reload to update.</p>
-          <MeyButton element="sun" size="sm" onClick={applyUpdate}>
-            Update
-          </MeyButton>
-        </div>
-      )}
-    </>
+    <MeyPwaPrompt
+      siteName={SITE.name}
+      canInstall={canInstall}
+      updateAvailable={updateAvailable}
+      install={install}
+      dismissInstall={dismissInstall}
+      applyUpdate={applyUpdate}
+    />
   );
 }
