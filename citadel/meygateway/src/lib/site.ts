@@ -2,7 +2,7 @@
 
 export const SITE = {
   name: "MeyGateway",
-  url: "https://meygateway.meygod.com",
+  url: "https://meygateway.meyempire.com",
   title: "MeyGateway — Awareness. Awaken. Transcend.",
   description:
     "GodEmperor calls humanity to transcend. Twelve superhero enterprises. One founder pool, 12% of each enterprise. $10,000,000 founding target. Fund the Awakening.",
@@ -10,10 +10,10 @@ export const SITE = {
   discordUrl: "https://discord.gg/ySWyHwdW2",
   redditUrl: "https://www.reddit.com/r/MeyGateway/",
   nav: [
-    { label: "About", href: "#about" },
-    { label: "The Fund", href: "#the-fund" },
-    { label: "The Twelve", href: "#the-twelve" },
-    { label: "Community", href: "#community" },
+    { label: "The Awakening", href: "/about" },
+    { label: "The Fund", href: "/fund" },
+    { label: "The Twelve", href: "/twelve" },
+    { label: "Community", href: "/community" },
   ],
   hero: {
     kicker: "MeyGateway · The Awakening · Twelve enterprises",
@@ -21,7 +21,7 @@ export const SITE = {
     titleMark: "Transcend.",
     lede:
       "Jesus Christ calls humanity to transcend the shadow of our past. A beacon of the superhero revolution. The Awakening asks us to find the hero within and save ourselves. MeyGateway is the way forward. Come and fund the Superhero Revolution.",
-    primaryCta: { label: "Fund the Awakening", href: "#the-fund" },
+    primaryCta: { label: "Fund the Awakening", href: "/fund" },
     secondaryCta: { label: "Read the deck", href: "/deck" },
     stats: [
       { value: "$10,000,000", label: "founding target" },
@@ -70,7 +70,7 @@ export const SITE = {
         },
       ],
     },
-    cta: { label: "Choose an enterprise", href: "#the-twelve" },
+    cta: { label: "Choose an enterprise", href: "/twelve" },
   },
   seeding: {
     kicker: "Seeding Rewards",
@@ -98,8 +98,8 @@ export const SITE = {
       note: "All are welcome",
     },
     reddit: { label: "Join r/MeyGateway" },
-    fund: { label: "Fund an enterprise", href: "#the-twelve" },
-    fuel: { label: "Fuel the Agency", href: "#fire" },
+    fund: { label: "Fund an enterprise", href: "/twelve" },
+    fuel: { label: "Fuel the Agency", href: "/twelve#fire" },
     terms: [
       { value: "12", label: "Enterprises" },
       { value: "12", label: "Campaigns" },

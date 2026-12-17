@@ -21,7 +21,7 @@ export function AboutSection() {
           </figure>
 
           <div className="flex flex-col gap-[clamp(1.35rem,2.5vw,2rem)] border-l border-gw-line pl-[clamp(0.5rem,2vw,1.75rem)]">
-            <h2 id="gw-about-title" className="m-0 w-full text-right font-logo text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.86] font-bold tracking-[-0.02em] text-white [text-shadow:0_0_42px_rgb(255_255_255/0.12)] [&::after]:mt-[clamp(1rem,2.2vw,1.6rem)] [&::after]:block [&::after]:h-px [&::after]:w-full [&::after]:bg-[linear-gradient(90deg,transparent,var(--color-gw-line)_18%,var(--color-gw-line))] [&::after]:content-['']">
+            <h2 id="gw-about-title" className="m-0 w-full text-right font-logo text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.86] font-bold tracking-[-0.02em] text-gw-bone [text-shadow:0_0_42px_rgb(255_255_255/0.12)] [&::after]:mt-[clamp(1rem,2.2vw,1.6rem)] [&::after]:block [&::after]:h-px [&::after]:w-full [&::after]:bg-[linear-gradient(90deg,transparent,var(--color-gw-line)_18%,var(--color-gw-line))] [&::after]:content-['']">
               {SITE.about.signature}
             </h2>
             <p className="m-0 ml-auto max-w-[55ch] text-right font-body text-[clamp(0.98rem,1.15vw,1.08rem)] leading-[1.72] text-gw-dim text-pretty">{SITE.about.quote}</p>

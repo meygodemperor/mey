@@ -2,7 +2,7 @@
   "name": "@meygateway/site",
   "version": "0.1.0",
   "private": true,
-  "description": "MeyGateway — the second coming as a portfolio of twelve enterprises. Built on @meymatrix/ui.",
+  "description": "MeyGateway — the second coming as a portfolio of twelve enterprises. An installable Mey app on @meymatrix/ui + @meymatrix/pwa.",
   "scripts": {
     "dev": "next dev --port 3107",
     "build": "next build",
@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "@meymatrix/font": "workspace:*",
+    "@meymatrix/pwa": "workspace:*",
+    "@meymatrix/supabase": "workspace:*",
     "@meymatrix/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.119.0",
     "next": "16.3.8",
     "react": "19.3.1",
     "react-dom": "19.3.1"

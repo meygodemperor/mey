@@ -19,7 +19,7 @@ export function GatewayFooter() {
           </div>
 
           <div className="flex flex-col items-start gap-[0.85rem]">
-            <a href="#the-twelve" className="inline-flex items-center gap-[0.55rem] font-label text-[0.62rem] tracking-[0.16em] uppercase text-gw-dim no-underline transition-colors duration-150 hover:text-gw-bone">
+            <a href="/twelve" className="inline-flex items-center gap-[0.55rem] font-label text-[0.62rem] tracking-[0.16em] uppercase text-gw-dim no-underline transition-colors duration-150 hover:text-gw-bone">
               {SITE.footer.fund} <span aria-hidden="true">→</span>
             </a>
             <FoundingButton
@@ -43,7 +43,7 @@ export function GatewayFooter() {
           {ENTERPRISES.map((enterprise) => (
             <a
               key={enterprise.element}
-              href={`#${enterprise.element}`}
+              href={`/twelve#${enterprise.element}`}
               aria-label={`${enterprise.name} — ${enterprise.layer}`}
               className="block w-[21px] text-gw-dim opacity-75 transition-[color,opacity,transform] duration-150 hover:-translate-y-0.5 hover:text-accent hover:opacity-100"
               style={{ ["--accent" as string]: enterpriseAccent(enterprise) }}
@@ -56,7 +56,7 @@ export function GatewayFooter() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-[0.68rem] text-gw-faint">
           <div className="flex flex-wrap items-baseline gap-x-[0.9rem] gap-y-2">
             <MeyWordmark element="way" className="text-[0.9rem]" />
-            <span className="font-label text-[0.54rem] tracking-[0.16em] uppercase">meygateway.meygod.com</span>
+            <span className="font-label text-[0.54rem] tracking-[0.16em] uppercase">meygateway.meyempire.com</span>
           </div>
           <p>© 2026 MeyGateway · Twelve enterprises</p>
         </div>

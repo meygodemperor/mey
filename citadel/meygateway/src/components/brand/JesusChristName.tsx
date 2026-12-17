@@ -11,7 +11,7 @@ export interface JesusChristNameProps {
  */
 export function JesusChristName({ className }: JesusChristNameProps) {
   const classes = [
-    "font-logo font-semibold tracking-[0.01em] whitespace-nowrap text-white",
+    "font-logo font-semibold tracking-[0.01em] whitespace-nowrap text-gw-bone",
     className,
   ]
     .filter(Boolean)

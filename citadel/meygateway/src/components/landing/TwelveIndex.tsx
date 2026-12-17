@@ -1,8 +1,12 @@
 import { MeyGlyph, MeyWordmark } from "@meymatrix/ui";
 import { ENTERPRISES, enterpriseAccent } from "@/lib/enterprises";
 
-/** The twelve-name index band — a table of contents for the body. */
-export function TwelveIndex() {
+/**
+ * The twelve-name index band — a table of contents for the body.
+ * `basePath` prefixes the enterprise anchors ("/twelve" from other
+ * pages; "" when the bands are on the same page).
+ */
+export function TwelveIndex({ basePath = "" }: { basePath?: string }) {
   return (
     <section id="the-twelve" className="relative border-t border-gw-line pb-0" aria-labelledby="gw-index-title">
       <div className="gw-container">
@@ -22,7 +26,7 @@ export function TwelveIndex() {
           {ENTERPRISES.map((enterprise, index) => (
             <li key={enterprise.element} className="border-r border-b border-gw-line">
               <a
-                href={`#${enterprise.element}`}
+                href={`${basePath}#${enterprise.element}`}
                 className="group flex min-h-[5.4rem] items-center gap-[0.85rem] px-[0.9rem] py-[0.95rem] no-underline transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
                 aria-label={`${enterprise.name} — ${enterprise.layer}`}
                 style={{ ["--accent" as string]: enterpriseAccent(enterprise) }}

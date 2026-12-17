@@ -7,6 +7,7 @@ import {
 } from "@/lib/enterprises";
 import { SITE } from "@/lib/site";
 import { paypalHref } from "@/lib/funding";
+import { STATUS_LABELS, type EnterpriseState } from "@/lib/status";
 import { GodEmperorText } from "@/components/brand/GodEmperorName";
 import { FoundingButton } from "./FoundingButton";
 
@@ -19,10 +20,12 @@ const USD = new Intl.NumberFormat("en-US", {
 export interface EnterpriseSectionProps {
   enterprise: Enterprise;
   index: number;
+  /** Honest deployment state from `meygateway_enterprise_status`. */
+  state?: EnterpriseState;
 }
 
 /** One enterprise: eye on alternating sides, mission + vision + pitch. */
-export function EnterpriseSection({ enterprise, index }: EnterpriseSectionProps) {
+export function EnterpriseSection({ enterprise, index, state }: EnterpriseSectionProps) {
   const accent = enterpriseAccent(enterprise);
   const side = index % 2 === 0 ? "right" : "left";
   const vars = {
@@ -48,6 +51,14 @@ export function EnterpriseSection({ enterprise, index }: EnterpriseSectionProps)
               {String(index + 1).padStart(2, "0")} / 12
             </span>
             <span className="border border-[color-mix(in_srgb,var(--accent)_38%,transparent)] px-[0.52rem] py-[0.24rem] text-[var(--accent-ink,var(--color-gw-accent-2))]">{enterprise.layer}</span>
+            {state ? (
+              <span
+                className="border border-gw-line-strong px-[0.52rem] py-[0.24rem] text-gw-dim"
+                data-status={state.status}
+              >
+                {STATUS_LABELS[state.status]}
+              </span>
+            ) : null}
           </div>
 
           <h2 id={`${enterprise.element}-title`} className="mt-4 font-heading text-[clamp(2.5rem,5vw,4.1rem)] leading-[0.96] font-bold tracking-[-0.025em] [&_.mey-wordmark]:leading-none">
@@ -89,6 +100,18 @@ export function EnterpriseSection({ enterprise, index }: EnterpriseSectionProps)
           </div>
 
           <div className="mt-[1.6rem] flex flex-wrap items-center gap-[0.85rem]">
+            {state?.status === "live" && state.liveUrl ? (
+              <FoundingButton
+                label={`Visit ${enterprise.name} ↗`}
+                note={`Live at ${state.liveUrl.replace("https://", "")}`}
+                href={state.liveUrl}
+                accent={accent}
+                ink={enterprise.ink}
+                variant="default"
+                className="mt-[1.35rem] border-t border-gw-line pt-[0.95rem] text-[0.79rem] leading-[1.55] text-gw-dim"
+                noteClassName="mr-[0.45rem] text-[0.54rem] tracking-[0.17em] text-[var(--accent-ink,var(--color-gw-accent-2))]"
+              />
+            ) : null}
             <FoundingButton
               label={`Fund ${enterprise.name}`}
               note={fundNote}

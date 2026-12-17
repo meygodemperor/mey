@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "@meymatrix/font/css";
 @import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — the MeyGateway way voice (void/dawn). */
+@import "@meymatrix/ui/themes/way";
 
 /* Scan the shared package for utility classes rendered inside Mey* components. */
 @source "../../../meymatrix/ui/src";
@@ -14,106 +19,76 @@
   --font-label: var(--font-label);
 }
 
-/* The Gateway palette. Utilities (`text-gw-dim`, `border-gw-line`,
- * `bg-gw-accent`, …) reference these. */
-@theme {
-  --color-gw-void: #07060a;
-  --color-gw-void-2: #0b0813;
-  --color-gw-bone: #f4f1ea;
-  --color-gw-dim: rgb(244 241 234 / 0.64);
-  --color-gw-faint: rgb(244 241 234 / 0.4);
-  --color-gw-line: rgb(244 241 234 / 0.12);
-  --color-gw-line-strong: rgb(244 241 234 / 0.22);
-  --color-gw-accent: #9146ef;
-  --color-gw-accent-2: #c9a4ff;
+/* The Gateway palette — derived from the way pack's --mey-* tokens, so
+ * utilities (`text-gw-dim`, `border-gw-line`, `bg-gw-accent`, …) follow
+ * the active mode (void dark / dawn light) instead of a frozen dark set. */
+@theme inline {
+  --color-gw-void: var(--mey-bg);
+  --color-gw-void-2: var(--mey-surface);
+  --color-gw-bone: var(--mey-text);
+  --color-gw-dim: color-mix(in srgb, var(--mey-text) 64%, transparent);
+  --color-gw-faint: color-mix(in srgb, var(--mey-text) 42%, transparent);
+  --color-gw-line: var(--mey-line);
+  --color-gw-line-strong: var(--mey-line-strong);
+  --color-gw-accent: var(--mey-accent);
+  --color-gw-accent-2: var(--mey-accent2);
 }
 
-/* Pre-paint values only — MeyShell writes the token set at runtime. */
+/* `@theme inline` inlines values into utilities but emits no custom
+ * properties — the hand-written @utility rules below reference
+ * var(--color-gw-*), so publish them for real inside the theme scope
+ * (they resolve against the scope's --mey-* tokens per mode). */
+[data-mey-theme="way"] {
+  --color-gw-void: var(--mey-bg);
+  --color-gw-void-2: var(--mey-surface);
+  --color-gw-bone: var(--mey-text);
+  --color-gw-dim: color-mix(in srgb, var(--mey-text) 64%, transparent);
+  --color-gw-faint: color-mix(in srgb, var(--mey-text) 42%, transparent);
+  --color-gw-line: var(--mey-line);
+  --color-gw-line-strong: var(--mey-line-strong);
+  --color-gw-accent: var(--mey-accent);
+  --color-gw-accent-2: var(--mey-accent2);
+}
+
+/* Pre-paint ground (canonical dark): overscroll and first paint take the
+ * way void, never white. Light mode flips with the pack scope below. */
 :root {
   color-scheme: dark;
-
-  --gw-void: #07060a;
-  --gw-void-2: #0b0813;
-  --gw-bone: #f4f1ea;
-  --gw-dim: rgba(244, 241, 234, 0.64);
-  --gw-faint: rgba(244, 241, 234, 0.4);
-  --gw-line: rgba(244, 241, 234, 0.12);
-  --gw-line-strong: rgba(244, 241, 234, 0.22);
-  --gw-accent: #9146ef;
-  --gw-accent-2: #c9a4ff;
-
   --background: #07060a;
   --foreground: #f4f1ea;
-  --card: #0e0b14;
-  --card-foreground: #f4f1ea;
-  --popover: #0e0b14;
-  --popover-foreground: #f4f1ea;
-  --primary: #9146ef;
-  --primary-foreground: #ffffff;
-  --secondary: #171221;
-  --secondary-foreground: #f4f1ea;
-  --muted: #171221;
-  --muted-foreground: #9a9488;
-  --accent: #9146ef;
-  --accent-foreground: #ffffff;
-  --destructive: #e04a4a;
-  --destructive-foreground: #ffffff;
-  --border: rgba(244, 241, 234, 0.12);
-  --input: rgba(244, 241, 234, 0.16);
-  --ring: #9146ef;
-  --radius: 0.25rem;
-
-  --font-heading: var(--font-oswald, "Oswald"), system-ui, sans-serif;
-  --font-body: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
-  --font-logo: var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif;
-  --font-label: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
-  --font-mono: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
 }
 
 html {
-  background: var(--gw-void);
+  background: #07060a;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
   overflow-x: clip;
-  background: var(--gw-void);
-  color: var(--gw-bone);
+  background: var(--mey-bg, #07060a);
+  color: var(--mey-text, #f4f1ea);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
 }
 
-/* Edge vignette — behind the shell content. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0%, transparent 42%, rgba(0, 0, 0, 0.55) 100%);
+:root:has([data-mey-mode="light"]) {
+  background: #f4f1ea;
 }
-
-/* Film grain — above everything, never intercepts a pointer. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+:root:has([data-mey-mode="light"]) body {
+  background: var(--mey-bg, #f4f1ea);
 }
 
 ::selection {
-  background: var(--gw-accent);
-  color: #ffffff;
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
 }
 
 a {
@@ -122,13 +97,13 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gw-accent);
+  outline: 2px solid var(--mey-accent);
   outline-offset: 3px;
 }
 
 section[id],
 article[id] {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 6rem;
 }
 
 @keyframes gw-hero-in {
@@ -231,12 +206,12 @@ article[id] {
 
 @utility gw-cta-ghost {
   border: 1px solid var(--color-gw-line-strong);
-  background: rgb(7 6 10 / 0.35);
+  background: color-mix(in srgb, var(--mey-bg) 65%, transparent);
   color: var(--color-gw-bone);
 
   &:hover {
     border-color: var(--color-gw-accent);
-    background: rgb(145 70 239 / 0.14);
+    background: color-mix(in srgb, var(--mey-accent) 14%, transparent);
     color: #ffffff;
   }
 }
@@ -395,7 +370,7 @@ article[id] {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-gw-bone);
-    background: rgb(145 70 239 / 0.07);
+    background: color-mix(in srgb, var(--mey-accent) 7%, transparent);
   }
 
   &[data-variant="deck"] {
@@ -496,7 +471,7 @@ article[id] {
   gap: 1rem;
   padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
   border-bottom: 1px solid var(--color-gw-line);
-  background: rgb(7 6 10 / 0.55);
+  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
   backdrop-filter: blur(14px);
 }
 
@@ -548,7 +523,7 @@ article[id] {
   gap: 0.85rem;
   padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
   border-top: 1px solid var(--color-gw-line);
-  background: rgb(7 6 10 / 0.55);
+  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
   backdrop-filter: blur(14px);
 }
 
