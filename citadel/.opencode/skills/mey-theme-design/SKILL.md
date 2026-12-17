@@ -224,3 +224,10 @@ false-positive family (labels take fonts from `--mey-font-label`).
   places caused three sequential test failures in round 10.
 - Draft crib clones now rename selectors + substitute per mode block
   and self-warn on contrast — still run pack_check before wiring.
+- **Maname host-load recipe (Next 16.3.8):**
+  `Maname({ subsets: ["latin"], weight: "400", variable: "--font-load-maname", display: "swap" })`
+  from `next/font/google`, `maname.variable` on `<html>`, and
+  `--mey-font-heading`/`--mey-font-hero: var(--font-load-maname), "Maname", Georgia, serif`
+  in globals.css — `weight: "400"` is REQUIRED (Maname is single-weight;
+  omitting it fails the build on Next 16.3.8). Canonical in-tree example:
+  `meycitadel/src/app/layout.tsx` + `globals.css` (cloister pack).

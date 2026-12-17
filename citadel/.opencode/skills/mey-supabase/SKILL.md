@@ -251,6 +251,18 @@ Before choosing a filename/version and applying:
   BOTH lists' maxima, re-list immediately before `apply_migration`,
   and apply the file's exact bytes named after the file (see the
   mechanical apply-payload rule above).
+- **One `apply_migration` per execute call** — never batch two applies
+  (or an apply plus other mutations) into one execute: a failure or a
+  version collision must be attributable to exactly one migration.
+- **23505 retry-once:** if `apply_migration` dies on `23505` (duplicate
+  version/name — a parallel session applied first), re-run
+  `list_migrations` ONCE, re-pick a timestamp after the new maximum,
+  and retry the same file's bytes ONCE under the new name — never loop.
+- **Policy loops go in one `DO $$ … $$` block:** DROP/CREATE POLICY
+  sweeps over many tables are a single DO block looping the table list
+  with dynamic SQL, e.g. `DO $$ DECLARE t text; BEGIN FOR t IN SELECT
+  … LOOP EXECUTE format('DROP POLICY IF EXISTS … ON %I', t); … END LOOP;
+  END $$;` — never N hand-written per-table statements in the payload.
 
 ## Teardown (loop apps)
 

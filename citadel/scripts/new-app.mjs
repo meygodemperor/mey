@@ -112,7 +112,7 @@ cpSync(join(root, "templates/app"), dest, { recursive: true });
 {
   const srcEnv = join(root, ".env.local");
   if (existsSync(srcEnv)) {
-    const keep = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_MEY_PUSH_VAPID_PUBLIC"];
+    const keep = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_MEY_PUSH_VAPID_PUBLIC", "SUPABASE_SERVICE_ROLE_KEY"];
     const lines = readFileSync(srcEnv, "utf8").split("\n")
       .filter((l) => keep.some((k) => l.startsWith(`${k}=`)));
     if (lines.length) {
