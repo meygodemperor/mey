@@ -4,14 +4,15 @@
  * Headless PWA mount — registers the worker, arms the sync flush, and
  * renders install/update banners. Mounted once via AppShell's `pwa` slot.
  *
- * Flush handler: when the app declares synced stores with
- * `createMeySyncedStore` (see meychess `lib/chess-db.ts` for the pattern),
- * wire per-store push/pull here; until then it reports zero pushed/failed.
+ * Flush handler: drains the attest + log-deed outbox stores (lib/offline)
+ * through /api/deeds; route handlers own quorum/mint, ops are idempotent.
  */
 import { useEffect } from "react";
 import { MeyButton } from "@meymatrix/ui";
 import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
 import { registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
+import { getBrowserClient } from "@meymatrix/supabase/client";
+import { flushMeyHero } from "@/lib/offline";
 import { SITE } from "@/lib/site";
 
 export default function MeyPwaMount() {
@@ -19,7 +20,7 @@ export default function MeyPwaMount() {
 
   useEffect(() => {
     registerMeyServiceWorker("/sw.js");
-    registerMeyFlush(async () => ({ pushed: 0, failed: 0, errors: [] }));
+    registerMeyFlush(async () => flushMeyHero(getBrowserClient()));
     kickMeyFlush();
   }, []);
 

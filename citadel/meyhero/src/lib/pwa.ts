@@ -18,6 +18,5 @@ export const MEY_PWA_CONFIG: MeyPwaConfig = {
   icons: standardMeyIcons("/icons"),
 };
 
-/** Routes behind login. The template is public — delete this (and the
- * guarded copy in src/proxy.ts) or keep it in sync when adding auth. */
-export const MEY_GUARDED_PREFIXES: string[] = [];
+/** Routes behind login — keep in sync with src/proxy.ts. */
+export const MEY_GUARDED_PREFIXES: string[] = ["/hero", "/call", "/archive"];

@@ -1,19 +1,16 @@
 import { MeyCard, MeyIcon, MeyPageHeader } from "@meymatrix/ui";
 import { COMPARE, MANIFESTO, PATHS, STEPS } from "@/lib/data";
-import { DeedFeed } from "@/components/DeedFeed";
+import { getCampaigns, getDeeds, getRankings } from "@/lib/server-data";
+import { myHero } from "@/lib/session";
+import { Board } from "@/components/Board";
 import { Faq } from "@/components/Faq";
+import { FeedGrid } from "@/components/FeedGrid";
 import { Hero } from "@/components/Hero";
-import { Leaderboard } from "@/components/Leaderboard";
 import { ShieldCheckIcon, SparklesIcon } from "@/components/icons";
+import RealtimeRefresh from "@/components/RealtimeRefresh";
 import { Waitlist } from "@/components/Waitlist";
 
 const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 py-20";
-const MOCK = (
-  <span className="align-middle font-mono text-xs" style={{ color: "var(--mey-text-muted)" }}>
-    {" "}
-    (mock)
-  </span>
-);
 
 function ManifestoIcon({ icon }: { icon: (typeof MANIFESTO)[number]["icon"] }) {
   const style = { color: "var(--mey-info)" };
@@ -22,9 +19,19 @@ function ManifestoIcon({ icon }: { icon: (typeof MANIFESTO)[number]["icon"] }) {
   return <span style={style}><MeyIcon name="users" size={22} /></span>;
 }
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [deeds, rankings, campaigns, me] = await Promise.all([
+    getDeeds({ limit: 12 }),
+    getRankings(),
+    getCampaigns(),
+    myHero(),
+  ]);
+
   return (
     <>
+      <RealtimeRefresh tables={["meyhero_deeds", "meyhero_attestations"]} />
       <Hero />
 
       <section className={SECTION}>
@@ -106,22 +113,22 @@ export default function Home() {
       <section id="deeds" className={SECTION}>
         <MeyPageHeader
           align="center"
-          title={<>Live Deed Feed{MOCK}</>}
-          description={<p>One number per card: attests. Verified deeds glow gold.</p>}
+          title="Live Deed Feed"
+          description={<p>One number per card: attests. Verified deeds glow gold — civic trust, sealed in public.</p>}
         />
         <div className="mt-10">
-          <DeedFeed />
+          <FeedGrid deeds={deeds} signedIn={Boolean(me)} myHeroId={me?.id ?? null} />
         </div>
       </section>
 
       <section id="leaderboard" className={SECTION}>
         <MeyPageHeader
           align="center"
-          title={<>Impact Leaderboard{MOCK}</>}
-          description={<p>Silver League — ends Sunday. Top 3 promote. Feels winnable, unlike global fame.</p>}
+          title="Impact Leaderboard"
+          description={<p>Public office, earned by deeds. Every point minted at quorum — auditable in the Archive.</p>}
         />
         <div className="mt-10">
-          <Leaderboard />
+          <Board rows={rankings} myHeroId={me?.id ?? null} />
         </div>
       </section>
 
@@ -129,7 +136,7 @@ export default function Home() {
         <MeyPageHeader
           align="center"
           title="Pick Your Path"
-          description={<p>Like a class pick — each path boosts the deeds it stands for.</p>}
+          description={<p>Like a class pick — each path boosts the deeds it stands for. Developed, never born.</p>}
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PATHS.map((p) => (
@@ -163,7 +170,7 @@ export default function Home() {
       </section>
 
       <section id="waitlist" className={SECTION}>
-        <Waitlist />
+        <Waitlist campaigns={campaigns} />
       </section>
     </>
   );

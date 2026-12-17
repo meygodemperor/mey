@@ -37,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             Deeds, not follows. The eye sees what you do.
           </p>
           <p className="mt-2 text-xs" style={{ color: "var(--mey-text-muted)", opacity: 0.75 }}>
-            © 2026 MeyHero — vibe-check prototype, frontend only.
+            © 2026 MeyHero — ranked by verified deeds, audited by neighbours.
           </p>
         </footer>
       )}

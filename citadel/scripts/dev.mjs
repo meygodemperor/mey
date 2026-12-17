@@ -95,7 +95,7 @@ const [cmd, arg] = process.argv.slice(2);
  * (`dev:avatar` runs the `meyavatar` row), and short names (`avatar`)
  * are how owners actually type them — resolve both to the registry slug
  * and spawn the real root script. */
-const SCRIPT_SUFFIX = { meyavatar: "avatar", meygateway: "gateway", meychess: "chess", meyember: "ember" };
+const SCRIPT_SUFFIX = { meyavatar: "avatar", meygateway: "gateway", meychess: "chess", meyember: "ember", meyhero: "hero" };
 function resolveSlug(all, name) {
   return all.find((a) => a.slug === name || a.slug === `mey${name}`)?.slug ?? name;
 }

@@ -12,7 +12,7 @@
  *   and that pass cached the seats. Precaching seats at install would store
  *   logged-out redirects under seat URLs, so runtime caching owns them.
  */
-const VERSION = "meyhero-1";
+const VERSION = "meyhero-2";
 const SHELL = "mey-shell-" + VERSION;
 const PAGES = "mey-pages-" + VERSION;
 const STATIC_CACHE = "mey-static-" + VERSION;
@@ -23,6 +23,7 @@ const NAV_TIMEOUT_MS = 3333;
 
 const PRECACHE = [
   "/",
+  "/login",
   "/offline",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
