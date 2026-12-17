@@ -1,8 +1,8 @@
 /**
  * The MeyVanguard Constitution — structured content, pulled from the live
- * site (meyvanguard.meygod.com/constitution): Preamble + Parts I–IX,
- * clauses 1–59 with their numbered items. Rendered from this file, never
- * pasted into JSX.
+ * site: Preamble + Parts I–IX, clauses 1–59 with their numbered items.
+ * Rendered from this file, never pasted into JSX. The app runs on the
+ * ratified core in constitution-core.ts; this keeps the full text.
  */
 
 export interface ConstitutionClause {

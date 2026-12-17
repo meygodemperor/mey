@@ -1,8 +1,8 @@
 /**
  * Landing copy and data — one module for the whole front page, pulled
- * from the live site at meyvanguard.meygod.com. Every number rendered
- * on the page comes from here once (stats, ranks, board lines,
- * modules), so the landing and the direction pages never drift.
+ * from the live site. Every number rendered on the page comes from
+ * here once (stats, ranks, board lines, modules), so the landing and
+ * the direction pages never drift.
  */
 import type { MeyElement } from "@meymatrix/ui";
 import { SEATS, type VanguardSeat } from "./site";

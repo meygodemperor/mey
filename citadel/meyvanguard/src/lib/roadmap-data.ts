@@ -1,8 +1,8 @@
 /**
- * The Roadmap — structured content from the live page
- * (meyvanguard.meygod.com/roadmap): five milestones, Parliament 101,
- * the 15% gate with its 2024 tables, the 2029 target, the slate, the
- * six-phase plan, workstreams and the watch-list calendar.
+ * The Roadmap — structured content from the live page: five milestones,
+ * Parliament 101, the 15% gate with its 2024 tables, the 2029 target,
+ * the slate, the six-phase plan, workstreams and the watch-list calendar.
+ * Milestone sequencing follows PLAN.md (platform first).
  */
 
 export interface RoadmapMilestone {

@@ -144,7 +144,7 @@ as the only account owner).
 | `@meymatrix/font` | Fonts as today |
 | `@meymatrix/editor` | **Out of v1 critical path** (matter bodies and posts are plain text in v1); note as optional future |
 
-Do not import removed generations (`@meygod/*`, `@meyvanguard/*`).
+Do not import removed generations — only current `@meymatrix/*` packages.
 
 ---
 

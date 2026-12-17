@@ -1,55 +1,97 @@
 # MeyVanguard — the machine that gives power back
 
-Public manifesto site and live boards for MeyVanguard: liquid
-democracy, community-owned utilities, open budgets — ward by ward.
-Recreated 1:1 from meyvanguard.meygod.com on the current kit: the
-existing `abyss` element (kit eyes everywhere), the `struggle` theme
-pack (abyss-voiced, dark-first, pack_check clean both modes), and the
-MeyAvatar-style axial navbar (centre eye enthroned with its bottom
-tag, seven eyes always present).
+A liquid-democracy platform for the South African public: raise a concern
+on the **Call** board and anyone can answer it — no vote required to help.
+When something collective arises, it becomes a **Council** matter:
+propose instantly, vote or delegate (to a hero, or to your own AI proxy
+that abstains rather than guesses), with weight 1–100 by relevance.
+A passed vote becomes a mandate with a named owner who executes it in
+the open, and every decision lands hash-chained in the public archive.
 
-Pages: landing (hero, Vision + Mission, How it works 01–06, main
-components, Agency/Council/Alliance/Call/Academy boards), the seven
-direction seats (Hero, Academy, Call, Alliance, Agency, Council,
-Sword — each expanding its landing board with the Constitution
-doctrine behind it), plus `/constitution` (Preamble + Parts I–IX from
-`src/lib/constitution-data.ts`) and `/roadmap`.
+**Build plan and founder decisions: [`PLAN.md`](./PLAN.md)** — phases,
+mechanics, founder gates. This README describes what runs today.
 
-## Boards are real
+## The seven seats
 
-Browsing is public; acting needs a seat. Every board reads Supabase
-rows seeded by `supabase/migrations/20261211140000_meyvanguard_boards.sql`
-(named heroes, wards, squads, modules mirroring the original's data):
+| Seat | Job |
+|---|---|
+| ☀ Hero (`/hero`) | The helpers: the roll and directory, ranks earned by verified acts, your own hero record |
+| 🌍 Agency (`/agency`) | Local crews: find or found an Agency anywhere in SA (free-text place), ward service board |
+| ☁ Council (`/council`, `/council/archive`) | Where voting happens — weighted liquid voting, delegations, AI proxies, mandates; the hash-chained decision archive (the open ledger) |
+| 🕳 Sword (`/sword`) | Your own account: live weight explorer, delegations, AI proxy config, mandates, calls you're in, account/POPIA controls |
+| 💧 Alliance (`/alliance`) | Agencies together: network directory, pooled campaigns, comms threads |
+| 💨 Call (`/call`, `/call/[id]`) | Opportunities to help others — separate from voting, integrated (spawn a matter; execute a mandate) |
+| 🔥 Academy (`/academy`) | Guidance: short guides + the lexicon, embedded in context where you vote/act. No gating |
 
-- **Council** (`meyvanguard_issues`, `_votes`, `_delegations`) —
-  persisted votes with derived tallies, per-topic delegations
-  (self / follow a hero / AI proxy) with revoke history.
-- **Call** (`meyvanguard_squads`, `_squad_signups`) — squad-up toggles
-  persist; counts derive from rows.
-- **Academy** (`meyvanguard_modules`, `_module_progress`) — Start /
-  Complete write timestamps; modules unlock sequentially.
-- **Agency** (`meyvanguard_services`, `_reports`, `_report_backs`) —
-  fault reports move open → in progress → fixed on the service board;
-  heroes back repairs (unique per hero+service).
-- **Muster** (`meyvanguard_muster`, insert-only anon) — the join form
-  and squad hand-raises on the seat tails.
+Browsing is public; acting needs a seat (register accepts the constitution
+core, captures birth year + place). `/constitution` keeps the full founding
+text with a status banner + the ratified core the platform runs on;
+`/roadmap` sequences platform-first. The Avatar seat is **symbolic** in
+this app — no veto, no solo amendment, no fund powers; app-admin is a
+separate logged office.
 
-Mutations go through route handlers (`/api/council`, `/api/squads`,
-`/api/academy`, `/api/reports`) with the session identifying the
-hero; RLS scopes every write to its owner profile.
+## Mechanics that are real
+
+- **Weighted voting** — `@meymatrix/gov` (`WEIGHT_POLICY_V1`): base 50
+  (youth = age), stake ×1.2/×1.5 (Agency member / linked helper),
+  competence by verified acts, national compression toward equality,
+  Party Realm equal. Per-vote factor snapshots; the Sword shows your
+  breakdown live. Delegation is transitive and revocable; cycles record
+  weight as unused. Quorum/thresholds per matter type
+  (`THRESHOLD_TABLE_V1`).
+- **Personal AI proxy** — rule-based: votes only from positions you
+  recorded per topic, with a stored rationale; abstains otherwise.
+  Learning suggestions from your manual votes apply only on your approval.
+- **Finalize** — closing a matter evaluates proxies, resolves the
+  delegation graph, and writes a hash-chained `ArchivalSnapshot` to
+  `meyvanguard_decisions` (scope chains), then issues the mandate.
+- **Call ⇄ Council** — opportunities (`meyvanguard_opportunities`) are
+  their own system: respond, update, complete with no vote; spawn a
+  linked matter when something collective arises; passed matters spawn
+  execution opportunities. Responding earns stake on the linked vote.
+- **Archive export** — `GET /api/archive?format=json|csv` (via
+  `@meymatrix/ledger`).
+- **Academy** — `@meymatrix/academy` guides from `src/lib/academy-content.ts`,
+  progress in `meyvanguard_academy_progress`, context cards embedded in
+  the Council. The lexicon (`src/lib/lexicon.ts`) standardises the words.
+
+## Kit systems built for this app (consumed like any app)
+
+`@meymatrix/gov` (voting engine), `@meymatrix/ledger` (open-record
+primitives), `@meymatrix/works` (opportunities), `@meymatrix/academy`
+(guidance) — pure engines with unit tests, plus presentational areas in
+`@meymatrix/ui` (`/gov`, `/ledger`, `/works`, `/academy` subpaths).
+
+## Data
+
+One shared Supabase project, `meyvanguard_*` tables. v2 schema:
+`supabase/migrations/20261217230000_meyvanguard_v2_platform.sql` (columns,
+opportunities system, RLS) + `20261217230100_meyvanguard_v2_seeds.sql`
+(founding seeds; applied via MCP as `meyvanguard_v2_platform_columns`,
+`meyvanguard_v2_platform_call`, `meyvanguard_v2_seeds`). Legacy boards
+(squads, modules/quiz/certificates, SQL tally RPC) remain in the DB but
+are no longer the UI path. Mutations go through route handlers
+(`/api/council`, `/api/opportunities`, `/api/proxy`, `/api/account`,
+`/api/alliance`, `/api/academy`, `/api/archive`, …) with RLS scoping
+every write to its owner.
 
 ## Demo seats
 
-`nomsa@meyvanguard.demo` (S hero, Bellville — academy 01–02 done, 03
-in progress) and `sipho@meyvanguard.demo` (C recruit, Observatory —
-module 01 done, voice delegated to Nomsa), shared demo password
-`vanguard-hero-66` (one-tap on `/login`). Seed/relink any time with
-`node scripts/seed-auth.mjs` (needs `SUPABASE_SERVICE_ROLE_KEY` in
-`meyvanguard/.env.local`).
+`nomsa@meyvanguard.demo` (also app-admin; seeded personal proxy enabled)
+and `sipho@meyvanguard.demo` (delegated to Nomsa), shared demo password
+`vanguard-hero-66` (one-tap on `/login`; an Ayanda demo button also
+exists). Re-seed/relink with `node scripts/seed-auth.mjs` (needs
+`SUPABASE_SERVICE_ROLE_KEY` in `meyvanguard/.env.local`).
 
-## Develop / deploy
+## Develop / verify / deploy
 
-Port 3125 (`pnpm dev:vanguard` from citadel, one dev server at a time
-via `scripts/dev.mjs`). Deploys as `vanguard` in
-`scripts/projects.tsv` to **meyvanguard.meyempire.com** via
-`pnpm deploy:mey vanguard` (TODO row bootstraps project + domain + DNS).
+```sh
+node scripts/dev.mjs start vanguard   # port 3125 (Node 24)
+pnpm --filter @meyvanguard/app typecheck
+pnpm --filter @meymatrix/gov test     # + ledger/works/academy
+node scripts/check-routes.mjs
+pnpm deploy:mey vanguard              # founder-gated; clean tree required
+```
+
+Deploys to **meyvanguard.meyempire.com** via `scripts/projects.tsv`.
+Not yet deployed at this commit — deploy is a founder gate (PLAN §13).
