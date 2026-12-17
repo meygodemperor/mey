@@ -40,8 +40,15 @@ export function findSeedAuthFiles(root) {
 /**
  * Scan all seed-auth.mjs files for fixed UUIDs.
  * Returns { files, total, duplicates: [{ uuid, locations: ["<rel>:<line>", …] }] }.
+ *
+ * `scopeRel` (citadel-relative dir, e.g. "meyfoundry/web") scopes the
+ * REPORT: every file is still scanned (a collision between the scoped
+ * app and any other app must surface), but only duplicates involving at
+ * least one location inside the scope are returned — so one builder's
+ * stub seeding duplicate UUIDs elsewhere in the tree does not fail
+ * everyone else's scoped verification. Unscoped scans return everything.
  */
-export function findSeedUuidDuplicates(root) {
+export function findSeedUuidDuplicates(root, scopeRel) {
   const files = findSeedAuthFiles(root);
   const seen = new Map(); // uuid(lower) -> locations[]
   let total = 0;
@@ -58,17 +65,30 @@ export function findSeedUuidDuplicates(root) {
       }
     });
   }
-  const duplicates = [...seen.entries()]
+  let duplicates = [...seen.entries()]
     .filter(([, locations]) => locations.length > 1)
     .map(([uuid, locations]) => ({ uuid, locations }))
     .sort((a, b) => a.uuid.localeCompare(b.uuid));
+  if (scopeRel) {
+    const scope = scopeRel.replace(/\/+$/, "").replace(/^\.\//, "");
+    duplicates = duplicates.filter(({ locations }) =>
+      locations.some((loc) => loc === scope || loc.startsWith(scope + "/")),
+    );
+  }
   return { files, total, duplicates };
 }
 
 const isMain = process.argv[1] === fileURLToPath(import.meta.url);
 if (isMain) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const { files, total, duplicates } = findSeedUuidDuplicates(root);
+  const argv = process.argv.slice(2);
+  const appIdx = argv.indexOf("--app");
+  const scopeRel = appIdx >= 0 ? argv[appIdx + 1] : argv.find((a) => a.startsWith("--app="))?.slice("--app=".length);
+  if (argv.some((a) => a.startsWith("-")) && !scopeRel) {
+    console.error("usage: node scripts/check-seed-uuids.mjs [--app <citadel-relative-dir>]");
+    process.exit(2);
+  }
+  const { files, total, duplicates } = findSeedUuidDuplicates(root, scopeRel);
   if (files.length === 0) {
     console.error("✗ check-seed-uuids found 0 seed-auth.mjs files — walk is broken.");
     process.exit(1);

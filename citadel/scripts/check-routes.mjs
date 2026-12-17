@@ -6,6 +6,9 @@
  * route (or a static file in `public/`).
  *
  * Run: `node scripts/check-routes.mjs` — exits non-zero on any dead link.
+ * Scoped: `node scripts/check-routes.mjs --app <citadel-relative-dir>` (repeatable)
+ * checks only that app — its dead links, and seed-UUID duplicates involving
+ * it — so one builder's stub does not fail everyone's verification.
  */
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -22,7 +25,42 @@ const registryApps = readFileSync(join(root, "scripts/projects.tsv"), "utf8")
   .split("\n")
   .filter((l) => l && !l.startsWith("#"))
   .map((l) => l.split("\t")[1]);
-const APPS = [...registryApps, "meymatrix/dev"];
+
+/** `--app <dir>` scoping (repeatable, `--app=<dir>` too). Unknown flags fail loud. */
+function parseAppScope(argv) {
+  const scope = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--app") {
+      const v = argv[++i];
+      if (!v) {
+        console.error("✖ check-routes: --app needs a citadel-relative dir (e.g. --app meyfoundry/web)");
+        process.exit(2);
+      }
+      scope.push(v);
+    } else if (a.startsWith("--app=")) {
+      scope.push(a.slice("--app=".length));
+    } else if (a === "-h" || a === "--help") {
+      console.log("usage: node scripts/check-routes.mjs [--app <citadel-relative-dir> …]\n  no --app = every registry app + meymatrix/dev; --app scopes dead links + the seed-UUID gate to that dir.");
+      process.exit(0);
+    } else {
+      console.error(`✖ check-routes: unknown arg "${a}" — usage: node scripts/check-routes.mjs [--app <dir> …]`);
+      process.exit(2);
+    }
+  }
+  return scope
+    .map((s) => s.replace(/^\.\//, "").replace(/\/+$/, ""))
+    .filter(Boolean);
+}
+
+const APP_SCOPE = parseAppScope(process.argv.slice(2));
+for (const dir of APP_SCOPE) {
+  if (!existsSync(join(root, dir))) {
+    console.error(`✖ check-routes: --app dir does not exist: ${dir} (citadel-relative)`);
+    process.exit(2);
+  }
+}
+const APPS = APP_SCOPE.length ? APP_SCOPE : [...registryApps, "meymatrix/dev"];
 
 function walk(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -87,8 +125,17 @@ for (const app of APPS) {
 
 // Shared-project seed-UUID gate (error-level, same failures as
 // scripts/check-seed-uuids.mjs): fixed seed-auth UUIDs must be unique
-// across every app on the one Supabase project.
-const seedCheck = findSeedUuidDuplicates(root);
+// across every app on the one Supabase project. Scoped runs (--app)
+// only fail on duplicates involving the scoped app(s).
+const seedCheck = APP_SCOPE.length
+  ? {
+      duplicates: [
+        ...new Map(
+          APP_SCOPE.flatMap((dir) => findSeedUuidDuplicates(root, dir).duplicates).map((d) => [d.uuid, d]),
+        ).values(),
+      ],
+    }
+  : findSeedUuidDuplicates(root);
 for (const d of seedCheck.duplicates) {
   console.error(`✗ duplicate seed UUID ${d.uuid} (${d.locations.join(", ")})`);
   failures++;

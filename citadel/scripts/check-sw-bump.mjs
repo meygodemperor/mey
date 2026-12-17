@@ -10,12 +10,19 @@
  * yourself in the CSS commit, per the verify loop.
  *
  *   node scripts/check-sw-bump.mjs            # every app with public/sw.js
- *   node scripts/check-sw-bump.mjs meyavatar  # one app (citadel-relative dir)
+ *   node scripts/check-sw-bump.mjs meyavatar  # one app (registry key or dir)
+ *   node scripts/check-sw-bump.mjs foundry    # registry key → meyfoundry/web
  *
- * Read-only: git log + the sw.js VERSION string. No writes.
+ * Args accept projects.tsv KEYS (foundry → meyfoundry/web) as well as
+ * citadel-relative dirs (meyfoundry/web, meyavatar). An explicit arg that
+ * is unknown, or resolves to a dir with no public/sw.js, is a FAILING
+ * no-op (exit 2) — the old silent `NOTE … skipped` exit-0 hid a wasted
+ * verification cycle behind a typo'd app name. WARN/OK reporting for
+ * valid apps stays warning-only (exit 0). Read-only: git log + the sw.js
+ * VERSION string. No writes.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -54,21 +61,90 @@ function lastCssCommit(dir) {
   return null;
 }
 
+/** Registry key → app-relative dir (projects.tsv is the single source). */
+function registryPairs() {
+  try {
+    return readFileSync(join(root, "scripts/projects.tsv"), "utf8")
+      .split("\n")
+      .filter((l) => l && !l.startsWith("#"))
+      .map((l) => l.split("\t"))
+      .filter((f) => f[0] && f[1])
+      .map(([key, dir]) => ({ key, dir }));
+  } catch {
+    return [];
+  }
+}
+
 function discoverApps() {
-  const apps = [];
+  const apps = new Set();
+  for (const { dir } of registryPairs()) {
+    if (existsSync(join(root, dir, "public/sw.js"))) apps.add(dir);
+  }
+  if (existsSync(join(root, "meymatrix/dev", "public/sw.js"))) apps.add("meymatrix/dev");
+  // Legacy fallback for unregistered dirs (top-level + one nested level).
   for (const name of readdirSync(root, { withFileTypes: true })) {
     if (!name.isDirectory() || name.name.startsWith(".") || name.name === "node_modules") continue;
-    if (existsSync(join(root, name.name, "public/sw.js"))) apps.push(name.name);
+    if (existsSync(join(root, name.name, "public/sw.js"))) apps.add(name.name);
     const nested = join(root, name.name, "app");
-    if (existsSync(join(nested, "public/sw.js"))) apps.push(`${name.name}/app`);
+    if (existsSync(join(nested, "public/sw.js"))) apps.add(`${name.name}/app`);
+    const nestedWeb = join(root, name.name, "web");
+    if (existsSync(join(nestedWeb, "public/sw.js"))) apps.add(`${name.name}/web`);
   }
-  return apps.sort();
+  return [...apps].sort();
+}
+
+/** Resolve an explicit arg: registry key, registry dir, or existing dir. */
+function resolveArg(arg) {
+  const pairs = registryPairs();
+  const byKey = pairs.find((p) => p.key === arg);
+  if (byKey) return byKey.dir;
+  if (pairs.some((p) => p.dir === arg)) return arg;
+  try {
+    if (statSync(join(root, arg)).isDirectory()) return arg;
+  } catch { /* not a dir — unknown arg */ }
+  return null;
 }
 
 const fmt = (c) => (c ? `${new Date(c.ts * 1000).toISOString().slice(0, 10)} (${c.hash.slice(0, 7)})` : "never");
 
-const args = process.argv.slice(2).filter((a) => !a.startsWith("-"));
-const apps = args.length ? args : discoverApps();
+const rawArgs = process.argv.slice(2);
+if (rawArgs.includes("-h") || rawArgs.includes("--help")) {
+  console.log("usage: node scripts/check-sw-bump.mjs [registry-key | app-dir …]\n  no args = every app with public/sw.js; keys resolve via scripts/projects.tsv (foundry → meyfoundry/web).\n  unknown keys/dirs and dirs without public/sw.js exit 2 (explicit args must not no-op silently).");
+  process.exit(0);
+}
+const unknownFlags = rawArgs.filter((a) => a.startsWith("-"));
+if (unknownFlags.length) {
+  console.error(`✖ check-sw-bump: unknown flag(s): ${unknownFlags.join(", ")} — usage: node scripts/check-sw-bump.mjs [registry-key | app-dir …]`);
+  process.exit(2);
+}
+const args = rawArgs;
+let apps;
+if (args.length) {
+  // Explicit mode: every arg must resolve AND carry a worker, up front —
+  // a typo used to NOTE-skip with exit 0 and waste the whole verify cycle.
+  const errors = [];
+  apps = [];
+  for (const arg of args) {
+    const resolved = resolveArg(arg);
+    if (!resolved) {
+      errors.push(`unknown app "${arg}" (not a projects.tsv key, registry dir, or citadel dir)`);
+      continue;
+    }
+    if (!existsSync(join(root, resolved, "public/sw.js"))) {
+      errors.push(`"${arg}" → ${resolved} has no public/sw.js (nothing to check — wrong key?)`);
+      continue;
+    }
+    apps.push(resolved);
+  }
+  if (errors.length) {
+    for (const e of errors) console.error(`✖ check-sw-bump: ${e}`);
+    console.error(`  known keys: ${registryPairs().map((p) => p.key).join(", ")}`);
+    console.error(`  known dirs: ${discoverApps().join(", ")}`);
+    process.exit(2);
+  }
+} else {
+  apps = discoverApps();
+}
 
 for (const app of apps) {
   const swRel = [repoPrefix, app, "public/sw.js"].filter(Boolean).join("/");
@@ -88,4 +164,4 @@ for (const app of apps) {
     console.log(`OK ${app}: sw.js VERSION "${version}" (${fmt(swCommit)}) is at least as new as CSS/theme (${fmt(cssCommit)})`);
   }
 }
-console.log("check-sw-bump: report only (exit 0 always) — bump rule: every visual deploy commit carries the VERSION bump");
+console.log("check-sw-bump: WARN/OK report only (exit 0 for valid apps; unknown/no-worker explicit args exit 2) — bump rule: every visual deploy commit carries the VERSION bump");
