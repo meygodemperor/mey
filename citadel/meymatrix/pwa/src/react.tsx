@@ -32,6 +32,22 @@ interface BeforeInstallPrompt extends Event {
 const INSTALL_DISMISSED_KEY = "mey-pwa-install-dismissed";
 let deferredPrompt: BeforeInstallPrompt | null = null;
 let promptListeners = 0;
+
+/**
+ * Module-scope capture: `beforeinstallprompt` can fire BEFORE React
+ * hydrates a slow page, and an effect-attached listener alone misses
+ * it forever (audit: banner never appeared in 3 prod visits). This
+ * listener registers the moment the bundle evaluates, stores the
+ * deferred event, and re-broadcasts so mounted hooks pick it up.
+ */
+const MEY_PROMPT_EVENT = "mey-beforeinstallprompt";
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event as BeforeInstallPrompt;
+    window.dispatchEvent(new Event(MEY_PROMPT_EVENT));
+  });
+}
 /** Dev-tier hygiene sweep — once per page load, at idle (see below). */
 let devSweepDone = false;
 /** Flush-message listener — installed once however often apps re-mount. */
@@ -152,6 +168,9 @@ export function useMeyPwa(): MeyPwaState & {
         }, MEY_ONLINE_PROBE_MS);
     if (typeof localStorage !== "undefined" && localStorage.getItem(INSTALL_DISMISSED_KEY)) {
       setCanInstall(false);
+    } else if (deferredPrompt) {
+      // Captured at module scope before this effect ever ran.
+      setCanInstall(true);
     }
     const onPrompt = (event: Event) => {
       event.preventDefault();
@@ -159,6 +178,7 @@ export function useMeyPwa(): MeyPwaState & {
       if (!localStorage.getItem(INSTALL_DISMISSED_KEY)) setCanInstall(true);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener(MEY_PROMPT_EVENT, onPrompt);
     promptListeners += 1;
     if (!devTier && "serviceWorker" in navigator) {
       void navigator.serviceWorker.ready.then(() => setWorkerReady(true)).catch(() => {});
@@ -194,6 +214,7 @@ export function useMeyPwa(): MeyPwaState & {
         window.removeEventListener("online", onOnline);
         window.removeEventListener("offline", onOffline);
         window.removeEventListener("beforeinstallprompt", onPrompt);
+        window.removeEventListener(MEY_PROMPT_EVENT, onPrompt);
         document.removeEventListener("visibilitychange", onVisibility);
         navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
         promptListeners -= 1;
@@ -215,6 +236,12 @@ export function useMeyPwa(): MeyPwaState & {
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === "accepted") setCanInstall(false);
     deferredPrompt = null;
+    // Let MeyPwaPrompt (and any opener-channel listener) learn the
+    // outcome in this visit — the banner unmounts on accept, so it
+    // cannot observe the flip itself.
+    window.dispatchEvent(
+      new CustomEvent("mey-install-outcome", { detail: { outcome } }),
+    );
   }, []);
 
   const dismissInstall = useCallback(() => {
@@ -242,6 +269,47 @@ export interface MeyPwaPromptProps {
   applyUpdate: () => void;
 }
 
+/** Platform classes for install guidance when no deferred prompt exists. */
+export type MeyInstallPlatform = "ios" | "ios-chrome" | "android" | "desktop";
+
+/** Install intent: the URL says the visitor arrived to install
+ * (`?install=1` or `#install`) — e.g. a tap on another app's store card.
+ * Cross-origin install prompts can only fire on the target origin, so
+ * the intent rides the URL and this prompt honours it on arrival. */
+export function detectMeyInstallIntent(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get("install") === "1") return true;
+    return window.location.hash === "#install";
+  } catch {
+    return false;
+  }
+}
+
+/** Coarse platform class from the UA — enough to pick honest guidance:
+ * iOS (Safari vs Chrome lineage), Android Chromium, or desktop. */
+export function detectMeyInstallPlatform(): MeyInstallPlatform {
+  const ua = navigator.userAgent || "";
+  const ios =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
+  if (ios) return /CriOS|FxiOS|EdgiOS/.test(ua) ? "ios-chrome" : "ios";
+  if (/Android/.test(ua)) return "android";
+  return "desktop";
+}
+
+const IOS_STEPS: Record<"ios" | "ios-chrome", string[]> = {
+  ios: [
+    "Tap the Share button in the toolbar",
+    "Scroll and tap “Add to Home Screen”",
+    "Tap “Add” — the app lands on your home screen",
+  ],
+  "ios-chrome": [
+    "Tap the ⋯ (More) button",
+    "Tap “Add to Home Screen”",
+    "Tap “Add” — the app lands on your home screen",
+  ],
+};
+
 /**
  * Kit-owned install/update banner — the single prompt UI every app mounts
  * (via its `MeyPwaMount`, which keeps worker registration + the sync flush
@@ -253,7 +321,35 @@ export interface MeyPwaPromptProps {
  * the deferred prompt, "Not now" dismisses for good, update posts
  * SKIP_WAITING to the waiting worker. Apps that must suppress a banner
  * gate the corresponding boolean before passing it in.
+ *
+ * Install intent (`?install=1` / `#install`): the banner shows
+ * immediately even before `beforeinstallprompt` arrives — the Install
+ * button fires the deferred prompt the moment it exists. On platforms
+ * with no such API (iOS WebKit above all) the prompt becomes a guided
+ * sheet instead: Share → Add to Home Screen steps, dismissible, and
+ * the dismissal is remembered under the same key as the banner's.
  */
+/** Validated `return` target for the opener channel: an https
+ * meyempire.com origin or a localhost origin — never `*`. */
+function parseMeyReturnTarget(): { url: string; origin: string } | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("return");
+    if (!raw) return null;
+    const url = new URL(raw);
+    const hostOk =
+      url.hostname === "localhost" ||
+      url.hostname === "127.0.0.1" ||
+      url.hostname.endsWith(".meyempire.com");
+    const protoOk = url.protocol === "https:" || url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    if (!hostOk || !protoOk) return null;
+    return { url: url.toString(), origin: url.origin };
+  } catch {
+    return null;
+  }
+}
+
+export type MeyInstallOutcome = "installed" | "dismissed" | "instructions";
+
 export function MeyPwaPrompt({
   siteName,
   canInstall,
@@ -262,6 +358,115 @@ export function MeyPwaPrompt({
   dismissInstall,
   applyUpdate,
 }: MeyPwaPromptProps) {
+  const [intent, setIntent] = useState(false);
+  const [platform, setPlatform] = useState<MeyInstallPlatform>("desktop");
+  const [intentDismissed, setIntentDismissed] = useState(false);
+  const [outcome, setOutcome] = useState<MeyInstallOutcome | null>(null);
+  const returnTargetRef = useRef<{ url: string; origin: string } | null>(null);
+
+  // Explicit intent overrides any prior dismissal for this visit: the
+  // visitor tapped Install somewhere and followed the hop here — a
+  // fair "Not now" must be re-offered, then respected once clicked.
+  useEffect(() => {
+    setPlatform(detectMeyInstallPlatform());
+    returnTargetRef.current = parseMeyReturnTarget();
+    if (detectMeyInstallIntent()) setIntent(true);
+  }, []);
+
+  const reportedRef = useRef(false);
+  const report = useCallback(
+    (result: MeyInstallOutcome) => {
+      if (reportedRef.current) return;
+      reportedRef.current = true;
+      setOutcome(result);
+      const target = returnTargetRef.current;
+      if (target && window.opener) {
+        window.opener.postMessage(
+          { type: "mey-install-result", app: siteName, outcome: result },
+          target.origin,
+        );
+      }
+    },
+    [siteName],
+  );
+
+  // Native-prompt outcome (accepted/dismissed) arrives via the hook's
+  // window event — the banner unmounts on accept before it can observe.
+  useEffect(() => {
+    const onOutcome = (event: Event) => {
+      const detail = (event as CustomEvent<{ outcome?: string }>).detail;
+      if (detail?.outcome === "accepted") report("installed");
+      else if (detail?.outcome === "dismissed") report("dismissed");
+    };
+    window.addEventListener("mey-install-outcome", onOutcome);
+    return () => window.removeEventListener("mey-install-outcome", onOutcome);
+  }, [report]);
+
+  const dismissIntent = useCallback(() => {
+    setIntentDismissed(true);
+    try {
+      localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+    } catch {
+      // private mode — dismissal holds for this visit
+    }
+    report("dismissed");
+  }, [report]);
+
+  const iosSheet = platform === "ios" || platform === "ios-chrome";
+  // The instructions outcome is reported AS the sheet shows — it must
+  // not hide the sheet it describes (only installed/dismissed end it).
+  const showIntentSheet =
+    intent && !intentDismissed && !canInstall && (outcome === null || outcome === "instructions");
+  const reportedInstructionsRef = useRef(false);
+  useEffect(() => {
+    if (showIntentSheet && iosSheet && !reportedInstructionsRef.current) {
+      reportedInstructionsRef.current = true;
+      report("instructions");
+    }
+  }, [showIntentSheet, iosSheet, report]);
+
+  // Installed via the opener hop: offer the way back, auto-navigate
+  // after a visible countdown so it never hijacks silently.
+  const [countdown, setCountdown] = useState<number | null>(null);
+  useEffect(() => {
+    if (outcome !== "installed" || !returnTargetRef.current) return;
+    setCountdown(2);
+    const t1 = setTimeout(() => setCountdown(1), 700);
+    const t2 = setTimeout(() => {
+      window.location.href = returnTargetRef.current!.url;
+    }, 1400);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [outcome]);
+
+  const backBar = outcome !== null && outcome !== "instructions" && returnTargetRef.current && (
+    <div
+      role="dialog"
+      aria-label="Back to the App Store"
+      data-mey-pwa-prompt="back"
+      className="mey-pwa-prompt"
+    >
+      <p className="mey-pwa-prompt__text">
+        {outcome === "installed"
+          ? `${siteName} is installing — back to the App Store${countdown !== null ? ` in ${countdown}…` : " now"}.`
+          : outcome === "dismissed"
+            ? `No install — back to the App Store when you're ready.`
+            : `Follow the steps above to install, then head back to the App Store.`}
+      </p>
+      <button
+        type="button"
+        className="mey-pwa-prompt__btn"
+        onClick={() => {
+          window.location.href = returnTargetRef.current!.url;
+        }}
+      >
+        Back to App Store
+      </button>
+    </div>
+  );
+
   return (
     <>
       {canInstall && (
@@ -280,12 +485,75 @@ export function MeyPwaPrompt({
           <button
             type="button"
             className="mey-pwa-prompt__btn mey-pwa-prompt__btn--ghost"
-            onClick={dismissInstall}
+            onClick={() => {
+              report("dismissed");
+              dismissInstall();
+            }}
           >
             Not now
           </button>
         </div>
       )}
+      {showIntentSheet && iosSheet && (
+        <div
+          role="dialog"
+          aria-label={`Install ${siteName}`}
+          data-mey-pwa-prompt="install-sheet"
+          className="mey-pwa-prompt mey-pwa-prompt--sheet"
+        >
+          <p className="mey-pwa-prompt__text">
+            Install {siteName} — on this device it takes three taps:
+          </p>
+          <ol className="mey-pwa-prompt__steps">
+            {IOS_STEPS[platform as "ios" | "ios-chrome"].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="mey-pwa-prompt__btn mey-pwa-prompt__btn--ghost"
+            onClick={dismissIntent}
+          >
+            Got it
+          </button>
+          {returnTargetRef.current && (
+            <button
+              type="button"
+              className="mey-pwa-prompt__btn"
+              onClick={() => {
+                window.location.href = returnTargetRef.current!.url;
+              }}
+            >
+              Back to App Store
+            </button>
+          )}
+        </div>
+      )}
+      {showIntentSheet && !iosSheet && (
+        <div
+          role="dialog"
+          aria-label={`Install ${siteName}`}
+          data-mey-pwa-prompt="install-intent"
+          className="mey-pwa-prompt"
+        >
+          <p className="mey-pwa-prompt__text">
+            {platform === "android"
+              ? `Install ${siteName}: open the ⋮ menu and tap “Install app” — or tap Install below.`
+              : `Install ${siteName}: use the install icon at the right end of the address bar — or tap Install below.`}
+          </p>
+          <button type="button" className="mey-pwa-prompt__btn" onClick={() => void install()}>
+            Install app
+          </button>
+          <button
+            type="button"
+            className="mey-pwa-prompt__btn mey-pwa-prompt__btn--ghost"
+            onClick={dismissIntent}
+          >
+            Not now
+          </button>
+        </div>
+      )}
+      {backBar}
       {updateAvailable && (
         <div role="dialog" aria-label="Update available" data-mey-pwa-prompt="update" className="mey-pwa-prompt">
           <p className="mey-pwa-prompt__text">A fresher version awaits — reload to update.</p>

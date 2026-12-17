@@ -81,3 +81,22 @@
   outline: 2px solid var(--mey-accent, var(--mey-text, #1a0b0b));
   outline-offset: 2px;
 }
+
+/* Intent sheet (iOS/no-API platforms): guided steps under the prompt
+ * text; the Got-it ghost button closes and remembers. */
+.mey-pwa-prompt--sheet {
+  align-items: flex-start;
+}
+
+.mey-pwa-prompt__steps {
+  flex: 1 1 22rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.mey-pwa-prompt__steps li::marker {
+  color: var(--mey-accent, var(--mey-text, #1a0b0b));
+  font-weight: 700;
+}
