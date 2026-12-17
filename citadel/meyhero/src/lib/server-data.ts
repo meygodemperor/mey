@@ -114,27 +114,49 @@ async function enrichDeeds(rows: DeedRow[], myHeroId: string | null): Promise<De
     if (myHeroId && a.hero_id === myHeroId) c.mine = true;
     counts.set(a.deed_id, c);
   }
-  return Promise.all(
-    rows.map(async (row) => {
-      const author = authorMap.get(row.author_id);
-      let photo: DeedView["photo"] = null;
-      if (row.photo_source === "upload" && row.photo_url) {
-        photo = { url: row.photo_url, credit: row.photo_credit || "Deed proof" };
-      } else if (row.commons_query) {
-        const hit = await fetchCommonsPhoto(row.commons_query);
-        if (hit) photo = { url: hit.url, credit: hit.credit };
-      }
-      if (!photo && row.photo_url) photo = { url: row.photo_url, credit: row.photo_credit };
-      const c = counts.get(row.id) ?? { n: 0, mine: false };
-      return {
-        ...row,
-        author: author as ProfileRow,
-        attests: c.n,
-        iAttested: c.mine,
-        photo,
-      };
-    }),
+  // Commons resolution is concurrency-capped (≤3 in flight, unique
+  // queries only) — an unbounded Promise.all fan-out trips Commons'
+  // burst limits (empty pages, 429s) and every miss re-asks anyway
+  // (misses are never cached; see commons.ts).
+  const commonsQueries = [
+    ...new Set(
+      rows
+        .filter((r) => !(r.photo_source === "upload" && r.photo_url) && r.commons_query)
+        .map((r) => r.commons_query),
+    ),
+  ];
+  const commonsByQuery = new Map<string, Awaited<ReturnType<typeof fetchCommonsPhoto>>>();
+  const POOL = 3;
+  let nextQuery = 0;
+  async function drainCommons(): Promise<void> {
+    while (nextQuery < commonsQueries.length) {
+      const q = commonsQueries[nextQuery++];
+      commonsByQuery.set(q, await fetchCommonsPhoto(q));
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(POOL, commonsQueries.length) }, () => drainCommons()),
   );
+
+  return rows.map((row) => {
+    const author = authorMap.get(row.author_id);
+    let photo: DeedView["photo"] = null;
+    if (row.photo_source === "upload" && row.photo_url) {
+      photo = { url: row.photo_url, credit: row.photo_credit || "Deed proof" };
+    } else if (row.commons_query) {
+      const hit = commonsByQuery.get(row.commons_query) ?? null;
+      if (hit) photo = { url: hit.url, credit: hit.credit };
+    }
+    if (!photo && row.photo_url) photo = { url: row.photo_url, credit: row.photo_credit };
+    const c = counts.get(row.id) ?? { n: 0, mine: false };
+    return {
+      ...row,
+      author: author as ProfileRow,
+      attests: c.n,
+      iAttested: c.mine,
+      photo,
+    };
+  });
 }
 
 export async function getDeeds(

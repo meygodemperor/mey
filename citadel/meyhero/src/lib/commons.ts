@@ -2,7 +2,14 @@
  * Wikimedia Commons photo resolver (server-side) — same verified shape
  * as MeyHeroix: first raster search hit's thumbnail is the deed photo.
  * Fail-soft per card: any failure returns null and the card renders its
- * night-sky plate instead. Results ride Next's fetch cache (24h).
+ * night-sky plate instead.
+ *
+ * Cache law: only confirmed hits (a picked raster photo) are cached —
+ * 24h, in-process per server instance. Misses (empty pages, 429s,
+ * network errors, no raster pick) are NEVER cached: the fetch runs
+ * `cache: "no-store"` with no Data Cache entry, so the next request
+ * retries Commons instead of serving a cached failure for a day.
+ * Callers cap concurrency (see enrichDeeds in server-data.ts).
  */
 
 export interface CommonsPhoto {
@@ -57,7 +64,9 @@ async function fetchCommons(query: string): Promise<CommonsResponse | null> {
     try {
       const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`, {
         headers: { "user-agent": "MeyHero/1.0 (https://meyhero.meyempire.com; deed photos)" },
-        next: { revalidate: 86400 },
+        // Never Data-Cached: an empty-pages or 429 response must not be
+        // stored for 24h. Hits are cached explicitly in fetchCommonsPhoto.
+        cache: "no-store",
       });
       if (!res.ok) {
         if (attempt === 0) {
@@ -77,9 +86,18 @@ async function fetchCommons(query: string): Promise<CommonsResponse | null> {
   return null;
 }
 
+/** Confirmed-hit cache (24h, this server instance only). Misses never land here. */
+const HIT_TTL_MS = 86_400_000;
+const hitCache = new Map<string, { photo: CommonsPhoto; expiresAt: number }>();
+
 export async function fetchCommonsPhoto(query: string): Promise<CommonsPhoto | null> {
   const q = query.trim();
   if (!q) return null;
+  const cached = hitCache.get(q);
+  if (cached) {
+    if (cached.expiresAt > Date.now()) return cached.photo;
+    hitCache.delete(q);
+  }
   try {
     const data = await fetchCommons(q);
     if (!data) return null;
@@ -104,11 +122,15 @@ export async function fetchCommonsPhoto(query: string): Promise<CommonsPhoto | n
     const creditRaw =
       pick.info?.extmetadata?.Artist?.value || pick.info?.extmetadata?.Credit?.value || "";
     const credit = stripHtml(creditRaw).slice(0, 120);
-    return {
+    const photo: CommonsPhoto = {
       url,
       credit: credit ? `Photo: ${credit} · Wikimedia Commons` : "Photo: Wikimedia Commons",
       title: pick.page.title ?? q,
     };
+    // Only a confirmed raster pick enters the cache (24h). Every miss
+    // path above returns null uncached and retries on the next request.
+    hitCache.set(q, { photo, expiresAt: Date.now() + HIT_TTL_MS });
+    return photo;
   } catch {
     return null;
   }
