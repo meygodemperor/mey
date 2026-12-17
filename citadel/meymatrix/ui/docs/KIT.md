@@ -115,6 +115,7 @@ still override it.
 
 | Theme | Label | Identity | Modes | Extends | CSS | Status |
 |---|---|---|---|---|---|---|
+| arcade | Arcade | fire | dark, light | base | src/themes/arcade/theme.css | experimental |
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
 | earth | Earth | earth | dark, light | base | src/themes/earth/theme.css | experimental |

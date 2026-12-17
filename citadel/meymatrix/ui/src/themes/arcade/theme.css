@@ -1,0 +1,113 @@
+/* inspire: https://itch.io (arcade/game-world energy); fire element register —
+   ember accent #ff8a1e, cabinet-yellow #ffe600, deep plum-charcoal dark,
+   warm flyer-paper light. Fonts: Unbounded display, Chakra Petch body,
+   JetBrains Mono labels. */
+@layer mey.theme {
+[data-mey-theme="arcade"] {
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-hero: "Unbounded", system-ui, sans-serif;
+  --mey-font-logo: "Unbounded", system-ui, sans-serif;
+  color-scheme: dark;
+  --mey-bg: #160811;
+  --mey-surface: #22101c;
+  --mey-surface-muted: #301a29;
+  --mey-overlay: #200d1a;
+  --mey-line: rgba(255, 159, 28, 0.22);
+  --mey-line-strong: rgba(255, 159, 28, 0.4);
+  --mey-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+  --mey-text: #fff3e8;
+  --mey-text-muted: rgba(255, 243, 232, 0.65);
+  --mey-text-contrast: #160811;
+  --mey-accent-ink: #1a0d03;
+  --mey-highlight: #ffe600;
+  --mey-highlight-ink: #1a0d03;
+  --mey-danger: #ff4757;
+  --mey-accent: #ff8a1e;
+  --mey-ring: #ff8a1e;
+  --mey-accent2: #ffe600;
+  --mey-element-accent: #ffe600;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Unbounded", system-ui, sans-serif;
+  --mey-font-body: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-button-radius: 0.625rem;
+  --mey-button-tracking: 0.08em;
+  --mey-control-radius: 0.625rem;
+  --mey-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 35%), rgba(34, 16, 28, 0.92);
+  --mey-card-line: rgba(255, 159, 28, 0.28);
+  --mey-card-radius: 1rem;
+  --mey-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 32px rgba(255, 122, 24, 0.12);
+}
+
+[data-mey-theme="arcade"][data-mey-mode="light"] {
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-hero: "Unbounded", system-ui, sans-serif;
+  --mey-font-logo: "Unbounded", system-ui, sans-serif;
+  color-scheme: light;
+  --mey-bg: #fff6ec;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #ffedd8;
+  --mey-overlay: #ffffff;
+  --mey-line: #eecfa8;
+  --mey-line-strong: #d99a55;
+  --mey-shadow: 0 8px 30px rgba(122, 58, 0, 0.18);
+  --mey-text: #2a1408;
+  --mey-text-muted: #7c5a44;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #b34700;
+  --mey-accent-ink: #ffffff;
+  --mey-highlight: #ffe600;
+  --mey-highlight-ink: #2a1408;
+  --mey-danger: #d92632;
+  --mey-ring: #b34700;
+  --mey-accent2: #ffe600;
+  --mey-element-accent: #c2410c;
+  --mey-radius-md: 0.75rem;
+  --mey-font-heading: "Unbounded", system-ui, sans-serif;
+  --mey-font-body: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-button-radius: 0.625rem;
+  --mey-button-tracking: 0.08em;
+  --mey-control-radius: 0.625rem;
+  --mey-card-bg: #ffffff;
+  --mey-card-line: #eecfa8;
+  --mey-card-radius: 1rem;
+  --mey-card-shadow: 0 4px 18px rgba(122, 58, 0, 0.12);
+}
+
+/* ---- voice: arcade cabinet — tracked uppercase buttons, glowing plates ---- */
+[data-mey-theme="arcade"] [data-mey-button] {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="arcade"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="arcade"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="arcade"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-line: transparent;
+}
+[data-mey-theme="arcade"] [data-mey-card][data-interactive="true"]:hover {
+  border-color: var(--mey-accent2);
+  box-shadow: 0 0 0 1px rgba(255, 230, 0, 0.35), 0 0 26px rgba(255, 138, 30, 0.3);
+}
+[data-mey-theme="arcade"][data-mey-mode="light"] [data-mey-card][data-interactive="true"]:hover {
+  border-color: var(--mey-accent);
+  box-shadow: 0 0 0 1px rgba(179, 71, 0, 0.35), 0 6px 22px rgba(179, 71, 0, 0.18);
+}
+[data-mey-theme="arcade"] .arcade-gradient {
+  background: linear-gradient(92deg, #ff8a1e 0%, #ffe600 55%, #ff5c39 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+}
