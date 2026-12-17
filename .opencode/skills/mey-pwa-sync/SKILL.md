@@ -23,6 +23,13 @@ Every app that installs the PWA kit is installable and works offline (static-var
 - Never cache `/auth/*`, push routes, or POSTs
 - Never precache personal rows — mirrors hold signed-in user's rows only
 - Precache shell, NetworkFirst navigations with `/offline` fallback
+- **readyState rule:** `registerMeyServiceWorker` registers immediately
+  (plus the background-sync request) when `document.readyState ===
+  "complete"` at mount, else on window `load` (once). Hydration landing
+  after `load` must never strand the origin with no worker. The kit
+  function is the sole registration site — app-side `readyState` /
+  direct `serviceWorker.register` copies are forbidden (they drift and
+  double-register); verify prod registrations = 1 after deploy.
 
 ## Push rules
 

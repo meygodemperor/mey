@@ -42,6 +42,12 @@ Typecheck is the agent's call, not a ritual.
 - Deploy-bound work skips local typecheck — Vercel build type-checks, deploy is the gate. Confirm build clean after.
 - Screenshots via the browse tool are REQUIRED while designing anything new (element, theme, page, component) — permanent AGENTS.md rule, both modes where theming applies, desktop + 390px, taken *during* the build, not after. A design never screenshot during its creation is not done, however green the typecheck is.
 - Capture discipline (reconciled Round 18): path-less inline returns ONLY for single hero shots (≤3 per execute). Batch loops save to explicit paths and return paths only (they feed contact sheets) — never `cp` screenshots around afterwards.
+- **Numeric 390px overflow eval, per seat, alongside screenshots:** at a
+  390px viewport, evaluate both numbers and require equality —
+  `document.documentElement.scrollWidth === document.documentElement.clientWidth`
+  — reporting the pair (e.g. `427 vs 390`) for every seat/route checked.
+  A mismatch is a defect to trace to the offender element (ancestor
+  chain + hide-to-isolate), never to mask with new `overflow-x-hidden`.
 - `node scripts/check-sw-bump.mjs [app]` (citadel root, warning-only, exit 0): reports when an app's CSS/theme commits are newer than its `public/sw.js` VERSION bump — installed PWAs would keep serving cached paint. Run it in the final batch for any app whose visuals changed.
 
 ## Never

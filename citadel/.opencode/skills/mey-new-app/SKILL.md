@@ -108,4 +108,18 @@ metadata:
     must be clean — a hit means a template token survived scaffold
     (e.g. a hand-copied file bypassing the generator's substitution).
 
+11. **Commons keywords: probe slowly, sequentially, before seeding.**
+    One query at a time with a short pause between calls — never a
+    parallel burst (Commons answers bursts with empty pages and 429s).
+    Treat an empty/429 result as a non-cacheable miss: wait and
+    re-probe, never seed a guessed URL. Record winning queries next to
+    the seed (see `mey-supabase` pre-seed audit).
+
+12. **Verify the production service worker:** after deploy, on the
+    production origin confirm exactly one registration
+    (`navigator.serviceWorker.getRegistrations()` → regs = 1).
+    Registration is the kit's job alone (`registerMeyServiceWorker`
+    handles an already-complete document) — an app-side copy registers
+    divergently and is a defect, not a fallback.
+
 Never copy an existing app as a starter — the template is the contract.

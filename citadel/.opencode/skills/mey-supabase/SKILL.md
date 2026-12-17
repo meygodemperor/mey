@@ -107,6 +107,27 @@ shared tables are `mey_*`. The only client pipe in app code is
 - Write-path verification script (curl REST with anon key) is a good
   cheap gate before browser testing: insert → read back → clean up.
 
+- **Seed-UUID allocation (shared-project law):** fixed UUIDs in any
+  app's `scripts/seed-auth.mjs` live on the ONE shared Supabase project,
+  so allocate a per-app unique prefix (MeyHero: `7777…`/`8888…`) and run
+  `node scripts/check-seed-uuids.mjs` BEFORE adding or changing a seed —
+  duplicates across apps fail the gate (also wired into
+  `scripts/check-routes.mjs`). Never reuse another app's prefix.
+- **Seed parity:** the UUIDs in `seed-auth.mjs` must match the profile
+  rows (`user_id`) and every seed row that references them. After
+  running a seed-auth script, verify its `id-matches=` lines and the
+  profile links it prints, then re-run the UUID preflight. Changing a
+  UUID means patching seed-auth, the seed migration, and the live rows
+  in the same step — a file-only or DB-only change is drift.
+- **Atomic ledger mints:** a status flip + ledger insert pair (any
+  verify/mint flow) MUST land in one Postgres function/transaction —
+  row-locked status/quorum re-check, flip + mint together, idempotent
+  on replay, with a mint-once unique constraint as backstop (the
+  `meyhero_verify_deed` pattern: app code passes computed points/note,
+  the RPC re-checks and commits atomically). Never sequence two client
+  writes (flip, then insert): a mid-sequence failure leaves a verified
+  deed unminted with no retry path — the latent hole this replaces.
+
 ## Teardown (loop apps)
 
 Drop in FK-safe order with CASCADE in one execute_sql, then re-list
