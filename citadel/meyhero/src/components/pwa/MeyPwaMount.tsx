@@ -19,16 +19,9 @@ export default function MeyPwaMount() {
   const { canInstall, updateAvailable, install, dismissInstall, applyUpdate } = useMeyPwa();
 
   useEffect(() => {
+    // Sole registration site is the kit: registerMeyServiceWorker handles
+    // an already-complete document itself (kit K1) — no app-side copy.
     registerMeyServiceWorker("/sw.js");
-    // Kit registration waits for window `load`; when hydration lands after
-    // `load` already fired (heavy stage), that listener never runs — the
-    // deployed build then holds no worker (verified on prod 2026-12-17).
-    // Register directly when the document is already complete (prod only;
-    // dev keeps the kit's unregister-strays hygiene). Re-registering the
-    // same script is idempotent.
-    if (process.env.NODE_ENV === "production" && document.readyState === "complete") {
-      void navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
     registerMeyFlush(async () => flushMeyHero(getBrowserClient()));
     kickMeyFlush();
   }, []);

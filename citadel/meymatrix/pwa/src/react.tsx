@@ -44,10 +44,20 @@ export function registerMeyServiceWorker(swUrl = "/sw.js"): void {
       .catch(() => {});
     return;
   }
-  window.addEventListener("load", () => {
+  // Hydration can land AFTER `load` already fired (heavy stage) — a bare
+  // load listener would then never run and the build holds no worker.
+  // Register immediately when the document is already complete, else
+  // wait for load. This kit function is the sole registration site;
+  // apps must not copy a readyState fallback of their own.
+  const register = () => {
     void navigator.serviceWorker.register(swUrl).catch(() => {});
     void import("./sync").then(({ requestMeyBackgroundSync }) => requestMeyBackgroundSync());
-  });
+  };
+  if (document.readyState === "complete") {
+    register();
+  } else {
+    window.addEventListener("load", register, { once: true });
+  }
   navigator.serviceWorker.addEventListener("message", (event) => {
     if (event.data === MEY_FLUSH_MESSAGE) window.dispatchEvent(new Event("mey-flush"));
   });
