@@ -98,10 +98,10 @@ export default async function MembershipPage() {
         </MeyCard>
       </div>
 
-      {memberships.length > 0 && (
+      {me?.kind === "keeper" && memberships.length > 0 && (
         <MeyCard className="mt-4">
           <h2 className="mt-0 mb-3 text-lg font-semibold" style={{ color: "var(--mey-text)", fontFamily: "var(--mey-font-heading)" }}>
-            {me?.kind === "keeper" ? "The house roll" : "Standing on the board"}
+            The house roll
           </h2>
           <ul className="grid gap-2">
             {memberships.map((m) => (
