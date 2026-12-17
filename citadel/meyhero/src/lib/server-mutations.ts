@@ -7,9 +7,13 @@ import type { ProfileRow } from "./types";
  *
  * Verification rule (the heart of the app): a deed flips pending→verified
  * ONLY when distinct-neighbour attestations reach its quorum, and exactly
- * one ledger mint lands at that moment. The mint-once partial unique index
- * (deed_id where kind='mint') makes a replayed quorum harmless — the
- * second insert violates and is swallowed as already-minted.
+ * one ledger mint lands at that moment. Flip + mint are ATOMIC — one
+ * Postgres function (`meyhero_verify_deed`, migration …120011) in one
+ * transaction, so a failure can never leave a verified deed unminted.
+ * The mint-once partial unique index (deed_id where kind='mint') is the
+ * backstop; replaying quorum is idempotent (verified, minted=0).
+ * Points still compute HERE (mintedPoints / lib/rank.ts is the one home
+ * for the path boost); the RPC re-checks quorum + status under a lock.
  */
 
 export async function notify(
@@ -34,8 +38,13 @@ export interface VerifyResult {
 }
 
 /**
- * If attestations now meet quorum, verify + mint. Called after every
- * attest; safe to replay (status guard + mint-once index).
+ * If attestations now meet quorum, verify + mint atomically via the
+ * `meyhero_verify_deed` RPC (row-locked quorum/status re-check, flip +
+ * mint in one transaction). Called after every attest; safe to replay
+ * at any point — the RPC returns the settled state with minted=0, and
+ * repairs a legacy verified-but-unminted deed by minting on replay.
+ * There is deliberately NO two-step fallback: if the RPC errors, the
+ * deed stays pending and retryable instead of verified-but-unminted.
  */
 export async function verifyIfQuorum(deedId: string): Promise<VerifyResult> {
   const admin = svc();
@@ -44,14 +53,9 @@ export async function verifyIfQuorum(deedId: string): Promise<VerifyResult> {
     .select("id, author_id, title, tags, hp_proposed, quorum, status")
     .eq("id", deedId)
     .maybeSingle();
-  if (!deed || deed.status !== "pending") {
-    return { verified: deed?.status === "verified", minted: 0 };
+  if (!deed || deed.status === "rejected") {
+    return { verified: false, minted: 0 };
   }
-  const { count } = await admin
-    .from("meyhero_attestations")
-    .select("id", { count: "exact", head: true })
-    .eq("deed_id", deedId);
-  if ((count ?? 0) < deed.quorum) return { verified: false, minted: 0 };
 
   const { data: author } = await admin
     .from("meyhero_profiles")
@@ -60,39 +64,33 @@ export async function verifyIfQuorum(deedId: string): Promise<VerifyResult> {
     .maybeSingle();
   const path = (author?.path ?? "Guardian") as ProfileRow["path"];
   const points = mintedPoints(path, deed.tags ?? [], deed.hp_proposed);
+  const note =
+    points === deed.hp_proposed
+      ? `Verified deed: ${deed.title}`
+      : `Verified deed: ${deed.title} (${deed.hp_proposed} HP + path boost)`;
 
-  // Stamp verified first (service client — the attestor's RLS would no-op
-  // another hero's deed), then mint once.
-  const { data: flipped } = await admin
-    .from("meyhero_deeds")
-    .update({ status: "verified", verified_at: new Date().toISOString() })
-    .eq("id", deedId)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-  if (!flipped) return { verified: true, minted: 0 }; // lost the race; already verified
-
-  const { error } = await admin.from("meyhero_ledger").insert({
-    hero_id: deed.author_id,
-    deed_id: deedId,
-    kind: "mint",
-    points,
-    note:
-      points === deed.hp_proposed
-        ? `Verified deed: ${deed.title}`
-        : `Verified deed: ${deed.title} (${deed.hp_proposed} HP + path boost)`,
+  const { data, error } = await admin.rpc("meyhero_verify_deed", {
+    p_deed_id: deed.id,
+    p_points: points,
+    p_note: note,
   });
-  if (error && error.code !== "23505") {
-    console.error("meyhero ledger mint failed", error.message);
+  if (error) {
+    console.error("meyhero atomic verify failed", error.message);
+    return { verified: deed.status === "verified", minted: 0 };
   }
-  const minted = error ? 0 : points;
+  const row = (Array.isArray(data) ? data[0] : data) as
+    | { verified?: boolean; minted?: number; deed_status?: string }
+    | null
+    | undefined;
+  const verified = row?.verified ?? deed.status === "verified";
+  const minted = row?.minted ?? 0;
   if (minted > 0) {
     await notify(
       deed.author_id,
       "deed-verified",
-      `Verified: “${deed.title}” — ${points} Hero Points minted at quorum.`,
+      `Verified: “${deed.title}” — ${minted} Hero Points minted at quorum.`,
       "/archive",
     );
   }
-  return { verified: true, minted };
+  return { verified, minted };
 }
