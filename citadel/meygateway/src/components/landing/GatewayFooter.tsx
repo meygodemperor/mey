@@ -22,6 +22,12 @@ export function GatewayFooter() {
             <a href="/twelve" className="inline-flex items-center gap-[0.55rem] font-label text-[0.62rem] tracking-[0.16em] uppercase text-gw-dim no-underline transition-colors duration-150 hover:text-gw-bone">
               {SITE.footer.fund} <span aria-hidden="true">→</span>
             </a>
+            <a href="/store" className="inline-flex items-center gap-[0.55rem] font-label text-[0.62rem] tracking-[0.16em] uppercase text-gw-dim no-underline transition-colors duration-150 hover:text-gw-bone">
+              App Store <span aria-hidden="true">→</span>
+            </a>
+            <a href="/community" className="inline-flex items-center gap-[0.55rem] font-label text-[0.62rem] tracking-[0.16em] uppercase text-gw-dim no-underline transition-colors duration-150 hover:text-gw-bone">
+              Community <span aria-hidden="true">→</span>
+            </a>
             <FoundingButton
               label={SITE.community.discord.label}
               note={SITE.community.discord.note}

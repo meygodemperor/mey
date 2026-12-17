@@ -14,9 +14,13 @@ import { MeyAxialNav, type MeyElement, type MeyNavLinkProps } from "@meymatrix/u
  *   fire  → The Twelve  (the twelve enterprises)
  *   water → The Fund    (pool + interest signup)
  *   air   → The Deck    (the pitch deck)
- *   earth → Community
+ *   earth → App Store   (all thirteen apps, prod + dev installs)
  *   sky   → Settings
  *   abyss → The Awakening (about)
+ *
+ * Community keeps its page (/community) and stays linked from the
+ * home sections + footer — the seven-eye row seats the App Store as
+ * its own nav item instead.
  */
 
 export const GATEWAY_HREFS: Partial<Record<MeyElement, string>> = {
@@ -24,7 +28,7 @@ export const GATEWAY_HREFS: Partial<Record<MeyElement, string>> = {
   fire: "/twelve",
   water: "/fund",
   air: "/deck",
-  earth: "/community",
+  earth: "/store",
   sky: "/settings",
   abyss: "/about",
 };
@@ -34,7 +38,7 @@ export const GATEWAY_LABELS: Partial<Record<MeyElement, string>> = {
   fire: "The Twelve",
   water: "The Fund",
   air: "The Deck",
-  earth: "Community",
+  earth: "App Store",
   sky: "Settings",
   abyss: "The Awakening",
 };

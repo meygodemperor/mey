@@ -1,6 +1,10 @@
 import { createServerSupabaseClient } from "@meymatrix/supabase/server";
 import { ENTERPRISES, type Enterprise } from "@/lib/enterprises";
 import type { MeyGatewayElement } from "@meymatrix/ui";
+import type { EnterpriseState } from "@/lib/status-types";
+
+export type { EnterpriseState, EnterpriseStatus } from "@/lib/status-types";
+export { STATUS_LABELS } from "@/lib/status-types";
 
 /**
  * Honest deployment state per enterprise eye. The source of truth is the
@@ -8,21 +12,9 @@ import type { MeyGatewayElement } from "@meymatrix/ui";
  * module derives the same shape from `enterprises.ts` hrefs as the
  * fail-soft fallback when the table is unreachable, so the Twelve never
  * link to a dead subdomain. A status row wins over the fallback href.
+ * SERVER ONLY (imports the supabase server client) — client components
+ * import shapes/labels from `./status-types` instead.
  */
-export type EnterpriseStatus = "live" | "building" | "founding";
-
-export interface EnterpriseState {
-  element: MeyGatewayElement;
-  status: EnterpriseStatus;
-  /** Deployed app URL — set only when status is "live". */
-  liveUrl?: string;
-}
-
-export const STATUS_LABELS: Record<EnterpriseStatus, string> = {
-  live: "Live app",
-  building: "Being built",
-  founding: "Founding round",
-};
 
 /** Fallback derivation from the canonical enterprise data (pre-DB shape). */
 export function fallbackStates(): Map<MeyGatewayElement, EnterpriseState> {
@@ -41,6 +33,13 @@ export function fallbackStates(): Map<MeyGatewayElement, EnterpriseState> {
   if (lightning) {
     lightning.status = "building";
     lightning.liveUrl = undefined;
+  }
+  // MeyAgency has no static href but its subdomain now answers 200 —
+  // the fallback mirrors the probed reality until the table is ahead.
+  const fire = states.get("fire");
+  if (fire) {
+    fire.status = "live";
+    fire.liveUrl = "https://meyagency.meyempire.com";
   }
   return states;
 }
