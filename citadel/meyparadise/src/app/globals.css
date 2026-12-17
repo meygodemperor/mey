@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* App-frame lock (kit app contract): the document never overscrolls —
+ * inner regions own their scroll (overscroll-behavior: contain). */
+html, body { overscroll-behavior: none; }
+@import "@meymatrix/font/css";
+@import "@meymatrix/ui/theme";
+/* Base defaults every pack extends — without this import the --mey-space-*/
+/* motion/radius scale tokens exist nowhere at runtime. */
+@import "@meymatrix/ui/themes/base";
+/* The bound theme pack — its voice (button/card/control chrome) lives here. */
+@import "@meymatrix/ui/themes/fortress";
+
+/* Scan the shared package for utility classes rendered inside Mey* components. */
+@source "../../../meymatrix/ui/src";
+
+@theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-logo: var(--font-logo);
+  --font-mono: var(--font-mono);
+  --font-label: var(--font-label);
+}
+
+/* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
+   (offline, auth) drop the shell nav/clearance. Avatar carries its own
+   nav-clearance variant in its globals; these generic rules cover the
+   template shell shape (nav slot + <main id="mey-main">). */
+[data-mey-shell]:has([data-hide-nav]) > div > header,
+[data-mey-shell]:has([data-hide-nav]) > div > nav {
+  display: none;
+}
+[data-mey-shell]:has([data-full-bleed]) main {
+  padding-top: 0;
+}
+
+/* iOS tint / overscroll ground resolves against the pack, not white. */
+html, body { background: var(--mey-bg, #0e2238); }
+
+/* Seat mandala fixed stage (MeyMultiverse pattern): kit owns the
+ * positioning; the app keeps only the flow spacer + FAB clearance. */
+.seat-tabs-spacer { height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem); }
+/* Selector page: the open mandala stage fills the viewport below the
+ * clear-top offset — reserve that full screen in flow. */
+.seat-tabs-stage-spacer { height: 100dvh; }
+@media (min-width: 640px) {
+  [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] {
+    top: calc(var(--mey-axial-nav-top-height, 8.5rem) - 0.2rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem);
+  }
+}
+
+/* Floor-plan-ish room map: blueprint cells placed by the room grid.
+ * Chain slots render inside each cell; the grid never scrolls wide. */
+.paradise-room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.paradise-room-cell {
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.25rem;
+  background:
+    linear-gradient(color-mix(in srgb, var(--mey-accent) 7%, transparent), transparent),
+    var(--mey-surface);
+  padding: 0.75rem;
+  min-height: 5.5rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .paradise-room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

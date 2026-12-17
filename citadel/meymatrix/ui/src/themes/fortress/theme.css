@@ -1,0 +1,296 @@
+/* fortress — the MeyParadise home-citadel voice: blueprint ink in dark
+ * mode, draft-paper white-blue in light mode. Sky identity: cyan
+ * dimension-line accent (#38d6e8 dark / deep cyan #036b85 light) with a
+ * surveyor-amber second ink for warnings and ledger marks. Square
+ * corners, hairline rules, mono dimension labels (IBM Plex Mono),
+ * Oswald plate headings, Inter body, JetBrains Mono numerals.
+ * Inspire: architectural blueprint register — citadel / home-fortress /
+ * blueprint drafting conventions (https://en.wikipedia.org/wiki/Blueprint).
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered because controls.css is deliberately unlayered. */
+@layer mey.theme {
+[data-mey-theme="fortress"] {
+  color-scheme: dark;
+  --mey-bg: #0e2238;
+  --mey-surface: #16304d;
+  --mey-surface-muted: #1d3d5f;
+  --mey-overlay: #1a3552;
+  --mey-line: rgba(190, 220, 240, 0.28);
+  --mey-line-strong: rgba(56, 214, 232, 0.5);
+  --mey-shadow: 0 14px 44px rgba(2, 10, 22, 0.55);
+  --mey-text: #eaf4fb;
+  --mey-text-muted: #a9c2d6;
+  --mey-text-contrast: #0e2238;
+  --mey-accent: #38d6e8;
+  --mey-accent-ink: #0a1c2c;
+  --mey-accent2: #f2b544;
+  --mey-highlight: #1d3d5f;
+  --mey-highlight-ink: #eaf4fb;
+  --mey-ring: #38d6e8;
+  --mey-danger: #ff7a5c;
+  --mey-success: #4fd6a5;
+  --mey-warning: #f2b544;
+  --mey-info: #8fd8f2;
+  --mey-element-accent: #38d6e8;
+  --mey-radius-md: 0.25rem;
+  --mey-font-heading: "Oswald", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #16304d 0%, #0e2238 100%);
+  --mey-nav-line: rgba(56, 214, 232, 0.35);
+  --mey-nav-shadow: 0 12px 40px rgba(2, 10, 22, 0.5);
+  --mey-nav-plate-bg: #38d6e8;
+  --mey-nav-plate-ink: #0a1c2c;
+  --mey-source-key: #7fd8f2;
+  --mey-source-string: #8fe3b8;
+  --mey-source-literal: #f2b544;
+  --mey-source-comment: #7d9bb3;
+  --mey-source-plain: inherit;
+  --mey-source-type: #4fd6c5;
+  --mey-source-fn: #eaf4fb;
+}
+
+[data-mey-theme="fortress"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #dcebf5;
+  --mey-surface: #f4fafd;
+  --mey-surface-muted: #c9dde9;
+  --mey-overlay: #f4fafd;
+  --mey-line: rgba(18, 38, 63, 0.26);
+  --mey-line-strong: rgba(3, 107, 133, 0.55);
+  --mey-shadow: 0 14px 40px rgba(18, 38, 63, 0.16);
+  --mey-text: #12263f;
+  --mey-text-muted: #3d556c;
+  --mey-text-contrast: #f4fafd;
+  --mey-accent: #036b85;
+  --mey-accent-ink: #f4fafd;
+  --mey-accent2: #b56a00;
+  --mey-highlight: #bfe3ef;
+  --mey-highlight-ink: #12263f;
+  --mey-ring: #036b85;
+  --mey-danger: #b23a1d;
+  --mey-success: #14663f;
+  --mey-warning: #8a5200;
+  --mey-info: #075e7a;
+  --mey-source-key: #064e8f;
+  --mey-source-string: #14632b;
+  --mey-source-literal: #8a4d00;
+  --mey-source-comment: #4d6622;
+  --mey-source-plain: inherit;
+  --mey-source-type: #0b5e6b;
+  --mey-source-fn: #12263f;
+  --mey-element-accent: #036b85;
+  --mey-radius-md: 0.25rem;
+  --mey-font-heading: "Oswald", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #f4fafd 0%, #c9dde9 100%);
+  --mey-nav-line: rgba(3, 107, 133, 0.4);
+  --mey-nav-shadow: 0 10px 30px rgba(18, 38, 63, 0.16);
+  --mey-nav-plate-bg: #036b85;
+  --mey-nav-plate-ink: #f4fafd;
+}
+}
+
+/* ---- voices: blueprint plate, dimension hairlines, squared wells ---- */
+[data-mey-theme="fortress"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  --mey-button-radius: 0.25rem;
+}
+[data-mey-theme="fortress"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 82%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="fortress"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="fortress"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="fortress"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+[data-mey-theme="fortress"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.25rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+[data-mey-theme="fortress"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.25rem;
+  box-shadow: var(--mey-shadow);
+  color: var(--mey-text);
+}
+
+[data-mey-theme="fortress"] .mey-input,
+[data-mey-theme="fortress"] .mey-textarea,
+[data-mey-theme="fortress"] .mey-select .mey-select__control {
+  --mey-control-bg: var(--mey-surface);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ph: var(--mey-text-muted);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+
+[data-mey-theme="fortress"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+}
+
+[data-mey-theme="fortress"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 18%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+[data-mey-theme="fortress"] .mey-tabs__trigger {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="fortress"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 45%, transparent);
+}
+[data-mey-theme="fortress"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="fortress"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+[data-mey-theme="fortress"] .mey-label {
+  --mey-label-font-family: "IBM Plex Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
+  --mey-control-ink: var(--mey-text-muted);
+}
+
+[data-mey-theme="fortress"] .mey-table {
+  --mey-table-bg: var(--mey-surface);
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+  --mey-table-radius: 0.25rem;
+}
+
+[data-mey-theme="fortress"] .mey-console {
+  --mey-console-bg: var(--mey-surface);
+  --mey-console-line: var(--mey-line);
+}
+[data-mey-theme="fortress"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 10%, transparent);
+}
+
+[data-mey-theme="fortress"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: var(--mey-shadow);
+}
+[data-mey-theme="fortress"] .mey-chat-bubble--user {
+  border-radius: 0.25rem;
+}
+[data-mey-theme="fortress"] .mey-chat-bubble--assistant {
+  border-radius: 0.25rem;
+}
+[data-mey-theme="fortress"] .mey-chat-composer__card {
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.25rem;
+  background: var(--mey-surface);
+  box-shadow: var(--mey-shadow);
+}
+[data-mey-theme="fortress"] .mey-permission-card {
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.25rem;
+  background: var(--mey-surface-muted);
+}
+
+[data-mey-theme="fortress"] [data-mey-nav],
+[data-mey-theme="fortress"] .mey-nav {
+  background: var(--mey-nav-bg);
+  border-bottom: 1px solid var(--mey-nav-line);
+  box-shadow: var(--mey-nav-shadow);
+}
+
+[data-mey-theme="fortress"] .mey-activitybar {
+  --mey-activitybar-bg: var(--mey-surface);
+  --mey-activitybar-ink: var(--mey-text-muted);
+  --mey-activitybar-ink-active: var(--mey-accent);
+  --mey-activitybar-active-bg: color-mix(in srgb, var(--mey-accent) 16%, transparent);
+  --mey-activitybar-badge-bg: var(--mey-accent);
+  --mey-activitybar-badge-ink: var(--mey-accent-ink);
+}
+[data-mey-theme="fortress"] .mey-statusbar {
+  --mey-statusbar-bg: var(--mey-surface-muted);
+  --mey-statusbar-ink: var(--mey-text-muted);
+  --mey-statusbar-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+}
+[data-mey-theme="fortress"] .mey-editortabs__tab[data-active] {
+  --mey-editortabs-active-bg: var(--mey-surface);
+  --mey-editortabs-ink-active: var(--mey-accent);
+  --mey-editortabs-active-border: var(--mey-line-strong);
+}
+[data-mey-theme="fortress"] .mey-railnav {
+  --mey-railnav-bg: var(--mey-surface);
+  --mey-railnav-ink: var(--mey-text-muted);
+  --mey-railnav-line: var(--mey-line);
+  --mey-railnav-active-bg: color-mix(in srgb, var(--mey-accent) 16%, transparent);
+  --mey-railnav-active-ink: var(--mey-accent);
+}
+[data-mey-theme="fortress"] .mey-docknav {
+  --mey-dock-bg: var(--mey-surface);
+  --mey-dock-ink: var(--mey-text-muted);
+  --mey-dock-line: var(--mey-line-strong);
+  --mey-dock-active-bg: var(--mey-accent);
+  --mey-dock-active-ink: var(--mey-accent-ink);
+  --mey-dock-radius: 0.25rem;
+}
+
+[data-mey-theme="fortress"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(1.9rem, 5vw, 3rem);
+}
