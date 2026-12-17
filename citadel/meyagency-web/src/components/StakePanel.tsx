@@ -23,6 +23,8 @@ export interface StakePanelProps {
   myStake: StakeRow | null;
   isOpen: boolean;
   isOwner: boolean;
+  /** Stake exclusion: the accepting hero may not stake on their own run. */
+  isAcceptingHero?: boolean;
   hasCompletedAcceptance: boolean;
   settledOutcome: "completed" | "failed" | null;
 }
@@ -94,7 +96,15 @@ export function StakePanel(props: StakePanelProps) {
         </p>
       )}
 
-      {props.signedIn && props.isOpen && !props.myStake && (
+      {props.signedIn && props.isOpen && (props.isOwner || props.isAcceptingHero) && (
+        <p className="text-sm" style={{ color: "var(--mey-text-muted)" }}>
+          {props.isOwner
+            ? "You own this quest — owners can't stake on their own market."
+            : "You're running this quest — the accepting hero can't stake on it."}
+        </p>
+      )}
+
+      {props.signedIn && props.isOpen && !props.myStake && !props.isOwner && !props.isAcceptingHero && (
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {

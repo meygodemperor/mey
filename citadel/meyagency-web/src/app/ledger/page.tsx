@@ -128,20 +128,24 @@ export default async function LedgerPage() {
         <div className="grid gap-5">
           <MeyCard>
             <h2 className="m-0 mb-4" style={{ color: "var(--mey-text)", fontFamily: "var(--mey-font-heading)" }}>
-              {season?.name ?? "Season"} leaderboard
+              All-time leaderboard
             </h2>
             <p className="mt-0 mb-3 text-sm" style={{ color: "var(--mey-text-muted)" }}>
-              Derived live from the ledger (mints + payouts). Never stored, never editable.
+              Derived live from the ledger — minted quest rewards and market winnings shown separately.
+              No season window is enforced yet, so this board is all-time, not per-season. Never stored,
+              never editable.
             </p>
             <ol className="grid gap-2">
               {rankings.map((r, i) => (
-                <li key={r.hero.id} className="flex items-baseline justify-between gap-3 text-sm">
+                <li key={r.hero.id} className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
                   <span style={{ color: r.hero.id === me.id ? "var(--mey-accent2)" : "var(--mey-text)" }}>
                     <strong className="font-mono">{i + 1}.</strong> {r.hero.display_name}
                     {r.hero.id === me.id ? " (you)" : ""}
                   </span>
                   <span className="font-mono" style={{ color: "var(--mey-text-muted)" }}>
-                    {formatPts(r.stats.earned)} · bal {formatPts(r.stats.balance)}
+                    <strong style={{ color: "var(--mey-accent2)" }}>{formatPts(r.stats.minted)}</strong> minted ·{" "}
+                    <strong style={{ color: "var(--mey-accent2)" }}>{formatPts(r.stats.won)}</strong> won · bal{" "}
+                    {formatPts(r.stats.balance)}
                   </span>
                 </li>
               ))}

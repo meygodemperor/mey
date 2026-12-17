@@ -6,7 +6,7 @@ import { StatusChip } from "@/components/QuestBits";
 import RealtimeRefresh from "@/components/RealtimeRefresh";
 import { formatDateShort, formatPts } from "@/lib/format";
 import { myProfile } from "@/lib/session";
-import { getCompletedQuestIds, getMyBalance, getMyStakes, getQuests, getSettlements } from "@/lib/server-data";
+import { getCompletedQuestIds, getMyAcceptingQuestIds, getMyBalance, getMyStakes, getQuests, getSettlements } from "@/lib/server-data";
 
 export const metadata: Metadata = {
   title: "Market — stake on the outcome",
@@ -21,12 +21,13 @@ const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16 pt-32";
 
 export default async function MarketPage() {
   const me = await myProfile();
-  const [quests, balance, myStakes, settlements, completedQuestIds] = await Promise.all([
+  const [quests, balance, myStakes, settlements, completedQuestIds, myAcceptingQuestIds] = await Promise.all([
     getQuests(),
     getMyBalance(),
     getMyStakes(),
     getSettlements(),
     getCompletedQuestIds(),
+    getMyAcceptingQuestIds(),
   ]);
   const stakeByQuest = new Map(myStakes.map((s) => [s.quest_id, s]));
   const openQuests = quests.filter((q) => q.status === "open" || q.status === "in_play");
@@ -78,6 +79,7 @@ export default async function MarketPage() {
                 myStake={stakeByQuest.get(q.id) ?? null}
                 isOpen
                 isOwner={Boolean(me && q.owner_id === me.id)}
+                isAcceptingHero={myAcceptingQuestIds.has(q.id)}
                 hasCompletedAcceptance={completedQuestIds.has(q.id)}
                 settledOutcome={null}
               />

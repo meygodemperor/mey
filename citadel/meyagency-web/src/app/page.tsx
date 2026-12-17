@@ -132,17 +132,21 @@ export default async function HomePage() {
       <div className="mt-12 grid gap-4 md:grid-cols-2">
         <MeyCard>
           <h3 className="m-0 mb-3" style={{ color: "var(--mey-text)", fontFamily: "var(--mey-font-heading)" }}>
-            Season board (derived from the ledger)
+            All-time board (derived from the ledger)
           </h3>
+          <p className="mt-0 mb-3 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+            Minted quest rewards and market winnings, separately — no season window is enforced yet.
+          </p>
           <ol className="grid gap-2">
             {rankings.slice(0, 5).map((r, i) => (
-              <li key={r.hero.id} className="flex items-baseline justify-between gap-3 text-sm">
+              <li key={r.hero.id} className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
                 <span style={{ color: "var(--mey-text)" }}>
                   <strong className="font-mono">{i + 1}.</strong> {r.hero.display_name}{" "}
                   <span style={{ color: "var(--mey-text-muted)" }}>{r.hero.handle}</span>
                 </span>
-                <span className="font-mono font-bold" style={{ color: "var(--mey-accent2)" }}>
-                  {formatPts(r.stats.earned)} earned
+                <span className="font-mono" style={{ color: "var(--mey-text-muted)" }}>
+                  <strong style={{ color: "var(--mey-accent2)" }}>{formatPts(r.stats.minted)}</strong> minted ·{" "}
+                  <strong style={{ color: "var(--mey-accent2)" }}>{formatPts(r.stats.won)}</strong> won
                 </span>
               </li>
             ))}

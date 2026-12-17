@@ -15,8 +15,16 @@ import { getElementTheme, registerElementTheme } from "@meymatrix/ui";
  * Fix: re-register fire with modes [dark, light] and arcade alias token
  * sets (dark = tokens, light = tokensAlt) + arcade font extras. The
  * registry merges per element, so only these keys change; other apps'
- * bundles never import this module. (Kit-level fix belongs upstream:
- * clamp against the bound PACK's modes when theme= is explicit.)
+ * bundles never import this module.
+ *
+ * Update: the kit now ships the upstream half — MeyModeProvider takes the
+ * bound pack's modes as a `supported` override when theme= is explicit,
+ * and MeyShell/MeyTheme paint the pack's generated legacy bag (incl.
+ * fonts) at the root in both modes. This module remains for the layer
+ * the kit fix does not reach: components that self-scope via
+ * themeVarsFor(element, mode) without a packId (e.g. the generic
+ * MeyCard after the override clearing below) still resolve the ELEMENT
+ * bag, so fire needs its arcade alias sets here.
  */
 const builtinFire = getElementTheme("fire");
 

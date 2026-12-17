@@ -278,6 +278,19 @@ export async function getMyStakes(): Promise<StakeRow[]> {
   return (data ?? []) as StakeRow[];
 }
 
+/** Quest ids the signed-in hero is running (stake-excluded as accepting hero). */
+export async function getMyAcceptingQuestIds(): Promise<Set<string>> {
+  const me = await myProfile();
+  if (!me) return new Set();
+  const sb = await client();
+  const { data } = await sb
+    .from("meyagency_acceptances")
+    .select("quest_id")
+    .eq("hero_id", me.id)
+    .in("status", ["active", "submitted", "completed"]);
+  return new Set(((data ?? []) as Array<{ quest_id: string }>).map((a) => a.quest_id));
+}
+
 export async function getSettlements(): Promise<Array<SettlementRow & { questTitle: string }>> {
   const sb = await client();
   const [{ data }, { data: quests }] = await Promise.all([
