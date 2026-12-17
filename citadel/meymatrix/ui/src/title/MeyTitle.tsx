@@ -9,10 +9,10 @@ import { meyTitleAccent, type MeyTitleFont } from "./vars";
 import "./title.css";
 
 /**
- * The `way` theme (tokens + MeyTitle/MeyWordmark overrides) registers once in
- * wordmark/MeyWordmark.tsx. This module used to register a stub here with
- * empty tokens, which clobbered the real theme depending on import order
- * (F2.11) — now `registerElementTheme` merges and there is one home.
+ * The `way` theme (tokens + MeyTitle/MeyWordmark overrides) lives once in
+ * brand/builtin.ts as WAY_THEME — no component module registers it. This
+ * module used to register a stub here with empty tokens, which clobbered
+ * the real theme depending on import order (F2.11).
  */
 
 
