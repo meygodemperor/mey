@@ -143,6 +143,12 @@ function replaceInFile(file) {
     const ups = "../".repeat(dir.split("/").length + 2);
     s = s.replace('@source "../../../meymatrix/ui/src"', `@source "${ups}meymatrix/ui/src"`);
   }
+  if (file.endsWith("public/sw.js")) {
+    // Stamp the service-worker VERSION to this app's 66-line (mey<slug>-66):
+    // a fresh scaffold must not ship the template's mey-template-1 cache
+    // names, or first paint after install can serve another app's shell.
+    s = s.replace(/const VERSION = "[^"]*"/, `const VERSION = "mey${slug}-66"`);
+  }
   if (file.endsWith("tsconfig.json")) {
     const depth = dir.split("/").length;
     s = s.replace('"extends": "../tsconfig.base.json"', `"extends": "${"../".repeat(depth)}tsconfig.base.json"`);

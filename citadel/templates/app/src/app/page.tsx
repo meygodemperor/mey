@@ -2,7 +2,7 @@ import { MeyButton, MeyCard } from "@meymatrix/ui";
 
 export default function Home() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-16">
+    <div className="mx-auto flex min-w-0 max-w-3xl flex-col gap-8 px-6 py-16">
       <MeyCard>
         <h1 className="text-3xl font-bold">MeyTemplate is live.</h1>
         <p className="mt-2">
