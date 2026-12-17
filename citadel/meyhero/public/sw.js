@@ -12,7 +12,7 @@
  *   and that pass cached the seats. Precaching seats at install would store
  *   logged-out redirects under seat URLs, so runtime caching owns them.
  */
-const VERSION = "meyhero-3";
+const VERSION = "meyhero-4";
 const SHELL = "mey-shell-" + VERSION;
 const PAGES = "mey-pages-" + VERSION;
 const STATIC_CACHE = "mey-static-" + VERSION;
