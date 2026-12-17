@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { MeyShell } from "@meymatrix/ui";
 import { HeroNav } from "./HeroNav";
+import HeroAccountBar from "./HeroAccountBar";
 import { HeroStage } from "./HeroStage";
 import MeyPwaMount from "./pwa/MeyPwaMount";
 
@@ -33,6 +34,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="relative z-10 border-t px-6 pb-32 pt-12 text-center sm:pb-12"
           style={{ borderColor: "var(--mey-line)" }}
         >
+          {/* Account + Deep/Ice mode controls live here in the footer
+              surface — the axial nav row above carries eyes only. */}
+          <div className="mb-5 flex justify-center">
+            <HeroAccountBar />
+          </div>
           <p className="text-sm" style={{ color: "var(--mey-text-muted)" }}>
             Deeds, not follows. The eye sees what you do.
           </p>

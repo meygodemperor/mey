@@ -5,17 +5,18 @@
  * at centre (explicit order row, the front door's own posture kept), each
  * eye linking its seat. Sun=Hero, Fire=Campaigns, Air=Call, Water=Feed,
  * Earth=Places, Sky=Rankings, Abyss=Archive. Signed-out, the guarded seat
- * eyes carry the login prompt (the proxy enforces regardless); the mode
- * switch + sign-out ride the end-of-row slot.
+ * eyes carry the login prompt (the proxy enforces regardless).
+ *
+ * Eyes only (owner law): the axial row carries the seven eyes and the
+ * centre tag plate — no sign-out, no mode switch, no rightSlot. Account
+ * and mode controls live outside the nav in the footer account bar
+ * (`HeroAccountBar`, mounted from AppShell on every page).
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { MeyAxialNav, MeyButton, type MeyNavLinkProps } from "@meymatrix/ui";
+import { MeyAxialNav, type MeyNavLinkProps } from "@meymatrix/ui";
 import type { MeyElement } from "@meymatrix/ui";
 import { getBrowserClient } from "@meymatrix/supabase/client";
-import { signOut } from "@meymatrix/auth/client";
-import ModeSwitcher from "./ModeSwitcher";
 
 function HeroNavLink(props: MeyNavLinkProps) {
   return <Link {...props} />;
@@ -45,7 +46,6 @@ const LABELS: Partial<Record<MeyElement, string>> = {
 const GUARDED = new Set<string>(["/hero", "/call", "/archive"]);
 
 export function HeroNav() {
-  const router = useRouter();
   const [authed, setAuthed] = useState<boolean | null>(null);
   useEffect(() => {
     const sb = getBrowserClient();
@@ -80,24 +80,6 @@ export function HeroNav() {
       label="MeyHero — seven directions"
       labels={LABELS}
       hrefs={hrefs}
-      rightSlot={
-        <span className="flex items-center gap-2">
-          {authed && (
-            <MeyButton
-              size="sm"
-              variant="ghost"
-              onClick={async () => {
-                await signOut();
-                router.push("/");
-                router.refresh();
-              }}
-            >
-              Sign out
-            </MeyButton>
-          )}
-          <ModeSwitcher />
-        </span>
-      }
       LinkComponent={HeroNavLink}
     />
   );
