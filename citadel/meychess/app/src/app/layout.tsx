@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import ChessShell from "@/components/ChessShell";
 import MeyPwaMount from "@/components/pwa/MeyPwaMount";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const meyIsDevHost = ((await headers()).get("host") ?? "").startsWith("dev.");
+  return {
   metadataBase: new URL(SITE.url),
   applicationName: SITE.name,
   title: {
@@ -13,13 +16,14 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: meyIsDevHost ? (SITE.name + " Dev") : SITE.name, statusBarStyle: "black-translucent" },
   icons: {
     icon: "/icons/icon-192.png",
     apple: "/icons/apple-touch-icon.png",
   },
   robots: { index: false, follow: false },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#12100f",

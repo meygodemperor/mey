@@ -44,6 +44,16 @@ export function standardMeyIcons(base = "/icons"): MeyPwaIcon[] {
   ];
 }
 
+/**
+ * Dev-tier display naming: on the fleet's dev.* hosts the installed PWA is
+ * "<Name> Dev" so its home-screen label never collides with the production
+ * install. `host` is the request Host header (next/headers in manifest
+ * routes and generateMetadata). Production hosts keep the plain name.
+ */
+export function meyDevTierName(name: string, host: string | null | undefined): string {
+  return host?.startsWith("dev.") ? `${name} Dev` : name;
+}
+
 /** Background Sync tag the worker and the flush scheduler agree on. */
 export const MEY_SYNC_TAG = "mey-sync";
 

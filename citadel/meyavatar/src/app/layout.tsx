@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import AvatarShell from "@/components/AvatarShell";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const meyIsDevHost = ((await headers()).get("host") ?? "").startsWith("dev.");
+  return {
   metadataBase: new URL(SITE.url),
   applicationName: SITE.name,
   title: {
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.name }],
   creator: SITE.name,
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: meyIsDevHost ? (SITE.name + " Dev") : SITE.name, statusBarStyle: "default" },
   icons: {
     icon: "/favicon.ico",
     apple: "/icons/apple-touch-icon.png",
@@ -45,7 +48,8 @@ export const metadata: Metadata = {
     title: SITE.title,
     description: SITE.description,
   },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#faf8f6",
