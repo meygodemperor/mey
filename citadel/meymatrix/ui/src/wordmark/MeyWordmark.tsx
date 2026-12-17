@@ -23,7 +23,7 @@ import "./wordmark.css";
 registerElementTheme({
   element: "way",
   label: "Way",
-  modes: ["dark"],
+  modes: ["dark", "light"],
   tokens: {
     "--background": "#07060a",
     "--foreground": "#f4f1ea",
@@ -46,6 +46,30 @@ registerElementTheme({
     "--ring": "#9146ef",
     "--radius": "0.25rem",
   } as CSSProperties,
+  // Dawn register — mirrors PACK_LEGACY_TOKENS.way.light (packs.gen.ts,
+  // generated from themes/way/theme.css) so this registration does not
+  // clamp the pack back to dark-only.
+  tokensAlt: {
+    "--background": "#f4f1ea",
+    "--foreground": "#17101f",
+    "--card": "#fffdf8",
+    "--card-foreground": "#17101f",
+    "--popover": "#fffdf8",
+    "--popover-foreground": "#17101f",
+    "--primary": "#6d28d9",
+    "--primary-foreground": "#ffffff",
+    "--secondary": "#e9e2d4",
+    "--secondary-foreground": "#17101f",
+    "--muted": "#e9e2d4",
+    "--muted-foreground": "#564e66",
+    "--accent": "#ede9fe",
+    "--accent-foreground": "#2e1065",
+    "--destructive": "#b3261e",
+    "--border": "rgba(23, 16, 31, 0.16)",
+    "--input": "rgba(109, 40, 217, 0.38)",
+    "--ring": "#6d28d9",
+    "--radius": "0.25rem",
+  } as CSSProperties,
   extras: {
     "--color-accent": "#9146ef",
     "--color-accent2": "#c9a4ff",
@@ -63,6 +87,7 @@ registerElementTheme({
   } as CSSProperties,
   nav: {
     background: "rgba(7, 6, 10, 0.86)",
+    backgroundLight: "linear-gradient(180deg, #fffdf8 0%, #f4f1ea 100%)",
     font: 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
   },
   components: { MeyWordmark: MeyWayWordmark, MeyTitle: MeyWayTitle },

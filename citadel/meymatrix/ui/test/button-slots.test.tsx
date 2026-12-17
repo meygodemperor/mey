@@ -94,7 +94,14 @@ describe("theme voices differentiate the slotted button", () => {
       const declared = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
       for (const name of new Set(declared)) {
         const allowed =
-          isMeyL2Token(name) || name.startsWith("--mey-button") || name.startsWith("--mey-card") || name.startsWith("--mey-label");
+          isMeyL2Token(name) ||
+          name.startsWith("--mey-button") ||
+          name.startsWith("--mey-card") ||
+          name.startsWith("--mey-label") ||
+          name.startsWith("--mey-control") ||
+          name.startsWith("--mey-tabs") ||
+          name.startsWith("--mey-table") ||
+          name.startsWith("--mey-nav");
         expect(allowed, `${name} in ${file} is not in the schema`).toBe(true);
       }
     }

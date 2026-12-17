@@ -164,7 +164,7 @@ const FALLBACK_PACKS: PackInfo[] = [
   { id: "brutal", modes: ["dark"] },
   { id: "paper", modes: ["light", "dark"] },
   { id: "signal", modes: ["dark"] },
-  { id: "way", modes: ["dark"] },
+  { id: "way", modes: ["dark", "light"] },
   { id: "geist", modes: ["dark", "light"] },
   { id: "lantern", modes: ["dark", "light"] },
 ];

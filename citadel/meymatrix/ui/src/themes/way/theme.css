@@ -1,12 +1,20 @@
 /* Way — the MeyGateway voice. Identity and pack share the name `way`
- * (owner decision): wordmark-only identity, dark-only pack.
+ * (owner decision): wordmark-only identity, cosmic gateway register.
  *
- * Phase 2 cutover: token block ported 1:1 from the way theme registered in
- * wordmark/MeyWordmark.tsx. MeyGateway binds theme="way"; identity comes
- * from theme metadata.
+ * Dark is canonical: the void (#07060a) with one rationed violet
+ * (#9146ef = the way element accent) and bone text — the live MeyGateway
+ * site's register (measured from meygateway.meygod.com / local dev:
+ * void ground, violet glow fields, hairline bone rules, Oswald display,
+ * Chakra Petch machine labels, sharp 4px geometry throughout).
+ * The light block is the "dawn" register: bone paper ground, deep-violet
+ * ink accents stepped down for AA contrast, same sharp geometry.
  *
- * Not imported by apps yet — wiring lands with app migration.
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered (porcelain/water precedent) because controls.css is
+ * deliberately unlayered and layered voices would silently lose.
+ * Inspire: https://meygateway.meygod.com/ (the current MeyGateway site)
  */
+@layer mey.theme {
 [data-mey-theme="way"] {
   color-scheme: dark;
   --mey-bg: #07060a;
@@ -28,6 +36,9 @@
   --mey-highlight-ink: #ffffff;
   --mey-ring: #9146ef;
   --mey-danger: #e04a4a;
+  --mey-success: #3fb68b;
+  --mey-warning: #f5a623;
+  --mey-info: #58a6ff;
   --mey-element-accent: #9146ef;
 
   --mey-radius-md: 0.25rem;
@@ -37,4 +48,175 @@
   --mey-font-label: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
   --mey-font-logo: var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif;
   --mey-font-mono: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+
+  --mey-nav-bg: linear-gradient(180deg, rgba(7, 6, 10, 0.94) 0%, rgba(11, 8, 19, 0.88) 100%);
+  --mey-nav-line: rgba(244, 241, 234, 0.16);
+  --mey-nav-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 32px rgba(145, 70, 239, 0.14);
+}
+
+[data-mey-theme="way"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f4f1ea;
+  --mey-surface: #fffdf8;
+  --mey-surface-muted: #e9e2d4;
+  --mey-overlay: #fffdf8;
+  --mey-line: rgba(23, 16, 31, 0.16);
+  --mey-line-strong: rgba(109, 40, 217, 0.38);
+  --mey-shadow: 0 16px 48px rgba(46, 16, 101, 0.16), 0 0 32px rgba(145, 70, 239, 0.08);
+
+  --mey-text: #17101f;
+  --mey-text-muted: #564e66;
+  --mey-text-contrast: #ffffff;
+
+  --mey-accent: #6d28d9;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #7c3aed;
+  --mey-highlight: #ede9fe;
+  --mey-highlight-ink: #2e1065;
+  --mey-ring: #6d28d9;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a5a00;
+  --mey-info: #0369a1;
+  --mey-element-accent: #9146ef;
+
+  --mey-radius-md: 0.25rem;
+
+  --mey-font-heading: var(--font-oswald, "Oswald"), system-ui, sans-serif;
+  --mey-font-body: var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif;
+  --mey-font-label: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+  --mey-font-logo: var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif;
+  --mey-font-mono: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+
+  --mey-nav-bg: linear-gradient(180deg, #fffdf8 0%, #f4f1ea 100%);
+  --mey-nav-line: rgba(109, 40, 217, 0.3);
+  --mey-nav-shadow: 0 12px 40px rgba(46, 16, 101, 0.14);
+}
+}
+
+/* ---- voice: the gate plate — sharp violet geometry on hairline bone ---- */
+/* buttons: square-cut Chakra caps, violet gradient fill on the default
+ * plate, hairline ghost plates; hover raises the violet glow. */
+[data-mey-theme="way"] [data-mey-button] {
+  font-family: var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  --mey-button-radius: 0.25rem;
+}
+[data-mey-theme="way"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: linear-gradient(135deg, var(--mey-accent2) 0%, var(--mey-accent) 55%, color-mix(in srgb, var(--mey-accent) 72%, #000000) 100%);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-line: transparent;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--mey-accent) 38%, transparent);
+}
+[data-mey-theme="way"] [data-mey-button][data-variant="default"]:hover {
+  box-shadow: 0 0 36px color-mix(in srgb, var(--mey-accent) 55%, transparent);
+}
+[data-mey-theme="way"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="way"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="way"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+/* cards: void plates with a violet sheen falling from the top edge */
+[data-mey-theme="way"] [data-mey-card] {
+  --mey-card-bg: color-mix(in srgb, var(--mey-surface) 88%, transparent);
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.25rem;
+  --mey-card-shadow: inset 0 1px rgba(255, 255, 255, 0.05), 0 0 32px color-mix(in srgb, var(--mey-accent) 10%, transparent);
+  --mey-card-shadow-hover: inset 0 1px rgba(255, 255, 255, 0.08), 0 0 48px color-mix(in srgb, var(--mey-accent) 22%, transparent);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+[data-mey-theme="way"] [data-mey-card]:not([data-flow="true"]) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mey-accent) 8%, transparent) 0%, transparent 30%), color-mix(in srgb, var(--mey-surface) 88%, transparent);
+}
+
+/* dialog: the same plate, deeper */
+[data-mey-theme="way"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.25rem;
+  box-shadow: var(--mey-shadow), 0 0 64px color-mix(in srgb, var(--mey-accent) 18%, transparent);
+}
+
+/* controls: dark wells with a violet ring — slot vars only (the kit
+ * controls sheet is unlayered; direct overrides would silently lose). */
+[data-mey-theme="way"] .mey-input,
+[data-mey-theme="way"] .mey-textarea,
+[data-mey-theme="way"] .mey-select .mey-select__control {
+  --mey-control-bg: color-mix(in srgb, var(--mey-surface) 82%, transparent);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+  --mey-control-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+  --mey-control-shadow-focus: inset 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 3px color-mix(in srgb, var(--mey-ring) 32%, transparent), 0 0 20px color-mix(in srgb, var(--mey-accent) 28%, transparent);
+}
+[data-mey-theme="way"] .mey-label {
+  --mey-label-font-family: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+  --mey-label-font-size: 0.66rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.16em;
+  --mey-label-text-transform: uppercase;
+  --mey-label-bg: transparent;
+  --mey-label-color: var(--mey-text-muted);
+  --mey-label-border: transparent;
+}
+
+/* tabs: hairline rail, stencilled labels, violet active plate */
+[data-mey-theme="way"] .mey-tabs {
+  --mey-tabs-bg: color-mix(in srgb, var(--mey-surface) 80%, transparent);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent-ink);
+  --mey-tabs-active-bg: var(--mey-accent);
+  --mey-tabs-active-line: var(--mey-accent);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+[data-mey-theme="way"] .mey-tabs__trigger {
+  font-family: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* table: hairline rules, stencilled heads, violet row wash */
+[data-mey-theme="way"] .mey-table th {
+  font-family: var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="way"] .mey-table {
+  --mey-table-line: var(--mey-line);
+}
+[data-mey-theme="way"] .mey-table tbody tr:hover {
+  background: color-mix(in srgb, var(--mey-accent) 7%, transparent);
+}
+
+/* nav: the glass rail over the void, violet hairline at its foot */
+[data-mey-theme="way"] .mey-axial-nav {
+  --mey-nav-bg: var(--mey-nav-bg);
+  --mey-nav-line: var(--mey-nav-line);
+  --mey-nav-shadow: var(--mey-nav-shadow);
+}
+[data-mey-theme="way"] [data-mey-nav],
+[data-mey-theme="way"] .mey-nav {
+  background: var(--mey-nav-bg);
+  border-bottom: 1px solid var(--mey-nav-line);
+  box-shadow: var(--mey-nav-shadow);
 }

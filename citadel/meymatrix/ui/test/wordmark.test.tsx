@@ -81,7 +81,7 @@ describe("MeyWordmark", () => {
 
   it("gives the wordmark-only way a real gateway theme without eye geometry", () => {
     const theme = getElementTheme("way");
-    expect(theme.modes).toEqual(["dark"]);
+    expect(theme.modes).toEqual(["dark", "light"]);
     expect((theme.extras as Record<string, string>)["--color-accent"]).toBe("#9146ef");
     expect((theme.tokens as Record<string, string>)["--background"]).toBe("#07060a");
     expect((themeVarsFor("way", "dark") as Record<string, string>)["--background"]).toBe("#07060a");
