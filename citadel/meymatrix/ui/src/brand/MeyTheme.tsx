@@ -63,13 +63,13 @@ export function MeyTheme({ theme, mode, element, className, style, children }: M
 
   return (
     <MeyProvider element={identity}>
-      <MeyModeProvider element={identity} defaultMode={resolvedMode}>
+      <MeyModeProvider element={identity} supported={supported} defaultMode={resolvedMode}>
         <div
           data-mey-theme={theme}
           data-element={identity}
           data-mey-mode={resolvedMode}
           className={className}
-          style={{ display: "contents", ...themeVarsFor(identity, resolvedMode), ...style }}
+          style={{ display: "contents", ...themeVarsFor(identity, resolvedMode, theme), ...style }}
         >
           {children}
         </div>

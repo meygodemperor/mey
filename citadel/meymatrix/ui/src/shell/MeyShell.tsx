@@ -121,7 +121,7 @@ function ShellFrame(props: MeyShellProps & { element: MeyElement }) {
   const { theme, cssVars } = useMeyCustomize();
   return (
     <MeyProvider element={theme.element}>
-      <MeyModeProvider element={theme.element}>
+      <MeyModeProvider element={theme.element} supported={props.theme ? getMeyTheme(props.theme)?.modes : undefined}>
         <Frame
           {...props}
           element={theme.element}
@@ -139,10 +139,11 @@ function StaticFrame(props: MeyShellProps & { element: MeyElement }) {
   // element's — a light-canonical pack bound to a dark-canonical element
   // otherwise boots in the wrong mode (loop round 2 catch: dawn rendered
   // dark). Stored user mode still wins inside the provider.
-  const packDefaultMode = props.theme ? getMeyTheme(props.theme)?.modes[0] : undefined;
+  const packMeta = props.theme ? getMeyTheme(props.theme) : undefined;
+  const packDefaultMode = packMeta?.modes[0];
   return (
     <MeyProvider element={props.element}>
-      <MeyModeProvider element={props.element} defaultMode={packDefaultMode}>
+      <MeyModeProvider element={props.element} supported={packMeta?.modes} defaultMode={packDefaultMode}>
         <Frame
           {...props}
           motion="auto"
@@ -218,7 +219,7 @@ function Frame({
       style={{
         ...(appFrame ? { height: "100dvh", overflow: "hidden" } : {}),
         background: "var(--background)",
-        ...themeVarsFor(element, mode),
+        ...themeVarsFor(element, mode, theme),
         ...themeCssVars,
         ...cssVars,
         color: "var(--foreground, #fafafa)",

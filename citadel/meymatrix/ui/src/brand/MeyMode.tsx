@@ -5,6 +5,8 @@ import type { MeyElement } from "../elements";
 import { useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme } from "./registry";
 import { elementFontVars } from "./fonts";
+import { PACK_LEGACY_TOKENS } from "./packs.gen";
+import { getMeyTheme } from "./themes";
 import type { MeyMode } from "./types";
 
 const STORAGE_KEY = "meymatrix-mode-v1";
@@ -45,6 +47,13 @@ export function useMeyMode(): MeyModeState {
 export interface MeyModeProviderProps {
   /** Element whose supported modes clamp this scope. Defaults to MeyProvider. */
   element?: MeyElement;
+  /**
+   * Supported-modes override, winning over the element theme's modes.
+   * MeyTheme/MeyShell pass the bound pack's modes here when `theme=` is
+   * explicit: a dual-mode pack bound to a single-mode element (arcade →
+   * fire) must not be clamped back to the element's one mode.
+   */
+  supported?: MeyMode[];
   defaultMode?: MeyMode;
   children: ReactNode;
 }
@@ -54,9 +63,9 @@ export interface MeyModeProviderProps {
  * wrapper — no tokens. Theme vars live in override roots (self-spread);
  * the fallback inherits ambient tokens and must never be tinted here.
  */
-export function MeyModeProvider({ element: elementProp, defaultMode, children }: MeyModeProviderProps) {
+export function MeyModeProvider({ element: elementProp, supported: supportedProp, defaultMode, children }: MeyModeProviderProps) {
   const element = elementProp ?? useMeyElement();
-  const supported = element ? getElementTheme(element).modes : (["dark", "light"] as MeyMode[]);
+  const supported = supportedProp ?? (element ? getElementTheme(element).modes : (["dark", "light"] as MeyMode[]));
   const clamp = (m: MeyMode): MeyMode => (supported.includes(m) ? m : supported[0]);
   const [mode, setModeState] = useState<MeyMode>(() => clamp(defaultMode ?? supported[0]));
 
@@ -71,7 +80,7 @@ export function MeyModeProvider({ element: elementProp, defaultMode, children }:
   useEffect(() => {
     setModeState((m) => clamp(m));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [element]);
+  }, [element, supportedProp]);
 
   const setMode = (m: MeyMode) => {
     const next = clamp(m);
@@ -138,9 +147,28 @@ export const MEY_L2_BRIDGE: CSSProperties = {
  * components (e.g. the button contract) resolve inside any app with a
  * MeyProvider/MeyShell — zero app CSS changes required until the theme
  * packs are wired (plan §3.3). */
-export function themeVarsFor(element: MeyElement, mode: MeyMode): CSSProperties {
+export function themeVarsFor(element: MeyElement, mode: MeyMode, packId?: string): CSSProperties {
   const theme = getElementTheme(element);
   const fonts = elementFontVars(element);
+  // Pack-bound resolution (explicit `theme=` on MeyTheme/MeyShell): the
+  // pack's generated legacy bag wins over the identity element's tokens
+  // AND extras — a dual-mode pack on a single-mode element (arcade →
+  // fire) paints its own light register instead of the element's dark set.
+  // Bag selection mirrors the pack CSS: canonical block for modes[0], the
+  // per-mode block otherwise. Unknown packs fall through to element data.
+  const pack = packId ? PACK_LEGACY_TOKENS[packId] : undefined;
+  if (pack) {
+    const packModes = getMeyTheme(packId!)?.modes;
+    const canonicalMode = packModes?.[0];
+    const bag = (mode === canonicalMode ? pack.canonical : (pack[mode] ?? pack.canonical)) as CSSProperties;
+    const elementSet =
+      theme.modes.length === 1
+        ? theme.tokens
+        : mode === theme.modes[0]
+          ? theme.tokens
+          : (theme.tokensAlt ?? theme.tokens);
+    return { ...fonts, ...elementSet, ...theme.extras, ...bag, ...MEY_L2_BRIDGE, colorScheme: mode };
+  }
   if (theme.modes.length === 1) {
     return { ...fonts, ...theme.tokens, ...theme.extras, ...MEY_L2_BRIDGE, colorScheme: theme.modes[0] };
   }
