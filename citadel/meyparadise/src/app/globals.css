@@ -41,6 +41,13 @@ html, body { background: var(--mey-bg, #0e2238); }
 /* Seat mandala fixed stage (MeyMultiverse pattern): kit owns the
  * positioning; the app keeps only the flow spacer + FAB clearance. */
 .seat-tabs-spacer { height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 1.5rem); }
+/* Desktop: the fixed card rides below the axial top bar, so the flow
+ * spacer must also reserve the bar's top-height (mobile docks bottom). */
+@media (min-width: 640px) {
+  .seat-tabs-spacer {
+    height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + var(--mey-axial-nav-top-height, 8.5rem) + 1rem);
+  }
+}
 /* Selector page: the open mandala stage fills the viewport below the
  * clear-top offset — reserve that full screen in flow. */
 .seat-tabs-stage-spacer { height: 100dvh; }
