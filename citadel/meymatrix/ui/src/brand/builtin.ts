@@ -17,6 +17,8 @@ import { MeyLightningNav } from "../components/lightning/MeyLightningNav";
 import { MeyLightningWordmark } from "../components/lightning/MeyLightningWordmark";
 import MeyLightningBackground from "../components/lightning/MeyLightningBackground";
 import { MeyLightningDivider } from "../components/lightning/MeyLightningDivider";
+import { MeyWayWordmark } from "../components/way/MeyWayWordmark";
+import { MeyWayTitle } from "../components/way/MeyWayTitle";
 
 /**
  * Built-in element themes, one per element.
@@ -405,6 +407,45 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
     } as CSSProperties,
     nav: { background: "linear-gradient(180deg, #182a42 0%, #101c2c 100%)", backgroundDark: "linear-gradient(180deg, #182a42 0%, #101c2c 100%)", backgroundLight: "linear-gradient(180deg, #f8f1de 0%, #ece0c4 100%)", font: "\"Oswald\", \"Arial Narrow\", sans-serif" },
   },
+};
+
+/**
+ * `way` (MeyGateway) — wordmark-only element: no eye, no glyph, no gateway
+ * seat, so it is deliberately NOT a MeyCoreElement and cannot sit in
+ * ELEMENT_THEMES. This export is its single registration home (the registry
+ * resolves it as a fallback in getElementTheme): dual modes mirroring the
+ * `way` pack in mey.manifest.mjs — canonical dark (void + violet) plus the
+ * dawn `tokensAlt`, and a `nav.backgroundLight` so the bar flips with the
+ * mode. Token bags derive from PACK_LEGACY_TOKENS.way (generated from
+ * themes/way/theme.css) — never hand-mirror them here.
+ */
+export const WAY_THEME: MeyElementTheme = {
+  element: "way",
+  label: "Way",
+  modes: ["dark", "light"],
+  tokens: { ...themedTokens("#9146ef", "#ffffff").dark, ...PACK_LEGACY_TOKENS.way.canonical } as CSSProperties,
+  tokensAlt: { ...themedTokens("#9146ef", "#17101f").light, ...PACK_LEGACY_TOKENS.way.light } as CSSProperties,
+  extras: {
+    "--color-accent": "#9146ef",
+    "--color-accent2": "#c9a4ff",
+    "--color-accent-soft": "rgba(145, 70, 239, 0.16)",
+    "--color-void": "#07060a",
+    "--color-bone": "#f4f1ea",
+    "--font-heading": 'var(--font-oswald, "Oswald"), system-ui, sans-serif',
+    "--font-body": 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
+    "--font-logo": 'var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif',
+    "--font-label": 'var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace',
+    "--font-mono": 'var(--font-chakra-petch, "Chakra Petch"), ui-monospace, monospace',
+    "--mey-wordmark-logo": 'var(--font-chakra-petch, "Chakra Petch"), system-ui, sans-serif',
+    "--mey-wordmark-twitch": 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
+    "--mey-wordmark-oswald": 'var(--font-oswald, "Oswald"), system-ui, sans-serif',
+  } as CSSProperties,
+  nav: {
+    background: "rgba(7, 6, 10, 0.86)",
+    backgroundLight: "linear-gradient(180deg, #fffdf8 0%, #f4f1ea 100%)",
+    font: 'var(--font-space-grotesk, "Space Grotesk"), system-ui, sans-serif',
+  },
+  components: { MeyWordmark: MeyWayWordmark, MeyTitle: MeyWayTitle },
 };
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */

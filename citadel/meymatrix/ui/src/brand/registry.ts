@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ELEMENT_THEMES, genericTheme } from "./builtin";
+import { ELEMENT_THEMES, WAY_THEME, genericTheme } from "./builtin";
 import type { MeyComponentKey } from "./keys.gen";
 import type { MeyElementTheme } from "./types";
 
@@ -19,7 +19,8 @@ const extras = new Map<string, MeyElementTheme>();
  * same element instead of replacing it — tokens/extras/components/nav are
  * shallow-merged, so a later stub registration can never clobber a full
  * theme (the `way` double-registration bug, F2.11). Built-ins live in
- * builtin.ts; `way` registers once in wordmark/MeyWordmark.tsx.
+ * builtin.ts; the wordmark-only `way` theme is WAY_THEME there and resolves
+ * through the fallback in getElementTheme — no component module registers it.
  */
 export function registerElementTheme(theme: MeyElementTheme): MeyElementTheme {
   const existing = extras.get(theme.element);
@@ -40,7 +41,12 @@ export function registerElementTheme(theme: MeyElementTheme): MeyElementTheme {
 }
 
 export function getElementTheme(element: string): MeyElementTheme {
-  return extras.get(element) ?? (ELEMENT_THEMES as Record<string, MeyElementTheme>)[element] ?? genericTheme(element);
+  return (
+    extras.get(element) ??
+    (ELEMENT_THEMES as Record<string, MeyElementTheme>)[element] ??
+    (element === WAY_THEME.element ? WAY_THEME : undefined) ??
+    genericTheme(element)
+  );
 }
 
 export function listElementThemes(): MeyElementTheme[] {
