@@ -1,0 +1,325 @@
+#!/usr/bin/env node
+/**
+ * fleet — control plane for the Mey dev fleet (the "dev." tier).
+ *
+ *   node scripts/fleet.mjs status                 # app x node x state table
+ *   node scripts/fleet.mjs doctor                 # node health snapshot
+ *   node scripts/fleet.mjs start <slug> [slug…]   # start dev server(s) on their node
+ *   node scripts/fleet.mjs stop <slug> [slug…]
+ *   node scripts/fleet.mjs restart <slug> [slug…]
+ *   node scripts/fleet.mjs move <slug> <node>     # re-home an app (registry+s+nginx)
+ *   node scripts/fleet.mjs sync                   # ensure mutagen PC->node sessions
+ *   node scripts/fleet.mjs bootstrap <node>       # Node24/pnpm/mutagen/units on a node
+ *   node scripts/fleet.mjs render                 # regenerate VPS nginx fleet blocks
+ *   node scripts/fleet.mjs dns [slug]             # fleet-dns.sh for one/all apps
+ *
+ * Topology: agent edits /mey/citadel here; mutagen mirrors to each node
+ * (sub-second on LAN); the node's `next dev` hot-reloads from local disk;
+ * the VPS nginx terminates https://dev.<app>.meyempire.com and proxies over
+ * the node's SSH reverse tunnel (127.0.0.1:<tunnel> on the VPS). Registry:
+ * scripts/fleet.tsv (slug, appdir, node, port, tunnel, fqdn). Slugs accept
+ * the short forms too (`avatar` -> meyavatar), mirroring dev.mjs.
+ *
+ * PLACEMENT PRIORITY (remote-first, codified): naspi > chesspi > vps >
+ * citadel (this PC, LAST — it runs the agent + browser tabs). fleet.tsv
+ * assigns apps to remotes; `move <slug> citadel` is the deliberate overflow.
+ * The wake daemon walks the same order when a cold app won't start on its
+ * assigned node, re-pointing that app's nginx upstream (per-app conf.d
+ * file) at whichever node came up. Tunnel ports are per-(app,node) slots
+ * derived in slotPort() below — every node forwards every app's slot for
+ * itself, so any node can serve any app without port conflicts.
+ */
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+
+const NODES = {
+  naspi:   { ssh: "naspi",   home: "/home/will" },
+  chesspi: { ssh: "chesspi", home: "/home/pi" },
+  vps:     { ssh: "vps",     home: "/home/will" },
+  citadel: { ssh: null,      home: "/home/annekin", local: true },
+};
+/* Placement priority: remotes first, the PC (agent + browser tabs) LAST. */
+const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
+const MUTAGEN_VERSION = "v0.18.1";
+const MUTAGEN_IGNORES = ["**/node_modules", "**/.next", "**/.vercel", "**/.turbo", "**/.pnpm-store", "**/dist", "**/next-env.d.ts", "**/*.tsbuildinfo", ".git", ".dev-servers", ".deploy", "recovery"];
+
+function rows() {
+  return readFileSync(join(here, "fleet.tsv"), "utf8")
+    .split("\n").filter((l) => l && !l.startsWith("#"))
+    .map((l) => { const [key, dir, node, port, tunnel, fqdn] = l.split("\t"); return { key, dir, node, port, tunnel, fqdn }; });
+}
+function resolveSlug(name) {
+  const all = rows();
+  return all.find((r) => r.key === name || r.key === `mey${name}`)?.key ?? name;
+}
+function rowFor(name) { return rows().find((r) => r.key === resolveSlug(name)); }
+
+/* Per-(app,node) tunnel slot on the VPS: 13100 + appIdx*4 + nodeIdx. */
+function slotPort(slug, node) {
+  const idx = rows().findIndex((r) => r.key === slug);
+  return 13100 + idx * 4 + NODE_ORDER.indexOf(node);
+}
+function targetPortFor(row) { return row.node === "vps" ? Number(row.port) : slotPort(row.key, row.node); }
+
+function ssh(node, remoteCmd, opts = {}) {
+  if (NODES[node]?.local) return spawnSync("bash", ["-lc", remoteCmd], { encoding: "utf8", ...opts });
+  const target = NODES[node]?.ssh ?? node;
+  const r = spawnSync("ssh", ["-o", "ConnectTimeout=10", target, remoteCmd], { encoding: "utf8", ...opts });
+  return r;
+}
+function sshOk(node, remoteCmd) {
+  const r = ssh(node, remoteCmd);
+  if (r.status !== 0) console.error(`  ssh ${node} failed (${r.status}): ${(r.stderr || "").trim().split("\n").slice(-2).join("; ")}`);
+  return r.status === 0;
+}
+function citadelDir(node) { return `${NODES[node].home}/mey/citadel`; }
+
+/* ---------------- status / doctor ---------------- */
+
+function nodeStates(node) {
+  const r = ssh(node, `systemctl --user list-units 'meydev@*' --no-legend --plain --no-pager 2>/dev/null | awk '{print $1, $3}'`);
+  const active = new Set();
+  for (const line of (r.stdout || "").split("\n")) {
+    const m = line.match(/meydev@([\w-]+)\.service\s+(\S+)/);
+    if (m && m[2] === "active") active.add(m[1]);
+  }
+  return active;
+}
+
+function cmdStatus() {
+  const states = {};
+  for (const node of Object.keys(NODES)) states[node] = nodeStates(node);
+  for (const r of rows()) {
+    const on = states[r.node]?.has(r.key);
+    console.log(`${on ? "●" : "○"} ${r.key.padEnd(12)} ${r.node.padEnd(8)} :${r.port.padEnd(6)} https://${r.fqdn}`);
+  }
+  const running = rows().filter((r) => states[r.node]?.has(r.key)).length;
+  console.log(`\n${running}/${rows().length} fleet apps running.`);
+}
+
+function cmdDoctor() {
+  for (const node of Object.keys(NODES)) {
+    const r = ssh(node, `printf 'model: '; cat /proc/device-tree/model 2>/dev/null | tr -d '\\0'; echo; free -h | sed -n 2p; df -h / | sed -n 2p; printf 'node: '; node -v 2>/dev/null || echo none; printf 'pnpm: '; pnpm --version 2>/dev/null || echo none; uptime`);
+    console.log(`== ${node}\n${(r.stdout || "(unreachable)").trim()}\n`);
+  }
+  const m = spawnSync("mutagen", ["sync", "list"], { encoding: "utf8" });
+  console.log("== mutagen sessions (this PC)\n" + ((m.stdout || "").trim().split("\n").filter((l) => /Name:|Status:/.test(l)).join("\n") || m.stdout || "(none)"));
+}
+
+/* ---------------- start / stop / move ---------------- */
+
+function cmdStartStop(verb, names) {
+  for (const name of names) {
+    const r = rowFor(name);
+    if (!r) { console.error(`unknown app "${name}" — known: ${rows().map((x) => x.key).join(", ")}`); process.exitCode = 1; continue; }
+    if (r.node !== "vps") sshOk(r.node, "systemctl --user start meyfleet-tunnel.service 2>/dev/null; true");
+    let cmd = `systemctl --user ${verb} meydev@${r.key}.service`;
+    if (verb === "start") cmd += `; (sleep 2; curl -s -m 180 http://127.0.0.1:${r.port}/ >/dev/null 2>&1) &`;
+    const ok = sshOk(r.node, cmd);
+    console.log(`${ok ? "✓" : "✖"} ${verb} ${r.key} on ${r.node} — https://${r.fqdn}`);
+  }
+}
+
+function cmdMove(slugRaw, node) {
+  const r = rowFor(slugRaw);
+  if (!r) { console.error(`unknown app "${slugRaw}"`); process.exit(1); }
+  if (!NODES[node]) { console.error(`unknown node "${node}" — known: ${Object.keys(NODES).join(", ")}`); process.exit(1); }
+  const old = r.node;
+  if (old === node) { console.log(`${r.key} already on ${node}`); return; }
+  const lines = readFileSync(join(here, "fleet.tsv"), "utf8").split("\n").map((l) => {
+    const [key, dir, n, port, tunnel, fqdn] = l.split("\t");
+    return key === r.key ? [key, dir, node, port, tunnel, fqdn].join("\t") : l;
+  });
+  writeFileSync(join(here, "fleet.tsv"), lines.join("\n"));
+  console.log(`moved ${r.key}: ${old} -> ${node} (fleet.tsv updated; mutagen will sync it, nudging now)`);
+  for (const n of [old, node]) {
+    if (n !== "citadel") spawnSync("scp", ["-o", "ConnectTimeout=10", join(here, "fleet.tsv"), `${NODES[n].ssh}:${citadelDir(n)}/scripts/fleet.tsv`], { stdio: "inherit" });
+    sshOk(n, `set -a; . ~/.config/meyfleet/node.env 2>/dev/null; set +a; node ${citadelDir(n)}/scripts/fleet-node.mjs write-tunnel >/dev/null 2>&1; systemctl --user restart meyfleet-tunnel.service 2>/dev/null; true`);
+  }
+  sshOk(old, `systemctl --user stop meydev@${r.key}.service 2>/dev/null; true`);
+  sshOk(node, `systemctl --user start meydev@${r.key}.service`);
+  cmdRender();
+  console.log(`✓ ${r.key} now served from ${node} — https://${r.fqdn} (same name, new home)`);
+}
+
+/* ---------------- mutagen sync + bootstrap ---------------- */
+
+function mutagenSessions() {
+  const r = spawnSync("mutagen", ["sync", "list"], { encoding: "utf8" });
+  return (r.stdout || "").split("\n").filter((l) => l.startsWith("Name:")).map((l) => l.slice(5).trim());
+}
+
+function ensureSession(node) {
+  if (node === "citadel") return; // the PC is the sync alpha itself — native tree
+  const name = `citadel-${node}`;
+  if (mutagenSessions().includes(name)) { console.log(`mutagen ${name}: exists`); return; }
+  const beta = `${NODES[node].ssh}:${citadelDir(node)}`;
+  const args = ["sync", "create", "--name", name, "--mode", "one-way-safe",
+    ...MUTAGEN_IGNORES.flatMap((i) => ["--ignore", i]), root, beta];
+  const r = spawnSync("mutagen", args, { encoding: "utf8", timeout: 120000 });
+  console.log(`mutagen ${name}: ${r.status === 0 ? "created" : "FAILED"}\n${(r.stdout || "")}${(r.stderr || "")}`);
+  if (r.status !== 0) process.exit(1);
+}
+
+function cmdSync() { for (const node of Object.keys(NODES)) ensureSession(node); }
+
+function cmdBootstrap(node) {
+  if (!NODES[node]) { console.error(`known nodes: ${Object.keys(NODES).join(", ")}`); process.exit(1); }
+  if (node === "citadel") { console.error("citadel (this PC) needs no bootstrap: run `bash scripts/fleet-node-units.sh` locally with FLEET_NODE=citadel in ~/.config/meyfleet/node.env"); process.exit(1); }
+  console.log(`== bootstrap ${node}: node prep (Node 24, pnpm, mutagen, linger)…`);
+  const install = readFileSync(join(here, "fleet-node-install.sh"));
+  const r = spawnSync("ssh", ["-o", "ConnectTimeout=10", NODES[node].ssh, `bash -s ${node}`], { input: install, stdio: ["pipe", "inherit", "inherit"], timeout: 900000 });
+  if (r.status !== 0) { console.error("node install failed"); process.exit(1); }
+  ensureSession(node);
+  console.log(`== bootstrap ${node}: waiting for first sync…`);
+  const probe = `test -f ${citadelDir(node)}/scripts/fleet-node.mjs`;
+  const deadline = Date.now() + 600000;
+  let synced = false;
+  while (Date.now() < deadline) {
+    if (ssh(node, probe).status === 0) { synced = true; break; }
+    spawnSync("sleep", ["3"]);
+  }
+  if (!synced) { console.error("sync did not land scripts/fleet-node.mjs in 600s — check `mutagen sync list`"); process.exit(1); }
+  const u = ssh(node, `bash ${citadelDir(node)}/scripts/fleet-node-units.sh`, { stdio: "inherit", timeout: 120000 });
+  if (u.status !== 0) { console.error("unit install failed"); process.exit(1); }
+  console.log(`✓ ${node} bootstrapped. Initial pnpm install runs in background — watch: ssh ${node} 'journalctl --user -u meyfleet-lockfile -f'`);
+}
+
+/* ---------------- nginx render + dns ---------------- */
+
+function fleetFiles() {
+  const all = rows();
+  const cert = "/etc/letsencrypt/live/meyempire-dev/fullchain.pem";
+  const key = "/etc/letsencrypt/live/meyempire-dev/privkey.pem";
+  const hdr = "# Mey dev fleet — GENERATED by scripts/fleet.mjs render. Do not edit by hand.\n";
+  const files = [{
+    name: "fleet-redirect.conf",
+    content: `${hdr}proxy_cache_path /var/cache/nginx/fleet-static levels=1:2 keys_zone=fleet_static:10m max_size=2g inactive=1d use_temp_path=off;
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${all.map((r) => r.fqdn).join(" ")};
+    return 301 https://$host$request_uri;
+}
+`,
+  }];
+  for (const r of all) {
+    const targetPort = targetPortFor(r);
+    files.push({ name: `fleet-${r.key}.conf`, content: `${hdr}upstream fleet_${r.key} {
+    server 127.0.0.1:${targetPort};
+    keepalive 32;
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name ${r.fqdn};
+    ssl_certificate ${cert};
+    ssl_certificate_key ${key};
+    client_max_body_size 50m;
+    # Cold-wake: if the app's dev server is down, nginx asks fleet-wake to
+    # start it and waits (up to ~150s) before proxying. Warm apps: ~1ms.
+    auth_request /__wake_${r.key};
+    location = /__wake_${r.key} {
+        internal;
+        proxy_pass http://127.0.0.1:8311/wake/${r.key};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host "";
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 15s;
+        access_log off;
+    }
+    location @starting {
+        root /var/www/mey-fleet;
+        try_files /starting.html =502;
+        add_header Refresh "5; $request_uri" always;
+        access_log off;
+        error_log off;
+    }
+    # Hashed dev chunks are content-addressed: cacheable at the VPS edge —
+    # repeat loads skip the tunnel+Pi entirely. HTML stays uncached/live.
+    location /_next/static/ {
+        auth_request /__wake_${r.key};
+        proxy_pass http://fleet_${r.key};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache fleet_static;
+        proxy_ignore_headers Cache-Control Expires;
+        proxy_cache_lock on;
+        proxy_cache_valid 200 1d;
+        proxy_cache_key $uri;
+        expires 1d;
+        add_header X-Fleet-Cache $upstream_cache_status;
+        access_log off;
+    }
+    location / {
+        proxy_intercept_errors on;
+        error_page 502 503 @starting;
+        proxy_pass http://fleet_${r.key};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        access_log /var/log/nginx/mey-fleet-access.log;
+        error_log /var/log/nginx/mey-fleet-error.log;
+    }
+}` });
+  }
+  return files;
+}
+
+function cmdRender() {
+  const files = fleetFiles();
+  const dir = mkdtempSync(join(tmpdir(), "meyfleet-"));
+  for (const f of files) writeFileSync(join(dir, f.name), f.content);
+  for (const f of files) {
+    const cp = spawnSync("scp", ["-o", "ConnectTimeout=10", join(dir, f.name), `vps:/tmp/${f.name}`], { encoding: "utf8" });
+    if (cp.status !== 0) { console.error(`scp ${f.name} to vps failed:\n${cp.stderr}`); process.exit(1); }
+  }
+  const cp2 = spawnSync("scp", ["-o", "ConnectTimeout=10", join(here, "fleet/starting.html"), "vps:/tmp/mey-fleet-starting.html"], { encoding: "utf8" });
+  if (cp2.status !== 0) { console.error("scp starting.html to vps failed:\n" + cp2.stderr); process.exit(1); }
+  const names = files.map((f) => f.name).join(" ");
+  const r = ssh("vps", `sudo install -D -m 644 /tmp/mey-fleet-starting.html /var/www/mey-fleet/starting.html && sudo mkdir -p /var/cache/nginx/fleet-static && sudo chown www-data:www-data /var/cache/nginx/fleet-static && sudo rm -f /etc/nginx/conf.d/fleet.conf && sudo find /etc/nginx/conf.d -maxdepth 1 -name 'fleet-*.conf' -delete && for f in ${names}; do sudo install -m 644 /tmp/$f /etc/nginx/conf.d/$f || exit 1; done && sudo nginx -t && sudo systemctl reload nginx && echo RENDER-OK`);
+  console.log((r.stdout || "").trim().split("\n").pop() || "render failed");
+  if (r.status !== 0) { console.error(r.stderr); process.exit(1); }
+}
+
+function cmdDns(names) {
+  const targets = names?.length ? names.map(rowFor).filter(Boolean) : rows();
+  let failures = 0;
+  for (const r of targets) {
+    const res = spawnSync("bash", [join(here, "fleet-dns.sh"), r.fqdn], { stdio: "inherit" });
+    if (res.status !== 0) { console.error(`✖ dns failed for ${r.fqdn} (continuing)`); failures += 1; }
+  }
+  if (failures) process.exit(1);
+}
+
+/* ---------------- main ---------------- */
+
+const [cmd, ...rest] = process.argv.slice(2);
+if (!cmd || cmd === "status") cmdStatus();
+else if (cmd === "doctor") cmdDoctor();
+else if (cmd === "start") cmdStartStop("start", rest);
+else if (cmd === "stop") cmdStartStop("stop", rest);
+else if (cmd === "restart") cmdStartStop("restart", rest);
+else if (cmd === "move") cmdMove(rest[0], rest[1]);
+else if (cmd === "sync") cmdSync();
+else if (cmd === "bootstrap") cmdBootstrap(rest[0]);
+else if (cmd === "render") cmdRender();
+else if (cmd === "dns") cmdDns(rest.length ? rest : null);
+else { console.error(`usage: fleet.mjs [status|doctor|start|stop|restart|move|sync|bootstrap|render|dns] …`); process.exit(1); }

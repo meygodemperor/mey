@@ -85,7 +85,12 @@ status/port check later. Multiple servers may run at once:
 and refuses only a slug already listening. Starts require
 Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`). Leave
 servers stopped at handoff unless the user explicitly wants
-concurrent servers left running; say so in the handoff.
+concurrent servers left running; say so in the handoff. Always-on dev
+services run on the citadel fleet (`dev.<app>.meyempire.com` via
+`citadel/scripts/fleet.mjs`): remotes first (naspi > chesspi > vps), this PC
+last-resort only; cold apps wake on demand behind a "waking up" placeholder.
+See citadel `AGENTS.md` § Dev fleet — agents must not start always-on dev
+servers locally when the fleet can host them.
 
 ## Verification — agent's discretion, feedback-first
 

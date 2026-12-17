@@ -1,0 +1,8 @@
+# placeholder — regenerated per-node by scripts/fleet-node.mjs write-tunnel
+[Unit]
+Description=Mey fleet reverse tunnels (placeholder)
+[Service]
+Type=simple
+ExecStart=/bin/true
+[Install]
+WantedBy=default.target

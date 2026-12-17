@@ -1,0 +1,18 @@
+[Unit]
+Description=Mey fleet dev server %i (next dev)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@CITDEL@
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-%h/.config/meyfleet/node.env
+ExecStart=/usr/bin/node @CITDEL@/scripts/fleet-run.mjs %i
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

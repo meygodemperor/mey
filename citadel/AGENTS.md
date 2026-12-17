@@ -37,6 +37,23 @@ app port; `stop <slug>` / `stop-all` kill only tool-tracked pids
 (`.dev-servers/`). Servers started elsewhere are reported, never
 killed by the tool. Root law: `/mey/AGENTS.md` § Dev servers.
 
+## Dev fleet (`dev.` tier — the standard way dev services run)
+
+Always-on dev servers live on the fleet, not this PC: `node scripts/fleet.mjs
+status|start|stop|move|doctor|sync|bootstrap|render|dns`. Public names are
+`dev.<app>.meyempire.com` (A → VPS nginx → per-(app,node) SSH tunnel slots →
+node `next dev`; cert `meyempire-dev`). Code edited here mirrors to every node
+via mutagen in ~1s — nodes hot-reload from their local disk; never hand-copy
+code to nodes. Cold apps wake on demand (fleet-wake on the vps, nginx
+auth_request) behind a self-refreshing "waking up" placeholder, and overflow
+in priority order naspi > chesspi > vps > citadel (this PC **last** — agent +
+browser tabs live here). `scripts/fleet.tsv` is the registry; `fleet-dns.sh`,
+`fleet-cert.sh`, and `fleet.mjs render` maintain DNS/cert/nginx from it.
+Local `dev.mjs` stays for quick foreground work on this PC. Wake/placeholder +
+fleet management are slated to fold into MeyParadise (correlation sent to the
+"Build MeyParadise CitadelOS" session); until then this section + `fleet.mjs`
+header are the contract.
+
 ## Verify
 
 Scoped only: `pnpm --filter <pkg> typecheck`, `pnpm --filter @meymatrix/ui test`,

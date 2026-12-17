@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Fleet dev tier (dev.meyempire.com) — inert in production builds.
+  allowedDevOrigins: ["dev.meyhalo.meyempire.com"],
   // Every @meymatrix/* dependency must be listed — the kit is source-only.
   // (font is CSS-only via @import; listing it is harmless and future-proof.)
   transpilePackages: [

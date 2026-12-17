@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // Dev resources (HMR) served to the LAN/Tailscale hostnames the owner
   // actually opens — same list MeyAvatar carries. Without this the
   // /_next/hmr websocket from citadel.local is blocked in dev.
-  allowedDevOrigins: ["localhost", "127.0.0.1", "192.168.2.150", "citadel.local", "citadel.tail0053d0.ts.net"],
+  allowedDevOrigins: ["localhost", "127.0.0.1", "192.168.2.150", "citadel.local", "citadel.tail0053d0.ts.net", "dev.meyhero.meyempire.com"],
   // Every @meymatrix/* dependency must be listed — the kit is source-only.
   // (font is CSS-only via @import; listing it is harmless and future-proof.)
   transpilePackages: [
