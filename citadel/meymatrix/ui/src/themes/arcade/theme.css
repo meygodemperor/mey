@@ -104,6 +104,21 @@
   border-color: var(--mey-accent);
   box-shadow: 0 0 0 1px rgba(179, 71, 0, 0.35), 0 6px 22px rgba(179, 71, 0, 0.18);
 }
+/* Card plates voiced DIRECTLY on the card: the base theme declares
+ * --mey-card-bg on [data-mey-card] itself, which beats any inherited
+ * root-level var from the mode blocks above (light paint fix). */
+[data-mey-theme="arcade"] [data-mey-card] {
+  --mey-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 35%), rgba(34, 16, 28, 0.92);
+  --mey-card-line: rgba(255, 159, 28, 0.28);
+  --mey-card-radius: 1rem;
+  --mey-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 32px rgba(255, 122, 24, 0.12);
+}
+[data-mey-theme="arcade"][data-mey-mode="light"] [data-mey-card] {
+  --mey-card-bg: #ffffff;
+  --mey-card-line: #eecfa8;
+  --mey-card-radius: 1rem;
+  --mey-card-shadow: 0 4px 18px rgba(122, 58, 0, 0.12);
+}
 [data-mey-theme="arcade"] .arcade-gradient {
   background: linear-gradient(92deg, #ff8a1e 0%, #ffe600 55%, #ff5c39 100%);
   -webkit-background-clip: text;
