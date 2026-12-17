@@ -16,7 +16,8 @@ export default function PlacesMap({ places }: { places: PlaceView[] }) {
         href: "/quests",
       }))}
       fit="points"
-      height={420}
+      padding={2500}
+      height={520}
       label="MeyAgency quest places"
       attribution
     />

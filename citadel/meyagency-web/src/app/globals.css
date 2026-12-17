@@ -34,3 +34,53 @@ html, body { overscroll-behavior: none; }
 [data-mey-shell]:has([data-full-bleed]) main {
   padding-top: 0;
 }
+
+/* Agency-card hieroglyph frieze strips are nowrap runs (~450px min-content);
+   clip them inside the card so grid tracks can shrink to 390px phones
+   instead of stretching the document (scrollWidth === clientWidth law). */
+.mey-card--agency-frieze {
+  overflow: hidden;
+}
+.mey-card {
+  min-width: 0;
+}
+
+/* Arcade light mode: MeyShell's inline L2 bridge resolves the BUILTIN
+   fire bag (brutal, dark-only), which would clamp this app to dark
+   tokens in light mode. Re-point the legacy bridge vars at the arcade
+   pack's light tokens (!important beats the inline bridge output);
+   --mey-* semantics derive from these via the bridge. Dark mode keeps
+   the bridge's ember-dark register under the pack's voices. */
+[data-mey-theme="arcade"][data-mey-mode="light"] {
+  --background: #fff6ec !important;
+  --foreground: #2a1408 !important;
+  --card: #ffffff !important;
+  --card-foreground: #2a1408 !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #2a1408 !important;
+  --primary: #b34700 !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #ffedd8 !important;
+  --secondary-foreground: #2a1408 !important;
+  --muted: #ffedd8 !important;
+  --muted-foreground: #7c5a44 !important;
+  --accent: #ffe600 !important;
+  --accent-foreground: #2a1408 !important;
+  --destructive: #d92632 !important;
+  --border: #eecfa8 !important;
+  --input: #d99a55 !important;
+  --ring: #b34700 !important;
+  --radius: 0.75rem !important;
+  --color-accent: #c2410c !important;
+  --font-heading: "Unbounded", system-ui, sans-serif !important;
+  --font-body: "Chakra Petch", system-ui, sans-serif !important;
+  --font-logo: "Unbounded", system-ui, sans-serif !important;
+  --font-label: "JetBrains Mono", ui-monospace, monospace !important;
+  color-scheme: light;
+}
+
+/* The fire ambient canvas paints dark ember art in both modes; in light
+   mode it would cover the paper ground. Light = printed flyer: no stage. */
+[data-mey-theme="arcade"][data-mey-mode="light"] .mey-stage {
+  display: none;
+}

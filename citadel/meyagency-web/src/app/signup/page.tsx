@@ -16,7 +16,7 @@ export default function SignupPage() {
       <MeyPageChrome fullBleed hideNav />
       <section className="grid min-h-dvh place-items-center px-4 py-12">
         <div
-          className="w-full max-w-md rounded border p-8 shadow-sm"
+          className="w-full min-w-0 max-w-md rounded border p-8 shadow-sm"
           style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)" }}
         >
           <p className="text-xs font-semibold tracking-widest uppercase opacity-60">Mey account</p>

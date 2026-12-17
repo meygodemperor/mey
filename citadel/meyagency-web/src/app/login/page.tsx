@@ -16,7 +16,7 @@ export default function LoginPage() {
     <>
       <MeyPageChrome fullBleed hideNav />
       <section className="grid min-h-dvh place-items-center px-4 py-12">
-        <div className="w-full max-w-md">
+        <div className="w-full min-w-0 max-w-md">
           <MeyCard>
             <div className="flex flex-col gap-4">
               <div>

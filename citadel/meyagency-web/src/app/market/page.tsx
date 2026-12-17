@@ -6,7 +6,7 @@ import { StatusChip } from "@/components/QuestBits";
 import RealtimeRefresh from "@/components/RealtimeRefresh";
 import { formatDateShort, formatPts } from "@/lib/format";
 import { myProfile } from "@/lib/session";
-import { getAcceptancesForHero, getMyBalance, getMyStakes, getQuests, getSettlements } from "@/lib/server-data";
+import { getCompletedQuestIds, getMyBalance, getMyStakes, getQuests, getSettlements } from "@/lib/server-data";
 
 export const metadata: Metadata = {
   title: "Market — stake on the outcome",
@@ -21,23 +21,14 @@ const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16 pt-32";
 
 export default async function MarketPage() {
   const me = await myProfile();
-  const [quests, balance, myStakes, settlements, myAcceptances] = await Promise.all([
+  const [quests, balance, myStakes, settlements, completedQuestIds] = await Promise.all([
     getQuests(),
     getMyBalance(),
     getMyStakes(),
     getSettlements(),
-    me ? getAcceptancesForHero(me.id) : Promise.resolve([]),
+    getCompletedQuestIds(),
   ]);
   const stakeByQuest = new Map(myStakes.map((s) => [s.quest_id, s]));
-  const completedQuestIds = new Set(
-    quests
-      .filter((q) => myAcceptances.some((a) => a.quest_id === q.id && a.status === "completed"))
-      .map((q) => q.id),
-  );
-  // Quorum-completed quests (any hero) are settleable too.
-  for (const q of quests) {
-    if (q.status === "completed" && !q.settlement) completedQuestIds.add(q.id);
-  }
   const openQuests = quests.filter((q) => q.status === "open" || q.status === "in_play");
 
   return (

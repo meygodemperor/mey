@@ -161,6 +161,16 @@ export async function getQuestById(id: string): Promise<QuestView | null> {
   return all.find((q) => q.id === id) ?? null;
 }
 
+/** Quest ids with any quorum-completed acceptance (settleable markets). */
+export async function getCompletedQuestIds(): Promise<Set<string>> {
+  const sb = await client();
+  const { data } = await sb
+    .from("meyagency_acceptances")
+    .select("quest_id")
+    .eq("status", "completed");
+  return new Set(((data ?? []) as Array<{ quest_id: string }>).map((a) => a.quest_id));
+}
+
 export async function getAcceptancesForHero(heroId: string): Promise<AcceptanceView[]> {
   const sb = await client();
   const [{ data: accs }, { data: checks }, { data: atts }] = await Promise.all([
