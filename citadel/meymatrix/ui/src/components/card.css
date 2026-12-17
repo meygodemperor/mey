@@ -37,6 +37,9 @@
     --mey-card-shadow: var(--mey-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.3));
     --mey-card-shadow-hover: var(--mey-card-shadow);
 
+    /* 390px law: a card in a grid/flex track must shrink below its
+     * content's min-content width instead of stretching the document. */
+    min-width: 0;
     background: var(--mey-card-bg);
     color: var(--mey-card-ink);
     border: 1px solid var(--mey-card-line);
