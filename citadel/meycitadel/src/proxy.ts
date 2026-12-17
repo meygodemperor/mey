@@ -1,5 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@meymatrix/supabase/server";
+import type { NextRequest } from "next/server";
+import { redirectWithSessionCookies, updateSession } from "@meymatrix/supabase/server";
 
 /**
  * Seat pages need a Mey account; the landing stays public. Session
@@ -29,7 +29,9 @@ export default async function proxy(request: NextRequest) {
     // Keep the full incoming path (query included) so a re-login returns
     // to the exact seat, not just its pathname.
     url.searchParams.set("next", pathname + request.nextUrl.search);
-    return NextResponse.redirect(url);
+    // Keep updateSession's refreshed cookies on the redirect — building
+    // the redirect bare would drop them.
+    return redirectWithSessionCookies(url, response);
   }
   return response;
 }

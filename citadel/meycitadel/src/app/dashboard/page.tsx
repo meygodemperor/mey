@@ -39,9 +39,10 @@ export default async function DashboardPage() {
         }
       />
 
-      {/* The expanded mandala stage is an 852px overlay rooted here —
-          reserve its full height so the cards below never sit under it. */}
-      <div className="relative mt-8" style={{ height: "860px" }}>
+      {/* Flow clearance is kit-owned: SeatTabs' flowSpacer (stage variant)
+          reserves the expanded mandala stage's full viewport in flow, so
+          the cards below never sit under it — no hand-rolled height. */}
+      <div className="relative mt-8">
         <SeatTabs selector />
       </div>
 

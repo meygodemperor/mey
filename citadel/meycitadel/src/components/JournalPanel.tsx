@@ -65,7 +65,9 @@ export default function JournalPanel({ entries }: { entries: JournalRow[] }) {
         ? "Saved to this device and syncing to the house now."
         : "Saved on this device. It will sync to the house when signal returns.",
     );
-    router.refresh();
+    // Offline: never refresh — the RSC fetch would fail against no signal
+    // and the queued entry above is already showing from the outbox.
+    if (navigator.onLine) router.refresh();
   }
 
   return (

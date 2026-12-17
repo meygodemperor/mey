@@ -6,6 +6,13 @@
  * On seat pages it rides as the minimized card; on /dashboard (the
  * selector page) it opens expanded with AIR selected — the brand eye
  * enthroned as the resting pick.
+ *
+ * Flow clearance is kit-owned: the selector path passes `flowSpacer`
+ * (the stage variant reserves the open stage's full viewport in flow —
+ * see --mey-mandala-tabs-flow-spacer-stage in mey-mandala-tabs.css), so
+ * /dashboard needs no hand-rolled spacer height. Seat pages pass no
+ * spacer: their closed card renders inline (not fixed), so it already
+ * occupies flow height and a spacer would double-reserve it.
  */
 import { usePathname, useRouter } from "next/navigation";
 import { MeyMandalaTabs, type MeyMandalaTab } from "@meymatrix/ui";
@@ -35,6 +42,7 @@ export default function SeatTabs({ selector = false }: { selector?: boolean }) {
       showArrows
       showCard={!selector}
       defaultOpen={selector}
+      flowSpacer={selector}
       onValueChange={(href) => router.push(href)}
       onPick={(tab) => router.push(tab.value)}
     />

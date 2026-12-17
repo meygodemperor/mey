@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
 import { safeNextPath } from "@/lib/auth";
@@ -14,7 +14,6 @@ import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
  * check-your-inbox notice and returns through `/auth/callback`.
  */
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
-  const router = useRouter();
   const search = useSearchParams();
   const next = safeNextPath(search.get("next"));
   const urlError = search.get("error");
@@ -32,15 +31,19 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       if (mode === "login") {
         const { error: signInError } = await signInWithPassword(email, password);
         if (signInError) throw signInError;
-        router.push(next);
-        router.refresh();
+        // Hard navigate (sign-in race fix): the browser client writes the
+        // session cookies asynchronously — a soft router.push + refresh can
+        // race those writes and land on the seat before the proxy sees a
+        // session (bounce back to /login). window.location.assign waits for
+        // the cookie jar, so the seat proxy sees the session first try.
+        // The demo one-tap path below uses the same hard navigation.
+        window.location.assign(next);
       } else {
         const redirectTo = window.location.origin + "/auth/callback?next=" + encodeURIComponent(next);
         const { data, error: signUpError } = await signUpWithPassword(email, password, redirectTo);
         if (signUpError) throw signUpError;
         if (data.session) {
-          router.push(next);
-          router.refresh();
+          window.location.assign(next);
         } else {
           setCheckInbox(true);
         }
@@ -75,8 +78,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     try {
       const { error: signInError } = await signInWithPassword(seatEmail, DEMO_PASSWORD);
       if (signInError) throw signInError;
-      router.push(next);
-      router.refresh();
+      window.location.assign(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Demo sign-in failed.");
       setBusy(false);

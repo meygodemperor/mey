@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { MeyShell } from "@meymatrix/ui";
+import { MeyHashScroll, MeyShell } from "@meymatrix/ui";
 import { SITE } from "@/lib/site";
 import { AppSeatNav } from "./AppSeatNav";
 import AccountBar from "./AccountBar";
@@ -34,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       )}
     >
+      <MeyHashScroll />
       {children}
     </MeyShell>
   );
