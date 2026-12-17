@@ -1,0 +1,258 @@
+/* aperture — the MeySingularity voice: laboratory / instrument /
+ * observatory registers, the wheel read as an aperture iris. Dark mode
+ * is the instrument housing (plum-black anodised metal, #140a12) with
+ * coated-glass magenta (the wheel seed #6c004b brightened to #e8358a)
+ * and a small teal indicator; light mode is the white bench / chart
+ * paper (#f7eef4) under the same plum ink, accent deepened to pass AA.
+ * Engraved captions: Oswald headings, Inter body, JetBrains Mono
+ * f-stop stencils for labels and numerals. Inspire:
+ * public/inspire/aperture/aperture-lenses.jpg (iris blades closing,
+ * engraved rings on a white bench), orrery-brass.jpg (engraved plate,
+ * hairline rules), observatory-greenwich.jpg (dome housing against
+ * pale sky) — Wikimedia Commons; https://en.wikipedia.org/wiki/Aperture
+ * Token blocks live in @layer mey.theme; voice rules below the layer
+ * are unlayered because controls.css is deliberately unlayered and
+ * layered voices against .mey-input/.mey-label would silently lose. */
+@layer mey.theme {
+[data-mey-theme="aperture"] {
+  color-scheme: dark;
+  --mey-bg: #140a12;
+  --mey-surface: #1e1220;
+  --mey-surface-muted: #2a1a2e;
+  --mey-overlay: #231326;
+  --mey-line: rgba(245, 234, 242, 0.20);
+  --mey-line-strong: rgba(232, 53, 138, 0.45);
+  --mey-shadow: 0 16px 48px rgba(5, 1, 6, 0.6);
+  --mey-text: #f5eaf2;
+  --mey-text-muted: #c9a9c0;
+  --mey-text-contrast: #140a12;
+  --mey-accent: #e8358a;
+  --mey-accent-ink: #140a12;
+  --mey-accent2: #2dd4bf;
+  --mey-highlight: #3a1530;
+  --mey-highlight-ink: #f5eaf2;
+  --mey-ring: #e8358a;
+  --mey-danger: #ff6b5e;
+  --mey-success: #3ec9a7;
+  --mey-warning: #e8a13c;
+  --mey-info: #7dd3d8;
+  --mey-element-accent: #6c004b;
+  --mey-radius-md: 0.35rem;
+  --mey-font-heading: "Oswald", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #1e1220 0%, #140a12 100%);
+  --mey-nav-line: rgba(232, 53, 138, 0.35);
+  --mey-nav-shadow: 0 12px 40px rgba(5, 1, 6, 0.55);
+  --mey-source-key: #f78fb8;
+  --mey-source-string: #7ee0b8;
+  --mey-source-literal: #f0b35e;
+  --mey-source-comment: #9a7d8f;
+  --mey-source-plain: inherit;
+  --mey-source-type: #7dd3d8;
+  --mey-source-fn: #f5eaf2;
+}
+
+[data-mey-theme="aperture"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f7eef4;
+  --mey-surface: #fff8fc;
+  --mey-surface-muted: #f3e2ee;
+  --mey-overlay: #fff8fc;
+  --mey-line: rgba(42, 15, 34, 0.22);
+  --mey-line-strong: rgba(166, 14, 88, 0.45);
+  --mey-shadow: 0 16px 48px rgba(90, 20, 60, 0.16);
+  --mey-text: #2a0f22;
+  --mey-text-muted: #6b4a5f;
+  --mey-text-contrast: #fff8fc;
+  --mey-accent: #a60e58;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #0f766e;
+  --mey-highlight: #f8d7ea;
+  --mey-highlight-ink: #4a0a2e;
+  --mey-ring: #a60e58;
+  --mey-danger: #b91c1c;
+  --mey-success: #0f766e;
+  --mey-warning: #97590a;
+  --mey-info: #155e63;
+  --mey-source-key: #8a0a54;
+  --mey-source-string: #14632b;
+  --mey-source-literal: #8a4d00;
+  --mey-source-comment: #6b4a5f;
+  --mey-source-plain: inherit;
+  --mey-source-type: #0f5b63;
+  --mey-source-fn: #6b0a45;
+  --mey-element-accent: #6c004b;
+  --mey-radius-md: 0.35rem;
+  --mey-font-heading: "Oswald", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #fff8fc 0%, #f3e2ee 100%);
+  --mey-nav-line: rgba(166, 14, 88, 0.35);
+  --mey-nav-shadow: 0 10px 30px rgba(90, 20, 60, 0.16);
+}
+}
+
+/* ---- voices: engraved ring, hairline rules, f-stop stencils ---- */
+[data-mey-theme="aperture"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  --mey-button-radius: 0.3rem;
+}
+[data-mey-theme="aperture"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="aperture"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="aperture"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="aperture"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+[data-mey-theme="aperture"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.35rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+/* dialog: the instrument housing plate, one engraved rule */
+[data-mey-theme="aperture"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.5rem;
+  box-shadow: var(--mey-shadow), 0 0 48px color-mix(in srgb, var(--mey-accent) 16%, transparent);
+}
+
+[data-mey-theme="aperture"] .mey-input,
+[data-mey-theme="aperture"] .mey-textarea,
+[data-mey-theme="aperture"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+
+[data-mey-theme="aperture"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.25rem;
+}
+[data-mey-theme="aperture"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="aperture"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="aperture"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="aperture"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+[data-mey-theme="aperture"] .mey-label {
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.14em;
+  --mey-label-text-transform: uppercase;
+}
+
+[data-mey-theme="aperture"] .mey-table {
+  --mey-table-radius: 0.35rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+[data-mey-theme="aperture"] .mey-table th {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* console: the dark well under the housing */
+[data-mey-theme="aperture"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.35rem;
+}
+[data-mey-theme="aperture"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: recorded Mey turns — housing plates, magenta user voice */
+[data-mey-theme="aperture"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+}
+[data-mey-theme="aperture"] .mey-chat-bubble {
+  border-radius: 0.35rem;
+}
+[data-mey-theme="aperture"] .mey-chat-bubble--user {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+  border-color: transparent;
+}
+[data-mey-theme="aperture"] .mey-chat-bubble--assistant {
+  background: var(--mey-surface);
+  border-color: var(--mey-line-strong);
+}
+[data-mey-theme="aperture"] .mey-permission-card,
+[data-mey-theme="aperture"] .mey-chat-composer__card {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.35rem;
+  box-shadow: var(--mey-shadow);
+}
+[data-mey-theme="aperture"] .mey-composer__plate {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.35rem;
+  box-shadow: var(--mey-shadow);
+}
+
+[data-mey-theme="aperture"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(1.9rem, 5vw, 3rem);
+}
