@@ -1,0 +1,473 @@
+/* inspire: https://www.varjo.com */
+/* inspire: https://www.meta.com/quest/ */
+/* observatory — MeyMatrix VR training instrument voice: near-black violet ground
+ * (#07060a, the shadow enterprise ink), shadow-crimson signal (#d90429 on the
+ * #990000 element accent), Chakra Petch display + JetBrains Mono micro-labels,
+ * machined 6px plates. Canonical dark; light mirrors on warm paper #f3f0ea.
+ * crib: terminal — structure + voices cloned, tokens substituted per mode (--mey-shadow, --mey-accent-ink, --mey-accent, --mey-accent2, --mey-radius-md, --mey-font-heading, --mey-font-body, --mey-font-label, --mey-font-logo, --mey-font-hero, --mey-font-mono, --mey-bg, --mey-surface, --mey-text, --mey-text-muted, --mey-surface-muted, --mey-line, --mey-highlight, --mey-danger) */
+@layer mey.theme {
+[data-mey-theme="observatory"] {
+  color-scheme: dark;
+  --mey-bg: #07060a;
+  --mey-surface: #100e17;
+  --mey-surface-muted: #17141f;
+  --mey-overlay: #17141f;
+  --mey-line: rgba(255,255,255,0.10);
+  --mey-line-strong: rgba(255, 255, 255, 0.20);
+  --mey-shadow: 0 18px 48px rgba(7,6,10,0.55);
+  --mey-text: #f5f2ec;
+  --mey-text-muted: #a8a29e;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #d90429;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #ff6b5e;
+  --mey-highlight: #221d2e;
+  --mey-highlight-ink: #ffffff;
+  --mey-ring: #d90429;
+  --mey-danger: #ff6b5e;
+  --mey-success: #6bd586;
+  --mey-warning: #f2cf76;
+  --mey-info: #8ecae6;
+  --mey-element-accent: #990000;
+  --observatory-accent: #d90429;
+  --observatory-accent2: #ff6b5e;
+  --observatory-accent-ink: #ffffff;
+  --observatory-danger: #ff6b5e;
+  --mey-radius-md: 0.375rem;
+  --mey-font-heading: "Chakra Petch", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", sans-serif;
+  --mey-font-hero: "Chakra Petch", sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #14111e 0%, #0a0812 100%);
+  --mey-nav-line: rgba(255, 255, 255, 0.16);
+  --mey-nav-shadow: 0 10px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(217, 4, 41, 0.18);
+  --mey-stage-grid: rgba(255, 255, 255, 0.05);
+  --mey-stage-ray: rgba(217, 4, 41, 0.08);
+  --mey-stage-aurora-a: rgba(217, 4, 41, 0.16);
+  --mey-stage-aurora-b: rgba(255, 107, 94, 0.10);
+  --mey-stage-aurora-c: rgba(153, 0, 0, 0.10);
+  --mey-stage-bloom-a: rgba(217, 4, 41, 0.14);
+  --mey-stage-bloom-b: rgba(255, 138, 61, 0.08);
+  --mey-source-key: #ff8a7a;
+  --mey-source-string: #ffb199;
+  --mey-source-literal: #f2cf76;
+  --mey-source-comment: #a8a29e;
+  --mey-source-plain: #f5f2ec;
+  --mey-source-type: #ff8a7a;
+  --mey-source-fn: #ff8a7a;
+}
+
+[data-mey-theme="observatory"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f3f0ea;
+  --mey-surface: #ffffff;
+  --mey-surface-muted: #ece7dd;
+  --mey-overlay: #ffffff;
+  --mey-line: rgba(0, 0, 0, 0.10);
+  --mey-line-strong: rgba(0, 0, 0, 0.20);
+  --mey-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --mey-text: #171219;
+  --mey-text-muted: #6b6470;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #b3001b;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #ff6b5e;
+  --mey-highlight: #f3e2d9;
+  --mey-highlight-ink: #171219;
+  --mey-ring: #b3001b;
+  --mey-danger: #d92d20;
+  --mey-success: #178a50;
+  --mey-warning: #8a6d00;
+  --mey-info: #0066aa;
+  --mey-element-accent: #990000;
+  --observatory-accent: #b3001b;
+  --observatory-accent2: #ff6b5e;
+  --observatory-accent-ink: #ffffff;
+  --observatory-danger: #d92d20;
+  --mey-radius-md: 0.375rem;
+  --mey-font-heading: "Chakra Petch", sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", sans-serif;
+  --mey-font-hero: "Chakra Petch", sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #ffffff 0%, #f3f0ea 100%);
+  --mey-nav-line: rgba(0, 0, 0, 0.14);
+  --mey-nav-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --mey-stage-grid: rgba(0, 0, 0, 0.06);
+  --mey-stage-ray: rgba(217, 4, 41, 0.08);
+  --mey-stage-aurora-a: rgba(179, 0, 27, 0.12);
+  --mey-stage-aurora-b: rgba(255, 107, 94, 0.18);
+  --mey-stage-aurora-c: rgba(194, 65, 12, 0.10);
+  --mey-stage-bloom-a: rgba(194, 65, 12, 0.12);
+  --mey-stage-bloom-b: rgba(255, 138, 61, 0.14);
+  --mey-source-key: #b3001b;
+  --mey-source-string: #0f6b3a;
+  --mey-source-literal: #8a6d00;
+  --mey-source-comment: #a8a29e;
+  --mey-source-plain: #171717;
+  --mey-source-type: #b3001b;
+  --mey-source-fn: #b3001b;
+}
+}
+
+/* ---- voice: observatory plates (unlayered, porcelain-style) ---- */
+
+/* buttons: Inter semibold labels, rounded plates, signal red edge on the
+ * primary actions — the observatory mouth rim. */
+[data-mey-theme="observatory"] [data-mey-button] {
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-radius: 6px;
+  --mey-button-radius: 6px;
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mey-accent) 55%, transparent), 0 0 22px color-mix(in srgb, var(--mey-accent) 38%, transparent);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="outline"] {
+  --mey-button-bg: transparent;
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="destructive"] {
+  --mey-button-bg: var(--mey-danger);
+  --mey-button-ink: var(--mey-text-contrast);
+  --mey-button-line: var(--mey-danger);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-accent);
+}
+
+/* cards: iron plates with a hard offset shadow and an signal edge on
+ * hover/interactive — machined 6px plates, no pill softness. */
+[data-mey-theme="observatory"] [data-mey-card] {
+  --mey-card-bg: var(--mey-surface);
+  --mey-card-ink: var(--mey-text);
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 6px;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+  border-radius: 6px;
+}
+[data-mey-theme="observatory"] [data-mey-card][data-interactive="true"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mey-accent) 34%, transparent), var(--mey-shadow);
+}
+
+/* dialog: riveted steel plate — heavy keyline, hard offset shadow,
+ * signal-tinted backdrop shadow. */
+[data-mey-theme="observatory"] [data-mey-dialog],
+[data-mey-theme="observatory"] .mey-dialog {
+  background: var(--mey-overlay);
+  color: var(--mey-text);
+  border: 2px solid var(--mey-line-strong);
+  border-radius: 6px;
+  box-shadow: 10px 10px 0 color-mix(in srgb, var(--mey-accent) 42%, #000000), var(--mey-shadow);
+}
+[data-mey-theme="observatory"] .mey-dialog::backdrop {
+  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
+}
+
+/* controls: rounded wells, hairline line, signal red ring on focus. */
+[data-mey-theme="observatory"] .mey-input,
+[data-mey-theme="observatory"] .mey-textarea,
+[data-mey-theme="observatory"] .mey-select .mey-select__control {
+  --mey-control-bg: var(--mey-surface);
+  --mey-control-ink: var(--mey-text);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 6px;
+  border-radius: 6px;
+}
+[data-mey-theme="observatory"] .mey-switch {
+  --mey-switch-on: var(--mey-accent);
+  --mey-switch-thumb: var(--mey-surface);
+  --mey-switch-thumb-on: var(--mey-accent-ink);
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  border-radius: 6px;
+}
+
+/* tabs: recessed rail, lit signal active tab, mono caps. */
+[data-mey-theme="observatory"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 6px;
+}
+[data-mey-theme="observatory"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 6px;
+}
+
+/* tags: stamped plates, square. */
+[data-mey-theme="observatory"] .mey-tag {
+  border-radius: 6px;
+}
+[data-mey-theme="observatory"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 45%, transparent);
+}
+[data-mey-theme="observatory"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="observatory"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels: mono stencil micro-caps everywhere. */
+[data-mey-theme="observatory"] .mey-label {
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 700;
+  --mey-label-letter-spacing: 0.16em;
+  --mey-label-text-transform: uppercase;
+  --mey-control-ink: var(--mey-text-muted);
+}
+
+/* table: ledger paper rules, signal row wash, square corners. */
+[data-mey-theme="observatory"] .mey-table {
+  --mey-table-bg: var(--mey-surface);
+  --mey-table-ink: var(--mey-text);
+  --mey-table-line: var(--mey-line);
+  --mey-table-line-strong: var(--mey-line-strong);
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+  --mey-table-radius: 6px;
+  border-radius: 6px;
+}
+
+/* console: the observatory log strip — iron well, mono rows, severity
+ * colours ride the mode tokens. */
+[data-mey-theme="observatory"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mey-accent) 18%, transparent);
+}
+[data-mey-theme="observatory"] .mey-console__strip {
+  border-bottom-color: var(--mey-line);
+  color: var(--mey-text-muted);
+}
+[data-mey-theme="observatory"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: square plates, hard iron shadows, signal user voice. */
+[data-mey-theme="observatory"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 4px 4px 0 0 color-mix(in srgb, var(--mey-accent) 55%, transparent);
+}
+[data-mey-theme="observatory"] .mey-chat-bubble {
+  border-radius: 6px;
+}
+
+/* nav bar: dark bar under the element entry's own voice —
+ * the pack re-asserts the ground + keyline so unvoiced mounts match. */
+[data-mey-theme="observatory"] [data-mey-nav],
+[data-mey-theme="observatory"] .mey-nav {
+  background: color-mix(in srgb, var(--mey-bg) 90%, transparent);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "Inter", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* pane: recessed header rail, mono plate title. */
+[data-mey-theme="observatory"] .mey-pane__bar {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-line-strong);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* source view: dark well with signal red syntax punctuation. */
+[data-mey-theme="observatory"] .mey-source-view {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 6px;
+}
+
+/* tree: mono ledger, signal wash on the active row. */
+[data-mey-theme="observatory"] .mey-tree-view {
+  color: var(--mey-text);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* activity bar: iron rail, signal active edge (direct props — the kit
+ * consumes these vars only via fallbacks, so declaring them is not
+ * allowlisted; the rail voicing rides the same values directly). */
+[data-mey-theme="observatory"] .mey-activitybar {
+  background: var(--mey-surface);
+  color: var(--mey-text-muted);
+  border-right: 1px solid var(--mey-line-strong);
+}
+[data-mey-theme="observatory"] .mey-activitybar__item[data-active] {
+  background: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  color: var(--mey-accent);
+}
+
+/* status bar: the observatory strip — accent ground, burnt ink. */
+[data-mey-theme="observatory"] .mey-statusbar {
+  background: var(--mey-accent);
+  color: var(--mey-accent-ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-mey-theme="observatory"] .mey-statusbar__item:hover {
+  background: color-mix(in srgb, var(--mey-accent) 82%, var(--mey-accent2));
+}
+
+/* editor tabs: plate tabs under an signal top border. */
+[data-mey-theme="observatory"] .mey-editortabs {
+  background: var(--mey-surface-muted);
+  border-bottom: 1px solid var(--mey-accent);
+}
+[data-mey-theme="observatory"] .mey-editortabs__tab[data-active] {
+  background: var(--mey-surface);
+  color: var(--mey-accent);
+}
+
+/* page header: bigger stencilled display cut. */
+[data-mey-theme="observatory"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2.5rem, 6vw, 4rem);
+}
+
+/* scrollbars: thin square signal bars on kit surfaces. */
+[data-mey-theme="observatory"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-mey-theme="observatory"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--mey-accent) 55%, var(--mey-surface-muted));
+  border-radius: 0;
+}
+[data-mey-theme="observatory"] ::-webkit-scrollbar-track {
+  background: var(--mey-surface-muted);
+}
+
+/* lit display word (app opt-in, lantern-gradient precedent) — the
+ * light register keeps the gradient AA on paper. */
+[data-mey-theme="observatory"] .observatory-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent) 55%, #ff8a3d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-mey-theme="observatory"][data-mey-mode="light"] .observatory-gradient {
+  background: linear-gradient(90deg, #b3001b, #d90429 55%, #ff8a3d);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* chat primitives: retire the comic plate shadow under the observatory voice */
+[data-mey-theme="observatory"] .mey-permission-card {
+  border: 1px solid var(--mey-line-strong);
+  border-radius: var(--mey-radius-md);
+  background: var(--mey-surface-muted);
+  box-shadow: none;
+}
+[data-mey-theme="observatory"] .mey-chat-bubble--user {
+  background: var(--mey-highlight);
+  color: var(--mey-highlight-ink);
+  border: 1px solid var(--mey-line);
+  border-radius: 0.375rem;
+  box-shadow: none;
+}
+[data-mey-theme="observatory"] .mey-chat-bubble--assistant {
+  border-left-color: var(--mey-accent);
+}
+
+/* ---- accent-true voices: self-scoping components (MeyButton,
+ * MeySwitch, MeyTag, inputs) carry the shadow BUILTIN's inline
+ * tokens (terminal cobalt), which beat inherited pack vars. These
+ * direct-property rules read pack-private vars instead, so the
+ * signal red the pack declares is the red that renders. Unlayered,
+ * after every kit sheet they override. ---- */
+[data-mey-theme="observatory"] [data-mey-button][data-variant="default"] {
+  background: var(--observatory-accent);
+  color: var(--observatory-accent-ink);
+  border-color: var(--observatory-accent);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="default"]:hover {
+  background: color-mix(in srgb, var(--observatory-accent) 84%, var(--observatory-accent2));
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="destructive"] {
+  background: var(--observatory-danger);
+  color: #ffffff;
+  border-color: var(--observatory-danger);
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="destructive"]:hover {
+  background: color-mix(in srgb, var(--observatory-danger) 84%, var(--observatory-accent));
+}
+[data-mey-theme="observatory"] [data-mey-button][data-variant="link"] {
+  color: var(--observatory-accent);
+}
+[data-mey-theme="observatory"] [data-mey-button]:focus-visible {
+  box-shadow: 0 0 0 2px var(--observatory-accent);
+}
+[data-mey-theme="observatory"] .mey-switch[data-state="checked"] {
+  background: var(--observatory-accent);
+  border-color: var(--observatory-accent);
+}
+[data-mey-theme="observatory"] .mey-switch:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--observatory-accent) 45%, transparent);
+}
+[data-mey-theme="observatory"] .mey-tag--default {
+  color: var(--observatory-accent);
+  background: color-mix(in srgb, var(--observatory-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--observatory-accent) 45%, transparent);
+}
+[data-mey-theme="observatory"] .mey-input:focus-visible,
+[data-mey-theme="observatory"] .mey-textarea:focus-visible,
+[data-mey-theme="observatory"] .mey-select__control:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--observatory-accent) 40%, transparent);
+}
+[data-mey-theme="observatory"] .mey-tabs__trigger[data-state="active"] {
+  color: var(--observatory-accent);
+  background: color-mix(in srgb, var(--observatory-accent) 14%, var(--mey-surface));
+  border-color: color-mix(in srgb, var(--observatory-accent) 45%, transparent);
+}
+[data-mey-theme="observatory"] .mey-label {
+  --mey-label-shadow: 3px 3px 0 var(--observatory-accent);
+}
