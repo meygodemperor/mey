@@ -10,7 +10,7 @@ No app logic lives here.
 |---|---|---|
 | `@meymatrix/supabase` (root) | client-safe surface: `getBrowserClient`, realtime subscribers | client components, islands |
 | `@meymatrix/supabase/client` | browser client factory | client code |
-| `@meymatrix/supabase/server` | server client + `updateSession` for the proxy | server code, route handlers, `proxy.ts` |
+| `@meymatrix/supabase/server` | server client + `updateSession` for the proxy, `redirectWithSessionCookies` / `copySessionCookies` for guard redirects, `getPublicUrlFromStorage(bucket, path)` | server code, route handlers, `proxy.ts` |
 | `@meymatrix/supabase/realtime` | `subscribeTableChanges` | client code |
 
 The root never re-exports `./server`.

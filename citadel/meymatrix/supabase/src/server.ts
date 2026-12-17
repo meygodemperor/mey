@@ -58,9 +58,56 @@ export interface SessionRefresh {
 }
 
 /**
+ * Copy every cookie refreshed onto `source` (the updateSession response)
+ * onto another response — the redirect you build when a guard refuses.
+ * A bare `NextResponse.redirect(url)` silently DROPS the refreshed
+ * session cookies updateSession just wrote (session-drop fix: the guard
+ * redirect used to discard the supabase response and return a fresh
+ * redirect, so a rotated/expired cookie never reached the browser and
+ * the next request re-refreshed against the stale jar forever).
+ */
+export function copySessionCookies(target: NextResponse, source: NextResponse): NextResponse {
+  for (const cookie of source.cookies.getAll()) {
+    target.cookies.set(cookie.name, cookie.value, {
+      expires: cookie.expires,
+      maxAge: cookie.maxAge,
+      domain: cookie.domain,
+      path: cookie.path,
+      secure: cookie.secure,
+      httpOnly: cookie.httpOnly,
+      sameSite: cookie.sameSite,
+      partitioned: cookie.partitioned,
+      priority: cookie.priority,
+    });
+  }
+  return target;
+}
+
+/**
+ * Redirect that keeps updateSession's refreshed cookies. Seat proxies
+ * MUST use this (or copySessionCookies) for unauthenticated redirects —
+ * never `NextResponse.redirect(url)` on its own after updateSession.
+ */
+export function redirectWithSessionCookies(url: URL, sessionResponse: NextResponse): NextResponse {
+  return copySessionCookies(NextResponse.redirect(url), sessionResponse);
+}
+
+/**
+ * Public URL for a Storage object, server-side — the helper apps used to
+ * hand-roll as `storage.from(bucket).getPublicUrl(path).data.publicUrl`
+ * in every component. Async because the server client factory is.
+ */
+export async function getPublicUrlFromStorage(bucket: string, path: string): Promise<string> {
+  const client = await createServerSupabaseClient();
+  return client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+/**
  * Middleware session refresh. Call first in the app's `middleware.ts`, then
  * apply the app's own route guards on `response` — it already carries the
  * refreshed cookies, so return it (or a redirect built from the request).
+ * When you DO redirect, build it with redirectWithSessionCookies(url,
+ * response) so the refreshed cookies ride along instead of being dropped.
  */
 export async function updateSession(request: NextRequest): Promise<SessionRefresh> {
   const response = NextResponse.next({ request });
