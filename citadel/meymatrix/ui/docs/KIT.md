@@ -125,19 +125,26 @@ still override it.
 
 | Theme | Label | Identity | Modes | Extends | CSS | Status |
 |---|---|---|---|---|---|---|
+| aperture | Aperture | wheel | dark, light | base | src/themes/aperture/theme.css | experimental |
 | arcade | Arcade | fire | dark, light | base | src/themes/arcade/theme.css | experimental |
 | base | Base | none | dark | - | src/themes/base/theme.css | stable |
 | brutal | Brutal | fire | dark | base | src/themes/brutal/theme.css | stable |
+| charge | Charge | lightning | dark, light | base | src/themes/charge/theme.css | experimental |
+| cloister | Cloister | air | dark, light | base | src/themes/cloister/theme.css | experimental |
+| depot | Depot | cross | dark, light | base | src/themes/depot/theme.css | experimental |
 | earth | Earth | earth | dark, light | base | src/themes/earth/theme.css | experimental |
 | flare | Flare | sun | light | base | src/themes/flare/theme.css | experimental |
+| fortress | Fortress | sky | dark, light | base | src/themes/fortress/theme.css | experimental |
 | furnace | Furnace | ember | dark, light | base | src/themes/furnace/theme.css | experimental |
 | geist | Geist | delta | dark, light | base | src/themes/geist/theme.css | experimental |
 | lantern | Lantern | halo | dark, light | base | src/themes/lantern/theme.css | experimental |
 | neutral | Neutral | any | dark, light | base | src/themes/neutral/theme.css | stable |
+| observatory | Observatory | shadow | dark, light | base | src/themes/observatory/theme.css | experimental |
 | orrery | Orrery | orbit | dark, light | base | src/themes/orrery/theme.css | experimental |
 | paper | Paper | lightning | light, dark | base | src/themes/paper/theme.css | stable |
 | porcelain | Porcelain | sun | light | base | src/themes/porcelain/theme.css | stable |
 | pow | Pow | burst | dark, light | base | src/themes/pow/theme.css | experimental |
+| probe | Probe | tree | dark, light | base | src/themes/probe/theme.css | experimental |
 | signal | Signal | style | dark | base | src/themes/signal/theme.css | stable |
 | struggle | Struggle | abyss | dark, light | base | src/themes/struggle/theme.css | experimental |
 | study | Study | quill | dark, light | base | src/themes/study/theme.css | experimental |

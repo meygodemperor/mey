@@ -1,0 +1,34 @@
+{
+  "name": "@meysuperpower/app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MeySuperpower — the Mey app starter. Built on @meymatrix/ui. Generated apps should rename this package to @mey<name>/app.",
+  "scripts": {
+    "dev": "next dev --port 3153",
+    "build": "next build",
+    "start": "next start --port 3153",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@meymatrix/auth": "workspace:*",
+    "@meymatrix/font": "workspace:*",
+    "@meymatrix/pwa": "workspace:*",
+    "@meymatrix/supabase": "workspace:*",
+    "@meymatrix/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.119.0",
+    "next": "16.3.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

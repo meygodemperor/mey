@@ -80,24 +80,19 @@ export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   fire: { heading: "rajdhani", body: "rajdhani", logo: "chakra", label: "rajdhani", cult: "newrocker", frieze: "egyptian", mono: "mono" },
   earth: { heading: "rajdhani", body: "space", label: "chakra", logo: "chakra", hero: "rajdhani", mono: "ibmplexmono" },
   water: { heading: "unbounded", label: "ibmplexmono", logo: "chakra", mono: "ibmplexmono" },
-  air: GENERIC_FONTS,
+  air: { body: "inter", label: "mono", logo: "chakra", mono: "mono" },
   sun: { heading: "oswald", body: "oswald", logo: "chakra", label: "oswald", cult: "newrocker" },
   abyss: { heading: "space", body: "space", label: "mono", logo: "chakra", mono: "mono" },
-  sky: GENERIC_FONTS,
-  shadow: GENERIC_FONTS,
-  cross: GENERIC_FONTS,
+  sky: { heading: "oswald", body: "inter", label: "ibmplexmono", logo: "chakra", mono: "mono" },
+  shadow: { heading: "chakra", body: "inter", label: "mono", logo: "chakra", hero: "chakra", mono: "mono" },
+  cross: { heading: "oswald", body: "inter", label: "mono", logo: "chakra", hero: "oswald", mono: "mono" },
   // Lightning's Bricolage / Figtree / mono faces are host-loaded
   // (`--font-load-*`), so the theme's `extras` carry its role vars and win
   // over this generic map. See `brand/builtin.ts` LIGHTNING_FONTS.
-  lightning: GENERIC_FONTS,
-  tree: GENERIC_FONTS,
-  wheel: GENERIC_FONTS,
-  style: { heading: "anton", body: "inter", logo: "chakra", hero: "anton", label: "anton", mono: "mono" },
-  halo: { heading: "oswald", body: "inter", logo: "chakra", label: "oswald", mono: "mono" },
-  ember: { heading: "oswald", body: "inter", logo: "chakra", label: "mono", hero: "oswald", mono: "mono" },
-  quill: { heading: "maname", body: "inter", label: "mono", logo: "chakra", mono: "mono" },
-  burst: { heading: "oswald", body: "inter", logo: "oswald" },
-  orbit: { heading: "oswald", body: "inter", label: "ibmplexmono", logo: "chakra", mono: "mono" },
+  lightning: { heading: "oswald", body: "inter", label: "mono", logo: "chakra", hero: "oswald", mono: "mono" },
+  tree: { heading: "space", body: "inter", label: "ibmplexmono", logo: "chakra", mono: "mono" },
+  wheel: { heading: "oswald", body: "inter", label: "mono", logo: "chakra", mono: "mono" },
+  way: { heading: "oswald", body: "space", logo: "chakra", label: "chakra" },
 };
 
 /** An element's font map. Unknown / wordmark-only elements resolve generic. */

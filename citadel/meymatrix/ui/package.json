@@ -77,10 +77,17 @@
     "./themes/water": "./src/themes/water/theme.css",
     "./og": "./src/brand/og.tsx",
     "./themes/arcade": "./src/themes/arcade/theme.css",
+    "./themes/cloister": "./src/themes/cloister/theme.css",
+    "./themes/fortress": "./src/themes/fortress/theme.css",
     "./gov": "./src/gov/index.ts",
     "./ledger": "./src/ledger/index.ts",
     "./works": "./src/works/index.ts",
-    "./academy": "./src/academy/index.ts"
+    "./academy": "./src/academy/index.ts",
+    "./themes/observatory": "./src/themes/observatory/theme.css",
+    "./themes/probe": "./src/themes/probe/theme.css",
+    "./themes/charge": "./src/themes/charge/theme.css",
+    "./themes/depot": "./src/themes/depot/theme.css",
+    "./themes/aperture": "./src/themes/aperture/theme.css"
   },
   "main": "./src/index.ts",
   "types": "./src/index.ts",

@@ -1,0 +1,203 @@
+/* charge — the MeySuperpower academy voice (lightning identity).
+ *
+ * Registers: academy (Khan Academy discipline — Inspire:
+ * https://www.khanacademy.org), charge (volt amber on ink), discipline
+ * (Oswald poster headings, hard offset shadows, square-ish radii).
+ * Structure + voices cribbed from study (the MeyLearn education pack):
+ * token blocks substituted per mode, retuned for AA in both modes.
+ * Dark is canonical: the academy hall at night, lit by the bolt.
+ * Light is warm paper with deepened amber ink.
+ *
+ * Voices: button/card/dialog/controls/tabs/tag/label/table/nav via
+ * slot vars; card hard-shadow pattern inverts by mode (ink rest on
+ * paper, cream rest on ink — black-on-dark takes the light at rest).
+ */
+@layer mey.theme {
+[data-mey-theme="charge"] {
+  color-scheme: dark;
+  --mey-bg: #0c0e13;
+  --mey-surface: #151923;
+  --mey-surface-muted: #1d2333;
+  --mey-overlay: #151923;
+  --mey-line: rgba(240, 230, 200, 0.14);
+  --mey-line-strong: rgba(240, 230, 200, 0.34);
+  --mey-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --mey-text: #f5efdd;
+  --mey-text-muted: #b3ab93;
+  --mey-text-contrast: #1a1405;
+  --mey-accent: #f9c440;
+  --mey-accent-ink: #1a1405;
+  --mey-accent2: #ffe08a;
+  --mey-highlight: #232b3e;
+  --mey-highlight-ink: #f5efdd;
+  --mey-ring: #f9c440;
+  --mey-danger: #ff8a75;
+  --mey-success: #7fd08a;
+  --mey-warning: #f9c440;
+  --mey-info: #ffd97a;
+  --mey-element-accent: #f9c440;
+  --mey-radius-md: 0.5rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #171b26 0%, #0c0e13 100%);
+  --mey-nav-line: rgba(249, 196, 64, 0.22);
+  --mey-nav-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --mey-nav-plate-bg: #f9c440;
+  --mey-nav-plate-ink: #1a1405;
+}
+
+[data-mey-theme="charge"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #faf5e9;
+  --mey-surface: #fffdf6;
+  --mey-surface-muted: #f1e8d2;
+  --mey-overlay: #fffdf6;
+  --mey-line: rgba(60, 45, 10, 0.22);
+  --mey-line-strong: rgba(60, 45, 10, 0.44);
+  --mey-shadow: 0 16px 48px rgba(74, 60, 20, 0.16);
+  --mey-text: #221a08;
+  --mey-text-muted: #665c42;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #8a6100;
+  --mey-accent-ink: #fffdf6;
+  --mey-accent2: #b07d0a;
+  --mey-highlight: #f3e2b3;
+  --mey-highlight-ink: #3a2a12;
+  --mey-ring: #8a6100;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a6100;
+  --mey-info: #7a5200;
+  --mey-element-accent: #f9c440;
+  --mey-radius-md: 0.5rem;
+  --mey-font-heading: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Oswald", system-ui, sans-serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #fffdf6 0%, #f3ead2 100%);
+  --mey-nav-line: rgba(60, 45, 10, 0.3);
+  --mey-nav-shadow: 0 10px 30px rgba(74, 60, 20, 0.16);
+  --mey-nav-plate-bg: #f9c440;
+  --mey-nav-plate-ink: #1a1405;
+}
+}
+
+/* ---- voices: volt on ink, ink on paper ---- */
+[data-mey-theme="charge"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  --mey-button-radius: 0.5rem;
+}
+[data-mey-theme="charge"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="charge"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="charge"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="charge"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+[data-mey-theme="charge"] [data-mey-button][data-variant="link"] {
+  --mey-button-ink: var(--mey-text);
+}
+
+[data-mey-theme="charge"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.5rem;
+  --mey-card-shadow: 4px 4px 0 var(--mey-text);
+  --mey-card-shadow-hover: 5px 5px 0 var(--mey-accent);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+[data-mey-theme="charge"] [data-mey-dialog] {
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line-strong);
+  box-shadow: var(--mey-shadow);
+  border-radius: var(--mey-radius-md);
+}
+
+[data-mey-theme="charge"] .mey-input,
+[data-mey-theme="charge"] .mey-textarea,
+[data-mey-theme="charge"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.5rem;
+}
+
+[data-mey-theme="charge"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.5rem;
+}
+[data-mey-theme="charge"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-mey-theme="charge"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="charge"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="charge"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+[data-mey-theme="charge"] .mey-label {
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.12em;
+  --mey-label-text-transform: uppercase;
+}
+
+[data-mey-theme="charge"] .mey-table {
+  --mey-table-radius: 0.5rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+[data-mey-theme="charge"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+/* volt display word (app opt-in) */
+[data-mey-theme="charge"] .charge-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

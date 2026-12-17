@@ -167,6 +167,13 @@ export const themes = {
   earth: { label: "Earth", identity: "earth", modes: ["dark","light"], extends: "base", css: "src/themes/earth/theme.css", status: "experimental" },
   water: { label: "Water", identity: "water", modes: ["dark","light"], extends: "base", css: "src/themes/water/theme.css", status: "experimental" },
   arcade: { label: "Arcade", identity: "fire", modes: ["dark", "light"], extends: "base", css: "src/themes/arcade/theme.css", status: "experimental" },
+  cloister: { label: "Cloister", identity: "air", modes: ["dark","light"], extends: "base", css: "src/themes/cloister/theme.css", status: "experimental" },
+  fortress: { label: "Fortress", identity: "sky", modes: ["dark","light"], extends: "base", css: "src/themes/fortress/theme.css", status: "experimental" },
+  observatory: { label: "Observatory", identity: "shadow", modes: ["dark", "light"], extends: "base", css: "src/themes/observatory/theme.css", status: "experimental" },
+  probe: { label: "Probe", identity: "tree", modes: ["dark", "light"], extends: "base", css: "src/themes/probe/theme.css", status: "experimental" },
+  charge: { label: "Charge", identity: "lightning", modes: ["dark","light"], extends: "base", css: "src/themes/charge/theme.css", status: "experimental" },
+  depot: { label: "Depot", identity: "cross", modes: ["dark", "light"], extends: "base", css: "src/themes/depot/theme.css", status: "experimental" },
+  aperture: { label: "Aperture", identity: "wheel", modes: ["dark","light"], extends: "base", css: "src/themes/aperture/theme.css", status: "experimental" },
 };
 
 /**
