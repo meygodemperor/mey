@@ -199,6 +199,7 @@ export const exports = {
   MeyPrintFitBadge: { kind: "module", subpath: "print" },
   MeyMapLegend: { kind: "module" },
   MeyPageChrome: { kind: "module" },
+  MeyHashScroll: { kind: "module" },
   MeyCornerGlow: { kind: "module" },
   MeySkeletonText: { kind: "module" },
   MeyMandalaTabChain: { kind: "module", subpath: "mandala-tabs" },

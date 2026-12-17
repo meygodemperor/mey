@@ -30,6 +30,7 @@ import {
   MeyGlyph,
   MeyGlyphCard,
   MeyGlyphFrieze,
+  MeyHashScroll,
   MeyHeroWordmark,
   MeyIcon,
   MeyInlineWordmark,
@@ -99,7 +100,6 @@ import {
   ToastDemo,
   VerdictDemo,
 } from "./demos";
-import { HashScroll } from "./HashScroll";
 import { MeyAxialCards } from "@meymatrix/ui/axial";
 import { MeyAxialFloatingActionCarousel } from "@meymatrix/ui/carousel";
 import { MeyPrintDeck } from "@meymatrix/ui/print";
@@ -279,7 +279,7 @@ export default async function ThemeCheckPage({
       }}
     >
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <HashScroll />
+      <MeyHashScroll />
       <header className="mb-6">
         {!cleanShot && <h1 className="mb-1 text-2xl font-semibold">Theme check — {pack.id} · {mode}</h1>}
         {!cleanShot && <p className="mb-4 max-w-3xl text-sm opacity-70">
