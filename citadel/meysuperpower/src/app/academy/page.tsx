@@ -31,9 +31,11 @@ export default async function AcademyPage() {
         </p>
       </header>
 
-      <AcademyTabs />
+      <div className="relative min-h-[36rem]">
+        <AcademyTabs />
+      </div>
 
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
         <Link href="/dashboard">
           <MeyButton variant="outline">Straight to my learning</MeyButton>
         </Link>
