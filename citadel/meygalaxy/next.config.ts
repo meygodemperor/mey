@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Fleet dev tier (dev.meyempire.com) — inert in production builds.
+  allowedDevOrigins: ["dev.meygalaxy.meyempire.com"],
   // Loop apps are screenshot-diffed constantly; the dev badge would sit
   // on the corner of every capture (loop rounds 7-8).
   devIndicators: false,
