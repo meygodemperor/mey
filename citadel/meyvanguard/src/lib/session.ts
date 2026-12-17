@@ -22,6 +22,16 @@ export interface SessionHero {
   isCustodian: boolean;
   isMentor: boolean;
   lookingFor: string;
+  /** v2: birth year (POPIA-minimal age input) + derived age in years (18 when unknown). */
+  birthYear: number | null;
+  ageYears: number;
+  province: string;
+  city: string;
+  suburb: string;
+  publicBio: string;
+  showHandleOnly: boolean;
+  /** v2 app-admin office (PLAN §8.7) — distinct from the symbolic Avatar seat. */
+  appAdmin: boolean;
 }
 
 function db(): Promise<SupabaseClient> {
@@ -29,7 +39,7 @@ function db(): Promise<SupabaseClient> {
 }
 
 const HERO_COLS =
-  "id, name, handle, rank, ward_id, corps, display_name, avatar_path, is_custodian, is_mentor, looking_for, meyvanguard_wards(slug)";
+  "id, name, handle, rank, ward_id, corps, display_name, avatar_path, is_custodian, is_mentor, looking_for, birth_year, age_years, province, city, suburb, public_bio, show_handle_only, app_admin, meyvanguard_wards(slug)";
 
 type HeroRow = {
   id: string;
@@ -43,6 +53,14 @@ type HeroRow = {
   is_custodian: boolean;
   is_mentor: boolean;
   looking_for: string;
+  birth_year: number | null;
+  age_years: number | null;
+  province: string | null;
+  city: string | null;
+  suburb: string | null;
+  public_bio: string | null;
+  show_handle_only: boolean | null;
+  app_admin: boolean | null;
   meyvanguard_wards?: { slug: string } | { slug: string }[] | null;
 };
 
@@ -62,6 +80,16 @@ function toSessionHero(userId: string, data: HeroRow): SessionHero {
     isCustodian: !!data.is_custodian,
     isMentor: !!data.is_mentor,
     lookingFor: data.looking_for ?? "",
+    birthYear: data.birth_year ?? null,
+    ageYears: data.birth_year
+      ? Math.max(0, new Date().getFullYear() - data.birth_year)
+      : (data.age_years && data.age_years > 0 ? data.age_years : 18),
+    province: data.province ?? "",
+    city: data.city ?? "",
+    suburb: data.suburb ?? "",
+    publicBio: data.public_bio ?? "",
+    showHandleOnly: !!data.show_handle_only,
+    appAdmin: !!data.app_admin,
   };
 }
 
@@ -91,6 +119,8 @@ export async function sessionHero(): Promise<SessionHero | null> {
 
   const local = (data.user.email ?? "hero").split("@")[0].replace(/[^a-zA-Z0-9-]/g, "-").toLowerCase();
   const slug = `${local || "hero"}-${data.user.id.slice(0, 4)}`;
+  const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+  const metaYear = Number(meta.birth_year);
   const { data: created, error } = await sb
     .from("meyvanguard_heroes")
     .insert({
@@ -102,6 +132,10 @@ export async function sessionHero(): Promise<SessionHero | null> {
       rank: "C",
       skill: "",
       looking_for: "",
+      birth_year: Number.isFinite(metaYear) && metaYear >= 1900 && metaYear <= 2100 ? metaYear : null,
+      province: typeof meta.province === "string" ? meta.province.slice(0, 80) : "",
+      city: typeof meta.city === "string" ? meta.city.slice(0, 80) : "",
+      suburb: typeof meta.suburb === "string" ? meta.suburb.slice(0, 80) : "",
     })
     .select(HERO_COLS)
     .maybeSingle();

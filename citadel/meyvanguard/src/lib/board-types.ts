@@ -82,9 +82,26 @@ export interface CouncilIssue {
   title: string;
   body: string;
   topic: string;
+  /** v2: full topic tags (topic column stays the primary tag for legacy rows). */
+  topicTags: string[];
   status: IssueStatus;
   realm: "community" | "party";
   constitutional: boolean;
+  /** v2 matter classification + authority basis (PLAN §8.2/§8.11). */
+  matterType: "advisory" | "binding-movement" | "constitutional" | "treasury";
+  authorityBasis: "movement-binding" | "community-voice" | "open-position";
+  scopeType: "agency" | "alliance" | "national";
+  scopeLabel: string;
+  adultReserved: boolean;
+  sourceOpportunityId: string | null;
+  ownerHeroId: string | null;
+  ownerName: string | null;
+  executionStatus: "mandated" | "in_progress" | "done" | "failed_openly" | null;
+  executionNote: string;
+  mandateOpenedAt: string | null;
+  mandateUpdatedAt: string | null;
+  /** v2: the viewer's own weight factor breakdown on this matter. */
+  myFactors: MyWeightView | null;
   quorumParticipants: number;
   quorumWeight: number;
   closesAt: string | null;
@@ -136,6 +153,63 @@ export interface DecisionLine {
   vetoedByName: string | null;
   reason: string;
   decidedAt: string;
+  /** v2 archive fields */
+  matterType: string | null;
+  authorityBasis: string | null;
+  snapshotHash: string | null;
+  scopeChainKey: string;
+  executionStatus: string | null;
+  ownerName: string | null;
+}
+
+export interface MyWeightView {
+  weight: number;
+  base: number;
+  stakeMultiplier: number;
+  competenceMultiplier: number;
+  compressed: boolean;
+  partyEqual: boolean;
+  stakeReason: string;
+  competenceActs: number;
+}
+
+export interface OpportunityLine {
+  id: string;
+  kind: "help-request" | "task" | "concern";
+  title: string;
+  detail: string;
+  urgency: "normal" | "soon" | "now";
+  neededBy: string | null;
+  status: "open" | "claimed" | "in_progress" | "done" | "closed";
+  placeLabel: string;
+  agencyId: string | null;
+  agencyName: string | null;
+  requesterId: string;
+  requesterName: string;
+  responders: { heroId: string; name: string; role: string }[];
+  responderCount: number;
+  mine: boolean;
+  isResponder: boolean;
+  iAmOwner: boolean;
+  sourceIssueSlug: string | null;
+  sourceIssueTitle: string | null;
+  createdLabel: string;
+}
+
+export interface OpportunityDetailData {
+  opportunity: OpportunityLine;
+  updates: { id: string; heroId: string; heroName: string; body: string; createdAt: string }[];
+  signedIn: boolean;
+  myHeroId: string | null;
+}
+
+export interface MyProxyView {
+  enabled: boolean;
+  valuesText: string;
+  topicPositions: Record<string, VoteChoice>;
+  suggestions: { topic: string; choice: VoteChoice; basedOn: number }[];
+  /** Public seeded personas a hero can delegate to (mode ai). */
+  publicProxies: ProxyLine[];
 }
 
 export interface PostLine {
@@ -290,6 +364,8 @@ export interface AgencyRow {
   status: string;
   purpose: string;
   wardName: string | null;
+  /** v2 free-text SA place (province · city · suburb). */
+  placeLabel: string;
   members: number;
   acts: number;
   founderName: string | null;
@@ -311,6 +387,8 @@ export interface AllianceData {
   agencies: AgencyRow[];
   alliances: { id: string; slug: string; name: string; purpose: string; members: number }[];
   campaigns: CampaignLine[];
+  /** v2: per-alliance comms thread (PLAN §7 Alliance). */
+  postsByAlliance: Record<string, { id: string; heroName: string; body: string; createdAt: string }[]>;
   signedIn: boolean;
   myHeroId: string | null;
 }
@@ -405,6 +483,33 @@ export interface NotificationLine {
   whenLabel: string;
 }
 
+export interface HeroDirectoryLine {
+  id: string;
+  slug: string;
+  name: string;
+  displayName: string;
+  handle: string;
+  placeLabel: string;
+  province: string;
+  city: string;
+  wardName: string;
+  verifiedActs: number;
+  /** PLAN §8.8 display rank derived from verified acts (C<5 · B<15 · A<40 · S40+). */
+  actsRank: "S" | "A" | "B" | "C";
+  lookingFor: string;
+  openToHelp: boolean;
+}
+
+export interface AcademyGuideLine {
+  id: string;
+  title: string;
+  summary: string;
+  minutes: number;
+  kind: "guide" | "reference";
+  read: boolean;
+  completed: boolean;
+}
+
 export interface SwordData {
   signedIn: boolean;
   heroId: string | null;
@@ -413,6 +518,22 @@ export interface SwordData {
   points: number;
   wardName: string;
   wardSlug: string | null;
+  /** v2 additions (PLAN P3): proxy config, account fields, mandates, opportunities. */
+  proxy: MyProxyView | null;
+  account: {
+    birthYear: number | null;
+    ageYears: number;
+    province: string;
+    city: string;
+    suburb: string;
+    publicBio: string;
+    showHandleOnly: boolean;
+    appAdmin: boolean;
+    handle: string;
+    name: string;
+  } | null;
+  mandates: { slug: string; title: string; executionStatus: string | null }[];
+  myOpportunities: { id: string; title: string; status: string; role: string }[];
   myVotes: { slug: string; title: string; choice: string; status: string }[];
   delegations: DelegationLine[];
   openIssuesClosingSoon: { slug: string; title: string; closesAt: string | null }[];

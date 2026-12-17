@@ -7,7 +7,12 @@ import type {
   CallData, CouncilData, CouncilIssue, EventLine, HeroCardData, HeroConsoleData,
   OfficeLine, PoolHero, PostLine, ReportLine, ReportStatus, ServiceLine, SquadDetailData,
   SquadLine, SwordData, VoteChoice, WardDetailData, WardLine,
+  OpportunityLine, OpportunityDetailData, HeroDirectoryLine,
 } from "./board-types";
+import {
+  computeMatterTally, loadGovContext, myWeightView, scopeLabelOf, type IssueRow,
+} from "./gov-data";
+import { GUIDES } from "./academy-content";
 
 export { AI_PROXIES } from "./board-types";
 export type {
@@ -322,57 +327,65 @@ export async function getCouncilData(): Promise<CouncilData> {
     heroId
       ? sb.from("meyvanguard_delegations").select("*").eq("hero_id", heroId).is("revoked_at", null).order("created_at", { ascending: false })
       : Promise.resolve({ data: [] as Record<string, unknown>[] }),
-    sb.from("meyvanguard_decisions").select("outcome, for_weight, against_weight, abstain_weight, participants, turnout_weight, quorum_met, vetoed_by, reason, decided_at, meyvanguard_issues(slug, title), meyvanguard_heroes(name)").order("decided_at", { ascending: false }),
+    sb.from("meyvanguard_decisions").select("outcome, for_weight, against_weight, abstain_weight, participants, turnout_weight, quorum_met, vetoed_by, reason, decided_at, snapshot_hash, matter_type, authority_basis, scope_chain_key, meyvanguard_issues(slug, title, execution_status, owner_hero_id), meyvanguard_heroes(name)").order("decided_at", { ascending: false }),
     sb.from("meyvanguard_issue_posts").select("id, issue_id, hero_id, body, created_at, meyvanguard_heroes(name)").order("created_at", { ascending: true }).limit(200),
     sb.from("meyvanguard_ai_proxies").select("*").order("slug"),
     sb.from("meyvanguard_proxy_positions").select("*"),
   ]);
   const issuesRaw = issuesRes.data ?? [];
-  const tallies = await Promise.all(
-    issuesRaw.map((i) => sb.rpc("meyvanguard_issue_tally", { p_issue_id: i.id })),
-  );
+  // v2: tallies + weights are computed by the @meymatrix/gov engine in
+  // TypeScript (WEIGHT_POLICY_V1) — the legacy SQL tally RPC is retired.
+  const ctx = await loadGovContext(sb);
+  const views = new Map<string, ReturnType<typeof computeMatterTally>>();
+  for (const i of issuesRaw) views.set(i.id, computeMatterTally(ctx, i as unknown as IssueRow));
   const mine = new Map<string, VoteChoice>();
   for (const v of votesRes.data ?? []) if (v.hero_id === heroId) mine.set(v.issue_id, v.choice as VoteChoice);
-  const myWeights = new Map<string, number>();
-  if (heroId) {
-    const [wc, wp] = await Promise.all([
-      sb.rpc("meyvanguard_weight", { p_hero: heroId, p_realm: "community" }),
-      sb.rpc("meyvanguard_weight", { p_hero: heroId, p_realm: "party" }),
-    ]);
-    myWeights.set("community", Number(wc.data ?? 1));
-    myWeights.set("party", Number(wp.data ?? 1));
-  }
   const heroName = new Map<string, string>((heroesRes.data ?? []).map((h) => [h.id, h.name]));
-  const issues: CouncilIssue[] = issuesRaw.map((i, idx) => {
-    const t = (tallies[idx]?.data?.[0] ?? {}) as Record<string, number>;
-    const participants = Number(t.participants ?? 0);
-    const turnout = Number(t.turnout_w ?? 0);
+  const issues: CouncilIssue[] = issuesRaw.map((i) => {
+    const row = i as unknown as IssueRow;
+    const view = views.get(i.id);
+    const tally = view?.tally;
+    const myFactors = view ? myWeightView(view, heroId) : null;
     return {
       id: i.id,
       slug: i.slug,
       title: i.title,
       body: i.body,
       topic: i.topic,
+      topicTags: row.topic_tags ?? [],
       status: i.status as CouncilIssue["status"],
       realm: i.realm as CouncilIssue["realm"],
       constitutional: !!i.constitutional,
+      matterType: row.matter_type ?? (i.constitutional ? "constitutional" : "advisory"),
+      authorityBasis: row.authority_basis ?? "community-voice",
+      scopeType: row.scope_type ?? "national",
+      scopeLabel: scopeLabelOf(ctx, row),
+      adultReserved: !!row.adult_reserved,
+      sourceOpportunityId: row.source_opportunity_id ?? null,
+      ownerHeroId: row.owner_hero_id ?? null,
+      ownerName: row.owner_hero_id ? (heroName.get(row.owner_hero_id) ?? null) : null,
+      executionStatus: (row.execution_status as CouncilIssue["executionStatus"]) ?? null,
+      executionNote: row.execution_note ?? "",
+      mandateOpenedAt: row.mandate_opened_at ?? null,
+      mandateUpdatedAt: row.mandate_updated_at ?? null,
+      myFactors,
       quorumParticipants: i.quorum_participants,
       quorumWeight: i.quorum_weight,
       closesAt: i.closes_at,
       proposerName: i.proposer_hero_id ? (heroName.get(i.proposer_hero_id) ?? "A hero") : "The roll",
       proposerId: i.proposer_hero_id,
-      forWeight: Number(t.for_w ?? 0),
-      againstWeight: Number(t.against_w ?? 0),
-      abstainWeight: Number(t.abstain_w ?? 0),
-      participants,
-      turnoutWeight: turnout,
-      delegatedWeight: Number(t.delegated_w ?? 0),
-      directCount: Number(t.direct_count ?? 0),
-      quorumMet: participants >= i.quorum_participants && turnout >= i.quorum_weight,
-      for: Number(t.for_w ?? 0),
-      against: Number(t.against_w ?? 0),
+      forWeight: tally?.forWeight ?? 0,
+      againstWeight: tally?.againstWeight ?? 0,
+      abstainWeight: tally?.abstainWeight ?? 0,
+      participants: tally?.participants ?? 0,
+      turnoutWeight: tally?.turnoutWeight ?? 0,
+      delegatedWeight: view?.delegatedWeight ?? 0,
+      directCount: view?.directCount ?? 0,
+      quorumMet: tally?.quorumMet ?? false,
+      for: tally?.forWeight ?? 0,
+      against: tally?.againstWeight ?? 0,
       myChoice: mine.get(i.id) ?? null,
-      myWeight: myWeights.get(i.realm) ?? null,
+      myWeight: myFactors?.weight ?? null,
     };
   });
   const myDelegations = ((delegationsRes.data ?? []) as Record<string, unknown>[]).map((d) => ({
@@ -396,7 +409,7 @@ export async function getCouncilData(): Promise<CouncilData> {
     positions.set(pp.proxy_slug, m);
   }
   const decisions = (decisionsRes.data ?? []).map((d) => {
-    const iss = (d as unknown as { meyvanguard_issues?: { slug: string; title: string } | { slug: string; title: string }[] | null }).meyvanguard_issues;
+    const iss = (d as unknown as { meyvanguard_issues?: { slug: string; title: string; execution_status: string | null; owner_hero_id: string | null } | { slug: string; title: string; execution_status: string | null; owner_hero_id: string | null }[] | null }).meyvanguard_issues;
     const i = Array.isArray(iss) ? iss[0] : iss;
     const veto = (d as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
     return {
@@ -412,6 +425,12 @@ export async function getCouncilData(): Promise<CouncilData> {
       vetoedByName: (Array.isArray(veto) ? veto[0] : veto)?.name ?? null,
       reason: d.reason,
       decidedAt: d.decided_at,
+      matterType: (d.matter_type as string | null) ?? null,
+      authorityBasis: (d.authority_basis as string | null) ?? null,
+      snapshotHash: (d.snapshot_hash as string | null) ?? null,
+      scopeChainKey: (d.scope_chain_key as string) ?? "global",
+      executionStatus: i?.execution_status ?? null,
+      ownerName: i?.owner_hero_id ? (heroName.get(i.owner_hero_id) ?? null) : null,
     };
   });
   const topics = Array.from(new Set(["general", ...issues.map((i) => i.topic)]));
@@ -690,7 +709,7 @@ export async function getAcademyData(): Promise<AcademyData> {
 export async function getAllianceData(): Promise<AllianceData> {
   const sb = await createServerSupabaseClient();
   const viewer = await viewerHero();
-  const [agenciesRes, linksRes, alliancesRes, membersRes, campaignsRes, heroesRes, actsRes] = await Promise.all([
+  const [agenciesRes, linksRes, alliancesRes, membersRes, campaignsRes, heroesRes, actsRes, postsRes] = await Promise.all([
     sb.from("meyvanguard_agencies").select("*").neq("status", "archived").order("created_at"),
     sb.from("meyvanguard_agency_links").select("agency_a_id, agency_b_id"),
     sb.from("meyvanguard_alliances").select("*").order("created_at"),
@@ -698,6 +717,7 @@ export async function getAllianceData(): Promise<AllianceData> {
     sb.from("meyvanguard_campaigns").select("*, meyvanguard_alliances(name), meyvanguard_agencies(name), meyvanguard_heroes!host_hero_id(name)").order("created_at", { ascending: false }),
     sb.from("meyvanguard_heroes").select("ward_id"),
     sb.from("meyvanguard_actions").select("ward_id, campaign_id, status"),
+    sb.from("meyvanguard_alliance_posts").select("id, alliance_id, hero_id, body, created_at, meyvanguard_heroes(name)").order("created_at", { ascending: true }).limit(300),
   ]);
   const slugById = new Map<string, string>((agenciesRes.data ?? []).map((a) => [a.id, a.slug]));
   const heroesPerWard = new Map<string, number>();
@@ -738,6 +758,7 @@ export async function getAllianceData(): Promise<AllianceData> {
     agencies: (agenciesRes.data ?? []).map((a) => ({
       id: a.id, slug: a.slug, name: a.name, kind: a.kind, status: a.status, purpose: a.purpose,
       wardName: a.ward_id ? (wardNameById.get(a.ward_id) ?? null) : null,
+      placeLabel: [a.suburb, a.city, a.province].filter(Boolean).join(" · ") || (a.ward_id ? (wardNameById.get(a.ward_id) ?? "") : ""),
       members: a.ward_id ? (heroesPerWard.get(a.ward_id) ?? 0) : 0,
       acts: a.ward_id ? (actsPerWard.get(a.ward_id) ?? 0) : 0,
       founderName: a.founder_hero_id ? (founderById.get(a.founder_hero_id) ?? null) : null,
@@ -746,6 +767,21 @@ export async function getAllianceData(): Promise<AllianceData> {
     alliances: (alliancesRes.data ?? []).map((a) => ({
       id: a.id, slug: a.slug, name: a.name, purpose: a.purpose, members: memberCount.get(a.id) ?? 0,
     })),
+    postsByAlliance: (() => {
+      const byAlliance: Record<string, { id: string; heroName: string; body: string; createdAt: string }[]> = {};
+      for (const p of postsRes.data ?? []) {
+        const h = (p as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+        const list = byAlliance[p.alliance_id] ?? [];
+        list.push({
+          id: p.id,
+          heroName: (Array.isArray(h) ? h[0] : h)?.name ?? "A hero",
+          body: p.body,
+          createdAt: p.created_at,
+        });
+        byAlliance[p.alliance_id] = list;
+      }
+      return byAlliance;
+    })(),
     campaigns: (campaignsRes.data ?? []).map((c) => {
       const al = (c as unknown as { meyvanguard_alliances?: { name: string } | { name: string }[] | null }).meyvanguard_alliances;
       const ag = (c as unknown as { meyvanguard_agencies?: { name: string } | { name: string }[] | null }).meyvanguard_agencies;
@@ -900,6 +936,7 @@ export async function getSwordData(): Promise<SwordData> {
   if (!hero) {
     return {
       signedIn: false, heroId: null, heroName: "", rank: "C", points: 0, wardName: "", wardSlug: null,
+      proxy: null, account: null, mandates: [], myOpportunities: [],
       myVotes: [], delegations: [], openIssuesClosingSoon: [], squads: [],
       academy: { continueN: null, continueTitle: null, dueReviews: 0, certificates: 0, trackPct: 0 },
       reports: [], counts: { openIssues: 0, dueReviews: 0, openReportsWard: 0, pendingActs: 0, unread: 0 },
@@ -986,6 +1023,30 @@ export async function getSwordData(): Promise<SwordData> {
   const wardJoin = wardRow?.meyvanguard_wards;
   const wardObj = Array.isArray(wardJoin) ? wardJoin[0] : wardJoin;
   const notifications = notificationsRes.data ?? [];
+  // v2 (PLAN P3): personal proxy, account fields, mandates, opportunities.
+  const [proxyRowRes, publicProxyRes, publicPositionsRes, mandatesRes, myOppRequestedRes, myOppRespondedRes] = await Promise.all([
+    sb.from("meyvanguard_ai_proxies").select("*").eq("owner_hero_id", hero.heroId).maybeSingle(),
+    sb.from("meyvanguard_ai_proxies").select("*").is("owner_hero_id", null).order("slug"),
+    sb.from("meyvanguard_proxy_positions").select("*"),
+    sb.from("meyvanguard_issues").select("slug, title, execution_status").eq("owner_hero_id", hero.heroId).eq("status", "closed").order("closes_at", { ascending: false }).limit(12),
+    sb.from("meyvanguard_opportunities").select("id, title, status").eq("requester_hero_id", hero.heroId).order("created_at", { ascending: false }).limit(12),
+    sb.from("meyvanguard_opportunity_responders").select("role, meyvanguard_opportunities(id, title, status)").eq("hero_id", hero.heroId).order("joined_at", { ascending: false }).limit(12),
+  ]);
+  const publicPositions = new Map<string, Record<string, VoteChoice>>();
+  for (const pp of publicPositionsRes.data ?? []) {
+    const m = publicPositions.get(pp.proxy_slug) ?? {};
+    m[pp.issue_id] = pp.choice as VoteChoice;
+    publicPositions.set(pp.proxy_slug, m);
+  }
+  const myProxyRow = proxyRowRes.data as { enabled?: boolean; topic_positions?: Record<string, VoteChoice>; suggestions?: { topic: string; choice: VoteChoice; basedOn: number }[] } | null;
+  const myOpportunities: SwordData["myOpportunities"] = [
+    ...(myOppRequestedRes.data ?? []).map((o) => ({ id: o.id, title: o.title, status: o.status, role: "asked for help" })),
+  ];
+  for (const r of myOppRespondedRes.data ?? []) {
+    const opp = (r as unknown as { meyvanguard_opportunities?: { id: string; title: string; status: string } | { id: string; title: string; status: string }[] | null }).meyvanguard_opportunities;
+    const o = Array.isArray(opp) ? opp[0] : opp;
+    if (o) myOpportunities.push({ id: o.id, title: o.title, status: o.status, role: r.role === "owner" ? "driving it" : "helping" });
+  }
   return {
     signedIn: true,
     heroId: hero.heroId,
@@ -994,6 +1055,29 @@ export async function getSwordData(): Promise<SwordData> {
     points,
     wardName: wardObj?.name ?? "",
     wardSlug: wardObj?.slug ?? hero.wardSlug,
+    proxy: {
+      enabled: !!myProxyRow?.enabled,
+      valuesText: ((proxyRowRes.data as { values_text?: string } | null)?.values_text ?? ""),
+      topicPositions: (myProxyRow?.topic_positions ?? {}) as Record<string, VoteChoice>,
+      suggestions: Array.isArray(myProxyRow?.suggestions) ? myProxyRow.suggestions : [],
+      publicProxies: (publicProxyRes.data ?? []).map((p) => ({
+        slug: p.slug, label: p.label, description: p.description, positions: publicPositions.get(p.slug) ?? {},
+      })),
+    },
+    account: {
+      birthYear: hero.birthYear,
+      ageYears: hero.ageYears,
+      province: hero.province,
+      city: hero.city,
+      suburb: hero.suburb,
+      publicBio: hero.publicBio,
+      showHandleOnly: hero.showHandleOnly,
+      appAdmin: hero.appAdmin,
+      handle: hero.handle,
+      name: hero.name,
+    },
+    mandates: (mandatesRes.data ?? []).map((m) => ({ slug: m.slug, title: m.title, executionStatus: m.execution_status })),
+    myOpportunities,
     myVotes: (votesRes.data ?? []).map((v) => {
       const i = (v as unknown as { meyvanguard_issues?: { slug: string; title: string; status: string } | { slug: string; title: string; status: string }[] | null }).meyvanguard_issues;
       const ii = Array.isArray(i) ? i[0] : i;
@@ -1029,6 +1113,164 @@ export async function getSwordData(): Promise<SwordData> {
       awardedAt: earnedBadges.get(b.id) ?? null, earned: earnedBadges.has(b.id),
     })),
     memberSince: wardRow?.created_at ?? "",
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * v2 reads (PLAN P4–P8): opportunities (Call), hero directory, guides.
+ * ------------------------------------------------------------------ */
+
+type OppRow = {
+  id: string; kind: string; title: string; detail: string; urgency: string;
+  needed_by: string | null; status: string; province: string; city: string; suburb: string;
+  agency_id: string | null; requester_hero_id: string; source_issue_id: string | null;
+  created_at: string;
+};
+
+async function opportunityLines(sb: Sb, heroId: string | null): Promise<OpportunityLine[]> {
+  const [oppRes, respondersRes, heroesRes, agenciesRes, issuesRes] = await Promise.all([
+    sb.from("meyvanguard_opportunities").select("*").order("created_at", { ascending: false }).limit(60),
+    sb.from("meyvanguard_opportunity_responders").select("*"),
+    sb.from("meyvanguard_heroes").select("id, name"),
+    sb.from("meyvanguard_agencies").select("id, name"),
+    sb.from("meyvanguard_issues").select("id, slug, title"),
+  ]);
+  const heroName = new Map<string, string>((heroesRes.data ?? []).map((h) => [h.id, h.name]));
+  const agencyName = new Map<string, string>((agenciesRes.data ?? []).map((a) => [a.id, a.name]));
+  const issueById = new Map<string, { slug: string; title: string }>((issuesRes.data ?? []).map((i) => [i.id, { slug: i.slug, title: i.title }]));
+  const respondersByOpp = new Map<string, { heroId: string; name: string; role: string }[]>();
+  for (const r of respondersRes.data ?? []) {
+    const list = respondersByOpp.get(r.opportunity_id) ?? [];
+    list.push({ heroId: r.hero_id, name: heroName.get(r.hero_id) ?? "A hero", role: r.role });
+    respondersByOpp.set(r.opportunity_id, list);
+  }
+  return ((oppRes.data ?? []) as OppRow[]).map((o) => {
+    const responders = respondersByOpp.get(o.id) ?? [];
+    const src = o.source_issue_id ? issueById.get(o.source_issue_id) : undefined;
+    const place = [o.suburb, o.city, o.province].filter(Boolean).join(" · ");
+    return {
+      id: o.id,
+      kind: o.kind as OpportunityLine["kind"],
+      title: o.title,
+      detail: o.detail,
+      urgency: o.urgency as OpportunityLine["urgency"],
+      neededBy: o.needed_by,
+      status: o.status as OpportunityLine["status"],
+      placeLabel: place || (o.agency_id ? (agencyName.get(o.agency_id) ?? "") : ""),
+      agencyId: o.agency_id,
+      agencyName: o.agency_id ? (agencyName.get(o.agency_id) ?? null) : null,
+      requesterId: o.requester_hero_id,
+      requesterName: heroName.get(o.requester_hero_id) ?? "A hero",
+      responders,
+      responderCount: responders.length,
+      mine: o.requester_hero_id === heroId,
+      isResponder: responders.some((r) => r.heroId === heroId),
+      iAmOwner: responders.some((r) => r.heroId === heroId && r.role === "owner"),
+      sourceIssueSlug: src?.slug ?? null,
+      sourceIssueTitle: src?.title ?? null,
+      createdLabel: ago(o.created_at),
+    };
+  });
+}
+
+export async function getOpportunitiesData(): Promise<{
+  opportunities: OpportunityLine[];
+  signedIn: boolean;
+  myHeroId: string | null;
+  agencies: { id: string; name: string }[];
+}> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const [opportunities, agenciesRes] = await Promise.all([
+    opportunityLines(sb, viewer?.heroId ?? null),
+    sb.from("meyvanguard_agencies").select("id, name").eq("status", "active").order("name"),
+  ]);
+  return {
+    opportunities,
+    signedIn: !!viewer,
+    myHeroId: viewer?.heroId ?? null,
+    agencies: (agenciesRes.data ?? []).map((a) => ({ id: a.id, name: a.name })),
+  };
+}
+
+export async function getOpportunityDetail(id: string): Promise<OpportunityDetailData | null> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const lines = await opportunityLines(sb, viewer?.heroId ?? null);
+  const opportunity = lines.find((o) => o.id === id);
+  if (!opportunity) return null;
+  const { data: updatesRes } = await sb
+    .from("meyvanguard_opportunity_updates")
+    .select("id, hero_id, body, created_at, meyvanguard_heroes(name)")
+    .eq("opportunity_id", id)
+    .order("created_at", { ascending: true });
+  const updates = (updatesRes ?? []).map((u) => {
+    const h = (u as unknown as { meyvanguard_heroes?: { name: string } | { name: string }[] | null }).meyvanguard_heroes;
+    return {
+      id: u.id,
+      heroId: u.hero_id,
+      heroName: (Array.isArray(h) ? h[0] : h)?.name ?? "A hero",
+      body: u.body,
+      createdAt: u.created_at,
+    };
+  });
+  return { opportunity, updates, signedIn: !!viewer, myHeroId: viewer?.heroId ?? null };
+}
+
+export async function getHeroDirectory(): Promise<HeroDirectoryLine[]> {
+  const sb = await createServerSupabaseClient();
+  const maps = await derivedMaps(sb);
+  const { data } = await sb
+    .from("meyvanguard_heroes")
+    .select("id, slug, name, display_name, handle, town, province, city, suburb, looking_for, open_to_squad, meyvanguard_wards(name)")
+    .order("name");
+  return (data ?? []).map((h) => {
+    const ward = (h as unknown as { meyvanguard_wards?: { name: string } | { name: string }[] | null }).meyvanguard_wards;
+    const wardName = (Array.isArray(ward) ? ward[0] : ward)?.name ?? "";
+    const place = [h.suburb, h.city, h.province].filter(Boolean).join(" · ");
+    const acts = maps.verifiedActs.get(h.id) ?? 0;
+    return {
+      id: h.id,
+      slug: h.slug,
+      name: h.name,
+      displayName: h.display_name || h.name,
+      handle: h.handle,
+      placeLabel: place || h.town || wardName,
+      province: h.province ?? "",
+      city: h.city ?? "",
+      wardName,
+      verifiedActs: acts,
+      actsRank: acts >= 40 ? "S" : acts >= 15 ? "A" : acts >= 5 ? "B" : "C",
+      lookingFor: h.looking_for ?? "",
+      openToHelp: !!h.open_to_squad,
+    };
+  });
+}
+
+export async function getAcademyGuidesData(): Promise<{
+  guides: { id: string; title: string; summary: string; minutes: number; kind: "guide" | "reference"; read: boolean; completed: boolean }[];
+  signedIn: boolean;
+}> {
+  const sb = await createServerSupabaseClient();
+  const viewer = await viewerHero();
+  const progress = new Map<string, { read: boolean; completed: boolean }>();
+  if (viewer) {
+    const { data } = await sb.from("meyvanguard_academy_progress").select("guide_id, read_at, completed_at").eq("hero_id", viewer.heroId);
+    for (const p of data ?? []) {
+      progress.set(p.guide_id, { read: !!p.read_at, completed: !!p.completed_at });
+    }
+  }
+  return {
+    guides: GUIDES.map((g) => ({
+      id: g.id,
+      title: g.title,
+      summary: g.summary,
+      minutes: g.minutes,
+      kind: g.kind === "reference" ? ("reference" as const) : ("guide" as const),
+      read: progress.get(g.id)?.read ?? false,
+      completed: progress.get(g.id)?.completed ?? false,
+    })),
+    signedIn: !!viewer,
   };
 }
 
