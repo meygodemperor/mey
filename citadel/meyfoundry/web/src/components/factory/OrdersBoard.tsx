@@ -2,16 +2,21 @@
 
 /**
  * OrdersBoard — the workshop queue. The forgemaster advances orders
- * through the status machine; advances POST to /api/orders and, when
- * the network fails, queue in IndexedDB (offline mirror badges on the
- * card) and flush on reconnect via the PWA mount. Heroes (and the
- * forgemaster) commission new builds with a material bill.
+ * through the status machine; the hero confirms receipt at the
+ * acceptance step. Advances POST to /api/orders: network failures
+ * queue in IndexedDB (offline mirror badges on the card) and flush
+ * on reconnect; server refusals surface their message and are never
+ * queued (kit offline queue law — flush refusals dead-letter with a
+ * replay action below). Heroes commission builds for themselves;
+ * the forgemaster may commission on behalf with the explicit flag.
  */
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { MeyButton, MeyCard, MeyInput, MeyLabel, MeySelect } from "@meymatrix/ui";
+import { meyIsNetworkFailure, meySyncErrorText, type MeyDeadLetterOp } from "@meymatrix/pwa/sync";
 import {
-  NEXT_STATUSES,
+  HERO_NEXT_STATUSES,
+  MASTER_NEXT_STATUSES,
   STATUS_LABELS,
   formatCents,
   formatQty,
@@ -21,8 +26,17 @@ import {
   type OrderView,
   type ProfileRow,
 } from "@/lib/board-types";
-import { enqueueAdvance, listPendingAdvances, newOpId } from "@/lib/offline";
+import {
+  enqueueAdvance,
+  listDeadLetterAdvances,
+  listPendingAdvances,
+  newOpId,
+  replayDeadLetterAdvances,
+  sendAdvance,
+  type AdvanceOp,
+} from "@/lib/offline";
 import { formatDateShort } from "@/lib/format";
+import ReturnStockForm from "./ReturnStockForm";
 
 interface LineDraft {
   material_id: string;
@@ -47,56 +61,73 @@ export default function OrdersBoard({
   const router = useRouter();
   const isMaster = myRole === "forgemaster";
   const [pending, setPending] = useState<Record<string, string>>({});
+  const [deadOps, setDeadOps] = useState<MeyDeadLetterOp<AdvanceOp>[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [issueFor, setIssueFor] = useState<string | null>(null);
+  const [issueReason, setIssueReason] = useState("");
 
   const [title, setTitle] = useState("");
   const [heroId, setHeroId] = useState(myProfileId);
+  const [onBehalf, setOnBehalf] = useState(false);
   const [itemId, setItemId] = useState("");
   const [lines, setLines] = useState<LineDraft[]>([{ material_id: materials[0]?.id ?? "", qty: "1" }]);
   const [creating, setCreating] = useState(false);
 
-  useEffect(() => {
-    void listPendingAdvances().then((ops) => {
-      const map: Record<string, string> = {};
-      for (const op of ops) map[op.order_id] = STATUS_LABELS[op.to];
-      setPending(map);
-    });
-  }, []);
+  async function reloadLocalOps() {
+    const [ops, dead] = await Promise.all([listPendingAdvances(), listDeadLetterAdvances()]);
+    const map: Record<string, string> = {};
+    for (const op of ops) map[op.order_id] = STATUS_LABELS[op.to];
+    setPending(map);
+    setDeadOps(dead);
+  }
 
-  async function advance(order: OrderView, to: OrderStatus) {
+  useEffect(() => {
+    void reloadLocalOps();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders]);
+
+  async function advance(order: OrderView, to: OrderStatus, note = "") {
     setBusyId(order.id);
     setError(null);
-    const op = {
+    const op: AdvanceOp = {
       id: newOpId(),
       updated_at: new Date().toISOString(),
       order_id: order.id,
       to,
-      note: "",
+      note,
     };
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "advance", order_id: op.order_id, to, client_op_id: op.id, note: "" }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error || "The forge refused that move.");
-      }
+      await sendAdvance(op);
       router.refresh();
     } catch (err) {
-      // Offline or unreachable: queue the op locally; the board badges
-      // it and the flush replays it with the same client_op_id.
-      await enqueueAdvance(op).catch(() => undefined);
-      setPending((p) => ({ ...p, [order.id]: STATUS_LABELS[to] }));
-      setError(
-        err instanceof Error && err.message !== "Failed to fetch"
-          ? `${err.message} Queued offline instead.`
-          : "Offline — the move is queued on this device and will flush on reconnect.",
-      );
+      if (meyIsNetworkFailure(err)) {
+        // Network failure only: queue locally; the flush replays it
+        // with the same client_op_id (RPC replay-safe).
+        await enqueueAdvance(op).catch(() => undefined);
+        setPending((p) => ({ ...p, [order.id]: STATUS_LABELS[to] }));
+        setError("Offline — the move is queued on this device and will flush on reconnect.");
+      } else {
+        // The server answered and refused: surface its message, queue
+        // nothing, badge nothing (kit offline queue law).
+        setError(`${meySyncErrorText(err)} — refused by the forge; nothing was queued.`);
+      }
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function replayDead() {
+    setError(null);
+    try {
+      await replayDeadLetterAdvances();
+      await reloadLocalOps();
+      setTimeout(() => {
+        void reloadLocalOps();
+        router.refresh();
+      }, 2500);
+    } catch (err) {
+      setError(`Replay failed: ${meySyncErrorText(err)}`);
     }
   }
 
@@ -114,6 +145,7 @@ export default function OrdersBoard({
           title: title.trim(),
           item_id: itemId || null,
           hero_profile_id: heroId || myProfileId,
+          on_behalf: onBehalf && heroId !== myProfileId,
           lines: lines
             .filter((l) => l.material_id && Number(l.qty) > 0)
             .map((l) => ({ material_id: l.material_id, qty: Number(l.qty) })),
@@ -165,6 +197,16 @@ export default function OrdersBoard({
               </MeySelect>
             </div>
           </div>
+          {isMaster && heroId !== myProfileId ? (
+            <label className="flex items-center gap-2 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+              <input
+                type="checkbox"
+                checked={onBehalf}
+                onChange={(e) => setOnBehalf(e.target.checked)}
+              />
+              Commissioning on behalf of this hero (explicit forgemaster flag)
+            </label>
+          ) : null}
           <div className="flex flex-col gap-2">
             <MeyLabel>Bill of materials</MeyLabel>
             {lines.map((line, idx) => (
@@ -220,6 +262,33 @@ export default function OrdersBoard({
 
       {error ? <p className="text-sm" style={{ color: "var(--mey-danger)" }}>{error}</p> : null}
 
+      {deadOps.length > 0 ? (
+        <MeyCard className="p-5">
+          <h3 className="font-heading text-lg font-semibold" style={{ color: "var(--mey-danger)" }}>
+            {deadOps.length} refused move{deadOps.length === 1 ? "" : "s"} dead-lettered
+          </h3>
+          <p className="mt-1 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+            The forge refused these queued moves (never badged pending forever). Fix the cause —
+            sign in with the right seat, reconnect — then replay.
+          </p>
+          <ul className="mt-3 flex flex-col gap-1 text-sm">
+            {deadOps.map((d, i) => (
+              <li key={i}>
+                <span className="font-mono font-bold">→ {d.payload ? STATUS_LABELS[d.payload.to] : "move"}</span>{" "}
+                <span style={{ color: "var(--mey-text-muted)" }}>
+                  refused: {d.lastError ?? "unknown"} · parked {formatDateShort(d.deadLetteredAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4">
+            <MeyButton size="sm" variant="outline" onClick={() => void replayDead()}>
+              Replay refused moves
+            </MeyButton>
+          </div>
+        </MeyCard>
+      ) : null}
+
       <section>
         <h2 className="font-heading text-2xl font-semibold">On the floor ({open.length} open)</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -267,25 +336,86 @@ export default function OrdersBoard({
                   Queued offline → {pending[order.id]} (flushes on reconnect)
                 </p>
               ) : null}
-              {isMaster ? (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {(NEXT_STATUSES[order.status] ?? []).map((to) => (
-                    <MeyButton
-                      key={to}
-                      size="sm"
-                      variant={to === "cancelled" ? "ghost" : "default"}
-                      disabled={busyId === order.id}
-                      onClick={() => void advance(order, to)}
-                    >
-                      {busyId === order.id ? "Moving…" : `→ ${STATUS_LABELS[to]}`}
-                    </MeyButton>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-4 text-xs" style={{ color: "var(--mey-text-muted)" }}>
-                  Only the forgemaster advances orders.
-                </p>
-              )}
+              {(() => {
+                const masterNext = isMaster ? (MASTER_NEXT_STATUSES[order.status] ?? []) : [];
+                const isMine = order.hero_profile_id === myProfileId;
+                const heroNext = isMine ? (HERO_NEXT_STATUSES[order.status] ?? []) : [];
+                if (masterNext.length === 0 && heroNext.length === 0) {
+                  return (
+                    <p className="mt-4 text-xs" style={{ color: "var(--mey-text-muted)" }}>
+                      {order.status === "delivered_pending_hero" && isMaster
+                        ? "Waiting on the hero to confirm receipt."
+                        : isMaster
+                          ? "No further moves from here."
+                          : "Only the forgemaster advances orders; at acceptance, the order's hero confirms receipt."}
+                    </p>
+                  );
+                }
+                return (
+                  <div className="mt-4 flex flex-col gap-3">
+                    <div className="flex flex-wrap gap-2">
+                      {masterNext.map((to) => (
+                        <MeyButton
+                          key={to}
+                          size="sm"
+                          variant={to === "cancelled" ? "ghost" : "default"}
+                          disabled={busyId === order.id}
+                          onClick={() => void advance(order, to)}
+                        >
+                          {busyId === order.id ? "Moving…" : `→ ${STATUS_LABELS[to]}`}
+                        </MeyButton>
+                      ))}
+                      {heroNext.map((to) =>
+                        to === "delivered" ? (
+                          <MeyButton
+                            key={to}
+                            size="sm"
+                            disabled={busyId === order.id}
+                            onClick={() => void advance(order, to)}
+                          >
+                            {busyId === order.id ? "Confirming…" : "Confirm receipt"}
+                          </MeyButton>
+                        ) : (
+                          <MeyButton
+                            key={to}
+                            size="sm"
+                            variant="outline"
+                            disabled={busyId === order.id}
+                            onClick={() => setIssueFor(issueFor === order.id ? null : order.id)}
+                          >
+                            Report an issue
+                          </MeyButton>
+                        ),
+                      )}
+                    </div>
+                    {issueFor === order.id ? (
+                      <div className="flex flex-wrap items-end gap-2">
+                        <div className="min-w-52 flex-1">
+                          <MeyLabel htmlFor={`issue-${order.id}`}>What&apos;s wrong?</MeyLabel>
+                          <MeyInput
+                            id={`issue-${order.id}`}
+                            value={issueReason}
+                            onChange={(e) => setIssueReason(e.target.value)}
+                            placeholder="e.g. Cape fastener tore on fitting"
+                          />
+                        </div>
+                        <MeyButton
+                          size="sm"
+                          variant="outline"
+                          disabled={busyId === order.id || !issueReason.trim()}
+                          onClick={() => {
+                            void advance(order, "in_forge", issueReason.trim());
+                            setIssueFor(null);
+                            setIssueReason("");
+                          }}
+                        >
+                          Send back to the forge
+                        </MeyButton>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </MeyCard>
           ))}
           {open.length === 0 ? (
@@ -297,17 +427,20 @@ export default function OrdersBoard({
       {delivered.length > 0 ? (
         <section>
           <h2 className="font-heading text-2xl font-semibold">Delivered ({delivered.length})</h2>
-          <ul className="mt-3 flex flex-col gap-2">
+          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {delivered.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-baseline gap-x-3 text-sm">
-                <span className="font-mono font-bold" style={{ color: "var(--mey-accent)" }}>{o.code}</span>
-                <span>{o.title}</span>
-                <span style={{ color: "var(--mey-text-muted)" }}>
+              <MeyCard key={o.id} className="p-5">
+                <p className="font-mono text-[0.7rem] font-bold tracking-[0.12em]" style={{ color: "var(--mey-accent)" }}>
+                  {o.code}
+                </p>
+                <h3 className="mt-1 font-heading text-lg font-semibold leading-snug">{o.title}</h3>
+                <p className="mt-2 text-sm" style={{ color: "var(--mey-text-muted)" }}>
                   for {o.hero_name ?? "a hero"} · materials {formatCents(o.material_cost_cents)}
-                </span>
-              </li>
+                </p>
+                <ReturnStockForm order={o} canReturn={isMaster || o.hero_profile_id === myProfileId} />
+              </MeyCard>
             ))}
-          </ul>
+          </div>
         </section>
       ) : null}
 

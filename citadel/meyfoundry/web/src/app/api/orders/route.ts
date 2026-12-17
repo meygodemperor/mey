@@ -17,6 +17,7 @@ interface CreateBody {
   title?: string;
   item_id?: string | null;
   hero_profile_id?: string | null;
+  on_behalf?: boolean;
   note?: string;
   lines?: { material_id?: string; qty?: number; lot_id?: string | null }[];
 }
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       })),
       p_client_op_id: body.client_op_id ?? null,
       p_note: body.note ?? "",
+      p_on_behalf: Boolean(body.on_behalf),
     });
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ id: data });

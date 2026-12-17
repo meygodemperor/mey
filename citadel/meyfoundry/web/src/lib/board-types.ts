@@ -94,6 +94,7 @@ export type OrderStatus =
   | "reserved"
   | "in_forge"
   | "quality_check"
+  | "delivered_pending_hero"
   | "delivered"
   | "cancelled";
 
@@ -102,6 +103,7 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "reserved",
   "in_forge",
   "quality_check",
+  "delivered_pending_hero",
   "delivered",
   "cancelled",
 ];
@@ -111,16 +113,23 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   reserved: "Materials reserved",
   in_forge: "In the forge",
   quality_check: "Quality check",
+  delivered_pending_hero: "Awaiting hero",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
 
-/** The status machine's forward edges (the RPC enforces the same map). */
-export const NEXT_STATUSES: Partial<Record<OrderStatus, OrderStatus[]>> = {
+/** Foregemaster edges of the status machine (the RPC enforces the same map). */
+export const MASTER_NEXT_STATUSES: Partial<Record<OrderStatus, OrderStatus[]>> = {
   design: ["reserved", "cancelled"],
   reserved: ["in_forge", "cancelled"],
   in_forge: ["quality_check", "cancelled"],
-  quality_check: ["delivered", "in_forge", "cancelled"],
+  quality_check: ["delivered_pending_hero", "in_forge", "cancelled"],
+  delivered_pending_hero: ["in_forge", "cancelled"],
+};
+
+/** Hero edges: only on your own build, only at the acceptance step. */
+export const HERO_NEXT_STATUSES: Partial<Record<OrderStatus, OrderStatus[]>> = {
+  delivered_pending_hero: ["delivered", "in_forge"],
 };
 
 export interface StatusHistoryEntry {

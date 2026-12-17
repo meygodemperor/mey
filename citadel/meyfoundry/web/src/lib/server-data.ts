@@ -135,8 +135,9 @@ const STATUS_ORDER: Record<string, number> = {
   reserved: 1,
   in_forge: 2,
   quality_check: 3,
-  delivered: 4,
-  cancelled: 5,
+  delivered_pending_hero: 4,
+  delivered: 5,
+  cancelled: 6,
 };
 
 export async function getOrdersBoard(): Promise<OrderView[]> {

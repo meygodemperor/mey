@@ -5,14 +5,21 @@
  * (receive_lot RPC): the lot and its ledger 'in' row land atomically,
  * and the material's catalogue cost follows the receipt price.
  */
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MeyButton, MeyInput, MeyLabel, MeySelect } from "@meymatrix/ui";
 import type { MaterialRow } from "@/lib/board-types";
 
 export default function ReceiveLotForm({ materials }: { materials: MaterialRow[] }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [materialId, setMaterialId] = useState(materials[0]?.id ?? "");
+
+  // Reorder list preselect: ?material=<id> from the reorder-needed rows.
+  useEffect(() => {
+    const wanted = searchParams.get("material");
+    if (wanted && materials.some((m) => m.id === wanted)) setMaterialId(wanted);
+  }, [searchParams, materials]);
   const [lotCode, setLotCode] = useState("");
   const [qty, setQty] = useState("");
   const [cost, setCost] = useState("");

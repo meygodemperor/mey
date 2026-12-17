@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
 import { MeyCard, MeyPageHeader, MeyTable } from "@meymatrix/ui";
 import { getMaterials, getStockBoard } from "@/lib/server-data";
 import { myProfile } from "@/lib/session";
@@ -30,6 +32,9 @@ export default async function MaterialsPage() {
   ]);
   const isMaster = profile?.role === "forgemaster";
   const totalValue = board.stock.reduce((n, s) => n + (s.stock_value_cents ?? 0), 0);
+  const reorderNeeded = board.stock.filter(
+    (s) => Number(s.available) <= Number(s.reorder_threshold),
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 pb-14 pt-16 sm:pt-40">
@@ -46,6 +51,37 @@ export default async function MaterialsPage() {
           </p>
         }
       />
+
+      <MeyCard className="p-5">
+        <h2 className="font-heading text-xl font-semibold">
+          Reorder needed ({reorderNeeded.length})
+        </h2>
+        {reorderNeeded.length === 0 ? (
+          <p className="mt-2 text-sm" style={{ color: "var(--mey-text-muted)" }}>
+            Every material sits above its reorder level (available vs threshold, derived from
+            the ledger).
+          </p>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-2 text-sm">
+            {reorderNeeded.map((s) => (
+              <li key={s.material_id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-mono font-bold">{s.sku}</span>
+                <span>{s.name}</span>
+                <span style={{ color: "var(--mey-warning)" }}>
+                  {formatQty(Number(s.available))} available ≤ {formatQty(Number(s.reorder_threshold))} {s.unit} reorder level
+                </span>
+                <Link
+                  href={`/materials?material=${s.material_id}#receive-stock`}
+                  className="font-mono text-xs font-bold uppercase tracking-[0.12em] underline underline-offset-4"
+                  style={{ color: "var(--mey-accent)" }}
+                >
+                  Receive lot ↓
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </MeyCard>
 
       <div className="overflow-x-auto">
         <MeyTable
@@ -96,10 +132,12 @@ export default async function MaterialsPage() {
           </ul>
         </MeyCard>
 
-        <MeyCard className="p-5">
-          <h2 className="font-heading text-xl font-semibold">Receive stock</h2>
+        <MeyCard className="scroll-mt-40 p-5" >
+          <h2 id="receive-stock" className="scroll-mt-40 font-heading text-xl font-semibold">Receive stock</h2>
           {isMaster ? (
-            <ReceiveLotForm materials={materials} />
+            <Suspense fallback={null}>
+              <ReceiveLotForm materials={materials} />
+            </Suspense>
           ) : (
             <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--mey-text-muted)" }}>
               Only the forgemaster receives lots — every receipt writes its ledger row in the same
