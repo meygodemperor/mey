@@ -476,7 +476,6 @@ export const MEYMATRIX_EXPLORER: MeyExplorerEntry[] = [
       { name: "activeHref", type: "string", description: "Exact-match active href." },
       { name: "emblem", type: "boolean", default: "false", description: "Static marks: no follow, no blink.", control: { kind: "boolean" } },
       { name: "label", type: "string", description: "Accessible label for the nav." },
-      { name: "rightSlot", type: "ReactNode", description: "End-of-row slot (e.g. a mode toggle)." },
       { name: "className", type: "string" },
       { name: "style", type: "CSSProperties" },
     ],

@@ -77,14 +77,15 @@ describe("MeyAxialNav render", () => {
     expect(html).toContain("<button");
   });
 
-  it("renders the rightSlot at the row end", () => {
+  it("is eyes-only: no end-of-row slot exists or renders", () => {
     const html = renderToStaticMarkup(
       <MeyProvider element="shadow">
-        <MeyAxialNav origin="sun" rightSlot={<span id="slot">toggle</span>} />
+        <MeyAxialNav origin="sun" />
       </MeyProvider>,
     );
-    expect(html).toContain("mey-nav-right-slot");
-    expect(html).toContain("toggle");
+    expect(html).not.toContain("mey-nav-right-slot");
+    // Seven eyes, nothing else in the row.
+    expect((html.match(/mey-nav-item--/g) ?? []).length).toBeGreaterThanOrEqual(7);
   });
 
   it("throws without element or provider — never guesses", () => {

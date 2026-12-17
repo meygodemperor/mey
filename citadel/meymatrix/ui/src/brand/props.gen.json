@@ -743,12 +743,6 @@
           "description": "Accessible label."
         },
         {
-          "name": "rightSlot",
-          "optional": true,
-          "type": "ReactNode",
-          "description": "DEPRECATED — eyes-only law: the axial row renders eyes only, so new code must never pass this"
-        },
-        {
           "name": "centerTagCssVars",
           "optional": true,
           "type": "CSSProperties",
@@ -3437,6 +3431,12 @@
           "optional": true,
           "type": "MeyElement",
           "description": "Element whose supported modes clamp this scope"
+        },
+        {
+          "name": "supported",
+          "optional": true,
+          "type": "MeyMode[]",
+          "description": "Supported-modes override, winning over the element theme's modes"
         },
         {
           "name": "defaultMode",
