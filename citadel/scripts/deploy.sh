@@ -27,30 +27,110 @@ if [[ $# -eq 1 ]]; then
     echo "▸ project '$KEY' has no Vercel id yet — bootstrapping (round 12 lesson: was 3 hand-rolled python scripts)"
   fi
   PROJECT_NAME="$KEY"
+  # Domain/DNS derive from the registry KEY (foundry → foundry.meyempire.com),
+  # never basename(APP_REL): nested layouts (meyfoundry/web, meychess/app)
+  # would attach web.meyempire.com / app.meyempire.com and collide.
+  DOMAIN_SUB="$KEY"
+  IS_EXPLICIT=0
 else
   APP_REL="${1:?usage: deploy.sh <project-key> | <app-rel> <project-id> [name]}"
   PROJECT_ID="${2:?missing vercel project id}"
-  PROJECT_NAME="${3:-$(basename "$APP_REL")}"
+  IS_EXPLICIT=1
+  # Canonical short name for this exact app-rel path, from the registry
+  # when a row exists (foundry for meyfoundry/web, meychess for meychess/app).
+  REG_KEY="$(awk -F'\t' -v p="$APP_REL" '$2 == p { print $1; exit }' "$REGISTRY")"
+  if [[ -n "${3:-}" ]]; then
+    PROJECT_NAME="$3"
+  elif [[ -n "$REG_KEY" ]]; then
+    PROJECT_NAME="$REG_KEY"
+  else
+    # Unregistered nested layout: never name the project after the basename
+    # ("web"/"app" collide across nested apps) — derive from the parent.
+    _base="$(basename "$APP_REL")"
+    if [[ "$_base" == "web" || "$_base" == "app" ]]; then
+      PROJECT_NAME="$(basename "$(dirname "$APP_REL")")"
+    else
+      PROJECT_NAME="$_base"
+    fi
+  fi
+  KEY="$PROJECT_NAME"
+  DOMAIN_SUB="$PROJECT_NAME"
 fi
 
 : "${VERCEL_TOKEN:?VERCEL_TOKEN must be set (see ~/.zshrc)}"
 ORG_ID="${VERCEL_ORG_ID:-team_Clvo6a3wRORIuas3doFpfvTy}"
 
+# ensure_prod_env <project-id> <env-file> — push the app's .env.local keys
+# to the project's PRODUCTION env, idempotently: keys already present for
+# production are PATCHed, missing keys POSTed (small denylist — VERCEL_TOKEN
+# / VERCEL_ORG_ID stay local). One shared definition for both the TODO
+# bootstrap and explicit-form deploys; a failure aborts (non-zero) — a bare
+# project without its env deploys broken, so never print-and-continue.
+ensure_prod_env() {
+  local pid="$1" env_file="$2"
+  if [[ ! -f "$env_file" ]]; then
+    echo "  ! no env file at $env_file — skipping prod env ensure (keeps the project's existing prod env)" >&2
+    return 0
+  fi
+  python3 - "$pid" "$ORG_ID" "$env_file" <<'ENVPUSHEOF'
+import json, os, pathlib, sys, urllib.error, urllib.request
+pid, team, env_path = sys.argv[1:4]
+token = os.environ["VERCEL_TOKEN"]
+def call(method, path, body=None):
+    req = urllib.request.Request(f"https://api.vercel.com{path}", method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode() or "{}")
+DENYLIST = {"VERCEL_TOKEN", "VERCEL_ORG_ID"}
+existing = {}
+try:
+    listed = call("GET", f"/v9/projects/{pid}/env?teamId={team}&limit=100")
+    for e in listed.get("envs", []):
+        if "production" in (e.get("target") or []) and e.get("key") and e.get("id"):
+            existing[e["key"]] = e["id"]
+except Exception as ex:
+    print(f"  ! could not list existing prod env ({ex}) — creating keys (an existing key may 409)", file=sys.stderr)
+try:
+    for line in pathlib.Path(env_path).read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip().removeprefix("export ").strip()
+        if not k or k in DENYLIST:
+            continue
+        body = {"key": k, "value": v.strip().strip('"'), "type": "encrypted", "target": ["production"]}
+        if k in existing:
+            call("PATCH", f"/v9/projects/{pid}/env/{existing[k]}?teamId={team}", body)
+            print(f"  env updated: {k}")
+        else:
+            call("POST", f"/v9/projects/{pid}/env?teamId={team}", body)
+            print(f"  env pushed: {k}")
+except Exception as e:
+    print(f"✖ env push failed — aborting deploy: {e}", file=sys.stderr)
+    sys.exit(1)
+ENVPUSHEOF
+}
+
 # Bootstrap a TODO_vercel_project_id registry row: create the project
 # (framework + rootDirectory set at birth), push ALL env keys from the
-# app's .env.local to production (small denylist — VERCEL_TOKEN /
-# VERCEL_ORG_ID stay local), attach <name>.meyempire.com, create the
-# CNAME via scripts/dns.sh in the same run, and write the real id back
-# into projects.tsv. A 409 on create (project already exists by name —
+# app's .env.local to production via the shared ensure_prod_env above,
+# attach <DOMAIN_SUB>.meyempire.com (registry KEY — foundry →
+# foundry.meyempire.com, never basename(APP_REL) = web/app for nested
+# layouts), create the CNAME via scripts/dns.sh in the same run, and
+# write the real id back into projects.tsv (only after the env push
+# succeeded). A 409 on create (project already exists by name —
 # half-finished earlier bootstrap) reuses that project: GET by name,
 # verify rootDirectory/framework, PATCH if mismatched. Creation/reuse
 # and the env push MUST succeed — an env-push failure aborts the deploy
 # (non-zero exit), never print-and-continue onto a bare project. Real
-# project ids are untouched by this block (TODO rows only).
+# project ids are untouched by this block (TODO rows only); explicit-form
+# deploys run the same ensure_prod_env in the elif below.
 if [[ "$PROJECT_ID" == TODO_* ]]; then
-  BOOT_OUT="$(python3 - "$PROJECT_NAME" "$ORG_ID" "$APP_REL" "$ROOT" "$ROOT/$APP_REL/.env.local" "$KEY" <<'BOOTPYEOF'
-import json, os, pathlib, sys, urllib.error, urllib.parse, urllib.request
-name, team, root_dir, root, env_path, key = sys.argv[1:7]
+  BOOT_OUT="$(python3 - "$PROJECT_NAME" "$ORG_ID" "$APP_REL" <<'BOOTPYEOF'
+import json, os, sys, urllib.error, urllib.parse, urllib.request
+name, team, root_dir = sys.argv[1:4]
 token = os.environ["VERCEL_TOKEN"]
 def call(method, path, body=None):
     req = urllib.request.Request(f"https://api.vercel.com{path}", method=method,
@@ -92,27 +172,31 @@ except urllib.error.HTTPError as e:
         print(f"  reused existing Vercel project {name} ({pid}); patched {', '.join(patch)}")
     else:
         print(f"  reused existing Vercel project {name} ({pid}); rootDirectory/framework already correct")
-try:
-    DENYLIST = {"VERCEL_TOKEN", "VERCEL_ORG_ID"}
-    for line in pathlib.Path(env_path).read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        k, v = line.split("=", 1)
-        k = k.strip().removeprefix("export ").strip()
-        if not k or k in DENYLIST:
-            continue
-        call("POST", f"/v9/projects/{pid}/env?teamId={team}",
-             {"key": k, "value": v.strip().strip('"'), "type": "encrypted", "target": ["production"]})
-        print(f"  env pushed: {k}")
-except Exception as e:
-    # A bare project without its env deploys broken — abort loudly.
-    print(f"✖ env push failed — aborting deploy: {e}", file=sys.stderr)
-    sys.exit(1)
-# Record the real id only after the env push succeeded: a failed run
-# leaves the TODO row in place, so the next deploy re-enters bootstrap,
-# hits the create 409, and reuses + re-pushes instead of stranding a
-# bare project behind a real id.
+print(f"PROJECT_ID={pid}")
+BOOTPYEOF
+)"
+  BOOT_ID="$(printf '%s\n' "$BOOT_OUT" | sed -n 's/^PROJECT_ID=//p' | tail -1)"
+  printf '%s\n' "$BOOT_OUT" | grep -v '^PROJECT_ID=' || true
+  [[ -n "$BOOT_ID" ]] || { echo "✖ bootstrap failed — see above" >&2; exit 1; }
+  PROJECT_ID="$BOOT_ID"
+  # Shared idempotent prod-env push (same function explicit deploys use).
+  # MUST succeed before recording the id: a failed run leaves the TODO row
+  # in place, so the next deploy re-enters bootstrap, hits the create 409,
+  # and reuses + re-pushes instead of stranding a bare project behind a
+  # real id.
+  ensure_prod_env "$PROJECT_ID" "$ROOT/$APP_REL/.env.local"
+  # Record the real id + attach <DOMAIN_SUB>.meyempire.com (registry KEY,
+  # never basename(APP_REL)) now that env is in place.
+  python3 - "$PROJECT_ID" "$ORG_ID" "$ROOT" "$KEY" "$DOMAIN_SUB" <<'BOOTPYEOF2'
+import json, os, pathlib, sys, urllib.request
+pid, team, root, key, domain_sub = sys.argv[1:6]
+token = os.environ["VERCEL_TOKEN"]
+def call(method, path, body=None):
+    req = urllib.request.Request(f"https://api.vercel.com{path}", method=method,
+        data=json.dumps(body).encode() if body else None,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read().decode() or "{}")
 reg = pathlib.Path(root) / "scripts/projects.tsv"
 lines = reg.read_text().splitlines()
 for i, line in enumerate(lines):
@@ -122,21 +206,20 @@ for i, line in enumerate(lines):
 reg.write_text("\n".join(lines) + "\n")
 print("  projects.tsv updated")
 try:
-    domain = f"{pathlib.Path(root_dir).name}.meyempire.com"
+    domain = f"{domain_sub}.meyempire.com"
     call("POST", f"/v9/projects/{pid}/domains?teamId={team}", {"name": domain})
     print(f"  domain attached: {domain} (CNAME via scripts/dns.sh next)")
 except Exception as e:
     print(f"  ! domain attach skipped ({e})", file=sys.stderr)
-print(f"PROJECT_ID={pid}")
-BOOTPYEOF
-)"
-  BOOT_ID="$(printf '%s\n' "$BOOT_OUT" | sed -n 's/^PROJECT_ID=//p' | tail -1)"
-  printf '%s\n' "$BOOT_OUT" | grep -v '^PROJECT_ID=' || true
-  [[ -n "$BOOT_ID" ]] || { echo "✖ bootstrap failed — see above" >&2; exit 1; }
-  PROJECT_ID="$BOOT_ID"
+BOOTPYEOF2
   # Same-run CNAME for the just-attached domain (best-effort).
-  DNS_SUB="$(basename "$APP_REL")"
+  DNS_SUB="$DOMAIN_SUB"
   "$ROOT/scripts/dns.sh" "$DNS_SUB" || echo "  ! dns.sh skipped/failed for $DNS_SUB — run scripts/dns.sh $DNS_SUB by hand" >&2
+elif [[ "$IS_EXPLICIT" == "1" ]]; then
+  # Explicit-form deploys ensure prod env too, via the same shared
+  # idempotent push — previously only the TODO bootstrap pushed env, so
+  # an explicit deploy of a bare project shipped without its variables.
+  ensure_prod_env "$PROJECT_ID" "$ROOT/$APP_REL/.env.local"
 fi
 
 BUNDLE="$ROOT/.deploy/$PROJECT_NAME"

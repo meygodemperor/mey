@@ -108,6 +108,46 @@ function doctor(appRel) {
   return { app: appRel, issues, warnings };
 }
 
+/**
+ * Deploy-registry nested-path fixture: deploy.sh derives project name +
+ * domain/DNS from the registry KEY (foundry → foundry.meyempire.com),
+ * never basename(APP_REL) — nested layouts (meyfoundry/web, meychess/app)
+ * otherwise attach web./app.meyempire.com and collide across apps. Pins
+ * the two known nested rows + the generic invariant for any nested row
+ * whose leaf is web/app.
+ */
+function deployRegistryCheck() {
+  const issues = [];
+  const rows = readText(join(root, "scripts/projects.tsv"))
+    .split("\n")
+    .filter((l) => l && !l.startsWith("#"))
+    .map((l) => l.split("\t"));
+  const byKey = new Map(rows.map(([k, p]) => [k, p]));
+  const fixtures = [
+    ["foundry", "meyfoundry/web"],
+    ["meychess", "meychess/app"],
+  ];
+  for (const [key, appRel] of fixtures) {
+    if (!byKey.has(key)) continue;
+    if (byKey.get(key) !== appRel) {
+      issues.push(`deploy fixture: registry key "${key}" must map to ${appRel} (got ${byKey.get(key)})`);
+    }
+    const domainSub = key; // deploy.sh derives DOMAIN_SUB from the key
+    const leaf = appRel.split("/").pop();
+    if (domainSub === leaf) {
+      issues.push(`deploy fixture: "${key}" (${appRel}) would derive domain ${leaf}.meyempire.com from basename — nested paths must derive from the registry key`);
+    }
+  }
+  for (const [key, appRel] of rows) {
+    if (!key || !appRel || !appRel.includes("/")) continue;
+    const leaf = appRel.split("/").pop();
+    if ((leaf === "web" || leaf === "app") && key === leaf) {
+      issues.push(`deploy registry: nested app ${appRel} has key "${key}" equal to its leaf — domain would collide (derive from key, rename the key)`);
+    }
+  }
+  return issues;
+}
+
 function skillLint() {
   const warnings = [];
   const roots = [
@@ -226,6 +266,10 @@ for (const i of genCheck()) {
 for (const i of catalogCheck()) {
   totalIssues += 1;
   console.log(`✖ mcp: ${i}`);
+}
+for (const i of deployRegistryCheck()) {
+  totalIssues += 1;
+  console.log(`✖ deploy: ${i}`);
 }
 console.log(`\ndoctor: ${totalIssues} issue(s), ${totalWarnings} warning(s) across ${apps.length} app(s).`);
 process.exit(totalIssues ? 1 : 0);
