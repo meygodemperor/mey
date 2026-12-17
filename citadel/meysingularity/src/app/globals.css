@@ -37,3 +37,13 @@ html, body { background: var(--mey-bg); }
 [data-mey-shell]:has([data-full-bleed]) main {
   padding-top: 0;
 }
+
+/* Inline mandala card (dashboard selector): on desktop the axial nav
+ * is a fixed top bar, so the in-flow card needs the nav-zone clearance
+ * (the fixed-card pages get it from --mey-mandala-tabs-fixed-top-sm).
+ * Mobile keeps the nav as a bottom dock — no top clearance needed. */
+@media (min-width: 640px) {
+  .lab-mandala-inline {
+    margin-top: calc(var(--mey-axial-nav-top-height, 8.5rem) - 2.5rem);
+  }
+}

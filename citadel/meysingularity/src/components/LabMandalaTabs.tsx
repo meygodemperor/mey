@@ -41,7 +41,8 @@ export default function LabMandalaTabs() {
   // stage over the whole screen and bury the bench cards behind it.)
   if (isSelectorPage) {
     return (
-      <MeyMandalaTabs
+      <div className="lab-mandala-inline">
+        <MeyMandalaTabs
         origin="lightning"
         label="MeySingularity lab seats — pick a bench"
         tabs={LAB_TABS}
@@ -50,11 +51,12 @@ export default function LabMandalaTabs() {
           const href = LAB_TABS.find((t) => t.value === tab.value)?.href;
           if (href && href !== pathname) router.push(href);
         }}
-        onValueChange={(next) => {
-          const tab = LAB_TABS.find((t) => t.value === next);
-          if (tab && tab.href !== pathname) router.push(tab.href);
-        }}
-      />
+          onValueChange={(next) => {
+            const tab = LAB_TABS.find((t) => t.value === next);
+            if (tab && tab.href !== pathname) router.push(tab.href);
+          }}
+        />
+      </div>
     );
   }
 
