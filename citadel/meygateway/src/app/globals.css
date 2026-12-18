@@ -454,78 +454,11 @@ article[id] {
   overflow: hidden;
 }
 
-@utility gw-deck {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100svh;
-  color: var(--color-gw-bone);
-  outline: none;
-}
 
-@utility gw-deck__top {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
-  border-bottom: 1px solid var(--color-gw-line);
-  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
-  backdrop-filter: blur(14px);
-}
 
-@utility gw-deck__stage {
-  position: relative;
-  min-height: 0;
-}
 
-@utility gw-slide {
-  position: absolute;
-  inset: 0;
-  padding: clamp(1.25rem, 4vw, 3.25rem) clamp(1rem, 5vw, 4rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 320ms ease,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 320ms;
 
-  &[data-active="true"] {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-  }
-}
 
-@utility gw-slide__inner {
-  display: flex;
-  width: 100%;
-  max-width: 1180px;
-  min-height: 100%;
-  margin-inline: auto;
-  flex-direction: column;
-  justify-content: center;
-
-  & > * {
-    width: 100%;
-  }
-}
-
-@utility gw-deck__controls {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
-  border-top: 1px solid var(--color-gw-line);
-  background: color-mix(in srgb, var(--mey-bg) 72%, transparent);
-  backdrop-filter: blur(14px);
-}
 
 @utility god-emperor {
   display: inline-flex;
@@ -561,38 +494,5 @@ article[id] {
   body::before,
   body::after {
     display: none;
-  }
-
-  .gw-deck {
-    display: block;
-    height: auto;
-    overflow: visible;
-  }
-
-  .gw-deck__top,
-  .gw-deck__controls {
-    display: none;
-  }
-
-  .gw-deck__stage {
-    position: static;
-    display: block;
-  }
-
-  .gw-slide {
-    position: relative;
-    inset: auto;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    transform: none !important;
-    height: 100vh;
-    overflow: visible;
-    page-break-after: always;
-    break-after: page;
-  }
-
-  .gw-slide__inner {
-    min-height: 0;
   }
 }
