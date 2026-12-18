@@ -104,8 +104,12 @@ export function LeagueIntroductionDeck() {
           </span>
           <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
           <span
-            className="mt-3 inline-block border px-5 py-2 md:mt-4 md:px-7 md:py-2.5"
-            style={{ borderColor: "var(--mey-line-strong)" }}
+            className="mt-2 inline-block border px-4 py-1.5"
+            style={{
+              borderColor: "var(--mey-accent)",
+              background: "var(--mey-accent)",
+              color: "var(--mey-accent-ink)",
+            }}
           >
             <span className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold tracking-[0.38em] uppercase md:text-[clamp(2rem,4vw,3rem)]">League</span>
           </span>
