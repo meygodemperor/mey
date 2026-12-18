@@ -29,10 +29,11 @@ export interface MeySlideshowProps {
   onExit?: () => void;
   /**
    * Header chrome per slide: "always" (default, brand + exit bar on every
-   * slide) or "first-slide" (full header only on slide 1; later slides have
-   * no top chrome at all — exit remains via Escape / returning to slide 1).
+   * slide), "first-slide" (full header only on slide 1; later slides have
+   * no top chrome at all), or "none" (no top bar on any slide — exit
+   * remains via Escape; the bottom counter/rail/nav controls stay).
    */
-  headerMode?: "always" | "first-slide";
+  headerMode?: "always" | "first-slide" | "none";
   /** Exit affordance label (default "Exit"). */
   exitLabel?: string;
   /** Header brand slot (wordmark + deck name), rendered left. */
@@ -200,12 +201,12 @@ export function MeySlideshow({
     >
       <header
         className={
-          headerMode === "first-slide" && index > 0
+          headerMode === "none" || (headerMode === "first-slide" && index > 0)
             ? "mey-slideshow__top mey-slideshow__top--hidden"
             : "mey-slideshow__top"
         }
       >
-        {headerMode === "always" || index === 0 ? (
+        {headerMode !== "none" && (headerMode === "always" || index === 0) ? (
           <>
             {brand}
             {onExit ? (

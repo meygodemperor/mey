@@ -41,6 +41,15 @@ describe("MeySlideshow", () => {
     expect(html).not.toContain("mey-slideshow__exit--floating");
   });
 
+  it("headerMode none renders no brand or exit chrome", () => {
+    const html = renderToStaticMarkup(
+      <MeySlideshow slides={slides} headerMode="none" brand={<span>Deck brand</span>} onExit={() => undefined} />,
+    );
+    expect(html).not.toContain("Deck brand");
+    expect(html).not.toContain("mey-slideshow__exit");
+    expect(html).toContain("mey-slideshow__top--hidden");
+  });
+
   it("renders nothing for an empty deck", () => {
     expect(renderToStaticMarkup(<MeySlideshow slides={[]} />)).toBe("");
   });

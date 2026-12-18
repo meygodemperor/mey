@@ -4950,8 +4950,8 @@
         {
           "name": "headerMode",
           "optional": true,
-          "type": "\"always\" | \"first-slide\"",
-          "description": "Header chrome per slide: \"always\" (default, brand + exit bar on every slide) or \"first-slide\" (full header only on slide 1; later slides get no top bar, just a floating exit button so the deck stays exitable)."
+          "type": "\"always\" | \"first-slide\" | \"none\"",
+          "description": "Header chrome per slide: \"always\" (default, brand + exit bar on every slide), \"first-slide\" (full header only on slide 1; later slides have no top chrome at all), or \"none\" (no top bar on any slide — exit remains via Escape; the bottom counter/rail/nav controls stay)."
         },
         {
           "name": "exitLabel",
