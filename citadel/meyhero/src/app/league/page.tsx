@@ -74,7 +74,7 @@ export default function LeaguePage() {
     <div className="mx-auto w-full max-w-[1100px] px-5 pb-24 sm:px-8">
       {/* ── Hero ─────────────────────────────────────────── */}
       <section className="flex flex-col items-center pt-20 text-center sm:pt-36">
-        <LeagueEye className="w-[min(52vw,240px)] md:w-[clamp(380px,52vh,680px)]" />
+        <LeagueEye className="w-[min(52vw,240px)] md:w-[clamp(420px,58vh,820px)]" />
         <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
         <span
           className="mt-1 inline-block border px-3 py-[3px]"
@@ -98,7 +98,7 @@ export default function LeaguePage() {
           A founding circle now forming. No capes. No perfection. All welcome.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <MeyButton href={WHATSAPP_HREF}>Join the League on WhatsApp</MeyButton>
+          <MeyButton href={WHATSAPP_HREF}>Join the League</MeyButton>
           <Link
             href="/presentations/introduction"
             className="font-label text-[0.62rem] font-bold tracking-[0.18em] uppercase underline underline-offset-4"
@@ -111,8 +111,7 @@ export default function LeaguePage() {
 
       {/* ── What this is ─────────────────────────────────── */}
       <section className="mx-auto mt-24 flex max-w-[760px] flex-col items-center text-center">
-        <LeagueEye />
-        <p className={`${KICKER} mt-6`} style={{ color: "var(--mey-accent)" }}>What this is</p>
+        <p className={KICKER} style={{ color: "var(--mey-accent)" }}>What this is</p>
         <h2 className={`${H2} mt-4`}>A community of heroes, working together</h2>
         <p className="mt-6 max-w-[56ch] leading-[1.7]" style={dim}>
           We meet every few weeks to get better at being heroes — and to go and do good for our
@@ -128,8 +127,7 @@ export default function LeaguePage() {
       {/* ── The three beats ──────────────────────────────── */}
       <section className="mt-24">
         <div className="flex flex-col items-center text-center">
-          <LeagueEye />
-          <p className={`${KICKER} mt-6`} style={{ color: "var(--mey-accent)" }}>What we do</p>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>What we do</p>
           <h2 className={`${H2} mt-4`}>Three beats, every gathering</h2>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -151,8 +149,7 @@ export default function LeaguePage() {
 
       {/* ── How a gathering runs ─────────────────────────── */}
       <section className="mx-auto mt-24 max-w-[760px] text-center">
-        <LeagueEye />
-        <p className={`${KICKER} mt-6`} style={{ color: "var(--mey-accent)" }}>The evening circle</p>
+        <p className={KICKER} style={{ color: "var(--mey-accent)" }}>The evening circle</p>
         <h2 className={`${H2} mt-4`}>How a gathering runs</h2>
         <ol className="m-0 mt-10 flex list-none flex-col gap-3 p-0 text-left">
           {RUN_STEPS.map((s, i) => (
@@ -179,8 +176,7 @@ export default function LeaguePage() {
       {/* ── Real talk, prompted ──────────────────────────── */}
       <section className="mt-24">
         <div className="flex flex-col items-center text-center">
-          <LeagueEye />
-          <p className={`${KICKER} mt-6`} style={{ color: "var(--mey-accent)" }}>Real talk, prompted</p>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Real talk, prompted</p>
           <h2 className={`${H2} mt-4`}>No recall required</h2>
           <p className="mt-5 max-w-[52ch] leading-[1.7]" style={dim}>
             Nobody has to dig up their life story on demand. The screen prompts, the room talks.
@@ -203,8 +199,7 @@ export default function LeaguePage() {
       {/* ── FAQ ──────────────────────────────────────────── */}
       <section className="mx-auto mt-24 max-w-[760px]">
         <div className="flex flex-col items-center text-center">
-          <LeagueEye />
-          <p className={`${KICKER} mt-6`} style={{ color: "var(--mey-accent)" }}>First-timer FAQ</p>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>First-timer FAQ</p>
           <h2 className={`${H2} mt-4`}>Before you come</h2>
         </div>
         <div className="mt-10 flex flex-col gap-3">
@@ -223,14 +218,13 @@ export default function LeaguePage() {
 
       {/* ── Closing CTA ──────────────────────────────────── */}
       <section id="join" className="mx-auto mt-24 flex max-w-[760px] flex-col items-center scroll-mt-24 text-center">
-        <LeagueEye />
-        <h2 className={`${H2} mt-6`}>Become the hero of your own life</h2>
+        <h2 className={H2}>Become the hero of your own life</h2>
         <p className="mt-5 max-w-[48ch] leading-[1.7]" style={dim}>
           The founding circle is forming now. Say the word on WhatsApp and we’ll send you the
           next gathering’s details.
         </p>
         <div className="mt-8">
-          <MeyButton href={WHATSAPP_HREF}>Join the League on WhatsApp</MeyButton>
+          <MeyButton href={WHATSAPP_HREF}>Join the League</MeyButton>
         </div>
         <p className="mt-6 text-sm" style={dim}>
           No one is coming to save the hero. The hero saves himself — but he does not go it alone.
