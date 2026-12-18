@@ -4933,6 +4933,50 @@
         }
       ]
     },
+    "MeySlideshow": {
+      "file": "src/components/MeySlideshow.tsx",
+      "props": [
+        {
+          "name": "slides",
+          "optional": false,
+          "type": "MeySlide[]"
+        },
+        {
+          "name": "onExit",
+          "optional": true,
+          "type": "() => void",
+          "description": "Escape key + exit affordance handler"
+        },
+        {
+          "name": "exitLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Exit affordance label (default \"Exit\")."
+        },
+        {
+          "name": "brand",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Header brand slot (wordmark + deck name), rendered left."
+        },
+        {
+          "name": "label",
+          "optional": true,
+          "type": "string",
+          "description": "Region label for assistive tech (default \"Slideshow\")."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
+        }
+      ]
+    },
     "MeySourceView": {
       "file": "src/editor/MeySourceView.tsx",
       "props": [

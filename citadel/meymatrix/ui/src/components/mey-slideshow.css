@@ -1,0 +1,227 @@
+@layer theme, base, components, utilities;
+
+/* MeySlideshow — full-viewport deck chrome. Theme via MeyShell
+ * binding + --mey-* tokens only. Slots: --mey-slideshow-max-width,
+ * --mey-slideshow-pad-x, --mey-slideshow-pad-y. */
+@layer components {
+  .mey-slideshow {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100svh;
+    color: var(--mey-text, var(--foreground, #ededed));
+    outline: none;
+  }
+
+  .mey-slideshow__top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+    border-bottom: 1px solid var(--mey-line, var(--border, rgba(127, 127, 127, 0.25)));
+    background: color-mix(in srgb, var(--mey-bg, var(--background, #0a0a0a)) 72%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .mey-slideshow__exit {
+    flex: none;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.55rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mey-text-muted, var(--muted-foreground, #a3a3a3));
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .mey-slideshow__exit:hover {
+    color: var(--mey-text, var(--foreground, #ededed));
+  }
+
+  .mey-slideshow__stage {
+    position: relative;
+    min-height: 0;
+  }
+
+  .mey-slide {
+    position: absolute;
+    inset: 0;
+    padding: var(--mey-slideshow-pad-y, clamp(1.25rem, 4vw, 3.25rem))
+      var(--mey-slideshow-pad-x, clamp(1rem, 5vw, 4rem));
+    overflow: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 320ms ease,
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 320ms;
+  }
+
+  .mey-slide[data-active="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .mey-slide__inner {
+    display: flex;
+    width: 100%;
+    max-width: var(--mey-slideshow-max-width, 1180px);
+    min-height: 100%;
+    margin-inline: auto;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .mey-slide__inner > * {
+    width: 100%;
+  }
+
+  .mey-slideshow__controls {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem clamp(1rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--mey-line, var(--border, rgba(127, 127, 127, 0.25)));
+    background: color-mix(in srgb, var(--mey-bg, var(--background, #0a0a0a)) 72%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  .mey-slideshow__counter {
+    margin: 0;
+    flex: none;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    color: var(--mey-text-muted, var(--muted-foreground, #a3a3a3));
+  }
+
+  .mey-slideshow__counter strong {
+    font-weight: 500;
+    color: var(--mey-text, var(--foreground, #ededed));
+  }
+
+  .mey-slideshow__rail {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .mey-slideshow__rail-btn {
+    height: 2px;
+    min-width: 4px;
+    flex: 1;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    background: color-mix(in srgb, var(--mey-text, var(--foreground, #ededed)) 16%, transparent);
+    transition: background-color 150ms, box-shadow 150ms;
+  }
+
+  .mey-slideshow__rail-btn:hover {
+    background: color-mix(in srgb, var(--mey-text, var(--foreground, #ededed)) 40%, transparent);
+  }
+
+  .mey-slideshow__rail-btn[aria-current="step"] {
+    background: var(--mey-accent, var(--primary, #9170e8));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--mey-accent, var(--primary, #9170e8)) 65%, transparent);
+  }
+
+  .mey-slideshow__nav {
+    display: flex;
+    flex: none;
+    gap: 0.35rem;
+  }
+
+  .mey-slideshow__nav-btn {
+    display: inline-flex;
+    width: 2.1rem;
+    height: 2.1rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--mey-line, var(--border, rgba(127, 127, 127, 0.25)));
+    background: transparent;
+    color: var(--mey-text, var(--foreground, #ededed));
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms;
+  }
+
+  .mey-slideshow__nav-btn:hover:not(:disabled) {
+    border-color: var(--mey-accent, var(--primary, #9170e8));
+    background: color-mix(in srgb, var(--mey-accent, var(--primary, #9170e8)) 16%, transparent);
+  }
+
+  .mey-slideshow__nav-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.28;
+  }
+
+  .mey-slideshow__hint {
+    margin: 0;
+    flex: none;
+    font-family: var(--mey-font-label, var(--font-mono, monospace));
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mey-text-muted, var(--muted-foreground, #a3a3a3));
+  }
+
+  @media (max-width: 620px) {
+    .mey-slideshow__counter {
+      font-size: 0.5rem;
+    }
+
+    .mey-slideshow__rail {
+      gap: 0.5rem;
+    }
+
+    .mey-slideshow__hint {
+      display: none;
+    }
+  }
+
+  @media print {
+    .mey-slideshow {
+      display: block;
+      height: auto;
+      overflow: visible;
+    }
+
+    .mey-slideshow__top,
+    .mey-slideshow__controls {
+      display: none;
+    }
+
+    .mey-slideshow__stage {
+      position: static;
+      display: block;
+    }
+
+    .mey-slide {
+      position: relative;
+      inset: auto;
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      transform: none !important;
+      height: 100vh;
+      overflow: visible;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .mey-slide__inner {
+      min-height: 0;
+    }
+  }
+}

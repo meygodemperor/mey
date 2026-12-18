@@ -74,6 +74,7 @@ export {
 } from "./components";
 export { MeyCard, type MeyCardProps } from "./components";
 export { MeyGoogleButton, type MeyGoogleButtonProps } from "./components/MeyGoogleButton";
+export { MeySlideshow, type MeySlide, type MeySlideContext, type MeySlideshowProps } from "./components/MeySlideshow";
 export { MeyMasterDetailLayout, type MeyMasterDetailLayoutProps } from "./components/MeyMasterDetailLayout";
 export { MeyActionCard, type MeyActionCardProps } from "./components/MeyActionCard";
 export { MeyTable, type MeyTableProps, type MeyTableColumn } from "./components/MeyTable";

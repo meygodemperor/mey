@@ -23,6 +23,7 @@
     "./cn": "./src/cn.ts",
     "./button": "./src/components/MeyButton.tsx",
     "./google-button": "./src/components/MeyGoogleButton.tsx",
+    "./slideshow": "./src/components/MeySlideshow.tsx",
     "./action-button": "./src/components/MeyActionButton.tsx",
     "./verdict": "./src/components/MeyVerdict.tsx",
     "./editable-list": "./src/components/MeyEditableList.tsx",
