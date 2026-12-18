@@ -30,6 +30,16 @@ is stale — drive the server directly over stdio
 
 ---
 
+## HARD NOTE — anything over 30 seconds runs in the background (2026-12-18, owner)
+
+**Any command expected to take more than ~30 seconds must run as a background task** (background shell, then keep working; completion notification resumes you). Never block the foreground on long-running work — typechecks, test suites, installs, deploys, fleet operations. Launch it in the background, state that it's running, and continue with independent work or end your turn. The owner must never be left watching a spinner wondering if the agent is hung, and no background task may run unbounded without a timeout.
+
+## HARD NOTE — kit-first law (2026-12-18, owner)
+
+**In general, if something is supposed to be available to all the apps, it belongs in the MeyMatrix kit — not copied per app.** When the owner says a thing should work across all the apps, implement it once in the kit (`@meymatrix/ui`, `@meymatrix/auth`, `@meymatrix/supabase`, `@meymatrix/pwa`) and have each app mount the kit piece in a few lines. Per-app copies of cross-app behaviour (auth routes, login buttons, session handling, prompt anchoring) drift and must be swept repeatedly — that is the failure this law prevents. The test before writing app code: "will every app need this?" If yes, it goes in the kit first; the app change is then only the mount.
+
+---
+
 ## Naming — ALWAYS use the full brand name
 
 Full `Mey` prefix always: **MeyVanguard**, **MeyGod**, **MeyHero**, **MeyCult**, **MeyFoundry**, **MeyBuddy**, **MeyEmpire** — never bare nouns. See `@mey-brand-law` for table, lockups, `Mey*` prefix law, `MeyEmblem` vs `MeyEyeBrand`, angel numbers, sun-voiced chrome.
