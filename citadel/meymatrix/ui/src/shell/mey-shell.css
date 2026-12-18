@@ -44,3 +44,24 @@
     z-index: 1;
   }
 }
+
+/* Axial nav clearance — content clears the fixed nav by construction
+ * (MeyShell adds .mey-shell--has-nav only when a nav slot renders in
+ * page frame). Zones are the nav's own exported tokens
+ * (nav/voices.css): desktop top bar zone from the viewport top;
+ * mobile bottom-dock zone + safe-area + wallpaper inset. Opt out via
+ * MeyShell navClearance={false} for self-clearing fixed stages. */
+@media (max-width: 639.98px) {
+  .mey-shell--has-nav .mey-shell-content {
+    padding-bottom: calc(
+      var(--mey-axial-nav-dock-height, 5.5rem) + env(safe-area-inset-bottom, 0px) +
+        var(--mey-wallpaper-inset, 0px)
+    );
+  }
+}
+
+@media (min-width: 640px) {
+  .mey-shell--has-nav .mey-shell-content {
+    padding-top: var(--mey-axial-nav-top-height, 8.5rem);
+  }
+}

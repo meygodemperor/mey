@@ -53,6 +53,15 @@ export interface MeyShellProps {
   skipLink?: boolean;
   /** PWA wiring node (e.g. the host app's register component). */
   pwa?: ReactNode;
+  /** Content clearance for the fixed axial nav (default true when a
+   * nav slot is rendered in page frame): the shell pads the content
+   * wrapper by the nav's own exported zone tokens (top-height on
+   * desktop, dock-height + safe-area + wallpaper inset on mobile) so
+   * page content never loads under the nav — no per-page padding
+   * hacks. Opt out (`false`) for self-clearing fixed stages (e.g.
+   * MeyAvatar's 100dvh stages with their own --gateway-clear) and
+   * app-frame shells (clearance never applies there). */
+  navClearance?: boolean;
   /** Opt-in iOS Safari bottom-bar backing plate (z-1, WebKit-gated
    * flat solid below the dock zone — see mey-shell.css). Default
    * off = no plate rendered, exactly the pre-Round-17 behaviour. */
@@ -178,6 +187,7 @@ function Frame({
   main = true,
   skipLink = true,
   pwa,
+  navClearance = true,
   iosBacking = false,
   className,
   children,
@@ -215,7 +225,9 @@ function Frame({
       data-mey-theme={theme}
       data-mey-mode={mode}
       data-mey-motion={motion}
-      className={["relative min-h-screen", className].filter(Boolean).join(" ")}
+      className={["relative min-h-screen", nav && navClearance && !appFrame ? "mey-shell--has-nav" : null, className]
+        .filter(Boolean)
+        .join(" ")}
       style={{
         ...(appFrame ? { height: "100dvh", overflow: "hidden" } : {}),
         background: "var(--background)",
@@ -238,7 +250,7 @@ function Frame({
           ambient stage and the content wrapper (see mey-shell.css).
           Renders only when `iosBacking` is set — off by default. */}
       {iosBacking ? <div className="mey-shell-ios-backing" data-mey-ios-backing aria-hidden="true" /> : null}
-      <div className="relative z-10">
+      <div className="mey-shell-content relative z-10">
         {nav?.(api)}
         {main ? <main id="mey-main">{children}</main> : <div id="mey-main">{children}</div>}
         {footer?.(api)}
