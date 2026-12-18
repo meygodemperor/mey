@@ -83,7 +83,17 @@ spawns each server detached and returns; readiness is one
 status/port check later. Multiple servers may run at once:
 `dev.mjs` tracks every slug it starts (`.dev-servers/<slug>.pid`)
 and refuses only a slug already listening. Starts require
-Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`). Leave
+Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`).
+
+**Never spawn your own dev server.** No direct `next dev`, no
+`pnpm dev`, no spare-port servers, no restarts — ever. MeyAvatar
+`:1111` is the owner's permanent server and the fleet
+(`dev.<app>.meyempire.com`) mirrors the main tree hot; agents land
+code in main and those services serve it. Ad-hoc servers exist
+because an agent improvised around a worktree instead of landing
+its fix — the worktree is for deploy bundles, never for serving.
+If a tracked server or fleet host is down, report it read-only;
+do not replace, restart, or work around it. Leave
 servers stopped at handoff unless the user explicitly wants
 concurrent servers left running; say so in the handoff. Always-on dev
 services run on the citadel fleet (`dev.<app>.meyempire.com` via
@@ -105,6 +115,18 @@ theming applies, desktop and 390px phone. If a capture looks wrong,
 fix it and capture again before moving on. This is permanent for
 every round and every session; a design that was never screenshot
 during its creation is not done, however green the typecheck is.
+
+## Browser down? Launch it yourself — never work around it
+
+If the browse tool reports no connected browser, **launch Brave
+yourself**: `setsid nohup brave-browser --new-window about:blank
+>/tmp/opencode/brave-launch.log 2>&1 </dev/null &`, wait a few
+seconds, then re-check browse status (`connected: true`) and
+continue. This reconnects the paired extension every time. Never
+skip, defer, or silently substitute screenshots because "the browser
+was off" — a missing browser is a five-second fix, not a reason to
+ship unverified visuals. Only if the launch itself fails (no binary,
+no display) do you stop and report the exact failure.
 
 ## Deploy — one project at a time
 
