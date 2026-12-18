@@ -264,6 +264,27 @@ Before choosing a filename/version and applying:
   … LOOP EXECUTE format('DROP POLICY IF EXISTS … ON %I', t); … END LOOP;
   END $$;` — never N hand-written per-table statements in the payload.
 
+## Incident law — blanket schema revokes are forbidden (2026-12-18)
+
+Twice now a copied template line — `revoke insert, update, delete on
+all tables in schema public from anon, authenticated` (first in
+MeyLearn's RLS migration, copied into MeySuperpower's) — silently
+stripped write grants schema-wide on the shared project. Reads kept
+working, so apps looked healthy while every browser-direct write
+dead-lettered (MeyAvatar board marks ate for a day, 2026-12-18).
+
+- **Never** issue a blanket REVOKE (or GRANT) `ON ALL TABLES IN
+  SCHEMA public` in a migration. Revoke/grant per-table, scoped to
+  your app prefix. `scripts/check-routes.mjs` now lints for this and
+  fails the build (historical MeyLearn file allowlisted, superseded
+  by the restore migration — do not copy its pattern).
+- RLS policies do not grant privileges: every migration creating a
+  table carries its GRANTs in the same file (see GRANT law above),
+  and `has_table_privilege` is the audit to run after applying.
+- If writes mysteriously 403 across apps after a migration lands,
+  check grants first: `information_schema.role_table_grants` +
+  policy-vs-grant audit before debugging app code.
+
 ## Teardown (loop apps)
 
 Drop in FK-safe order with CASCADE in one execute_sql, then re-list

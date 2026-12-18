@@ -48,6 +48,10 @@ export interface MeyFlushResult {
   pulled?: number;
   /** Ops dead-lettered this flush (refused by the server, or retries exhausted). */
   deadLettered?: number;
+  /** Ops currently parked in the dead-letter store for this handler's
+   *  stores after the flush — the honest count a UI should show (and
+   *  replay via meyReplayDeadLetters once the cause is fixed). */
+  deadLetteredTotal?: number;
 }
 
 /** A refused op parked outside the outbox — replay it (meyReplayDeadLetters) once the cause is fixed; never badge it pending forever. */
@@ -117,6 +121,37 @@ export async function meyReplayDeadLetters(): Promise<number> {
   return dead.length;
 }
 
+/**
+ * Every op that has not landed server-side: outbox-pending PLUS
+ * dead-lettered (refused). Pull sweeps MUST treat both as pending —
+ * checking the outbox alone deletes the local row of a refused write
+ * (2026-12-18 incident: a schema-wide grant revoke dead-lettered
+ * board marks, then the app's own sweep deleted them locally).
+ */
+export async function meyUnconvergedOps<TPayload = Record<string, unknown>>(
+  store?: string,
+): Promise<MeySyncOp<TPayload>[]> {
+  const pending = (await meyPendingOps<TPayload>()).filter((op) => !store || op.store === store);
+  let dead: MeyDeadLetterOp<TPayload>[] = [];
+  try {
+    dead = (await meyDeadLetterOps<TPayload>()).filter((op) => !store || op.store === store);
+  } catch {
+    // Dead-letter store unreadable — outbox state still guards sweeps.
+  }
+  return [...pending, ...dead];
+}
+
+/** RowIds with unconverged writes — the set a pull sweep must never delete/overwrite. */
+export async function meyUnconvergedRowIds(store?: string): Promise<Set<string>> {
+  const ops = await meyUnconvergedOps(store);
+  return new Set(ops.map((op) => op.rowId));
+}
+
+/** True when the store (or any store) still has writes that have not landed. */
+export async function meyHasUnconvergedOps(store?: string): Promise<boolean> {
+  return (await meyUnconvergedRowIds(store)).size > 0;
+}
+
 /** Append an op; coalesce with an older pending op for the same row. */
 export async function meyEnqueueOp<TPayload = Record<string, unknown>>(
   op: Omit<MeySyncOp<TPayload>, "id" | "attempts" | "lastError">,
@@ -124,6 +159,17 @@ export async function meyEnqueueOp<TPayload = Record<string, unknown>>(
   const pending = await meyDbAll<MeySyncOp<TPayload>>(OUTBOX);
   const older = pending.find((p) => p.store === op.store && p.rowId === op.rowId);
   if (older?.id !== undefined) await meyDbDelete(OUTBOX, older.id);
+  // A fresh write supersedes a dead-lettered refusal for the same row:
+  // replaying the stale refused payload later would resurrect old state.
+  try {
+    for (const dead of await meyDbAll<MeyDeadLetterOp<TPayload>>(MEY_DEAD_LETTER_STORE)) {
+      if (dead.store === op.store && dead.rowId === op.rowId && dead.id !== undefined) {
+        await meyDbDelete(MEY_DEAD_LETTER_STORE, dead.id);
+      }
+    }
+  } catch {
+    // Dead-letter store unreadable — enqueue still proceeds.
+  }
   await meyDbPut(OUTBOX, { ...op, attempts: 0, lastError: null } as Record<string, unknown>);
 }
 
@@ -224,7 +270,9 @@ export async function meyFlushOutbox<TPayload = Record<string, unknown>>(
   // used to hand-roll around this call.
   if (handler.pullStore) {
     const pendingByStore = new Map<string, Set<string>>();
-    for (const op of await meyPendingOps()) {
+    // Pending ∪ dead-lettered: a refused write's local row must never be
+    // overwritten/deleted by the pull just because its op left the outbox.
+    for (const op of await meyUnconvergedOps()) {
       if (!owned.has(op.store)) continue;
       const set = pendingByStore.get(op.store) ?? new Set<string>();
       set.add(op.rowId);
@@ -252,6 +300,12 @@ export async function meyFlushOutbox<TPayload = Record<string, unknown>>(
       }
     }
     result.pulled = pulled;
+  }
+  try {
+    const dead = await meyDeadLetterOps();
+    result.deadLetteredTotal = dead.filter((op) => owned.has(op.store)).length;
+  } catch {
+    result.deadLetteredTotal = 0;
   }
   return result;
 }
@@ -470,6 +524,8 @@ let flushOnOnline: (() => void) | null = null;
 let flushOnVisibility: (() => void) | null = null;
 let flushOnPagehide: (() => void) | null = null;
 let flushOnSwMessage: ((event: MessageEvent) => void) | null = null;
+/** Boot dead-letter replay runs once per page load (see registerMeyFlush). */
+let bootDeadLetterReplayDone = false;
 
 /** Run boot work at idle (requestIdleCallback where available, else a
  *  capped timeout) — first paint and route compilation stay ahead of
@@ -513,6 +569,15 @@ export function registerMeyFlush(fn: MeyFlushFn): void {
     if (flushTimer) clearTimeout(flushTimer);
     flushTimer = setTimeout(async () => {
       flushTimer = null;
+      // Self-heal once per page load: dead letters from a past refusal
+      // (e.g. a revoked-grant incident) replay before the first flush,
+      // so fixing the cause + redeploy converges devices on next open
+      // with no app-side replay wiring. Still-refused ops dead-letter
+      // again, visibly, in this same run.
+      if (!bootDeadLetterReplayDone) {
+        bootDeadLetterReplayDone = true;
+        await meyReplayDeadLetters().catch(() => 0);
+      }
       const result = await runMeyFlush();
       // Quiet flushes back the polling off (writes reset it below);
       // busy or failing ones stay on the fast cadence.
@@ -642,6 +707,7 @@ export function unregisterMeyFlush(): void {
   flushOnPagehide = null;
   flushOnSwMessage = null;
   kickIdleQueued = false;
+  bootDeadLetterReplayDone = false;
   flushScheduled = false;
   flushFn = null;
   flushInFlight = null;

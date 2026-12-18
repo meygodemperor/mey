@@ -14,7 +14,14 @@ import {
   MEY_SW_UPDATE_MS,
   meyIsDevTier,
 } from "./config";
-import { kickMeyFlush, registerMeyFlush, type MeyFlushFn, type MeySyncedStore } from "./sync";
+import {
+  kickMeyFlush,
+  meyDeadLetterOps,
+  meyReplayDeadLetters,
+  registerMeyFlush,
+  type MeyFlushFn,
+  type MeySyncedStore,
+} from "./sync";
 import "./prompt.css";
 
 export interface MeyPwaState {
@@ -22,6 +29,9 @@ export interface MeyPwaState {
   workerReady: boolean;
   canInstall: boolean;
   updateAvailable: boolean;
+  /** Ops parked in the dead-letter store (server-refused) — surface this
+   *  honestly; replay via `replayDeadLetters()` once the cause is fixed. */
+  deadLetterCount: number;
 }
 
 interface BeforeInstallPrompt extends Event {
@@ -135,11 +145,30 @@ export function useMeyPwa(): MeyPwaState & {
   install: () => Promise<void>;
   dismissInstall: () => void;
   applyUpdate: () => void;
+  replayDeadLetters: () => Promise<void>;
 } {
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [workerReady, setWorkerReady] = useState(false);
   const [canInstall, setCanInstall] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [deadLetterCount, setDeadLetterCount] = useState(0);
+
+  const refreshDeadLetterCount = useCallback(async () => {
+    try {
+      const ops = await meyDeadLetterOps();
+      setDeadLetterCount(ops.length);
+    } catch {
+      // Store unreadable — keep last known count.
+    }
+  }, []);
+
+  const replayDeadLetters = useCallback(async () => {
+    await meyReplayDeadLetters().catch(() => 0);
+    await refreshDeadLetterCount();
+    kickMeyFlush();
+    // The kick's flush may re-dead-letter still-refused ops — recount after it lands.
+    setTimeout(() => void refreshDeadLetterCount(), 2000);
+  }, [refreshDeadLetterCount]);
 
   useEffect(() => {
     let alive = true;
@@ -151,7 +180,9 @@ export function useMeyPwa(): MeyPwaState & {
     // no worker on `dev.*` hosts to poll for updates.
     const devTier = meyIsDevTier();
     // Trust "offline" instantly; confirm "online" with a real round trip.
+    void refreshDeadLetterCount();
     const onOnline = () => {
+      void refreshDeadLetterCount();
       if (devTier) confirm(true);
       else void probeMeyOnline().then(confirm);
     };
@@ -255,7 +286,17 @@ export function useMeyPwa(): MeyPwaState & {
     });
   }, []);
 
-  return { online, workerReady, canInstall, updateAvailable, install, dismissInstall, applyUpdate };
+  return {
+    online,
+    workerReady,
+    canInstall,
+    updateAvailable,
+    deadLetterCount,
+    install,
+    dismissInstall,
+    applyUpdate,
+    replayDeadLetters,
+  };
 }
 
 /** Props for {@link MeyPwaPrompt} — the prompt half of `useMeyPwa()` + the app name. */

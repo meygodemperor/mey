@@ -146,8 +146,33 @@ if (checkedApps === 0) {
   process.exit(1);
 }
 
+// Blanket schema-revoke lint (2026-12-18 incident): a migration that
+// revokes write grants from anon/authenticated on ALL public tables
+// breaks every browser-direct write in the shared project at once —
+// twice now (MeyLearn template → MeySuperpower copy). Grants are
+// per-migration; blanket revokes are forbidden. Historical offender
+// allowlisted: its damage was superseded by the restore migration.
+// Comment lines are stripped so incident notes mentioning the pattern
+// don't trip their own lint.
+const REVOKE_ALL_ALLOWLIST = new Set(["20261211000005_meylearn_rls_and_demo_seed.sql"]);
+const migrationsDir = join(root, "supabase", "migrations");
+const REVOKE_ALL_RE = /revoke[^;]*\bon\s+all\s+tables\s+in\s+schema\s+public\b/i;
+if (existsSync(migrationsDir)) {
+  for (const name of readdirSync(migrationsDir).sort()) {
+    if (!name.endsWith(".sql") || REVOKE_ALL_ALLOWLIST.has(name)) continue;
+    const lines = readFileSync(join(migrationsDir, name), "utf8").split("\n");
+    lines.forEach((line, idx) => {
+      const code = line.replace(/--.*$/, "");
+      if (REVOKE_ALL_RE.test(code)) {
+        console.error(`✗ supabase/migrations/${name}:${idx + 1} blanket revoke on all public tables — forbidden (2026-12-18 incident). Revoke per-table instead.`);
+        failures++;
+      }
+    });
+  }
+}
+
 if (failures > 0) {
-  console.error(`\n${failures} dead internal link(s).`);
+  console.error(`\n${failures} check-routes failure(s).`);
   process.exit(1);
 }
-console.log(`✓ no dead internal links across ${checkedApps} app(s).`);
+console.log(`✓ no dead internal links across ${checkedApps} app(s), seed UUIDs unique, no blanket schema revokes.`);
