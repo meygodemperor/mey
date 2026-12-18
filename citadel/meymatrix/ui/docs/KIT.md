@@ -2,7 +2,7 @@
 
 # MeyMatrix UI — component index
 
-112 components across the manifest. `unresolved` = no
+113 components across the manifest. `unresolved` = no
 component resolves the slot via `resolveMeyComponent` yet; themes may
 still override it.
 
@@ -44,6 +44,7 @@ still override it.
 | MeyEyeTag | identity | stable | — | eye/eye-tag.css |  |  |
 | MeyFABSection | pattern | stable | — | fabs/mey-fab-section.css |  |  |
 | MeyGlyphCard | surface | stable | glyph-card | components/surfaces.css |  |  |
+| MeyGoogleButton | control | stable | google-button | components/mey-button.css |  |  |
 | MeyGraphCanvas | workbench | stable | — | — | yes |  |
 | MeyGraphEditor | workbench | stable | graph-editor | tree/mey-graph-editor.css |  |  |
 | MeyHeroWordmark | identity | stable | — | wordmark/hero-wordmark.css |  |  |

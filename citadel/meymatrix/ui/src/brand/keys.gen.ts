@@ -39,6 +39,7 @@ export const MEY_COMPONENT_KEYS = [
   "MeyEyeTag",
   "MeyFABSection",
   "MeyGlyphCard",
+  "MeyGoogleButton",
   "MeyGraphCanvas",
   "MeyGraphEditor",
   "MeyHeroWordmark",

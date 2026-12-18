@@ -73,6 +73,7 @@ export {
   type MeyButtonSize,
 } from "./components";
 export { MeyCard, type MeyCardProps } from "./components";
+export { MeyGoogleButton, type MeyGoogleButtonProps } from "./components/MeyGoogleButton";
 export { MeyMasterDetailLayout, type MeyMasterDetailLayoutProps } from "./components/MeyMasterDetailLayout";
 export { MeyActionCard, type MeyActionCardProps } from "./components/MeyActionCard";
 export { MeyTable, type MeyTableProps, type MeyTableColumn } from "./components/MeyTable";
@@ -217,6 +218,9 @@ export {
   GATEWAY_LAYOUT,
   GATEWAY_ORDER,
   GATEWAY_UNITS,
+  GATEWAY_EXTENDED_UNITS,
+  GATEWAY_WAY_GAP,
+  GATEWAY_WAY_POSITION,
   gatewayEyeWidth,
   type MeyGatewaySeat,
   type MeyGatewayElement,

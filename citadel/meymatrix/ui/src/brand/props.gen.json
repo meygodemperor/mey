@@ -2229,6 +2229,36 @@
           "optional": true,
           "type": "(element: MeyGatewayElement) => boolean",
           "description": "When provided, seat buttons take tab semantics: `role=\"tab\"`, `aria-selected` from this predicate, and roving tabindex (selected seat 0, the rest -1) for Arrow/Home/End navigation by the container"
+        },
+        {
+          "name": "extended",
+          "optional": true,
+          "type": "boolean",
+          "description": "Extended: seat the way eye as a thirteenth below the tree — the gate map"
+        },
+        {
+          "name": "wayTag",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "Bottom tag on the way seat (extended only)."
+        },
+        {
+          "name": "wayLabel",
+          "optional": true,
+          "type": "string",
+          "description": "Accessible name for the way seat"
+        },
+        {
+          "name": "onWay",
+          "optional": true,
+          "type": "() => void",
+          "description": "Way seat tap"
+        },
+        {
+          "name": "onWayHold",
+          "optional": true,
+          "type": "() => void",
+          "description": "Way seat long-press — direct action, no dialog."
         }
       ]
     },
@@ -2351,6 +2381,33 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        }
+      ]
+    },
+    "MeyGoogleButton": {
+      "file": "src/components/MeyGoogleButton.tsx",
+      "props": [
+        {
+          "name": "href",
+          "optional": false,
+          "type": "string",
+          "description": "Server route that starts Google sign-in (e.g"
+        },
+        {
+          "name": "element",
+          "optional": true,
+          "type": "MeyElement",
+          "description": "Self-scope voicing, as on MeyButton"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "style",
+          "optional": true,
+          "type": "CSSProperties"
         }
       ]
     },

@@ -28,6 +28,7 @@ export const entries = {
   MeyKbd: { category: "control", css: "controls/controls.css" },
   MeyKbdSequence: { category: "control", css: "controls/controls.css" },
   MeyButton: { category: "control", subpath: "button", css: "components/mey-button.css" },
+  MeyGoogleButton: { category: "control", subpath: "google-button", css: "components/mey-button.css" },
   MeyActionButton: { category: "control", subpath: "action-button", css: "components/mey-action-button.css" },
   MeyInput: { category: "control", subpath: "input", css: "controls/controls.css" },
   MeyTextarea: { category: "control", subpath: "textarea", css: "controls/controls.css" },
