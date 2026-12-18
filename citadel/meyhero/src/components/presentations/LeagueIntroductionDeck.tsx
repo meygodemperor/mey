@@ -8,6 +8,7 @@
  * → closing hero move. Living draft — game, intro prompt wording and
  * creed lines are placeholders to refine with the owner.
  */
+import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MeyEye, MeySlideshow, MeyTag, MeyWordmark, type MeySlide } from "@meymatrix/ui";
@@ -71,7 +72,10 @@ function DilemmaSlide({ title, body, choices }: { title: string; body: string; c
 export function LeagueIntroductionDeck() {
   const router = useRouter();
 
-  const slides: MeySlide[] = [
+  // Memoized: MeySlideshow's hash sync reacts to slide identity — a fresh
+  // array per render fed the replaceState rate-limit loop.
+  const slides: MeySlide[] = useMemo(
+    () => [
     {
       id: "cover",
       label: "Cover",
@@ -224,7 +228,9 @@ export function LeagueIntroductionDeck() {
         </div>
       ),
     },
-  ];
+    ],
+    [],
+  );
 
   return (
     <MeySlideshow
