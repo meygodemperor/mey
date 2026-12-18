@@ -86,7 +86,12 @@ export function LeagueIntroductionDeck() {
             <MeyEye element="water" crop emblem fluid label="MeyHero water eye" />
           </span>
           <MeyWordmark element="water" className="mt-5 justify-center text-[clamp(2rem,6vw,3.6rem)]" />
-          <p className="m-0 mt-1 font-heading text-[clamp(1.4rem,3.5vw,2.4rem)] font-semibold tracking-[0.38em] uppercase">League</p>
+          <span
+            className="mt-4 inline-block border px-7 py-2.5"
+            style={{ borderColor: "var(--mey-line-strong)" }}
+          >
+            <span className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold tracking-[0.38em] uppercase">League</span>
+          </span>
           <p className="mt-6 text-[1.05rem] font-semibold" style={{ color: "var(--mey-accent)" }}>
             Become the hero of your own life
           </p>
@@ -104,11 +109,11 @@ export function LeagueIntroductionDeck() {
           <p className={`${LEDE} mt-6`} style={dim}>
             We meet every few weeks to get better at being heroes — and to go and do good for our
             communities and the people in our lives. We talk through the things that make it hard to
-            be a hero, and the tough times we’re going through. We play games. We train. Brotherhood
+            be a hero, and the tough times we’re going through. We play games and back each other. Crew
             feel, open to all.
           </p>
           <p className="mt-8 max-w-[46ch] text-[1.05rem] font-semibold leading-[1.6]">
-            No one is coming to save the hero. The hero saves himself — but he does not train alone.
+            No one is coming to save the hero. The hero saves himself — but he does not go it alone.
           </p>
         </div>
       ),
@@ -136,9 +141,9 @@ export function LeagueIntroductionDeck() {
       content: (
         <div className={CENTER}>
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Introduce yourself</p>
-          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Your name — and one thing you’re carrying</h2>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Your name — and what’s on your mind</h2>
           <p className={`${LEDE} mt-6`} style={dim}>
-            One thing you’re carrying right now, or one thing you want to get better at.
+            One thing on your mind right now, or one thing you want to get better at.
             Thirty seconds is plenty. Passing is fine too.
           </p>
         </div>
@@ -222,7 +227,7 @@ export function LeagueIntroductionDeck() {
             report back.
           </p>
           <p className="mt-8 max-w-[46ch] text-[1.02rem] font-semibold leading-[1.6]">
-            No one is coming to save the hero. The hero saves himself — but he does not train alone.
+            No one is coming to save the hero. The hero saves himself — but he does not go it alone.
           </p>
           <p className="mt-4 text-sm" style={dim}>MeyHero League · Founding circle now forming</p>
         </div>
@@ -234,6 +239,7 @@ export function LeagueIntroductionDeck() {
 
   return (
     <MeySlideshow
+      fullscreen
       slides={slides}
       label="MeyHero League — introduction"
       exitLabel="Exit presentation"
