@@ -45,11 +45,11 @@ const DILEMMAS = [
     choices: ["Lie — loyalty first", "Refuse, gently", "Tell the truth tactfully", "Buy time, decide later"],
   },
   {
-    id: "dilemma-child",
-    label: "Dilemma — child alone",
-    title: "The child alone at the shops",
-    body: "A small child is crying alone in the aisle. No parent in sight. What do you do?",
-    choices: ["Stay with the child", "Get security/staff", "Ask around nearby", "Walk past — someone else will"],
+    id: "dilemma-robot",
+    label: "Dilemma — child at the robot",
+    title: "The kid begging at the robot",
+    body: "A child is begging at your window at the robot. His mother sits right there, watching. What do you do?",
+    choices: ["Give money anyway", "Buy food instead", "Give nothing — talk to the mother first", "Drive on"],
   },
 ];
 
