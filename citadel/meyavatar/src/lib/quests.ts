@@ -16,11 +16,11 @@ import {
   meyDbGet,
   meyDbPut,
   meyFlushOutbox,
-  meyPendingOps,
   type MeyFlushResult,
 } from "@meymatrix/pwa/sync";
 import { GATEWAY_TAGS } from "./gateway-tags";
 import { randomUUID } from "./id";
+import { meyUnconvergedRowIds } from "./unconverged";
 import { MEY_MANIFEST_EVENT } from "./manifest";
 import {
   MEY_TRANSCEND_CHANGED_EVENT,
@@ -661,9 +661,8 @@ export async function flushMeyQuests(client: SupabaseClient): Promise<MeyFlushRe
     },
   });
 
-  const pending = new Set(
-    (await meyPendingOps()).filter((op) => op.store === "quests").map((op) => op.rowId),
-  );
+  // Unconverged includes dead-lettered refusals — see ./unconverged.
+  const pending = await meyUnconvergedRowIds("quests");
   const { data: rows, error } = await client
     .from("meyavatar_quests")
     .select("id,name,description,multi,status,primary_eye,done,bonus_marks,parts,script,script_state,updated_at")
@@ -735,9 +734,8 @@ export async function flushMeyQuestAwards(client: SupabaseClient): Promise<MeyFl
     },
   });
 
-  const pending = new Set(
-    (await meyPendingOps()).filter((op) => op.store === "quest-awards").map((op) => op.rowId),
-  );
+  // Unconverged includes dead-lettered refusals — see ./unconverged.
+  const pending = await meyUnconvergedRowIds("quest-awards");
   const { data: rows, error } = await client
     .from("meyavatar_quest_awards")
     .select("id,quest_id,part_id,day,points,updated_at")

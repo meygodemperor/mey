@@ -8,7 +8,7 @@
 
 import { useEffect } from "react";
 import { MEY_SYNC_EVENT } from "@meymatrix/pwa/config";
-import { kickMeyFlush, registerMeyFlush } from "@meymatrix/pwa/sync";
+import { kickMeyFlush, meyReplayDeadLetters, registerMeyFlush } from "@meymatrix/pwa/sync";
 import { MeyPwaPrompt, registerMeyServiceWorker, useMeyPwa } from "@meymatrix/pwa/react";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 import { subscribeTableChanges } from "@meymatrix/supabase/realtime";
@@ -128,7 +128,19 @@ export default function MeyPwaMount() {
       };
     });
     // Hard refresh pulls immediately instead of waiting out the interval.
-    kickMeyFlush();
+    // Replay first: ops a server refusal parked in the dead-letter store
+    // (e.g. during the Dec 2026 grant revocation) re-enter the outbox so
+    // this flush lands them now that the cause is fixed; one that refuses
+    // again simply dead-letters again, visibly in console.
+    void (async () => {
+      try {
+        const replayed = await meyReplayDeadLetters();
+        if (replayed > 0) console.info(`[mey-pwa] replayed ${replayed} dead-lettered op(s)`);
+      } catch {
+        // Dead-letter store unreadable — the flush below still pulls.
+      }
+      kickMeyFlush();
+    })();
     // Seed quests + manifestations once (fixed ids, progress-preserving),
     // then converge cloud quest scripts after any quest-relevant local write.
     void Promise.all([ensureMeyQuestSeeds(), ensureMeyManifestSeeds()]).catch((err) =>

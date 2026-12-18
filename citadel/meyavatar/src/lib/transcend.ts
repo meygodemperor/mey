@@ -12,9 +12,9 @@ import {
   meyDbGet,
   meyDbPut,
   meyFlushOutbox,
-  meyPendingOps,
   type MeyFlushResult,
 } from "@meymatrix/pwa/sync";
+import { meyUnconvergedRowIds } from "./unconverged";
 
 export type MeyTranscendStatus = "off" | "done";
 
@@ -114,9 +114,10 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     },
   });
 
-  const pending = new Set(
-    (await meyPendingOps()).filter((op) => op.store === "transcend").map((op) => op.rowId),
-  );
+  // Unconverged = outbox-pending ∪ dead-lettered (refused). A refused
+  // push leaves the outbox via dead-letter; counting only the outbox
+  // made the sweep below delete the local row the server never got.
+  const pending = await meyUnconvergedRowIds("transcend");
   // Pull every day — the citadel's history view rides this mirror, so the
   // whole board converges here, not just today. Rows are owner-gated by RLS,
   // and the merge below only lands rows newer than the local copy.
@@ -145,7 +146,8 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     }
   }
   // Drop local rows the server no longer has — but never while this store
-  // still has queued ops (their push hasn't landed yet). Without this, a
+  // still has unconverged ops (queued, or dead-lettered after a refusal —
+  // their push hasn't landed yet). Without this, a
   // mark whose op was dropped after too many failed attempts (e.g. the
   // 2026-12-11 grant revocation) stayed "done" locally forever, diverging
   // from every other device. Same guard as the set-log pulls below.
@@ -293,10 +295,8 @@ export async function flushMeyTranscendSets(client: SupabaseClient): Promise<Mey
   });
 
   const day = meyToday();
-  const ops = await meyPendingOps();
-  const storePending = ops.filter((op) => op.store === "transcend-exercise");
-  const pendingIds = new Set(storePending.map((op) => op.rowId));
-  const pendingDirty = storePending.length > 0;
+  const pendingIds = await meyUnconvergedRowIds("transcend-exercise");
+  const pendingDirty = pendingIds.size > 0;
   const { data: rows, error } = await client
     .from("meyavatar_transcend_exercise")
     .select("element,day,idx,exercise,amount,verdict,updated_at")
@@ -428,8 +428,7 @@ export async function flushMeyTranscendConfig(client: SupabaseClient): Promise<M
     },
   });
 
-  const ops = await meyPendingOps();
-  const pendingDirty = ops.some((op) => op.store === "transcend-exercise-config");
+  const pendingDirty = (await meyUnconvergedRowIds("transcend-exercise-config")).size > 0;
   if (!pendingDirty) {
     const { data: rows, error } = await client
       .from("meyavatar_transcend_exercise_config")
@@ -573,10 +572,8 @@ export async function flushMeyTranscendReadSets(client: SupabaseClient): Promise
   });
 
   const day = meyToday();
-  const ops = await meyPendingOps();
-  const storePending = ops.filter((op) => op.store === "transcend-read");
-  const pendingIds = new Set(storePending.map((op) => op.rowId));
-  const pendingDirty = storePending.length > 0;
+  const pendingIds = await meyUnconvergedRowIds("transcend-read");
+  const pendingDirty = pendingIds.size > 0;
   const { data: rows, error } = await client
     .from("meyavatar_transcend_read")
     .select("element,day,idx,book,amount,verdict,updated_at")
@@ -706,8 +703,7 @@ export async function flushMeyTranscendReadConfig(client: SupabaseClient): Promi
     },
   });
 
-  const ops = await meyPendingOps();
-  const pendingDirty = ops.some((op) => op.store === "transcend-read-config");
+  const pendingDirty = (await meyUnconvergedRowIds("transcend-read-config")).size > 0;
   if (!pendingDirty) {
     const { data: rows, error } = await client
       .from("meyavatar_transcend_read_config")

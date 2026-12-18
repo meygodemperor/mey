@@ -55,7 +55,20 @@ create policy meysuperpower_certificates_read on public.meysuperpower_certificat
 revoke all on public.meysuperpower_exercises from anon, authenticated;
 grant select (id, lesson_id, kind, prompt, prompt_data, hint, sort)
   on public.meysuperpower_exercises to anon, authenticated;
-revoke insert, update, delete on all tables in schema public from anon, authenticated;
+-- AMENDED 2026-12-18 (after the applied version shipped): the original
+-- line here was a schema-wide blanket revoke copied from the MeyLearn
+-- template — it stripped EVERY app's authenticated/anon write grants on
+-- the shared project (MeyAvatar board sync broke; see restore migration
+-- 20261218130000). The revoke is now scoped to MeySuperpower tables only,
+-- which is all this migration ever meant. The applied version's damage
+-- was undone by 20261218130000; this file is the corrected record.
+revoke insert, update, delete on public.meysuperpower_cohorts,
+  public.meysuperpower_profiles, public.meysuperpower_courses,
+  public.meysuperpower_modules, public.meysuperpower_lessons,
+  public.meysuperpower_lesson_steps, public.meysuperpower_exercises,
+  public.meysuperpower_enrolments, public.meysuperpower_attempts,
+  public.meysuperpower_reviews, public.meysuperpower_certificates
+  from anon, authenticated;
 grant insert on public.meysuperpower_enrolments to authenticated;
 revoke all on public.meysuperpower_lesson_progress, public.meysuperpower_user_summary
   from anon, authenticated;

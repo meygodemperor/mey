@@ -14,10 +14,10 @@ import {
   meyDbGet,
   meyDbPut,
   meyFlushOutbox,
-  meyPendingOps,
   type MeyFlushResult,
 } from "@meymatrix/pwa/sync";
 import { randomUUID } from "./id";
+import { meyUnconvergedRowIds } from "./unconverged";
 import {
   applyManifestNodeState,
   instantiateManifestationData,
@@ -303,9 +303,8 @@ export async function flushMeyManifestations(client: SupabaseClient): Promise<Me
     },
   });
 
-  const pending = new Set(
-    (await meyPendingOps()).filter((op) => op.store === "manifestations").map((op) => op.rowId),
-  );
+  // Unconverged includes dead-lettered refusals — see ./unconverged.
+  const pending = await meyUnconvergedRowIds("manifestations");
   const { data: rows, error } = await client
     .from("meyavatar_manifestations")
     .select("id,recipe_id,name,eye,params,nodes,edges,root_id,status,updated_at")
