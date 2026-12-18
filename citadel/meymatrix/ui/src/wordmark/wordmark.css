@@ -46,6 +46,23 @@
   letter-spacing: 0.02em;
 }
 
+/* ---------- hero → MeyHero ----------
+ * "Mey" in Chakra Petch 700, the mark in Philosopher, set BIGGER than the
+ * prefix (1.35em) so the enterprise name dominates the lockup — the live
+ * MeyHero voice. The face is host-loaded (--font-load-philosopher) with a
+ * Georgia serif fallback so the lockup still reads correctly anywhere. */
+.mey-wordmark--hero {
+  --mey-wordmark-mark-font: var(--mey-wordmark-hero-font, var(--font-load-philosopher, "Philosopher", Georgia, serif));
+  gap: 0.08em;
+}
+.mey-wordmark--hero .mey-wordmark__mark {
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--mey-wordmark-accent, #0066ff);
+}
+
 /* ---------- avatar → MeyAvatar ----------
  * "Mey" in Chakra Petch 700, the mark in Permanent Marker, title case.
  * Marker ships a single 400 weight, so the mark runs at its native weight
