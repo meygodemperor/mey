@@ -97,3 +97,19 @@ Installed PWAs must behave like apps, not documents:
 - Current state (Round 18): the plate is opt-in via MeyShell's
   `iosBacking` prop and absent by default (not enabled for MeyAvatar);
   the stack + gate rules above are the contract it keeps when enabled.
+
+## Dead letters are pending writes (2026-12-18 incident law)
+
+Refused ops dead-letter out of the outbox (offline queue law). Any
+pull sweep that deletes local rows the server lacks MUST treat
+dead-lettered rowIds as pending — use kit `meyUnconvergedRowIds(store)`
+(or `meyUnconvergedOps`) instead of counting the outbox alone, or the
+sweep deletes the user's refused-but-unsynced row (MeyAvatar board
+marks, 2026-12-18). Kit behaviour since the fix: `meyFlushOutbox` pull
+phase already counts dead-lettered rows as pending, `MeyFlushResult`
+carries `deadLetteredTotal`, `useMeyPwa()` exposes `deadLetterCount`
++ `replayDeadLetters()`, enqueueing a fresh write supersedes a dead
+letter for the same row, and `registerMeyFlush` replays dead letters
+once at boot so devices self-heal after the cause is deployed away.
+Never badge a dead-lettered row as merely "pending" forever, and
+never drop it silently.
