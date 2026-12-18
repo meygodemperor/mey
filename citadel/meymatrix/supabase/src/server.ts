@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "./env";
 
@@ -13,7 +13,10 @@ import { supabaseEnv } from "./env";
 export async function createServerSupabaseClient(): Promise<SupabaseClient> {
   const { url, publishableKey } = supabaseEnv();
   const store = await cookies();
+  const host = (await headers()).get("host") ?? "";
+  const domain = host.split(":")[0]?.endsWith(".meyempire.com") ? ".meyempire.com" : undefined;
   return createServerClient(url, publishableKey, {
+    cookieOptions: { domain },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (toSet) => {
@@ -112,7 +115,11 @@ export async function getPublicUrlFromStorage(bucket: string, path: string): Pro
 export async function updateSession(request: NextRequest): Promise<SessionRefresh> {
   const response = NextResponse.next({ request });
   const { url, publishableKey } = supabaseEnv();
+  const domain = request.nextUrl.hostname.endsWith(".meyempire.com")
+    ? ".meyempire.com"
+    : undefined;
   const client = createServerClient(url, publishableKey, {
+    cookieOptions: { domain },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet) => {
