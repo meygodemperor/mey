@@ -153,6 +153,11 @@ status/port check later. Multiple servers may run at once:
 and refuses only a slug already listening. Starts require
 Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`).
 
+**Owner-facing links are fleet links only.** Give the owner
+`dev.<app>.meyempire.com` links — never localhost dev-server links.
+If an app is down, wake it via `fleet.mjs`; do not start a local
+server (dev.mjs or otherwise) to hand out a URL.
+
 **Agents never spawn ad-hoc dev servers** — no direct `next dev`,
 no `pnpm dev`, no spare-port servers, no isolated copies. The
 sanctioned paths are `scripts/fleet.mjs` (fleet hosts; agents
