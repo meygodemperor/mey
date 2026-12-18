@@ -11,7 +11,7 @@ set -euo pipefail
 CITDEL="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 USER_DIR="$HOME/.config/systemd/user"
 mkdir -p "$USER_DIR"
-for u in "meydev@" meyfleet-lockfile meyfleet-wake meyfleet-tunnel; do
+for u in "meydev@" meyfleet-lockfile meyfleet-wake meyfleet-tunnel meyfleet-activity; do
   src="$CITDEL/scripts/fleet/$u.service"
   [ -f "$src" ] && sed "s|@CITDEL@|$CITDEL|g" "$src" > "$USER_DIR/$u.service"
 done
@@ -22,6 +22,8 @@ node "$CITDEL/scripts/fleet-node.mjs" write-tunnel
 systemctl --user daemon-reload
 if [ "$FLEET_NODE" != "citadel" ]; then
   systemctl --user enable --now meyfleet-lockfile.service
+else
+  systemctl --user enable --now meyfleet-activity.service
 fi
 if [ "$FLEET_NODE" != "vps" ]; then
   systemctl --user enable --now meyfleet-tunnel.service

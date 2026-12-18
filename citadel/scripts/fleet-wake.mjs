@@ -6,12 +6,13 @@
  * nginx subrequests GET /wake/<slug> here. Warm -> 200 "up" immediately.
  * Cold -> 200 "starting" immediately (nginx's 502 handling then serves the
  * self-refreshing "waking up…" page), while a background walker starts the
- * app on a healthy node. Placement is DYNAMIC, never pre-allocated: every
- * 30s the daemon probes each node (admin ssh); DOWN nodes are excluded
- * from candidacy entirely — the registry's node column is only a preference
- * honored when that node is healthy. Walker order: assigned (if healthy),
- * then naspi > chesspi > vps > citadel-PC; overflow re-points the app's
- * per-app nginx conf at whichever node came up.
+ * app on a healthy node. Placement is a FLEET POOL, decided at wake time:
+ * every 30s the daemon probes each node (admin ssh); DOWN nodes are
+ * excluded entirely, and a FULL node spills to the next healthy node with
+ * room — eviction only if the whole fleet (15 slots) is full, always the
+ * longest-untouched app. The registry's node column is a home preference,
+ * honored when healthy with room, never an allocation. Overflow re-points
+ * the app's per-app nginx conf at whichever node came up.
  *
  * Registry is re-read from the synced fleet.tsv per wake, so `fleet.mjs
  * move` applies without a restart; overflow homes persist in
@@ -31,12 +32,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.FLEET_WAKE_PORT || 8311);
 const IDLE_STOP_MS = Number(process.env.FLEET_IDLE_STOP_HOURS || 0) * 3600_000;
 const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
-/* Per-node concurrency caps for meydev units. chesspi wedged at 7 (swap
- * thrash on SD, Dec 17) — caps keep every node comfortably resident; the
- * 60s sweep + walker evict the least-recently-used app when full, and the
- * evicted app simply wakes again on its next visit (placeholder covers).
- * PINNED apps are never eviction victims (meyavatar must always be up). */
-const NODE_CAP = { naspi: 6, chesspi: 5, vps: 3, citadel: 2 };
+/* Fleet-pool capacity: one pool of resident slots across all nodes
+ * (FLEET_CAP); per-node HARD_CAPs are physical RAM safety rails only
+ * (a Pi that holds more dev servers than its RAM melts — chesspi at 7,
+ * Dec 17). Placement is spill-first: a full node never evicts when the
+ * fleet has room elsewhere. Eviction happens ONLY when the whole fleet
+ * is full, always longest-untouched first (idle >15min preferred).
+ * PINNED apps are never victims (meyavatar must always be up). */
+const HARD_CAP = { naspi: 5, chesspi: 5, vps: 3, citadel: 2 };
+const FLEET_CAP = 15;
 const PINNED = new Set(["meyavatar"]);
 /* node -> admin ssh via its reverse tunnel (see fleet-node.mjs ADMIN_PORT) */
 const NODE_SSH = {
@@ -168,19 +172,24 @@ async function evictOne(slug, node, why) {
   if (home.get(slug) === node) { home.delete(slug); saveHome(); }
   upUntil.delete(slug);
 }
-/* Make room on `node` for one more app: stop least-recently-used others. */
-async function ensureCapacity(row, node) {
-  const cap = NODE_CAP[node];
-  if (!cap) return;
-  const running = (await runningOn(node)).filter((s) => s !== row.key);
-  const excess = running.length + 1 - cap;
-  if (excess <= 0) return;
-  const victims = running
-    .map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
-    .filter((v) => !PINNED.has(v.slug))
-    .sort((a, b) => a.seen - b.seen)
-    .slice(0, excess);
-  for (const v of victims) await evictOne(v.slug, node, `cap ${cap} for ${row.key}`);
+/* Fleet-wide running inventory (node -> slugs), probed in parallel. */
+async function fleetRunning(nodes = NODE_ORDER) {
+  const out = new Map();
+  await Promise.all(nodes.map(async (n) => { out.set(n, await runningOn(n)); }));
+  return out;
+}
+/* Longest-untouched victims across the pool; idle >15min preferred. */
+function pickVictims(runningMap, excess) {
+  const all = [];
+  for (const [node, slugs] of runningMap) for (const slug of slugs) {
+    if (!PINNED.has(slug)) all.push({ slug, node, seen: lastSeen.get(slug) || 0 });
+  }
+  all.sort((a, b) => a.seen - b.seen);
+  const stale = all.filter((v) => Date.now() - v.seen > 900000);
+  return (stale.length ? stale : all).slice(0, excess);
+}
+async function evictGlobalLRU(runningMap, excess) {
+  for (const v of pickVictims(runningMap, excess)) await evictOne(v.slug, v.node, "fleet pool full");
 }
 function currentNode(row) { return home.get(row.key) || row.node; }
 
@@ -217,20 +226,27 @@ async function walk(slug) {
   const row = rows().find((r) => r.key === slug);
   if (!row) return false;
   const healthy = NODE_ORDER.filter((n) => nodeHealth.get(n));
-  const candidates = [...new Set([row.node, ...NODE_ORDER].filter((n) => healthy.includes(n)))];
-  if (!candidates.length) candidates.push(...NODE_ORDER);
-  for (const node of candidates) {
+  const pools = healthy.length ? healthy : [...NODE_ORDER];
+  const pref = [...new Set([row.node, ...NODE_ORDER.filter((n) => n !== row.node)])].filter((n) => pools.includes(n));
+  /* Spill-first: only healthy nodes with a free slot are candidates. A full
+   * home node spills to the next node with room — eviction happens ONLY
+   * when the whole fleet pool is full (steady state: 13 apps, 15 slots). */
+  const runningMap = await fleetRunning(pools);
+  let roomy = pref.filter((n) => (runningMap.get(n)?.length || 0) < (HARD_CAP[n] ?? 99));
+  if (!roomy.length) {
+    console.log(`[fleet-wake] fleet pool full — evicting global LRU for ${slug}`);
+    await evictGlobalLRU(runningMap, 1);
+    roomy = pref.slice(0, 1);
+  }
+  for (const node of roomy) {
     walkState.set(slug, { node, at: Date.now() });
     const port = targetPort(row, node);
     if (await httpReady(port)) { await setHome(row, node); lastSeen.set(slug, Date.now()); return true; }
     console.log(`[fleet-wake] cold start ${slug} on ${node}`);
-    await ensureCapacity(row, node);
     const started = await startOnNode(row, node);
-    /* Reachable node (ssh ok): give Pi first-compile the full 90s grace —
-     * Dec 17 lesson: a 30s window skipped naspi and overflowed meychess
-     * onto the VPS, melting its 3.8GB. Unreachable node: ~3 polls then move
-     * on (wedged chesspi must not stall the walk). */
-    const deadline = Date.now() + (started ? 90000 : 20000);
+    /* Reachable node (ssh ok): full 150s first-compile grace (Dec 17 melt +
+     * Dec 19 meyhero bounce lessons). Unreachable: ~3 polls then move on. */
+    const deadline = Date.now() + (started ? 150000 : 20000);
     let polls = 0;
     while (Date.now() < deadline) {
       if (await httpReady(port, 2500)) {
@@ -243,27 +259,38 @@ async function walk(slug) {
       if (!started && polls >= 3) break;
       await sleep(1500);
     }
-    console.log(`[fleet-wake] ${slug} did not come up on ${node} — trying next in priority`);
+    console.log(`[fleet-wake] ${slug} did not come up on ${node} — trying next with room`);
   }
   return false;
 }
 
-/* 60s sweep: LRU capacity enforcement on every node (always), plus the
- * optional idle-stop when FLEET_IDLE_STOP_HOURS is set. Evicted apps wake
- * again on next visit behind the placeholder — eviction is invisible. */
+/* 60s sweep: pool hygiene — kill duplicate residencies, enforce per-node
+ * RAM rails + the fleet-total cap (LRU, >15min idle preferred; steady
+ * state never fires: 13 apps in 15 slots), plus optional idle-stop. */
 setInterval(async () => {
-  for (const node of NODE_ORDER) {
-    const cap = NODE_CAP[node];
-    if (!cap) continue;
-    const running = await runningOn(node);
-    if (running.length <= cap) continue;
-    const victims = running
-      .map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
-      .filter((v) => !PINNED.has(v.slug) && Date.now() - v.seen > 120000)
-      .sort((a, b) => a.seen - b.seen)
-      .slice(0, running.length - cap);
-    for (const v of victims) await evictOne(v.slug, node, `over cap ${cap}`);
+  const runningMap = await fleetRunning();
+  const bySlug = new Map();
+  for (const [node, slugs] of runningMap) for (const slug of slugs) {
+    if (!bySlug.has(slug)) bySlug.set(slug, []);
+    bySlug.get(slug).push(node);
   }
+  for (const [slug, nodes] of bySlug) {
+    if (nodes.length < 2) continue;
+    const row = rows().find((r) => r.key === slug);
+    const keep = row ? currentNode(row) : nodes[0];
+    for (const n of nodes) if (n !== keep) await evictOne(slug, n, `duplicate — home is ${keep}`);
+  }
+  for (const node of NODE_ORDER) {
+    const slugs = runningMap.get(node) || [];
+    const cap = HARD_CAP[node] ?? 99;
+    if (slugs.length <= cap) continue;
+    const sorted = slugs.map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
+      .filter((v) => !PINNED.has(v.slug)).sort((a, b) => a.seen - b.seen);
+    const stale = sorted.filter((v) => Date.now() - v.seen > 900000);
+    for (const v of (stale.length ? stale : sorted).slice(0, slugs.length - cap)) await evictOne(v.slug, node, `over hard cap ${cap}`);
+  }
+  const total = [...runningMap.values()].reduce((a, s) => a + s.length, 0);
+  if (total > FLEET_CAP) await evictGlobalLRU(runningMap, total - FLEET_CAP);
   if (IDLE_STOP_MS > 0) {
     for (const row of rows()) {
       const node = currentNode(row);
@@ -370,6 +397,16 @@ setInterval(function(){el.textContent=Math.round((Date.now()-since)/1000)+"s";},
   if (url.pathname === "/state") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ home: Object.fromEntries(home), lastSeen: Object.fromEntries(lastSeen), starting: [...starting.keys()] }));
+    return;
+  }
+  const tm = url.pathname.match(/^\/touch\/([\w-]+)$/);
+  if (tm) {
+    /* Activity heartbeat (PC watcher — scripts/fleet-activity.mjs): agent
+     * edits landing via mutagen count as app use, so the app being worked
+     * on is never the LRU victim. Browser requests touch the same clock. */
+    const row = rows().find((r) => r.key === tm[1]);
+    if (row) lastSeen.set(row.key, Date.now());
+    res.writeHead(200, { "content-type": "text/plain" }).end("touched\n");
     return;
   }
   const m = url.pathname.match(/^\/wake\/([\w-]+)$/);

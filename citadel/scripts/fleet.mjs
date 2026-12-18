@@ -29,10 +29,14 @@
  * derived in slotPort() below — every node forwards every app's slot for
  * itself, so any node can serve any app without port conflicts.
  *
- * DYNAMIC, NEVER PRE-ALLOCATED (Dec 18 policy): a down node is not compute.
- * Both the wake daemon (30s health probes) and `start` below skip nodes
- * that don't answer; the registry node is a preference honored only when
- * healthy, and a dynamic start on a healthy stand-in updates the registry.
+ * FLEET POOL (Dec 19 policy): there are no designated apps per node — the
+ * fleet is one compute pool (15 resident slots across naspi/chesspi/vps/
+ * citadel). Placement happens at start/wake time among healthy nodes with
+ * free capacity (registry node is a home preference only, honored when
+ * healthy with room). A full node SPILLS to the next healthy node —
+ * eviction only if the whole fleet is full, always longest-untouched
+ * (meyavatar pinned). Down nodes are never targets (30s health probes);
+ * a dynamic start updates the registry's home node to wherever it landed.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
@@ -91,8 +95,12 @@ function nodeUp(node) {
   const r = spawnSync("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=6", NODES[node].ssh, "true"], { timeout: 10000 });
   return r.status === 0;
 }
-function firstHealthyNode() {
-  return NODE_ORDER.find((n) => nodeUp(n)) || null;
+/* Physical RAM rails per node — keep in sync with fleet-wake.mjs HARD_CAP. */
+const HARD_CAP = { naspi: 5, chesspi: 5, vps: 3, citadel: 2 };
+function countRunning(node) {
+  const r = ssh(node, `systemctl --user list-units 'meydev@*' --no-legend --plain --state=active --no-pager 2>/dev/null | grep -c meydev@ || true`);
+  const n = parseInt((r.stdout || "0").trim(), 10);
+  return Number.isFinite(n) ? n : 99;
 }
 
 /* ---------------- status / doctor ---------------- */
@@ -136,17 +144,25 @@ function cmdStartStop(verb, names) {
   for (const name of names) {
     const r = rowFor(name);
     if (!r) { console.error(`unknown app "${name}" — known: ${rows().map((x) => x.key).join(", ")}`); process.exitCode = 1; continue; }
-    if (verb === "start" && !nodeUp(r.node)) {
-      const standIn = firstHealthyNode();
-      if (!standIn) { console.error(`✖ ${r.key}: no healthy node available (assigned ${r.node} is down)`); process.exitCode = 1; continue; }
-      console.log(`! ${r.key}: assigned node ${r.node} is DOWN — dynamic placement on ${standIn} (registry updated)`);
-      const lines = readFileSync(join(here, "fleet.tsv"), "utf8").split("\n").map((l) => {
-        const [key, dir, n, port, tunnel, fqdn] = l.split("\t");
-        return key === r.key ? [key, dir, standIn, port, tunnel, fqdn].join("\t") : l;
-      });
-      writeFileSync(join(here, "fleet.tsv"), lines.join("\n"));
-      r.node = standIn;
-      reassigned = true;
+    if (verb === "start") {
+      /* Fleet-pool placement: home node if healthy with room, else the next
+       * healthy node with a free slot (priority order). Never target a down
+       * or full node while the pool has room elsewhere. */
+      const pref = [r.node, ...NODE_ORDER.filter((n) => n !== r.node)];
+      let pick = null;
+      for (const n of pref) { if (nodeUp(n) && countRunning(n) < HARD_CAP[n]) { pick = n; break; } }
+      if (!pick) {
+        console.log(`! ${r.key}: no healthy node with free capacity — starting on ${r.node} anyway (wake pool will sort it out)`);
+      } else if (pick !== r.node) {
+        console.log(`! ${r.key}: home ${r.node} unavailable/full — pool placement on ${pick} (registry updated)`);
+        const lines = readFileSync(join(here, "fleet.tsv"), "utf8").split("\n").map((l) => {
+          const [key, dir, n, port, tunnel, fqdn] = l.split("\t");
+          return key === r.key ? [key, dir, pick, port, tunnel, fqdn].join("\t") : l;
+        });
+        writeFileSync(join(here, "fleet.tsv"), lines.join("\n"));
+        r.node = pick;
+        reassigned = true;
+      }
     }
     if (verb === "stop" && !nodeUp(r.node)) {
       console.log(`- ${r.key} on ${r.node}: node down, already off`);
