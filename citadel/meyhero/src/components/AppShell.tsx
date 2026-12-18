@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { MeyShell } from "@meymatrix/ui";
 import { HeroNav } from "./HeroNav";
 import HeroAccountBar from "./HeroAccountBar";
@@ -36,6 +37,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {/* Account + Deep/Ice mode controls live here in the footer
               surface — the axial nav row above carries eyes only. */}
+          <nav aria-label="MeyHero League" className="mb-5 flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link
+              href="/league"
+              className="font-label text-[0.62rem] font-bold tracking-[0.18em] uppercase underline underline-offset-4"
+              style={{ color: "var(--mey-accent)" }}
+            >
+              MeyHero League
+            </Link>
+            <Link
+              href="/presentations/introduction"
+              className="font-label text-[0.62rem] font-bold tracking-[0.18em] uppercase underline underline-offset-4"
+              style={{ color: "var(--mey-accent)" }}
+            >
+              League introduction
+            </Link>
+          </nav>
           <div className="mb-5 flex justify-center">
             <HeroAccountBar />
           </div>
