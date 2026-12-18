@@ -28,6 +28,11 @@
  * file) at whichever node came up. Tunnel ports are per-(app,node) slots
  * derived in slotPort() below — every node forwards every app's slot for
  * itself, so any node can serve any app without port conflicts.
+ *
+ * DYNAMIC, NEVER PRE-ALLOCATED (Dec 18 policy): a down node is not compute.
+ * Both the wake daemon (30s health probes) and `start` below skip nodes
+ * that don't answer; the registry node is a preference honored only when
+ * healthy, and a dynamic start on a healthy stand-in updates the registry.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
@@ -80,6 +85,16 @@ function sshOk(node, remoteCmd) {
 }
 function citadelDir(node) { return `${NODES[node].home}/mey/citadel`; }
 
+/* Node liveness for dynamic placement: down nodes are never targets. */
+function nodeUp(node) {
+  if (node === "citadel") return true;
+  const r = spawnSync("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=6", NODES[node].ssh, "true"], { timeout: 10000 });
+  return r.status === 0;
+}
+function firstHealthyNode() {
+  return NODE_ORDER.find((n) => nodeUp(n)) || null;
+}
+
 /* ---------------- status / doctor ---------------- */
 
 function nodeStates(node) {
@@ -93,6 +108,8 @@ function nodeStates(node) {
 }
 
 function cmdStatus() {
+  const health = Object.fromEntries(NODE_ORDER.map((n) => [n, nodeUp(n)]));
+  console.log(`nodes: ${NODE_ORDER.map((n) => `${n} ${health[n] ? "▲up" : "▼down"}`).join(" · ")}`);
   const states = {};
   for (const node of Object.keys(NODES)) states[node] = nodeStates(node);
   for (const r of rows()) {
@@ -115,15 +132,33 @@ function cmdDoctor() {
 /* ---------------- start / stop / move ---------------- */
 
 function cmdStartStop(verb, names) {
+  let reassigned = false;
   for (const name of names) {
     const r = rowFor(name);
     if (!r) { console.error(`unknown app "${name}" — known: ${rows().map((x) => x.key).join(", ")}`); process.exitCode = 1; continue; }
+    if (verb === "start" && !nodeUp(r.node)) {
+      const standIn = firstHealthyNode();
+      if (!standIn) { console.error(`✖ ${r.key}: no healthy node available (assigned ${r.node} is down)`); process.exitCode = 1; continue; }
+      console.log(`! ${r.key}: assigned node ${r.node} is DOWN — dynamic placement on ${standIn} (registry updated)`);
+      const lines = readFileSync(join(here, "fleet.tsv"), "utf8").split("\n").map((l) => {
+        const [key, dir, n, port, tunnel, fqdn] = l.split("\t");
+        return key === r.key ? [key, dir, standIn, port, tunnel, fqdn].join("\t") : l;
+      });
+      writeFileSync(join(here, "fleet.tsv"), lines.join("\n"));
+      r.node = standIn;
+      reassigned = true;
+    }
+    if (verb === "stop" && !nodeUp(r.node)) {
+      console.log(`- ${r.key} on ${r.node}: node down, already off`);
+      continue;
+    }
     if (r.node !== "vps") sshOk(r.node, "systemctl --user start meyfleet-tunnel.service 2>/dev/null; true");
     let cmd = `systemctl --user ${verb} meydev@${r.key}.service`;
     if (verb === "start") cmd += `; (sleep 2; curl -s -m 180 http://127.0.0.1:${r.port}/ >/dev/null 2>&1) &`;
     const ok = sshOk(r.node, cmd);
     console.log(`${ok ? "✓" : "✖"} ${verb} ${r.key} on ${r.node} — https://${r.fqdn}`);
   }
+  if (reassigned) cmdRender();
 }
 
 function cmdMove(slugRaw, node) {

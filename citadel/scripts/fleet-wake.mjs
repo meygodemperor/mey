@@ -6,10 +6,12 @@
  * nginx subrequests GET /wake/<slug> here. Warm -> 200 "up" immediately.
  * Cold -> 200 "starting" immediately (nginx's 502 handling then serves the
  * self-refreshing "waking up…" page), while a background walker starts the
- * app on its assigned node; if that node cannot bring it up, the walker
- * walks the placement priority (naspi > chesspi > vps > citadel-PC) and
- * re-points the app's per-app nginx conf at whichever node came up.
- * Remote-first is policy: the PC (agent + browser tabs) is overflow-last.
+ * app on a healthy node. Placement is DYNAMIC, never pre-allocated: every
+ * 30s the daemon probes each node (admin ssh); DOWN nodes are excluded
+ * from candidacy entirely — the registry's node column is only a preference
+ * honored when that node is healthy. Walker order: assigned (if healthy),
+ * then naspi > chesspi > vps > citadel-PC; overflow re-points the app's
+ * per-app nginx conf at whichever node came up.
  *
  * Registry is re-read from the synced fleet.tsv per wake, so `fleet.mjs
  * move` applies without a restart; overflow homes persist in
@@ -94,8 +96,8 @@ function httpReady(port, timeoutMs = 1500) {
     req.on("error", () => finish(false));
   });
 }
-function execFileP(file, args) {
-  return new Promise((resolve) => execFile(file, args, { timeout: 20000 }, (err) => resolve(!err)));
+function execFileP(file, args, timeout = 20000) {
+  return new Promise((resolve) => execFile(file, args, { timeout }, (err) => resolve(!err)));
 }
 function execOut(file, args, timeout = 20000) {
   return new Promise((resolve) => execFile(file, args, { timeout }, (err, stdout) => resolve(err ? "" : (stdout || ""))));
@@ -191,10 +193,28 @@ for (const r of rows()) lastSeen.set(r.key, Date.now());
   }
 })();
 
+/* Node health: probed every 30s via admin ssh (the vps is local-truth).
+ * Down nodes are NEVER allocation targets — placement is decided at wake
+ * time from whatever is actually up, never pre-allocated in the registry. */
+const nodeHealth = new Map(NODE_ORDER.map((n) => [n, n === "vps"]));
+async function probeNode(node) {
+  if (node === "vps") return true;
+  const args = sshArgs(node);
+  if (!args) return false;
+  return execFileP("ssh", [...args, "true"], 9000);
+}
+async function probeAll() {
+  for (const node of NODE_ORDER) nodeHealth.set(node, await probeNode(node));
+}
+probeAll().catch(() => {});
+setInterval(() => { probeAll().catch(() => {}); }, 30000).unref?.();
+
 async function walk(slug) {
   const row = rows().find((r) => r.key === slug);
   if (!row) return false;
-  const candidates = [row.node, ...NODE_ORDER.filter((n) => n !== row.node)];
+  const healthy = NODE_ORDER.filter((n) => nodeHealth.get(n));
+  const candidates = [...new Set([row.node, ...NODE_ORDER].filter((n) => healthy.includes(n)))];
+  if (!candidates.length) candidates.push(...NODE_ORDER);
   for (const node of candidates) {
     const port = targetPort(row, node);
     if (await httpReady(port)) { await setHome(row, node); lastSeen.set(slug, Date.now()); return true; }
