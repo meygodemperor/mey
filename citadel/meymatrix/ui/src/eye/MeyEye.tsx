@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { MeyCoreElement } from "../elements";
 import { isMeyCoreElement } from "../elements";
 import { emblemSpec, viewportForEye } from "../emblems";
@@ -163,8 +163,11 @@ export function MeyEye({
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const pupilRef = useRef<SVGGElement>(null);
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const blinkId = `mey-blink-${uid}`;
+  // Deterministic per element (not useId): client-only branches above
+  // the eyes shift useId counters between server and client trees,
+  // which mismatched hydration. Same-element eyes share the class
+  // safely — the blink effect queries scoped to this eye's root.
+  const blinkId = `mey-blink-${element}`;
   const blinkClass = emblem ? undefined : blinkId;
   // Per-element loop phase: same element shares blink rhythm, different
   // elements land at different points in the cycle. Negative delay starts
