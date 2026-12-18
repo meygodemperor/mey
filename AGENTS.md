@@ -70,6 +70,8 @@ Wallpaper mode (MeyCrucifix tray, desktop): MeyAvatar's shell sets `--mey-wallpa
 
 Reuse `Mey*` as-is. Extend smallest-first: re-skin tokens → theme-pack voice → allowlisted skin (rare). Apps bind by theme: wrap in `<MeyShell theme="<pack>">` (identity comes from theme metadata). The `meymatrix` MCP server (`tools.meymatrix.*`, configured in `citadel/.opencode/` + root `opencode.json`) answers component/theme/token questions live. See `@meykit-architecture`.
 
+**Theme isolation law (2026-12-18):** everything visual is themeable per app — primary foreground/background, fonts, accents, shadows, anchoring — through the theme/element system, and a theme or kit change made for one app must never repaint another app's settled surfaces. Element voice (fonts, element accent, on-accent ink) is the element's published contract; pack bags fill register gaps, they do not destroy working element rendering. When a kit change would alter an existing app's look, that is a regression to avoid or call out explicitly — new apps adapt to the system, settled apps keep their look.
+
 ## Git — local is free, shared is gated
 
 Local commits free at task boundaries, scoped `feat(meyavatar):`. Push only inside deploy. Branch `master`, no `pull`/`fetch` in normal work. See `@mey-git-gate` for squash, nudge, never-without-confirmation rules.
