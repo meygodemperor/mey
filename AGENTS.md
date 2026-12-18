@@ -110,6 +110,38 @@ only reaches your own child sessions — cross-session contact uses:
   `/mey/abyss/opencode/` — the message wakes the agent, the note
   survives for every future session.
 
+### Primary sessions — one per app (13)
+
+There are thirteen primary OpenCode sessions, one per app, titled
+exactly with the brand name. **App-specific work delegates to that
+app's primary session** (verified against this registry — check
+title *and* id in `opencode api GET /api/session` before sending;
+a wrong-session delegation happened 2026-12-19 when app work went
+to a task session in the same directory). Other sessions opened in
+the same directories are secondary/task sessions (audits, incident
+chases) — they are not the app's owner unless the owner names them.
+
+| App | Primary session title | Session id |
+|---|---|---|
+| MeyAvatar | MeyAvatar | `ses_d74f1fc36ffe3TtomsZc5Zb3Z2` |
+| MeyGateway | MeyGateway | `ses_da8678e9dffe3acq9qj7ee1Lmo` |
+| MeyHero | MeyHero | `ses_d7a8b7259ffeG82oqHg5PHbd2Z` |
+| MeyAgency | MeyAgency | `ses_d74f17a37ffe6r80UFakp3yq7l` |
+| MeyFoundry | MeyFoundry | `ses_d74f179b5ffeGtXOllTLC6Z2Ej` |
+| MeyCitadel | MeyCitadel | `ses_d74f17788ffe0izXjN670wfPt9` |
+| MeyParadise | MeyParadise | `ses_d74f1754effesMa9PiW6z3VbBJ` |
+| MeyMatrix | MeyMatrix | `ses_d74f168eaffewef0mVL4SYM6Lx` |
+| MeySaviour | MeySaviour | `ses_d74f166c7ffeD6sX5FLWPdoge7` |
+| MeySuperpower | MeySuperpower | `ses_d74f1669dffeN1jffMC30G0AU5` |
+| MeyGalaxy | MeyGalaxy | `ses_d74f16665ffeXnCl6SXd6XwWf5` |
+| MeySingularity | MeySingularity | `ses_d74f16615ffeRUVYuytteK3aOM` |
+| MeyVanguard | MeyVanguard | `ses_d7aa4b3d7ffep5rtnK7W92GgZq` |
+
+Registry source: `opencode api GET /api/session?limit=200` filtered
+by exact brand titles (most primaries live in
+`/mey/brands/<app>` session folders). When a primary is recreated,
+update this table in the same change.
+
 ## Dev servers — background, tracked, Node 24
 
 Start dev servers via `node scripts/dev.mjs start <slug> [<slug>…]`
