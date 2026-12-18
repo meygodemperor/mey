@@ -38,11 +38,11 @@ const DILEMMAS = [
     choices: ["Jump in", "Shout + pull others in", "Get help, stay back", "Not my risk"],
   },
   {
-    id: "dilemma-friend",
-    label: "Dilemma — lying for a friend",
-    title: "Lying for a friend",
-    body: "A close friend asks you to lie for them. It’s small — but it’s still a lie. What do you do?",
-    choices: ["Lie — loyalty first", "Refuse, gently", "Tell the truth tactfully", "Buy time, decide later"],
+    id: "dilemma-assistant",
+    label: "Dilemma — rude shop assistant",
+    title: "The rude shop assistant",
+    body: "At the till, the assistant mocks a customer who seems mentally disabled. The queue goes silent. What do you do?",
+    choices: ["Say something in the moment", "Complain to the manager after", "Stand with the customer quietly", "Nothing — not my place"],
   },
   {
     id: "dilemma-robot",
