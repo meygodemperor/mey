@@ -30,7 +30,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative z-10 flex min-h-[calc(100dvh-64px)] flex-col items-center justify-center gap-4 px-6 pb-8 pt-32 text-center"
+      className="relative z-10 flex min-h-[calc(100dvh-64px)] flex-col items-center justify-center gap-4 px-6 pb-8 text-center"
       onMouseMove={track}
       onMouseLeave={() => setPupil({ x: 0, y: 0 })}
     >

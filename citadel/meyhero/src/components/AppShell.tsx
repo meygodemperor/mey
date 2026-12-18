@@ -65,9 +65,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       )}
     >
-      {/* Axial clearance: the fixed eye row sits top-centre on sm+ and as a
-          bottom dock on mobile (kit default posture). */}
-      <div className="pb-28 sm:pb-0">{children}</div>
+      {/* Nav clearance is MeyShell's job (zone tokens) — no wrapper hacks. */}
+      {children}
     </MeyShell>
   );
 }

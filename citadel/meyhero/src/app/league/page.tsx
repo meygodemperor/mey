@@ -73,7 +73,7 @@ export default function LeaguePage() {
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 pb-24 sm:px-8">
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="flex flex-col items-center pt-20 text-center sm:pt-36">
+      <section className="flex flex-col items-center pt-10 text-center">
         <LeagueEye className="w-[min(52vw,240px)] md:w-[clamp(420px,58vh,820px)]" />
         <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
         <span

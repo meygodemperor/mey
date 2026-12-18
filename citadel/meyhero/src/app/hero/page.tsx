@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16 pt-32";
+const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16";
 
 export default async function HeroSeatPage() {
   const me = await myHero();
