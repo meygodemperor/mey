@@ -1,0 +1,245 @@
+"use client";
+
+/**
+ * LeagueIntroductionDeck — MeyHero League first-gathering presentation.
+ * Mounts the kit MeySlideshow (extracted from the MeyGateway deck) with
+ * the session-1 flow: cover → what this is → tonight's shape → introduce
+ * → game slot (TBD) → dilemmas → life/community problems → forward look
+ * → closing hero move. Living draft — game, intro prompt wording and
+ * creed lines are placeholders to refine with the owner.
+ */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MeyEye, MeySlideshow, MeyTag, MeyWordmark, type MeySlide } from "@meymatrix/ui";
+
+const CENTER = "mx-auto flex w-full max-w-[880px] flex-col items-center text-center";
+const KICKER = "font-label text-[0.62rem] font-bold tracking-[0.22em] uppercase";
+const H = "m-0 font-heading font-bold leading-[0.98] tracking-[-0.02em] text-balance";
+const LEDE = "m-0 max-w-[52ch] text-[1.02rem] leading-[1.65]";
+const dim = { color: "var(--mey-text-muted)" } as const;
+
+const LIFE_CHIPS = ["Work pressure", "Family", "Money", "Habits", "Fear", "Loneliness", "Grief", "Something unnamed"];
+const COMMUNITY_CHIPS = [
+  "Streetlight out on a walking route",
+  "Dirty park corner",
+  "An elderly neighbour living alone",
+  "Taxi-queue chaos",
+  "A broken tap everyone uses",
+  "Add yours",
+];
+
+const DILEMMAS = [
+  {
+    id: "dilemma-taxi",
+    label: "Dilemma — taxi queue",
+    title: "The bag-snatch at the taxi queue",
+    body: "A bag is snatched right in front of you. You’re already late for work. What do you do?",
+    choices: ["Jump in", "Shout + pull others in", "Get help, stay back", "Not my risk"],
+  },
+  {
+    id: "dilemma-friend",
+    label: "Dilemma — lying for a friend",
+    title: "Lying for a friend",
+    body: "A close friend asks you to lie for them. It’s small — but it’s still a lie. What do you do?",
+    choices: ["Lie — loyalty first", "Refuse, gently", "Tell the truth tactfully", "Buy time, decide later"],
+  },
+  {
+    id: "dilemma-child",
+    label: "Dilemma — child alone",
+    title: "The child alone at the shops",
+    body: "A small child is crying alone in the aisle. No parent in sight. What do you do?",
+    choices: ["Stay with the child", "Get security/staff", "Ask around nearby", "Walk past — someone else will"],
+  },
+];
+
+function DilemmaSlide({ title, body, choices }: { title: string; body: string; choices: string[] }) {
+  return (
+    <div className={CENTER}>
+      <p className={KICKER} style={{ color: "var(--mey-accent)" }}>What would you do?</p>
+      <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>{title}</h2>
+      <p className={`${LEDE} mt-5`} style={dim}>{body}</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-2">
+        {choices.map((c) => (
+          <MeyTag key={c} variant="outline">{c}</MeyTag>
+        ))}
+      </div>
+      <p className="mt-6 text-sm" style={dim}>Call it out loud — then defend it. Pass is fine too.</p>
+    </div>
+  );
+}
+
+export function LeagueIntroductionDeck() {
+  const router = useRouter();
+
+  const slides: MeySlide[] = [
+    {
+      id: "cover",
+      label: "Cover",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={dim}>Boston · Bellville · Cape Town</p>
+          <span className="mt-6 block w-[min(52vw,240px)]" aria-hidden="true">
+            <MeyEye element="water" crop emblem fluid label="MeyHero water eye" />
+          </span>
+          <MeyWordmark element="water" className="mt-5 justify-center text-[clamp(2rem,6vw,3.6rem)]" />
+          <p className="m-0 mt-1 font-heading text-[clamp(1.4rem,3.5vw,2.4rem)] font-semibold tracking-[0.38em] uppercase">League</p>
+          <p className="mt-6 text-[1.05rem] font-semibold" style={{ color: "var(--mey-accent)" }}>
+            Become the hero of your own life
+          </p>
+          <p className="mt-2 text-sm" style={dim}>First gathering · Founding circle now forming</p>
+        </div>
+      ),
+    },
+    {
+      id: "what",
+      label: "What this is",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>What this is</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>A community of heroes, working together</h2>
+          <p className={`${LEDE} mt-6`} style={dim}>
+            We meet every few weeks to get better at being heroes — and to go and do good for our
+            communities and the people in our lives. We talk through the things that make it hard to
+            be a hero, and the tough times we’re going through. We play games. We train. Brotherhood
+            feel, open to all.
+          </p>
+          <p className="mt-8 max-w-[46ch] text-[1.05rem] font-semibold leading-[1.6]">
+            No one is coming to save the hero. The hero saves himself — but he does not train alone.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "tonight",
+      label: "Tonight’s shape",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Tonight</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>How the night runs</h2>
+          <ol className="m-0 mt-8 flex list-none flex-col gap-3 p-0 text-left text-[1.05rem] leading-[1.6]">
+            <li><strong>1 · Introduce</strong> — light, no life stories required</li>
+            <li><strong>2 · Game</strong> — seated, phones + screen, everyone plays</li>
+            <li><strong>3 · Talk</strong> — prompted dilemmas and real problems, in our lives and our streets</li>
+            <li><strong>4 · Close</strong> — this week’s hero move, spoken out loud</li>
+          </ol>
+          <p className="mt-8 text-sm" style={dim}>Passing is always allowed. What’s shared here stays here.</p>
+        </div>
+      ),
+    },
+    {
+      id: "introduce",
+      label: "Introduce yourself",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Introduce yourself</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Your name — and one thing you’re carrying</h2>
+          <p className={`${LEDE} mt-6`} style={dim}>
+            One thing you’re carrying right now, or one thing you want to get better at.
+            Thirty seconds is plenty. Passing is fine too.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "game",
+      label: "The game",
+      content: ({ goToIndex }) => (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Game time</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>The game slot</h2>
+          <p className={`${LEDE} mt-6`} style={dim}>
+            Seated, screen + phones, everyone plays. The game itself is still being chosen —
+            this screen becomes its title and rules.
+          </p>
+          <button
+            type="button"
+            onClick={() => goToIndex(5)}
+            className="mt-8 cursor-pointer border px-5 py-2.5 font-label text-[0.62rem] font-bold tracking-[0.18em] uppercase"
+            style={{ borderColor: "var(--mey-line-strong)", color: "var(--mey-text)" }}
+          >
+            On to the dilemmas →
+          </button>
+        </div>
+      ),
+    },
+    ...DILEMMAS.map((d) => ({
+      id: d.id,
+      label: d.label,
+      content: <DilemmaSlide title={d.title} body={d.body} choices={d.choices} />,
+    })),
+    {
+      id: "problems",
+      label: "Problems — life & community",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Talk it out</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>What’s in the way?</h2>
+          <p className={`${LEDE} mt-5`} style={dim}>
+            Pick one — in your life, or out on your street.
+          </p>
+          <p className={`${KICKER} mt-7`} style={dim}>In our lives</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {LIFE_CHIPS.map((c) => (
+              <MeyTag key={c} variant="outline">{c}</MeyTag>
+            ))}
+          </div>
+          <p className={`${KICKER} mt-7`} style={dim}>In our community</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {COMMUNITY_CHIPS.map((c) => (
+              <MeyTag key={c} variant="outline">{c}</MeyTag>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "forward",
+      label: "Forward look",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Look forward</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Where’s a hero move waiting for you this week?</h2>
+          <p className={`${LEDE} mt-6`} style={dim}>
+            At the taxi rank. At home. On your street. At work. No memory required —
+            just the week ahead of you.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "closing",
+      label: "Closing — this week’s hero move",
+      content: (
+        <div className={CENTER}>
+          <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Close</p>
+          <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>This week, to be more heroic, I will…</h2>
+          <p className={`${LEDE} mt-6`} style={dim}>
+            One sentence each. Out loud. That’s your first mission — see you next circle to
+            report back.
+          </p>
+          <p className="mt-8 max-w-[46ch] text-[1.02rem] font-semibold leading-[1.6]">
+            No one is coming to save the hero. The hero saves himself — but he does not train alone.
+          </p>
+          <p className="mt-4 text-sm" style={dim}>MeyHero League · Founding circle now forming</p>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <MeySlideshow
+      slides={slides}
+      label="MeyHero League — introduction"
+      exitLabel="Exit presentation"
+      onExit={() => router.push("/")}
+      brand={
+        <Link href="/" className="inline-flex min-w-0 items-center gap-3 no-underline" aria-label="MeyHero — back to the site">
+          <MeyWordmark element="water" className="text-[1rem]" />
+          <span className="font-label text-[0.53rem] font-bold tracking-[0.22em] uppercase" style={{ color: "var(--mey-text-muted)" }}>
+            League introduction
+          </span>
+        </Link>
+      }
+    />
+  );
+}
