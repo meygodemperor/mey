@@ -303,6 +303,9 @@ setInterval(async () => {
   }
 }, 60000).unref?.();
 
+process.on("uncaughtException", (e) => console.error("[fleet-wake] uncaughtException (survived):", e?.stack || e));
+process.on("unhandledRejection", (e) => console.error("[fleet-wake] unhandledRejection (survived):", e?.stack || e));
+
 const server = createHttpServer(async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   if (url.pathname === "/health") { res.writeHead(200).end("ok\n"); return; }

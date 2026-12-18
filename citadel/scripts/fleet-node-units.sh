@@ -20,6 +20,13 @@ set -a; . "$HOME/.config/meyfleet/node.env"; set +a
 export FLEET_NODE="${FLEET_NODE:?node.env missing FLEET_NODE}"
 node "$CITDEL/scripts/fleet-node.mjs" write-tunnel
 systemctl --user daemon-reload
+# Auto-restore residency after a node reboot: enable this node's home apps
+# (pool walker still decides placement live; enabled units just come back).
+if [ "$FLEET_NODE" != "citadel" ]; then
+  awk -F'\t' -v n="$FLEET_NODE" '$3==n {print $1}' "$CITDEL/scripts/fleet.tsv" | while read -r slug; do
+    [ -n "$slug" ] && systemctl --user enable "meydev@$slug.service" 2>/dev/null || true
+  done
+fi
 if [ "$FLEET_NODE" != "citadel" ]; then
   systemctl --user enable --now meyfleet-lockfile.service
 else

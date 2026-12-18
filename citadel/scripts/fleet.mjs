@@ -118,13 +118,21 @@ function nodeStates(node) {
 function cmdStatus() {
   const health = Object.fromEntries(NODE_ORDER.map((n) => [n, nodeUp(n)]));
   console.log(`nodes: ${NODE_ORDER.map((n) => `${n} ${health[n] ? "▲up" : "▼down"}`).join(" · ")}`);
+  /* Actual serving homes from the wake daemon (dynamic placement may have
+   * moved apps off their registry node; "*" marks a moved app). */
+  let homes = {};
+  try {
+    const r = spawnSync("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "vps", "curl -s -m 5 http://127.0.0.1:8311/state"], { encoding: "utf8", timeout: 15000 });
+    homes = JSON.parse(r.stdout || "{}").home || {};
+  } catch { /* daemon unreachable — fall back to registry homes */ }
   const states = {};
   for (const node of Object.keys(NODES)) states[node] = nodeStates(node);
   for (const r of rows()) {
-    const on = states[r.node]?.has(r.key);
-    console.log(`${on ? "●" : "○"} ${r.key.padEnd(12)} ${r.node.padEnd(8)} :${r.port.padEnd(6)} https://${r.fqdn}`);
+    const effective = homes[r.key] || r.node;
+    const on = states[effective]?.has(r.key);
+    console.log(`${on ? "●" : "○"} ${r.key.padEnd(12)} ${effective.padEnd(8)}${effective !== r.node ? "*" : " "} :${r.port.padEnd(6)} https://${r.fqdn}`);
   }
-  const running = rows().filter((r) => states[r.node]?.has(r.key)).length;
+  const running = rows().filter((r) => states[homes[r.key] || r.node]?.has(r.key)).length;
   console.log(`\n${running}/${rows().length} fleet apps running.`);
 }
 
@@ -301,6 +309,7 @@ server {
         proxy_set_header Host "";
         proxy_connect_timeout 5s;
         proxy_read_timeout 15s;
+        error_page 502 503 504 =200 /__starting_static;
         access_log off;
     }
     location = /__fleet_starting {
@@ -310,6 +319,18 @@ server {
         proxy_set_header Host $host;
         proxy_connect_timeout 5s;
         proxy_read_timeout 15s;
+        error_page 502 503 504 =200 /__starting_static;
+        add_header Refresh "5; $request_uri" always;
+        add_header Cache-Control "no-store" always;
+        access_log off;
+        error_log off;
+    }
+    # Last-resort static placeholder if the wake daemon itself is down —
+    # a cold visit must never become a bare nginx error.
+    location = /__starting_static {
+        internal;
+        root /var/www/mey-fleet;
+        try_files /starting.html =502;
         add_header Refresh "5; $request_uri" always;
         add_header Cache-Control "no-store" always;
         access_log off;
@@ -347,7 +368,7 @@ server {
     }
     location / {
         proxy_intercept_errors on;
-        error_page 502 503 504 =200 /__fleet_starting;
+        error_page 500 502 503 504 =200 /__fleet_starting;
         proxy_pass http://fleet_${r.key};
         proxy_http_version 1.1;
         proxy_set_header Host $host;

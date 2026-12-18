@@ -49,7 +49,14 @@ function touch(slug) {
 
 const state = new Map();      // slug -> last seen max mtime
 const lastTouch = new Map();  // slug -> ts of last heartbeat sent
+/* Keep the mutagen daemon alive: it died silently once (Dec 18) and sync
+ * stopped until something invoked it. A `sync list` every sweep revives
+ * the daemon and lets sessions reconnect their betas automatically. */
+function keepMutagenAlive() {
+  execFile("mutagen", ["sync", "list"], { timeout: 15000 }, () => {});
+}
 function sweep(first = false) {
+  keepMutagenAlive();
   const kitMtime = existsSync(kitDir) ? maxMtime(kitDir) : 0;
   for (const app of apps) {
     const m = Math.max(maxMtime(app.dir), kitMtime);
