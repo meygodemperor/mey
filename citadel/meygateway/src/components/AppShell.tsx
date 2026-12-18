@@ -21,9 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       nav={() => <AppSeatNav label="MeyGateway" />}
       footer={() => <GatewayFooter />}
     >
-      {/* Axial clearance: the fixed eye row sits top-centre on sm+ and as
-          a bottom dock on mobile (kit default posture). */}
-      <div className="pb-28 sm:pb-0">{children}</div>
+      {children}
     </MeyShell>
   );
 }
