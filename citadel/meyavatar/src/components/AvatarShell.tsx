@@ -48,6 +48,7 @@ export function AvatarShell({ children }: AvatarShellProps) {
 
   return (
     <MeyShell
+      navClearance={false}
       theme="flare"
       pwa={<MeyPwaMount />}
       nav={() => (
