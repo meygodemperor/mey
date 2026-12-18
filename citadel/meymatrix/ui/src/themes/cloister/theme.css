@@ -1,0 +1,260 @@
+/* cloister — the MeyCitadel air voice: a stone sanctuary at night.
+ * Deep green-black chapel ground (#08110d, after Banyan Tree's #082B26),
+ * bone text, brass hairlines (#baa382), and the air identity green
+ * #22e06a rationed to the one lit opening — a door left open, never
+ * wash. The light block is dawn stone: warm paper ground (#f3eee7 after
+ * Aman, #fbf8ee surface) with deep air green stepped for AA. Squared
+ * stone radius, serif display (Maname, Georgia fallback), Inter body,
+ * JetBrains Mono station labels. Not a wellness pastel: stone, brass,
+ * ink, and one green light.
+ *
+ * Inspire: https://www.aman.com/resorts/aman-i-pu-in-italy
+ * Inspire: https://www.banyantree.com
+ * Inspire: https://www.sixsenses.com/en/resorts/samui
+ * Token blocks live in @layer mey.theme; voice rules below the layer are
+ * unlayered porcelain-style, because controls.css is deliberately
+ * unlayered and layered voices would silently lose. */
+@layer mey.theme {
+[data-mey-theme="cloister"] {
+  color-scheme: dark;
+  --mey-bg: #08110d;
+  --mey-surface: #0e1d16;
+  --mey-surface-muted: #16291e;
+  --mey-overlay: #12261a;
+  --mey-line: rgba(186, 163, 130, 0.20);
+  --mey-line-strong: rgba(186, 163, 130, 0.42);
+  --mey-shadow: 0 16px 48px rgba(1, 6, 3, 0.6);
+  --mey-text: #f0ead8;
+  --mey-text-muted: #aebfa5;
+  --mey-text-contrast: #06110b;
+  --mey-accent: #22e06a;
+  --mey-accent-ink: #06110b;
+  --mey-accent2: #baa382;
+  --mey-highlight: #1d3527;
+  --mey-highlight-ink: #f0ead8;
+  --mey-ring: #22e06a;
+  --mey-danger: #ff9d8a;
+  --mey-success: #57d992;
+  --mey-warning: #e8c268;
+  --mey-info: #d6c096;
+  --mey-element-accent: #22e06a;
+  --mey-radius-md: 0.55rem;
+  --mey-font-heading: "Maname", Georgia, serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Maname", Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #16291e 0%, #08110d 100%);
+  --mey-nav-line: rgba(186, 163, 130, 0.32);
+  --mey-nav-shadow: 0 12px 40px rgba(1, 6, 3, 0.55);
+}
+
+[data-mey-theme="cloister"][data-mey-mode="light"] {
+  color-scheme: light;
+  --mey-bg: #f3eee7;
+  --mey-surface: #fbf8ee;
+  --mey-surface-muted: #e8e0cc;
+  --mey-overlay: #fffdf6;
+  --mey-line: rgba(46, 74, 52, 0.22);
+  --mey-line-strong: rgba(46, 74, 52, 0.44);
+  --mey-shadow: 0 16px 48px rgba(46, 74, 52, 0.16);
+  --mey-text: #16251c;
+  --mey-text-muted: #4f5f4c;
+  --mey-text-contrast: #ffffff;
+  --mey-accent: #0a6e33;
+  --mey-accent-ink: #ffffff;
+  --mey-accent2: #8a6d3b;
+  --mey-highlight: #e3dcc4;
+  --mey-highlight-ink: #22301f;
+  --mey-ring: #0a6e33;
+  --mey-danger: #b3261e;
+  --mey-success: #147a4d;
+  --mey-warning: #8a6d00;
+  --mey-info: #8a6d3b;
+  --mey-element-accent: #22e06a;
+  --mey-radius-md: 0.55rem;
+  --mey-font-heading: "Maname", Georgia, serif;
+  --mey-font-body: "Inter", system-ui, sans-serif;
+  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
+  --mey-font-hero: "Maname", Georgia, serif;
+  --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mey-nav-bg: linear-gradient(180deg, #fbf8ee 0%, #e8e0cc 100%);
+  --mey-nav-line: rgba(46, 74, 52, 0.32);
+  --mey-nav-shadow: 0 10px 30px rgba(46, 74, 52, 0.16);
+}
+}
+
+/* ---- voice: stone plates, brass hairlines, one green light ---- */
+/* buttons: squared stone plates; the default plate is the lit door. */
+[data-mey-theme="cloister"] [data-mey-button] {
+  font-family: var(--mey-font-body);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  --mey-button-radius: 0.55rem;
+}
+[data-mey-theme="cloister"] [data-mey-button][data-variant="default"] {
+  --mey-button-bg: var(--mey-accent);
+  --mey-button-ink: var(--mey-accent-ink);
+  --mey-button-hover-bg: color-mix(in srgb, var(--mey-accent) 84%, var(--mey-accent2));
+  --mey-button-line: var(--mey-accent);
+}
+[data-mey-theme="cloister"] [data-mey-button][data-variant="secondary"] {
+  --mey-button-bg: var(--mey-surface-muted);
+  --mey-button-ink: var(--mey-text);
+  --mey-button-hover-bg: var(--mey-highlight);
+  --mey-button-line: var(--mey-line-strong);
+}
+[data-mey-theme="cloister"] [data-mey-button][data-variant="outline"] {
+  --mey-button-line: var(--mey-line-strong);
+  --mey-button-ink: var(--mey-text);
+}
+[data-mey-theme="cloister"] [data-mey-button][data-variant="ghost"] {
+  --mey-button-ink: var(--mey-text-muted);
+}
+
+/* cards: stone plates, brass hairline warming to green on hover */
+[data-mey-theme="cloister"] [data-mey-card] {
+  --mey-card-line: var(--mey-line);
+  --mey-card-line-hover: var(--mey-accent);
+  --mey-card-radius: 0.55rem;
+  --mey-card-shadow: var(--mey-shadow);
+  --mey-card-flow-a: var(--mey-accent);
+  --mey-card-flow-b: var(--mey-accent2);
+}
+
+/* dialog: cloister plate */
+[data-mey-theme="cloister"] [data-mey-dialog] {
+  background: var(--mey-overlay);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.55rem;
+  box-shadow: var(--mey-shadow);
+}
+
+/* controls: stone wells, green ring on focus — slot vars only (the kit
+ * sheet is unlayered, direct props would silently lose). */
+[data-mey-theme="cloister"] .mey-input,
+[data-mey-theme="cloister"] .mey-textarea,
+[data-mey-theme="cloister"] .mey-select .mey-select__control {
+  --mey-control-line: var(--mey-line-strong);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.4rem;
+}
+
+/* tabs: recessed stone rail, lit door active tab */
+[data-mey-theme="cloister"] .mey-tabs {
+  --mey-tabs-bg: var(--mey-surface-muted);
+  --mey-tabs-line: var(--mey-line);
+  --mey-tabs-ink: var(--mey-text-muted);
+  --mey-tabs-ink-hover: var(--mey-text);
+  --mey-tabs-active: var(--mey-accent);
+  --mey-tabs-active-bg: color-mix(in srgb, var(--mey-accent) 16%, var(--mey-surface));
+  --mey-tabs-active-line: var(--mey-ring);
+  --mey-control-ring: var(--mey-ring);
+  --mey-control-radius: 0.4rem;
+}
+[data-mey-theme="cloister"] .mey-tabs__trigger {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* tags: same accent discipline as tabs */
+[data-mey-theme="cloister"] .mey-tag--default {
+  --mey-tag-ink: var(--mey-accent);
+  --mey-tag-bg: color-mix(in srgb, var(--mey-accent) 14%, transparent);
+  --mey-tag-line: color-mix(in srgb, var(--mey-accent) 42%, transparent);
+}
+[data-mey-theme="cloister"] .mey-tag--secondary {
+  --mey-tag-sec-bg: var(--mey-surface-muted);
+  --mey-tag-sec-ink: var(--mey-text);
+}
+[data-mey-theme="cloister"] .mey-tag--outline {
+  --mey-tag-line-outline: var(--mey-line-strong);
+  --mey-tag-outline-ink: var(--mey-text);
+}
+
+/* labels read as engraved station plates */
+[data-mey-theme="cloister"] .mey-label {
+  --mey-label-font-family: "JetBrains Mono", ui-monospace, monospace;
+  --mey-label-font-size: 0.72rem;
+  --mey-label-font-weight: 600;
+  --mey-label-letter-spacing: 0.12em;
+  --mey-label-text-transform: uppercase;
+}
+
+/* table: stone radius, green row wash */
+[data-mey-theme="cloister"] .mey-table {
+  --mey-table-radius: 0.55rem;
+  --mey-table-head-bg: var(--mey-surface-muted);
+  --mey-table-head-ink: var(--mey-text-muted);
+  --mey-table-row-hover: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* console: the dark well under the cloister */
+[data-mey-theme="cloister"] .mey-console {
+  background: var(--mey-bg);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.55rem;
+}
+[data-mey-theme="cloister"] .mey-console__row:not(:disabled):hover {
+  background: color-mix(in srgb, var(--mey-accent) 12%, transparent);
+}
+
+/* chat: stone plates, green user voice; permission/composer same plate */
+[data-mey-theme="cloister"] [data-mey-chat] {
+  --mey-chat-accent: var(--mey-accent);
+  --mey-chat-ink: var(--mey-text);
+  --mey-chat-paper: var(--mey-surface);
+  --mey-chat-paper-2: var(--mey-surface-muted);
+  --mey-chat-danger: var(--mey-danger);
+  --mey-chat-line: var(--mey-line-strong);
+  --mey-chat-hard: 0 0 32px rgba(34, 224, 106, 0.14);
+}
+[data-mey-theme="cloister"] .mey-chat-bubble {
+  border-radius: 0.55rem;
+}
+[data-mey-theme="cloister"] .mey-permission-card,
+[data-mey-theme="cloister"] .mey-chat-composer__card {
+  background: var(--mey-surface);
+  color: var(--mey-text);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.55rem;
+  box-shadow: var(--mey-shadow);
+}
+[data-mey-theme="cloister"] .mey-composer__plate {
+  background: var(--mey-surface);
+  border: 1px solid var(--mey-line-strong);
+  border-radius: 0.55rem;
+  box-shadow: var(--mey-shadow);
+}
+
+/* nav bar: night stone / dawn stone, brass rule */
+[data-mey-theme="cloister"] [data-mey-nav],
+[data-mey-theme="cloister"] .mey-nav {
+  background: var(--mey-nav-bg);
+  border-bottom: 1px solid var(--mey-nav-line);
+  box-shadow: var(--mey-nav-shadow);
+}
+
+/* page header: serif display cut */
+[data-mey-theme="cloister"] .mey-page-header {
+  --mey-pageheader-title-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+/* eye glow scoped to nav surfaces (earth precedent) */
+[data-mey-theme="cloister"] [data-mey-nav] .mey-eye,
+[data-mey-theme="cloister"] .mey-axial-nav .mey-eye {
+  --mey-eye-glow: drop-shadow(0 0 8px rgba(34, 224, 106, 0.35));
+}
+
+/* lit door word (app opt-in) */
+[data-mey-theme="cloister"] .cloister-gradient {
+  background: linear-gradient(90deg, var(--mey-accent2), var(--mey-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

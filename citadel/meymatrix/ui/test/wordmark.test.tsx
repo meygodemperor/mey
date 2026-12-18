@@ -6,12 +6,14 @@ import { getElementTheme } from "../src/brand/registry";
 import { MeyEye } from "../src/eye/MeyEye";
 
 describe("MeyWordmark", () => {
-  it("renders Mey plus the element label in the accent", () => {
+  it("renders MeyHero as the canon water lockup", () => {
     const html = renderToStaticMarkup(<MeyWordmark element="water" />);
-    expect(html).toContain("mey-wordmark--generic");
-    expect(html).toContain('aria-label="MeyWater"');
+    expect(html).toContain("mey-wordmark--hero");
+    expect(html).not.toContain("mey-wordmark--generic");
+    expect(html).toContain('aria-label="MeyHero"');
     expect(html).toContain(">Mey</span>");
-    expect(html).toContain(">Water</span>");
+    expect(html).toContain(">Hero</span>");
+    expect(html).not.toContain(">Water</span>");
     expect(html).toContain("--mey-wordmark-accent:#0066ff");
   });
 

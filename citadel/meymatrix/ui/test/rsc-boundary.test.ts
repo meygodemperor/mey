@@ -41,7 +41,8 @@ function tsxFiles(dir: string): string[] {
 // 113 → 114: works/MeyRespondControl (onToggle callback crosses the boundary).
 // 114 → 115: MeyHashScroll (promoted from showcase theme-check; useEffect
 // scrolls the hashed element into view on mount — browser API only).
-const CLIENT_FILE_BUDGET = 115;
+// 115 → 116: MeyWaterWordmark (712d991 water canon lockup, client mark).
+const CLIENT_FILE_BUDGET = 116;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {

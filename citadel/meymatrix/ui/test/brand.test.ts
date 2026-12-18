@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ELEMENTS } from "../src/elements";
+import { ELEMENT_THEMES } from "../src/brand/builtin";
 import {
   getElementTheme,
   listElementThemes,
@@ -20,9 +21,12 @@ function token(vars: { [key: string]: unknown } | object, name: string): unknown
 
 describe("element-brand registry", () => {
   it("registers every element", () => {
+    // ELEMENT_THEMES is a Partial map by design (c12fc8d): voiced entries
+    // only; accent/wordmark-only elements resolve via genericTheme.
     const listed = listElementThemes();
-    expect(listed).toHaveLength(19);
-    expect(new Set(listed.map((t) => t.element))).toEqual(new Set(ELEMENTS.map((e) => e.id)));
+    expect(listed).toHaveLength(Object.keys(ELEMENT_THEMES).length);
+    expect(new Set(listed.map((t) => t.element))).toEqual(new Set(Object.keys(ELEMENT_THEMES)));
+    for (const e of ELEMENTS) expect(getElementTheme(e.id), e.id).toBeDefined();
   });
 
   it("declares non-empty mode support with one canonical set, alt only when dual", () => {

@@ -1410,10 +1410,15 @@ function packCheck(id) {
   const sameModes = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
   const builtinModes = identity && identity !== "any" && identity !== "none" ? (BUILTIN_MODES[identity] ?? null) : null;
   const registeredModes = identity && REGISTERED_MODES[identity] ? REGISTERED_MODES[identity] : builtinModes;
-  const navBackgroundLight = identity ? (BUILTIN_NAV_LIGHT[identity] ?? null) : null;
+  const navBackgroundLight = identity
+    ? (BUILTIN_NAV_LIGHT[identity] ?? (ELEMENT_ACCENTS[identity] ? false : null))
+    : null;
   if (identity && identity !== "any" && identity !== "none") {
     if (!builtinModes) {
       parityWarnings.push(`parity: no builtin element theme for identity "${identity}" — pack modes [${t.modes.join(", ")}] cannot paint through the element registry (add a builtin entry mirroring the pack)`);
+      if (t.modes.length > 1) {
+        parityWarnings.push(`parity: dual-mode ${identity} resolves through the generic fallback, which has no nav.backgroundLight — the nav bar keeps its dark ground in light mode`);
+      }
     } else {
       if (!sameModes(builtinModes, t.modes)) {
         if (modesMissingBlocks.length) {

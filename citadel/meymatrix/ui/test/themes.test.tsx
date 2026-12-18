@@ -31,7 +31,10 @@ describe("theme registry (compatibility bridge)", () => {
     expect(resolveThemeElementTheme("porcelain")).toBe(ELEMENT_THEMES.sun);
     expect(resolveThemeElementTheme("brutal")).toBe(ELEMENT_THEMES.fire);
     expect(resolveThemeElementTheme("paper")).toBe(ELEMENT_THEMES.lightning);
-    expect(resolveThemeElementTheme("signal")).toBe(ELEMENT_THEMES.style);
+    // style is wordmark-only with no builtin entry (Partial map): signal
+    // resolves through the generic fallback for its identity element.
+    expect(resolveThemeElementTheme("signal")).toMatchObject({ element: "style" });
+    expect((resolveThemeElementTheme("signal").tokens as TokenBag)["--primary"]).toBe("#737373");
   });
 
   it("never throws: neutral and unknown ids fall back to generic", () => {

@@ -28,8 +28,9 @@ describe("MeyHeroWordmark", () => {
   it("keeps other elements to a plain wordmark", () => {
     const html = renderToStaticMarkup(<MeyHeroWordmark element="water" />);
     expect(html).toContain("mey-hero-wordmark--water");
-    expect(html).toContain("mey-wordmark--generic");
-    expect(html).toContain(">Water</span>");
+    // water canon (712d991): hero lockup, still no tag/caption here.
+    expect(html).toContain("mey-wordmark--hero");
+    expect(html).toContain(">Hero</span>");
     expect(html).not.toContain("mey-hero-wordmark__tag");
     expect(html).not.toContain("mey-hero-wordmark__caption");
   });

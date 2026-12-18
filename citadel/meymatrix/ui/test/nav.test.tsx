@@ -98,7 +98,7 @@ describe("MeyAxialNav render", () => {
         <MeyAxialNav origin="sun" />
       </MeyProvider>,
     );
-    expect(html).toContain("block w-10 -mt-2 -mb-4 sm:w-16 sm:-mt-6 sm:-mb-6");
+    expect(html).toContain("block w-full max-w-8 min-w-0 -mt-2 -mb-4 sm:w-16 sm:max-w-none sm:-mt-6 sm:-mb-6");
     expect(html).toContain("relative block h-8 w-20 shrink-0 sm:w-[104px]");
     expect(html).toContain("sm:w-[120px]");
   });
