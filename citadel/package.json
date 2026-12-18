@@ -29,8 +29,6 @@
     "build:hero": "pnpm --filter @meyhero/app build",
     "dev:foundry": "pnpm --filter @meyfoundry/app dev",
     "build:foundry": "pnpm --filter @meyfoundry/app build",
-    "dev:multiverse": "pnpm --filter @meymultiverse/app dev",
-    "build:multiverse": "pnpm --filter @meymultiverse/app build",
     "dev:vanguard": "pnpm --filter @meyvanguard/app dev",
     "build:vanguard": "pnpm --filter @meyvanguard/app build",
     "build:avatar": "pnpm --filter @meyavatar/app build",

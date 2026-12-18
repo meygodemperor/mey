@@ -4,7 +4,6 @@ packages:
   - "meymatrix/*"
   - "meychess/app"
   - "meyvanguard"
-  - "meymultiverse"
   - "meyfoundry/web"
   - "meyhero"
   - "meyagency-web"
