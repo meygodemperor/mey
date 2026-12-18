@@ -354,11 +354,11 @@ const IOS_STEPS: Record<"ios" | "ios-chrome", string[]> = {
 /**
  * Kit-owned install/update banner — the single prompt UI every app mounts
  * (via its `MeyPwaMount`, which keeps worker registration + the sync flush
- * and delegates rendering here). Anchoring lives in `prompt.css`: fixed at
- * the top of the viewport — safe-area only on mobile (the axial nav is a
- * bottom dock there), below the `--mey-axial-nav-top-height` zone on
- * desktop (the axial bar rides the top) — so the banner never covers the
- * eye row at any width. Behaviours are the historical ones: install fires
+ * and delegates rendering here). Anchoring lives in `prompt.css`: fixed
+ * away from the nav at either posture — top on mobile (nav is a bottom
+ * dock there), bottom on desktop (nav rides the top) — so the banner
+ * never covers the eye row at any width. Behaviours are the historical
+ * ones: install fires
  * the deferred prompt, "Not now" dismisses for good, update posts
  * SKIP_WAITING to the waiting worker. Apps that must suppress a banner
  * gate the corresponding boolean before passing it in.

@@ -1,18 +1,13 @@
 /* MeyPwaPrompt — install/update banner anchoring (kit-owned; apps must
  * not copy this positioning locally).
  *
- * Placement law: the prompt rides at the TOP of the viewport, never the
- * bottom — on mobile the axial nav is a bottom dock, so a bottom banner
- * collides with the eyes; on desktop the axial bar sits at the top, so
- * the banner drops below its zone instead of covering it.
- *
- * - mobile (<640px): nav is a bottom dock → top is safe-area + the
- *   --mey-pwa-prompt-top slot (default 0.75rem).
- * - desktop (>=640px): nav is the top bar → top is safe-area + the
- *   --mey-pwa-prompt-top-sm slot, whose default tracks the nav's own
- *   exported zone token (--mey-axial-nav-top-height, voices.css) plus a
- *   0.5rem gap. Apps that re-seat the nav override either slot; neither
- *   slot may cover the eye row.
+ * Placement law (2026-12-18): the banner anchors AWAY from the axial
+ * nav at the current posture — mobile (<640px) the nav is a bottom
+ * dock, so the banner rides the TOP (safe-area + --mey-pwa-prompt-top
+ * slot, default 0.75rem); desktop (>=640px) the nav is the top bar, so
+ * the banner rides the BOTTOM (safe-area + wallpaper inset + 0.75rem),
+ * clear of the eye row and the nav alike. Either posture, the banner
+ * never covers the eyes.
  *
  * z-index 66 (the apps' historical banner layer): the banner never
  * overlaps the nav at either posture, so it needs no nav-beating layer.
@@ -37,12 +32,10 @@
 
 @media (min-width: 640px) {
   .mey-pwa-prompt {
-    top: calc(
-      env(safe-area-inset-top, 0px) +
-        var(
-          --mey-pwa-prompt-top-sm,
-          calc(var(--mey-axial-nav-top-height, 8.5rem) + 0.5rem)
-        )
+    top: auto;
+    bottom: calc(
+      env(safe-area-inset-bottom, 0px) + 0.75rem +
+        var(--mey-wallpaper-inset, 0px)
     );
   }
 }
