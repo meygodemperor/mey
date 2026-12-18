@@ -38,6 +38,13 @@ const DILEMMAS = [
     choices: ["Jump in", "Shout + pull others in", "Get help, stay back", "Not my risk"],
   },
   {
+    id: "dilemma-gate",
+    label: "Dilemma — the man at your gate",
+    title: "The man at your gate",
+    body: "A homeless man knocks at your gate asking for help — food, money, a shower, work. Your family is inside. What do you do?",
+    choices: ["Give food at the gate", "Give money", "Invite him in to eat or shower", "Point him to the shelter", "Give nothing"],
+  },
+  {
     id: "dilemma-assistant",
     label: "Dilemma — rude shop assistant",
     title: "The rude shop assistant",
