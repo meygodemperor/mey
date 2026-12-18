@@ -108,13 +108,12 @@ export function LeagueIntroductionDeck() {
       label: "Cover",
       content: (
         <div className={CENTER}>
-          <p className={KICKER} style={dim}>Boston · Bellville · Cape Town</p>
           <span className="mt-6 block w-[min(52vw,240px)] md:w-[clamp(380px,52vh,680px)]" aria-hidden="true">
             <MeyEye element="water" crop fluid label="MeyHero water eye" />
           </span>
           <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
           <span
-            className="mt-1 inline-block border px-3 py-[2px]"
+            className="mt-1 inline-block border px-3 py-[1px]"
             style={{
               borderColor: "var(--mey-accent)",
               background: "var(--mey-accent)",
@@ -122,7 +121,7 @@ export function LeagueIntroductionDeck() {
             }}
           >
             <span
-              className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold tracking-[0.38em] uppercase md:text-[clamp(2rem,4vw,3rem)]"
+              className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold leading-none tracking-[0.38em] uppercase md:text-[clamp(2rem,4vw,3rem)]"
               style={{ marginRight: "-0.38em" }}
             >
               League
