@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath } from "@/lib/auth";
-import { DEMO_SEATS, DEMO_PASSWORD } from "@/lib/demo-seats";
 
 /**
  * The shared account form — login or signup against the one Supabase
@@ -69,25 +69,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       ? { href: "/signup?next=" + encodeURIComponent(next), label: "New here? Create an account." }
       : { href: "/login?next=" + encodeURIComponent(next), label: "Have an account? Log in." };
 
-  async function submitDemo(seatEmail: string) {
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: signInError } = await signInWithPassword(seatEmail, DEMO_PASSWORD);
-      if (signInError) throw signInError;
-      router.push(next);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Demo sign-in failed.");
-      setBusy(false);
-    }
-  }
-
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       {/* Plain server-started link: navigates even with no scripts running. */}
-      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
-        Continue with Google
+      <MeyButton variant="default" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        <MeyGoogleIcon /> Continue with Google
       </MeyButton>
       <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
         <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
@@ -142,25 +128,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {other.label}
         </Link>
       </div>
-      {mode === "login" && (
-        <div className="grid gap-2 border-t pt-4" style={{ borderColor: "var(--mey-line)" }}>
-          <p className="text-center font-mono text-[0.68rem] tracking-[0.14em] uppercase opacity-60">
-            One-tap demo seats · password {DEMO_PASSWORD}
-          </p>
-          {DEMO_SEATS.map((s) => (
-            <MeyButton
-              key={s.slug}
-              type="button"
-              variant="secondary"
-              className="w-full"
-              disabled={busy}
-              onClick={() => void submitDemo(s.email)}
-            >
-              Sign in as {s.label}
-            </MeyButton>
-          ))}
-        </div>
-      )}
     </form>
   );
 }

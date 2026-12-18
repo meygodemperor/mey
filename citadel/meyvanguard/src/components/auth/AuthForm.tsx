@@ -3,13 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath, signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 /**
  * The seat form — sign in (or create a hero seat) with password auth.
- * One-tap demo buttons sign in as the seeded heroes. After sign-in we
- * return to `next` (wherever the hero was acting) or home.
+ * After sign-in we return to `next` (wherever the hero was acting) or home.
  */
 const PROFILE_KEY = "meyvanguard_signup_profile";
 
@@ -69,6 +68,10 @@ export default function AuthForm({ next }: { next?: string | null }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
+      <MeyButton variant="default" className="w-full" href={`/auth/google?next=${encodeURIComponent(next ?? "/")}`}>
+        <MeyGoogleIcon /> Continue with Google
+      </MeyButton>
+      
       <div className="flex flex-col gap-1.5">
         <MeyLabel htmlFor="vg-email">Email</MeyLabel>
         <MeyInput
@@ -78,7 +81,7 @@ export default function AuthForm({ next }: { next?: string | null }) {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="nomsa@meyvanguard.demo"
+          placeholder="you@example.com"
         />
       </div>
       <div className="flex flex-col gap-1.5">
@@ -136,20 +139,6 @@ export default function AuthForm({ next }: { next?: string | null }) {
       </MeyButton>
 
       <div className="flex flex-col gap-2">
-        {DEMO_SEATS.map((s) => (
-          <MeyButton
-            key={s.slug}
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={(e) => {
-              setMode("signin");
-              void submit(e, { email: s.email, password: DEMO_PASSWORD });
-            }}
-          >
-            Sign in as {s.label} (demo)
-          </MeyButton>
-        ))}
         <MeyButton
           type="button"
           variant="ghost"

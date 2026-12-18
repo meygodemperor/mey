@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath } from "@/lib/auth";
 
 /**
@@ -71,8 +72,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       {/* Plain server-started link: navigates even with no scripts running. */}
-      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
-        Continue with Google
+      <MeyButton variant="default" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        <MeyGoogleIcon /> Continue with Google
       </MeyButton>
       <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
         <span aria-hidden className="h-px flex-1 bg-current opacity-30" />

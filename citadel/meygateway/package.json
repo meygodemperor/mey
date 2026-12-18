@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@meymatrix/auth": "workspace:*",
     "@meymatrix/font": "workspace:*",
     "@meymatrix/pwa": "workspace:*",
     "@meymatrix/supabase": "workspace:*",

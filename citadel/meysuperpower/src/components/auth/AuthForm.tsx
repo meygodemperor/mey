@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath } from "@/lib/auth";
-import { DEMO_PASSWORD, DEMO_SEATS, type DemoSeat } from "@/lib/demo-seats";
 
 /**
  * The shared account form — login or signup against the one Supabase
@@ -52,20 +52,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
   }
 
-  async function signInDemo(seat: DemoSeat) {
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: signInError } = await signInWithPassword(seat.email, DEMO_PASSWORD);
-      if (signInError) throw signInError;
-      router.push(next);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Demo sign-in failed.");
-      setBusy(false);
-    }
-  }
-
   if (checkInbox) {
     return (
       <div className="rounded border p-6" style={{ background: "var(--mey-surface, #ffffff)", color: "var(--mey-text, #1a0b0b)", borderColor: "var(--mey-line-strong, currentColor)" }}>
@@ -86,8 +72,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       {/* Plain server-started link: navigates even with no scripts running. */}
-      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
-        Continue with Google
+      <MeyButton variant="default" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        <MeyGoogleIcon /> Continue with Google
       </MeyButton>
       <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
         <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
@@ -134,22 +120,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               : "That sign-in link is missing or expired. Try again."}
         </p>
       ) : null}
-      {mode === "login" && (
-        <div className="flex flex-wrap items-center justify-center gap-2" aria-label="Demo seats">
-          {DEMO_SEATS.map((seat) => (
-            <MeyButton
-              key={seat.slug}
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={busy}
-              onClick={() => void signInDemo(seat)}
-            >
-              One-tap: {seat.label}
-            </MeyButton>
-          ))}
-        </div>
-      )}
       <div className="flex flex-wrap items-center justify-center gap-4">
         <MeyButton type="submit" size="lg" disabled={busy}>
           {busy ? "One moment…" : mode === "login" ? "Log in" : "Create account"}

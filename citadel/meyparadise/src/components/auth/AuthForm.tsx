@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath } from "@/lib/auth";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 /**
  * The shared account form — login or signup against the one Supabase
@@ -69,47 +69,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       ? { href: "/signup?next=" + encodeURIComponent(next), label: "New here? Create an account." }
       : { href: "/login?next=" + encodeURIComponent(next), label: "Have an account? Log in." };
 
-  async function signInAsDemo(demoEmail: string) {
-    setBusy(true);
-    setError(null);
-    try {
-      const { error: signInError } = await signInWithPassword(demoEmail, DEMO_PASSWORD);
-      if (signInError) throw signInError;
-      router.push(next);
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-      setBusy(false);
-    }
-  }
-
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
-      {mode === "login" ? (
-        <div className="grid gap-2">
-          <p className="text-xs font-semibold tracking-widest uppercase opacity-60">
-            Demo seats — one tap into the seeded demo home
-          </p>
-          {DEMO_SEATS.map((seat) => (
-            <MeyButton
-              key={seat.slug}
-              type="button"
-              variant="secondary"
-              className="w-full"
-              disabled={busy}
-              onClick={() => void signInAsDemo(seat.email)}
-            >
-              Enter as {seat.label}
-            </MeyButton>
-          ))}
-          <p className="text-xs opacity-70">
-            {DEMO_SEATS[0].blurb} {DEMO_SEATS[1].blurb}
-          </p>
-        </div>
-      ) : null}
       {/* Plain server-started link: navigates even with no scripts running. */}
-      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
-        Continue with Google
+      <MeyButton variant="default" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        <MeyGoogleIcon /> Continue with Google
       </MeyButton>
       <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
         <span aria-hidden className="h-px flex-1 bg-current opacity-30" />

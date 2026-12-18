@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { MeyCard, MeyPageHeader } from "@meymatrix/ui";
 import { myProfile } from "@/lib/session";
-import { DEMO_SEATS } from "@/lib/demo-seats";
 import FoundryAccountBar from "@/components/FoundryAccountBar";
 
 export const metadata: Metadata = {
@@ -60,26 +59,6 @@ export default async function SettingsPage() {
         )}
         <div className="mt-5">
           <FoundryAccountBar />
-        </div>
-      </MeyCard>
-
-      <MeyCard className="p-6">
-        <h2 className="font-heading text-xl font-semibold">Demo seats</h2>
-        <div className="mt-3 flex flex-col gap-3 text-sm">
-          {DEMO_SEATS.map((s) => (
-            <div key={s.slug}>
-              <p className="font-bold">{s.label}</p>
-              <p style={{ color: "var(--mey-text-muted)" }}>{s.blurb}</p>
-              <p className="font-mono text-xs" style={{ color: "var(--mey-text-muted)" }}>{s.email}</p>
-            </div>
-          ))}
-          <p style={{ color: "var(--mey-text-muted)" }}>
-            One-tap demo buttons live on the{" "}
-            <Link href="/login" className="underline underline-offset-4" style={{ color: "var(--mey-accent)" }}>
-              login page
-            </Link>
-            .
-          </p>
         </div>
       </MeyCard>
 

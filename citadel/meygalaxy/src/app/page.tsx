@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { MeyButton, MeyCard, MeyPageHeader } from "@meymatrix/ui";
 import { createServerSupabaseClient } from "@meymatrix/supabase/server";
-import DemoSignIn from "@/components/DemoSignIn";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -57,7 +56,6 @@ export default async function Home() {
           </p>
           <div className="mt-4">
             <Suspense>
-              <DemoSignIn next="/dashboard" />
             </Suspense>
           </div>
           <p className="mt-3 font-mono text-xs" style={{ color: "var(--mey-text-muted)" }}>

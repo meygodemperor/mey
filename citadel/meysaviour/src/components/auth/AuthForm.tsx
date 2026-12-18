@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath } from "@/lib/auth";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 /**
  * The shared account form — login or signup against the one Supabase
@@ -72,8 +72,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       {/* Plain server-started link: navigates even with no scripts running. */}
-      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
-        Continue with Google
+      <MeyButton variant="default" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        <MeyGoogleIcon /> Continue with Google
       </MeyButton>
       <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
         <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
@@ -128,38 +128,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {other.label}
         </Link>
       </div>
-      {mode === "login" ? (
-        <div
-          className="grid gap-2 border p-3"
-          style={{ borderColor: "var(--mey-line-strong)", borderRadius: "0.375rem" }}
-        >
-          <p className="m-0 text-xs font-semibold tracking-widest uppercase opacity-70">
-            Demo seats — one tap fills, then Log in
-          </p>
-          {DEMO_SEATS.map((seat) => (
-            <span key={seat.slug} className="flex flex-wrap items-center gap-2 text-sm">
-              <MeyButton
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={busy}
-                onClick={() => {
-                  setEmail(seat.email);
-                  setPassword(DEMO_PASSWORD);
-                }}
-              >
-                Fill {seat.label.split(" — ")[0].toLowerCase()}
-              </MeyButton>
-              <span className="opacity-75">
-                {seat.label} · {seat.email}
-              </span>
-            </span>
-          ))}
-          <p className="m-0 text-xs opacity-60">
-            Shared demo password: {DEMO_PASSWORD} — demo only, never a real credential pattern.
-          </p>
-        </div>
-      ) : null}
     </form>
   );
 }

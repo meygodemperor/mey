@@ -4,7 +4,6 @@ import { requireSeat } from "@/lib/server-data";
 import { Eyebrow } from "@/components/BoardBits";
 import ModeSwitcher from "@/components/ModeSwitcher";
 import SignOutButton from "@/components/SignOutButton";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 export const metadata = { title: "Settings — MeyMatrix" };
 
@@ -38,13 +37,6 @@ export default async function SettingsPage() {
       </MeyCard>
 
       <MeyCard className="grid gap-2 p-6">
-        <h2 className="font-heading text-xl font-bold uppercase">Demo seats</h2>
-        {DEMO_SEATS.map((s) => (
-          <p key={s.slug} className="text-sm" style={{ color: "var(--mey-text-muted)" }}>
-            <strong style={{ color: "var(--mey-text)" }}>{s.label}</strong> — {s.email} · shared
-            password <span className="font-mono">{DEMO_PASSWORD}</span>
-          </p>
-        ))}
         <p className="text-sm" style={{ color: "var(--mey-text-muted)" }}>
           Install MeyMatrix from your browser menu to run the range board offline — manual
           session logs queue on-device and sync when you are back.

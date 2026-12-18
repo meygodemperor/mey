@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MeyCard, MeyPageChrome } from "@meymatrix/ui";
 import AuthForm from "@/components/auth/AuthForm";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -35,12 +34,7 @@ export default async function LoginPage({
                   Take your seat, hero.
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--mey-text-muted)" }}>
-                  Demo accounts:{" "}
-                  {DEMO_SEATS.map((s) => (
-                    <span key={s.slug} className="font-mono">{s.email}</span>
-                  )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " and ", el] : [el]), [])}{" "}
-                  — password <span className="font-mono">{DEMO_PASSWORD}</span>, or use the
-                  one-tap demo buttons. Browsing is public; acting needs a seat.
+                  Browsing is public; acting needs a seat.
                 </p>
               </div>
               <Suspense>

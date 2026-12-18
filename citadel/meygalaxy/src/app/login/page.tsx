@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MeyPageChrome } from "@meymatrix/ui";
 import AuthForm from "@/components/auth/AuthForm";
-import DemoSignIn from "@/components/DemoSignIn";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -29,17 +28,6 @@ export default function LoginPage() {
             <Suspense>
               <AuthForm mode="login" />
             </Suspense>
-          </div>
-          <div className="mt-6 border-t pt-5" style={{ borderColor: "var(--mey-line-strong, currentColor)" }}>
-            <p className="text-xs font-semibold tracking-widest uppercase opacity-60">Demo seats — one tap</p>
-            <p className="mt-1 text-sm opacity-80">
-              Researcher (owns Seedling-1 + Psyche mission) or reviewer (reads + writes review notes).
-            </p>
-            <div className="mt-3">
-              <Suspense>
-                <DemoSignIn />
-              </Suspense>
-            </div>
           </div>
         </div>
       </section>

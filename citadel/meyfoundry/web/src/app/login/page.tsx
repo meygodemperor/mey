@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MeyPageChrome } from "@meymatrix/ui";
 import AuthForm from "@/components/auth/AuthForm";
-import DemoSeatButtons from "@/components/auth/DemoSeatButtons";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -25,18 +23,13 @@ export default function LoginPage() {
           <h1 className="mt-2 text-3xl font-bold">Log <em>in.</em></h1>
           <p className="mt-3 text-sm opacity-80">
             The workshop, ledger and loadout seats are for account holders. Log in — you return to
-            where you were headed. Demo seats:{" "}
-            {DEMO_SEATS.map((s) => s.email).join(" and ")} — password{" "}
-            <span className="font-mono">{DEMO_PASSWORD}</span>, or one-tap below.
+            where you were headed.
           </p>
           <div className="mt-8">
             <Suspense>
               <AuthForm mode="login" />
             </Suspense>
           </div>
-          <Suspense>
-            <DemoSeatButtons />
-          </Suspense>
         </div>
       </section>
     </>

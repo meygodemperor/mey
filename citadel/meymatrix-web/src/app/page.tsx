@@ -55,9 +55,6 @@ export default async function Home() {
               See the programmes
             </MeyButton>
           </div>
-          <p className="mt-3 font-mono text-xs" style={{ color: "var(--mey-text-muted)" }}>
-            Demo seats on the login page — one tap in as trainee or coach.
-          </p>
         </section>
 
         {starter && (

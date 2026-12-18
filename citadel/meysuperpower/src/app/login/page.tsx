@@ -23,10 +23,6 @@ export default function LoginPage() {
           <h1 className="mt-2 text-3xl font-bold">Log <em>in.</em></h1>
           <p className="mt-3 text-sm opacity-80">
             The seats beyond the landing are for account holders. Log in — you return to where you were headed.
-            Demo seats, one tap: <span className="font-mono">student@meysuperpower.demo</span> (Sam Student —
-            enrolled, drills due) and <span className="font-mono">instructor@meysuperpower.demo</span> (Iris
-            Instructor — cohort view). Shared demo password:{" "}
-            <span className="font-mono">superpower-hero-66</span>.
           </p>
           <div className="mt-8">
             <Suspense>

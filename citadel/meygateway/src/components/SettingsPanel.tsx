@@ -2,6 +2,7 @@
 
 import { MeyButton, MeyCard } from "@meymatrix/ui";
 import { useMeyPwa } from "@meymatrix/pwa/react";
+import { useMeySession } from "@meymatrix/auth/react";
 import ModeSwitcher from "./ModeSwitcher";
 import { SITE } from "@/lib/site";
 
@@ -11,9 +12,36 @@ import { SITE } from "@/lib/site";
  */
 export function SettingsPanel() {
   const { canInstall, install } = useMeyPwa();
+  const { user, signOut } = useMeySession();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <MeyCard className="p-6 sm:p-8">
+        <p className="gw-kicker">Account</p>
+        <h2 className="mt-3 font-heading text-2xl font-bold">Your seat.</h2>
+        {user ? (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-gw-dim">
+              Signed in as {user.email} — one account across every Mey app.
+            </p>
+            <div className="mt-5">
+              <MeyButton variant="outline" onClick={() => void signOut()}>
+                Sign out
+              </MeyButton>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-gw-dim">
+              One account across every Mey app — sign in once, you&apos;re in everywhere.
+            </p>
+            <div className="mt-5">
+              <MeyButton href="/login">Log in</MeyButton>
+            </div>
+          </>
+        )}
+      </MeyCard>
+
       <MeyCard className="p-6 sm:p-8">
         <p className="gw-kicker">Appearance</p>
         <h2 className="mt-3 font-heading text-2xl font-bold">Void or dawn.</h2>

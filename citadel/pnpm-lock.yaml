@@ -477,6 +477,9 @@ importers:
 
   meygateway:
     dependencies:
+      '@meymatrix/auth':
+        specifier: workspace:*
+        version: link:../meymatrix/auth
       '@meymatrix/font':
         specifier: workspace:*
         version: link:../meymatrix/font

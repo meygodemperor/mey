@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
+import { MeyGoogleIcon } from "@meymatrix/auth/react";
 import { safeNextPath } from "@/lib/auth";
-import { DEMO_PASSWORD, DEMO_SEATS } from "@/lib/demo-seats";
 
 /**
  * The shared account form — login or signup against the one Supabase
@@ -72,8 +72,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       {/* Plain server-started link: navigates even with no scripts running. */}
-      <MeyButton variant="outline" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
-        Continue with Google
+      <MeyButton variant="default" className="w-full" href={"/auth/google?next=" + encodeURIComponent(next)}>
+        <MeyGoogleIcon /> Continue with Google
       </MeyButton>
       <div className="flex items-center gap-3 text-xs tracking-wide uppercase opacity-60">
         <span aria-hidden className="h-px flex-1 bg-current opacity-30" />
@@ -128,41 +128,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {other.label}
         </Link>
       </div>
-      {mode === "login" && (
-        <div className="grid gap-2 border-t pt-4" style={{ borderColor: "var(--mey-line)" }}>
-          <p className="text-xs font-semibold tracking-widest uppercase opacity-60">
-            Demo seats — one tap in
-          </p>
-          {DEMO_SEATS.map((seat) => (
-            <div key={seat.slug} className="grid gap-1">
-              <MeyButton
-                type="button"
-                variant="outline"
-                disabled={busy}
-                data-testid={`demo-${seat.slug}`}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  const { error: signInError } = await signInWithPassword(seat.email, DEMO_PASSWORD);
-                  if (signInError) {
-                    setError(signInError.message);
-                    setBusy(false);
-                    return;
-                  }
-                  router.push(next);
-                  router.refresh();
-                }}
-              >
-                {seat.label}
-              </MeyButton>
-              <p className="text-xs opacity-70">{seat.blurb}</p>
-            </div>
-          ))}
-          <p className="font-mono text-xs opacity-60">
-            shared demo password: {DEMO_PASSWORD}
-          </p>
-        </div>
-      )}
     </form>
   );
 }
