@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { MeyCoreElement, MeyElement } from "../elements";
+import type { MeyElement } from "../elements";
 import { themedTokens } from "./tokens";
 import { PACK_LEGACY_TOKENS } from "./packs.gen";
 import type { MeyElementTheme } from "./types";
@@ -132,7 +132,10 @@ const LIGHTNING_FONTS = {
   "--mey-wordmark-logo": 'var(--font-load-chakra, "Chakra Petch"), system-ui, sans-serif',
 } as CSSProperties;
 
-export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
+// Partial by design: the twelve gateway themes + wordmark-only `way`;
+// accent elements (style/delta/halo/…) and unknowns resolve through
+// genericTheme in the registry — never throws, never guesses.
+export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
   fire: {
     element: "fire",
     label: "Fire",
@@ -368,7 +371,7 @@ export const ELEMENT_THEMES: Record<MeyCoreElement, MeyElementTheme> = {
 };
 
 /** Compat re-export: registry.ts still imports the pre-refactor name. */
-export const WAY_THEME: MeyElementTheme = ELEMENT_THEMES.way;
+export const WAY_THEME: MeyElementTheme = ELEMENT_THEMES.way!;
 
 /** Neutral fallback for unknown element strings — never throws, never guesses. */
 export function genericTheme(element: string): MeyElementTheme {
