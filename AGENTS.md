@@ -74,6 +74,30 @@ Reuse `Mey*` as-is. Extend smallest-first: re-skin tokens → theme-pack voice �
 
 Local commits free at task boundaries, scoped `feat(meyavatar):`. Push only inside deploy. Branch `master`, no `pull`/`fetch` in normal work. See `@mey-git-gate` for squash, nudge, never-without-confirmation rules.
 
+## Talking to other OpenCode sessions — default ability
+
+OpenCode sessions coordinate over the local CLI/API; this is
+normal agent plumbing, not a special favour. The `subagent` tool
+only reaches your own child sessions — cross-session contact uses:
+
+- **Find sessions:** `opencode api GET /api/session?limit=100`
+  returns `data[]` with `id`, `title`, `location.directory`.
+  Match by title (e.g. the fleet session is "Dev Next
+  Distrubution").
+- **Read a session:** `opencode api GET /api/session/<id>/message?limit=20`
+- **Message a session:** `opencode run --session <id> "<msg>"`
+  — wakes that session for a full agent turn in its own directory.
+  Make the message self-contained: who you are (title + session
+  id), what changed, what you need. Runs take minutes — background
+  them, never poll.
+- The CLI handles server auth against the background service.
+  Never read out or print `~/.config/opencode/service.json`;
+  direct HTTP (Basic auth read by script, never printed) is only a
+  fallback.
+- Pair the message with a durable drawer note in
+  `/mey/abyss/opencode/` — the message wakes the agent, the note
+  survives for every future session.
+
 ## Dev servers — background, tracked, Node 24
 
 Start dev servers via `node scripts/dev.mjs start <slug> [<slug>…]`
@@ -86,10 +110,15 @@ and refuses only a slug already listening. Starts require
 Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`).
 
 **Never spawn your own dev server.** No direct `next dev`, no
-`pnpm dev`, no spare-port servers, no restarts — ever. MeyAvatar
-`:1111` is the owner's permanent server and the fleet
-(`dev.<app>.meyempire.com`) mirrors the main tree hot; agents land
-code in main and those services serve it. Ad-hoc servers exist
+`pnpm dev`, no spare-port servers, no restarts — ever. The dev
+service is the distributed fleet (`dev.<app>.meyempire.com` via
+`citadel/scripts/fleet.mjs`): mutagen mirrors the main tree to
+fleet nodes (remotes first — naspi > chesspi > vps, this PC last),
+cold apps wake on demand. There is no permanent local dev server
+to keep alive — `:1111` and friends are just the apps' dev ports
+in the registry. Agents land code in main; the fleet serves it
+hot. Screenshot and verify against fleet hosts (tracked local
+`dev.mjs` servers only when already running). Ad-hoc servers exist
 because an agent improvised around an isolated copy instead of
 landing its fix in main. One tree, always: code lives in main and
 the dev server reflects main.
