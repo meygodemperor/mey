@@ -70,9 +70,19 @@ const DILEMMAS = [
   },
 ];
 
+/** Original cover eye size (240px max) — sits above every content slide's title. */
+function LeagueEye() {
+  return (
+    <span className="mb-5 block w-[min(52vw,240px)]" aria-hidden="true">
+      <MeyEye element="water" crop emblem fluid label="MeyHero water eye" />
+    </span>
+  );
+}
+
 function DilemmaSlide({ title, body, choices }: { title: string; body: string; choices: string[] }) {
   return (
     <div className={CENTER}>
+      <LeagueEye />
       <p className={KICKER} style={{ color: "var(--mey-accent)" }}>What would you do?</p>
       <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>{title}</h2>
       <p className={`${LEDE} mt-5`} style={dim}>{body}</p>
@@ -125,6 +135,7 @@ export function LeagueIntroductionDeck() {
       label: "What this is",
       content: (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>What this is</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>A community of heroes, working together</h2>
           <p className={`${LEDE} mt-6`} style={dim}>
@@ -144,6 +155,7 @@ export function LeagueIntroductionDeck() {
       label: "Tonight’s shape",
       content: (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Tonight</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>How the night runs</h2>
           <ol className="m-0 mt-8 flex list-none flex-col gap-3 p-0 text-left text-[1.05rem] leading-[1.6]">
@@ -161,6 +173,7 @@ export function LeagueIntroductionDeck() {
       label: "Introduce yourself",
       content: (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Introduce yourself</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Your name — and what’s on your mind</h2>
           <p className={`${LEDE} mt-6`} style={dim}>
@@ -175,6 +188,7 @@ export function LeagueIntroductionDeck() {
       label: "The game",
       content: ({ goToIndex }) => (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Game time</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>The game slot</h2>
           <p className={`${LEDE} mt-6`} style={dim}>
@@ -202,6 +216,7 @@ export function LeagueIntroductionDeck() {
       label: "Problems — life & community",
       content: (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Talk it out</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>What’s in the way?</h2>
           <p className={`${LEDE} mt-5`} style={dim}>
@@ -227,6 +242,7 @@ export function LeagueIntroductionDeck() {
       label: "Forward look",
       content: (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Look forward</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Where’s a hero move waiting for you this week?</h2>
           <p className={`${KICKER} mt-8`} style={dim}>Look for</p>
@@ -247,6 +263,7 @@ export function LeagueIntroductionDeck() {
       label: "Closing — this week’s hero move",
       content: (
         <div className={CENTER}>
+          <LeagueEye />
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Close</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>This week, to be more heroic, I will…</h2>
           <p className={`${LEDE} mt-6`} style={dim}>
