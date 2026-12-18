@@ -50,16 +50,15 @@
     color: var(--mey-text, var(--foreground, #ededed));
   }
 
-  /* first-slide header mode: quiet exit pill floating over the stage. */
-  .mey-slideshow__exit--floating {
-    position: absolute;
-    top: 0.75rem;
-    right: clamp(1rem, 4vw, 2.5rem);
-    z-index: 3;
-    padding: 0.35rem 0.65rem;
-    border: 1px solid var(--mey-line, var(--border, rgba(127, 127, 127, 0.25)));
-    background: color-mix(in srgb, var(--mey-bg, var(--background, #0a0a0a)) 72%, transparent);
-    backdrop-filter: blur(14px);
+  /* first-slide header mode, later slides: keep the grid row (so stage
+     placement/heights are unchanged) but render zero chrome in it. */
+  .mey-slideshow__top--hidden {
+    height: 0;
+    padding: 0;
+    border-bottom: 0;
+    background: transparent;
+    backdrop-filter: none;
+    overflow: hidden;
   }
 
   .mey-slideshow__stage {

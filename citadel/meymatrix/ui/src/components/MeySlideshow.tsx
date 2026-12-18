@@ -29,8 +29,8 @@ export interface MeySlideshowProps {
   onExit?: () => void;
   /**
    * Header chrome per slide: "always" (default, brand + exit bar on every
-   * slide) or "first-slide" (full header only on slide 1; later slides get
-   * no top bar, just a floating exit button so the deck stays exitable).
+   * slide) or "first-slide" (full header only on slide 1; later slides have
+   * no top chrome at all — exit remains via Escape / returning to slide 1).
    */
   headerMode?: "always" | "first-slide";
   /** Exit affordance label (default "Exit"). */
@@ -198,27 +198,26 @@ export function MeySlideshow({
       aria-label={label}
       data-mey-slideshow
     >
-      {headerMode === "always" || index === 0 ? (
-        <header className="mey-slideshow__top">
-          {brand}
-          {onExit ? (
-            <button type="button" className="mey-slideshow__exit" onClick={onExit}>
-              {exitLabel} <span aria-hidden="true">✕</span>
-            </button>
-          ) : null}
-        </header>
-      ) : null}
+      <header
+        className={
+          headerMode === "first-slide" && index > 0
+            ? "mey-slideshow__top mey-slideshow__top--hidden"
+            : "mey-slideshow__top"
+        }
+      >
+        {headerMode === "always" || index === 0 ? (
+          <>
+            {brand}
+            {onExit ? (
+              <button type="button" className="mey-slideshow__exit" onClick={onExit}>
+                {exitLabel} <span aria-hidden="true">✕</span>
+              </button>
+            ) : null}
+          </>
+        ) : null}
+      </header>
 
       <div className="mey-slideshow__stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {onExit && headerMode === "first-slide" && index > 0 ? (
-          <button
-            type="button"
-            className="mey-slideshow__exit mey-slideshow__exit--floating"
-            onClick={onExit}
-          >
-            {exitLabel} <span aria-hidden="true">✕</span>
-          </button>
-        ) : null}
         {slides.map((slide, i) => (
           <section
             key={slide.id}
