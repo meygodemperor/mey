@@ -54,6 +54,15 @@ body {
   color: var(--mey-accent-ink, #ffffff);
 }
 
+/* Deck route: the fullscreen slideshow is transparent over the composite
+   stage — hide shell footer + PWA prompts so nothing bleeds through. */
+[data-mey-shell]:has(.league-deck-route) footer {
+  display: none;
+}
+body:has(.league-deck-route) [role="dialog"] {
+  display: none;
+}
+
 /* MeyPageChrome contract (kit shell markers) — full-bleed standalone pages
    (offline, auth) drop the shell nav/clearance. */
 [data-mey-shell]:has([data-hide-nav]) > div > header,

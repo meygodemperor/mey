@@ -16,9 +16,9 @@ export const metadata: Metadata = {
  */
 export default function LeagueIntroductionPage() {
   return (
-    <>
+    <div className="league-deck-route">
       <MeyPageChrome fullBleed hideNav />
       <LeagueIntroductionDeck />
-    </>
+    </div>
   );
 }
