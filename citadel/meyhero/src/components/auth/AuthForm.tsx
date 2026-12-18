@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MeyButton, MeyInput, MeyLabel } from "@meymatrix/ui";
-import { MeyGoogleIcon } from "@meymatrix/auth/react";
+import { MeyButton, MeyInput, MeyLabel, MeyGoogleButton } from "@meymatrix/ui";
 import { safeNextPath, signInWithPassword, signUpWithPassword } from "@meymatrix/auth/client";
 
 export default function AuthForm({ next }: { next?: string | null }) {
@@ -38,13 +37,7 @@ export default function AuthForm({ next }: { next?: string | null }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <MeyButton
-        variant="default"
-        className="w-full"
-        href={`/auth/google?next=${encodeURIComponent(next ?? "/")}`}
-      >
-        <MeyGoogleIcon /> Continue with Google
-      </MeyButton>
+      <MeyGoogleButton href={`/auth/google?next=${encodeURIComponent(next ?? "/")}`} className="w-full" />
       <div className="flex flex-col gap-1.5">
         <MeyLabel htmlFor="mh-email">Email</MeyLabel>
         <MeyInput
