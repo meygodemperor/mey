@@ -269,6 +269,12 @@ server {
     ssl_certificate ${cert};
     ssl_certificate_key ${key};
     client_max_body_size 50m;
+    # Supabase auth cookies are chunked and huge — default 4k header
+    # buffers 502 the OAuth callback ("upstream sent too big header").
+    proxy_buffer_size 64k;
+    proxy_buffers 32 64k;
+    proxy_busy_buffers_size 128k;
+    large_client_header_buffers 8 64k;
     # Cold-wake: if the app's dev server is down, nginx asks fleet-wake to
     # start it and waits (up to ~150s) before proxying. Warm apps: ~1ms.
     auth_request /__wake_${r.key};
@@ -303,6 +309,7 @@ server {
         proxy_ignore_headers Cache-Control Expires;
         proxy_cache_lock on;
         proxy_cache_valid 200 1d;
+        proxy_read_timeout 180s;
         proxy_cache_key $uri;
         expires 1d;
         add_header X-Fleet-Cache $upstream_cache_status;
@@ -338,8 +345,8 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_buffering off;
-        proxy_read_timeout 60s;
-        proxy_send_timeout 60s;
+        proxy_read_timeout 180s;
+        proxy_send_timeout 180s;
         access_log /var/log/nginx/mey-fleet-access.log;
         error_log /var/log/nginx/mey-fleet-error.log;
     }

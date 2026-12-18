@@ -34,8 +34,10 @@ const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
 /* Per-node concurrency caps for meydev units. chesspi wedged at 7 (swap
  * thrash on SD, Dec 17) — caps keep every node comfortably resident; the
  * 60s sweep + walker evict the least-recently-used app when full, and the
- * evicted app simply wakes again on its next visit (placeholder covers). */
+ * evicted app simply wakes again on its next visit (placeholder covers).
+ * PINNED apps are never eviction victims (meyavatar must always be up). */
 const NODE_CAP = { naspi: 6, chesspi: 5, vps: 3, citadel: 2 };
+const PINNED = new Set(["meyavatar"]);
 /* node -> admin ssh via its reverse tunnel (see fleet-node.mjs ADMIN_PORT) */
 const NODE_SSH = {
   naspi:   { port: 2221, user: "will" },
@@ -175,6 +177,7 @@ async function ensureCapacity(row, node) {
   if (excess <= 0) return;
   const victims = running
     .map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
+    .filter((v) => !PINNED.has(v.slug))
     .sort((a, b) => a.seen - b.seen)
     .slice(0, excess);
   for (const v of victims) await evictOne(v.slug, node, `cap ${cap} for ${row.key}`);
@@ -254,7 +257,7 @@ setInterval(async () => {
     if (running.length <= cap) continue;
     const victims = running
       .map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
-      .filter((v) => Date.now() - v.seen > 120000)
+      .filter((v) => !PINNED.has(v.slug) && Date.now() - v.seen > 120000)
       .sort((a, b) => a.seen - b.seen)
       .slice(0, running.length - cap);
     for (const v of victims) await evictOne(v.slug, node, `over cap ${cap}`);
