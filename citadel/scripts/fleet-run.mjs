@@ -11,7 +11,9 @@
  * Usage: node scripts/fleet-run.mjs <slug>     (slug = projects.tsv key)
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,6 +32,50 @@ if (!row) { console.error(`fleet-run: no fleet.tsv row for "${slug}"`); process.
 
 const pkg = JSON.parse(readFileSync(join(root, row.dir, "package.json"), "utf8"));
 if (!pkg.name) { console.error(`fleet-run: ${row.dir}/package.json has no name`); process.exit(1); }
+
+/* Kit-change .next purge: Turbopack's persistent dev cache keeps per-route
+ * compiles from before a kit change; unvisited routes would serve stale
+ * chunks against fresh SSR (hydration skew, Dec 19). Hash the kit sources
+ * (path+size+mtime); when it differs from this node's per-app marker,
+ * purge the app's .next before starting. Marker lives in node-local state
+ * (~/.config/meyfleet) so mutagen never syncs it back to the PC. */
+function kitHash() {
+  const paths = [];
+  for (const k of ["ui", "pwa", "auth", "supabase", "font", "editor"]) {
+    const base = join(root, "meymatrix", k, "src");
+    if (!existsSync(base)) continue;
+    const stack = [base];
+    while (stack.length) {
+      const dir = stack.pop();
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) stack.push(p);
+        else if (e.isFile()) paths.push(p);
+      }
+    }
+  }
+  paths.sort();
+  const h = createHash("sha256");
+  for (const p of paths) { const st = statSync(p); h.update(`${p}:${st.size}:${st.mtimeMs}\n`); }
+  return { hash: h.digest("hex").slice(0, 16), files: paths.length };
+}
+{
+  const { hash: kh, files: kf } = kitHash();
+  const stateDir = join(homedir(), ".config/meyfleet");
+  mkdirSync(stateDir, { recursive: true });
+  const marker = join(stateDir, `kit-hash-${slug}`);
+  const prev = existsSync(marker) ? readFileSync(marker, "utf8").trim() : "";
+  const nextDir = join(root, row.dir, ".next");
+  if (prev !== kh) {
+    if (existsSync(nextDir)) {
+      console.log(`[fleet-run] kit sources changed (${prev || "none"} -> ${kh}, ${kf} files) — purging ${row.dir}/.next`);
+      rmSync(nextDir, { recursive: true, force: true });
+    }
+    writeFileSync(marker, kh);
+  } else {
+    console.log(`[fleet-run] kit hash current (${kh}) — keeping .next cache`);
+  }
+}
 
 console.log(`[fleet-run] ${slug} -> ${pkg.name} on :${row.port} (node ${row.node})`);
 const child = spawn("pnpm", ["--filter", pkg.name, "exec", "next", "dev", "--port", String(row.port), "--hostname", "0.0.0.0"], {
