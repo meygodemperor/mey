@@ -20,6 +20,16 @@ const LEDE = "m-0 max-w-[52ch] text-[1.02rem] leading-[1.65]";
 const dim = { color: "var(--mey-text-muted)" } as const;
 
 const LIFE_CHIPS = ["Work pressure", "Family", "Money", "Habits", "Fear", "Loneliness", "Grief", "Something unnamed"];
+const FORWARD_CHIPS = [
+  "A neighbour living alone",
+  "Someone carrying too much",
+  "A queue that needs fairness",
+  "A kid who needs a hand",
+  "The man at your gate",
+  "A thank-you you owe someone",
+  "Add yours",
+];
+
 const COMMUNITY_CHIPS = [
   "Streetlight out on a walking route",
   "Dirty park corner",
@@ -94,7 +104,7 @@ export function LeagueIntroductionDeck() {
           </span>
           <MeyWordmark element="water" className="mt-5 justify-center text-[clamp(2rem,6vw,3.6rem)]" />
           <span
-            className="mt-4 inline-block border px-7 py-2.5"
+            className="mt-2 inline-block border px-4 py-1.5"
             style={{ borderColor: "var(--mey-line-strong)" }}
           >
             <span className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold tracking-[0.38em] uppercase">League</span>
@@ -215,9 +225,15 @@ export function LeagueIntroductionDeck() {
         <div className={CENTER}>
           <p className={KICKER} style={{ color: "var(--mey-accent)" }}>Look forward</p>
           <h2 className={`${H} mt-4 text-[clamp(1.9rem,4.5vw,3.4rem)]`}>Where’s a hero move waiting for you this week?</h2>
-          <p className={`${LEDE} mt-6`} style={dim}>
-            At the taxi rank. At home. On your street. At work. No memory required —
-            just the week ahead of you.
+          <p className={`${KICKER} mt-8`} style={dim}>Look for</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {FORWARD_CHIPS.map((c) => (
+              <MeyTag key={c} variant="outline">{c}</MeyTag>
+            ))}
+          </div>
+          <p className="mt-6 text-sm" style={dim}>
+            One of these — or your own. At the taxi rank, at home, on your street, at work.
+            No memory required: just the week ahead of you.
           </p>
         </div>
       ),
@@ -247,6 +263,9 @@ export function LeagueIntroductionDeck() {
   return (
     <MeySlideshow
       fullscreen
+      // Transparent root: the app shell's composite HeroStage (night sky)
+      // shows through the deck instead of the kit's solid surface fill.
+      style={{ background: "transparent" }}
       slides={slides}
       label="MeyHero League — introduction"
       exitLabel="Exit presentation"
