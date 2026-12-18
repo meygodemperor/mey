@@ -187,6 +187,7 @@ function currentNode(row) { return home.get(row.key) || row.node; }
 const lastSeen = new Map();
 const upUntil = new Map();
 const starting = new Map();
+const walkState = new Map();   // slug -> { node, at } current walker position (for /starting page)
 for (const r of rows()) lastSeen.set(r.key, Date.now());
 /* re-apply persisted overflow homes after a daemon restart */
 (async () => {
@@ -219,6 +220,7 @@ async function walk(slug) {
   const candidates = [...new Set([row.node, ...NODE_ORDER].filter((n) => healthy.includes(n)))];
   if (!candidates.length) candidates.push(...NODE_ORDER);
   for (const node of candidates) {
+    walkState.set(slug, { node, at: Date.now() });
     const port = targetPort(row, node);
     if (await httpReady(port)) { await setHome(row, node); lastSeen.set(slug, Date.now()); return true; }
     console.log(`[fleet-wake] cold start ${slug} on ${node}`);
@@ -317,6 +319,54 @@ ${body}
     res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(html);
     return;
   }
+  if (url.pathname === "/starting") {
+    /* Dynamic placeholder (nginx @starting proxies here with the app's
+     * Host): real walker stages + live elapsed timer, so "slow first boot
+     * on a Pi" never looks like "broken". Probe first — if the app just
+     * came up, say so (meta refresh flips to it within seconds). */
+    const host = (req.headers.host || "").split(":")[0];
+    const row = rows().find((r) => r.fqdn === host);
+    const ws = row ? walkState.get(row.key) : null;
+    let ready = false;
+    if (row) ready = await httpReady(targetPort(row, currentNode(row)), 1200);
+    const elapsed = ws ? Math.max(0, Math.round((Date.now() - ws.at) / 1000)) : 0;
+    const step = (cls, label) => `<li class="${cls}">${label}</li>`;
+    const steps = ready
+      ? step("done", "Fleet contacted") + step("done", "Server is answering") + step("active", "Handing you to the app — reloading…")
+      : step("done", "Fleet contacted") +
+        step(ws ? "active" : "todo", ws ? `Starting the dev server on <b>${ws.node}</b> — <span id="elapsed" data-since="${ws.at}">${elapsed}s</span>` : "Starting the dev server") +
+        step("todo", "First compile on the Pi (can take 1–3 min) — then straight to the app");
+    const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="5">
+<title>starting up — Mey dev fleet</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f3ea;color:#1c1913}
+@media (prefers-color-scheme:dark){body{background:#171410;color:#f2ead9}}
+main{max-width:26rem;padding:2rem 1.25rem;text-align:left}
+.ring{width:40px;height:40px;margin-bottom:1.1rem;border-radius:50%;border:4px solid rgba(128,110,60,.25);border-top-color:#c98a1b;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:1.3rem;margin:0 0 .9rem;font-weight:650}
+ol{margin:0;padding-left:1.2rem;line-height:1.9;opacity:.92}
+li.done{opacity:.75} li.active{font-weight:600} li.todo{opacity:.45}
+p.note{opacity:.7;line-height:1.5;margin-top:1rem}
+.foot{margin-top:1.4rem;font-size:.8rem;opacity:.5}
+</style></head><body><main>
+<div class="ring" aria-hidden="true"></div>
+<h1>waking up…</h1>
+<ol>${steps}</ol>
+<p class="note">This page is live — it refreshes itself every 5 seconds and hands you to the app the moment it answers. If the timer passes ~3 minutes, the fleet is having trouble and will keep retrying on every refresh.</p>
+<p class="foot">Mey dev fleet · ${host}</p>
+<script>
+(function(){var el=document.getElementById("elapsed");if(!el)return;var since=+el.dataset.since;
+setInterval(function(){el.textContent=Math.round((Date.now()-since)/1000)+"s";},500);})();
+</script>
+</main></body></html>`;
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(html);
+    return;
+  }
   if (url.pathname === "/state") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ home: Object.fromEntries(home), lastSeen: Object.fromEntries(lastSeen), starting: [...starting.keys()] }));
@@ -336,7 +386,7 @@ ${body}
     return;
   }
   if (!starting.has(slug)) {
-    starting.set(slug, walk(slug).catch(() => false).finally(() => starting.delete(slug)));
+    starting.set(slug, walk(slug).catch(() => false).finally(() => { starting.delete(slug); walkState.delete(slug); }));
   }
   res.writeHead(200, { "content-type": "text/plain", "x-fleet-state": "starting" }).end("starting\n");
 });

@@ -288,8 +288,11 @@ server {
         access_log off;
     }
     location @starting {
-        root /var/www/mey-fleet;
-        try_files /starting.html =502;
+        proxy_pass http://127.0.0.1:8311/starting;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 15s;
         add_header Refresh "5; $request_uri" always;
         add_header Cache-Control "no-store" always;
         access_log off;
