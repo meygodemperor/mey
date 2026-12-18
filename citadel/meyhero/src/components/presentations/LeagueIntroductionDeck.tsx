@@ -113,7 +113,7 @@ export function LeagueIntroductionDeck() {
           </span>
           <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
           <span
-            className="mt-1 inline-block border px-3 py-[1px]"
+            className="mt-1 inline-block border px-3 py-[3px]"
             style={{
               borderColor: "var(--mey-accent)",
               background: "var(--mey-accent)",
