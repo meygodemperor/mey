@@ -285,6 +285,25 @@ dead-lettered (MeyAvatar board marks ate for a day, 2026-12-18).
   check grants first: `information_schema.role_table_grants` +
   policy-vs-grant audit before debugging app code.
 
+## Auth config + Management API token (2026-12-18)
+
+- **URL Configuration (dashboard → Authentication):** Site URL
+  `https://meyavatar.meyempire.com`; Redirect URLs are exactly the
+  26 explicit entries — 13 prod (`<sub>.meyempire.com/**` per
+  `projects.tsv` domain-subs) + 13 dev (`dev.<fleet-name>.meyempire
+  .com/**` per `fleet.tsv`). No localhost/LAN/wildcard entries
+  (owner law). Google login broke fleet-wide when Site URL sat at
+  the `localhost:3000` default and the allowlist lacked the app
+  origins — every OAuth return fell back to Site URL.
+- **One Management API token exists:** `SUPABASE_ACCESS_TOKEN`
+  (sbp_ PAT) lives ONLY in `meyavatar/.env.local`. Never copy it
+  to `~/.zshrc` or other `.env` files — stale copies (a dead PAT
+  sat in zshrc for months) make agents use the wrong token.
+  Generate/rotate at dashboard Account → Access Tokens; values
+  are never printed or pasted into chat — verify by script
+  (status only). Publishable/anon and service-role keys are NOT
+  Management API credentials (401 by design).
+
 ## Teardown (loop apps)
 
 Drop in FK-safe order with CASCADE in one execute_sql, then re-list
