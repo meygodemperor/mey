@@ -1,7 +1,7 @@
 @layer theme, base, components, utilities;
 
 /* MeySlideshow — full-viewport deck chrome. Theme via MeyShell
- * binding + --mey-* tokens only. Slots: --mey-slideshow-max-width,
+ * binding + --mey-* tokens only. Slots: --mey-slideshow-max-width, --mey-slideshow-z-index,
  * --mey-slideshow-pad-x, --mey-slideshow-pad-y. */
 @layer components {
   .mey-slideshow {
@@ -10,6 +10,14 @@
     height: 100svh;
     color: var(--mey-text, var(--foreground, #ededed));
     outline: none;
+  }
+
+  .mey-slideshow--fullscreen {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    z-index: var(--mey-slideshow-z-index, 80);
+    background: var(--mey-bg, var(--background, #0a0a0a));
   }
 
   .mey-slideshow__top {

@@ -33,6 +33,14 @@ export interface MeySlideshowProps {
   brand?: ReactNode;
   /** Region label for assistive tech (default "Slideshow"). */
   label?: string;
+  /**
+   * True full-screen mode: fixed inset-0 above all app chrome
+   * (override `--mey-slideshow-z-index`, default 80 — above the PWA
+   * prompt layer 66), solid surface background, 100dvh exactly. Use
+   * when the app shell always wraps the route (no footer/nav-free
+   * route group to mount into); otherwise prefer MeySlideshowShell.
+   */
+  fullscreen?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -53,6 +61,7 @@ export function MeySlideshow({
   exitLabel = "Exit",
   brand,
   label = "Slideshow",
+  fullscreen = false,
   className,
   style,
 }: MeySlideshowProps) {
@@ -167,7 +176,9 @@ export function MeySlideshow({
   if (slides.length === 0) return null;
 
   const ctx: MeySlideContext = { goToIndex: goTo, goToId, index, count: slides.length };
-  const classes = ["mey-slideshow", className].filter(Boolean).join(" ");
+  const classes = ["mey-slideshow", fullscreen ? "mey-slideshow--fullscreen" : null, className]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div

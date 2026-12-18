@@ -24,6 +24,7 @@
     "./button": "./src/components/MeyButton.tsx",
     "./google-button": "./src/components/MeyGoogleButton.tsx",
     "./slideshow": "./src/components/MeySlideshow.tsx",
+    "./slideshow-shell": "./src/components/MeySlideshowShell.tsx",
     "./action-button": "./src/components/MeyActionButton.tsx",
     "./verdict": "./src/components/MeyVerdict.tsx",
     "./editable-list": "./src/components/MeyEditableList.tsx",

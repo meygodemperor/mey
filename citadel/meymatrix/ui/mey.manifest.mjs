@@ -30,6 +30,7 @@ export const entries = {
   MeyButton: { category: "control", subpath: "button", css: "components/mey-button.css" },
   MeyGoogleButton: { category: "control", subpath: "google-button", css: "components/mey-button.css" },
   MeySlideshow: { category: "pattern", subpath: "slideshow", css: "components/mey-slideshow.css" },
+  MeySlideshowShell: { category: "pattern", subpath: "slideshow-shell", css: "components/mey-slideshow.css" },
   MeyActionButton: { category: "control", subpath: "action-button", css: "components/mey-action-button.css" },
   MeyInput: { category: "control", subpath: "input", css: "controls/controls.css" },
   MeyTextarea: { category: "control", subpath: "textarea", css: "controls/controls.css" },

@@ -4966,6 +4966,12 @@
           "description": "Region label for assistive tech (default \"Slideshow\")."
         },
         {
+          "name": "fullscreen",
+          "optional": true,
+          "type": "boolean",
+          "description": "True full-screen mode: fixed inset-0 above all app chrome (override `--mey-slideshow-z-index`, default 80 — above the PWA prompt layer 66), solid surface background, 100dvh exactly"
+        },
+        {
           "name": "className",
           "optional": true,
           "type": "string"
@@ -4974,6 +4980,33 @@
           "name": "style",
           "optional": true,
           "type": "CSSProperties"
+        }
+      ]
+    },
+    "MeySlideshowShell": {
+      "file": "src/components/MeySlideshowShell.tsx",
+      "props": [
+        {
+          "name": "theme",
+          "optional": false,
+          "type": "string",
+          "description": "Theme pack id bound for the deck (e.g"
+        },
+        {
+          "name": "pwa",
+          "optional": true,
+          "type": "ReactNode",
+          "description": "PWA mount slot (kit MeyPwaMount/registerMeyFlush wiring)."
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "children",
+          "optional": false,
+          "type": "ReactNode"
         }
       ]
     },

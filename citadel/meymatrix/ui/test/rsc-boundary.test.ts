@@ -42,7 +42,8 @@ function tsxFiles(dir: string): string[] {
 // 114 → 115: MeyHashScroll (promoted from showcase theme-check; useEffect
 // scrolls the hashed element into view on mount — browser API only).
 // 115 → 116: MeyWaterWordmark (712d991 water canon lockup, client mark).
-const CLIENT_FILE_BUDGET = 116;
+// 116 → 117: MeySlideshowShell (chromeless deck shell, client wrapper).
+const CLIENT_FILE_BUDGET = 117;
 
 describe("RSC boundary", () => {
   it("keeps client components within budget", () => {
