@@ -99,12 +99,18 @@ export function MeySlideshow({
   }, []);
 
   // Keep the URL in step with the current slide so a deck link is shareable.
+  // Depend on the active slide id, not the slides array: parents that build
+  // the array inline recreate its identity every render, and re-running
+  // replaceState on identity churn can trip the browser rate limit
+  // (>100 calls / 10s) once Next's router reacts to each hash write.
+  const activeId = slides[index]?.id;
   useEffect(() => {
     if (!ready) return;
-    const id = slides[index]?.id;
-    const hash = !id || index === 0 ? "" : `#${id}`;
-    window.history.replaceState(null, "", `${window.location.pathname}${hash}`);
-  }, [index, ready, slides]);
+    const hash = !activeId || index === 0 ? "" : `#${activeId}`;
+    const target = `${window.location.pathname}${hash}`;
+    const current = `${window.location.pathname}${window.location.hash}`;
+    if (target !== current) window.history.replaceState(null, "", target);
+  }, [index, ready, activeId]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
