@@ -195,7 +195,7 @@ function ensureSession(node) {
   const name = `citadel-${node}`;
   if (mutagenSessions().includes(name)) { console.log(`mutagen ${name}: exists`); return; }
   const beta = `${NODES[node].ssh}:${citadelDir(node)}`;
-  const args = ["sync", "create", "--name", name, "--mode", "one-way-safe",
+  const args = ["sync", "create", "--name", name, "--mode", "one-way-safe", "--watch-polling-interval", "1",
     ...MUTAGEN_IGNORES.flatMap((i) => ["--ignore", i]), root, beta];
   const r = spawnSync("mutagen", args, { encoding: "utf8", timeout: 120000 });
   console.log(`mutagen ${name}: ${r.status === 0 ? "created" : "FAILED"}\n${(r.stdout || "")}${(r.stderr || "")}`);
@@ -239,8 +239,20 @@ function fleetFiles() {
 server {
     listen 80;
     listen [::]:80;
-    server_name ${all.map((r) => r.fqdn).join(" ")};
+    server_name ${all.map((r) => r.fqdn).join(" ")} dev.meyempire.com;
     return 301 https://$host$request_uri;
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name dev.meyempire.com;
+    ssl_certificate ${cert};
+    ssl_certificate_key ${key};
+    location / {
+        proxy_pass http://127.0.0.1:8311/status;
+        proxy_set_header Host $host;
+        access_log off;
+    }
 }
 `,
   }];
@@ -274,6 +286,7 @@ server {
         root /var/www/mey-fleet;
         try_files /starting.html =502;
         add_header Refresh "5; $request_uri" always;
+        add_header Cache-Control "no-store" always;
         access_log off;
         error_log off;
     }
@@ -314,7 +327,7 @@ server {
     }
     location / {
         proxy_intercept_errors on;
-        error_page 502 503 504 @starting;
+        error_page 502 503 504 =200 @starting;
         proxy_pass http://fleet_${r.key};
         proxy_http_version 1.1;
         proxy_set_header Host $host;

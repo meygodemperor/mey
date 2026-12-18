@@ -274,6 +274,46 @@ setInterval(async () => {
 const server = createHttpServer(async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   if (url.pathname === "/health") { res.writeHead(200).end("ok\n"); return; }
+  if (url.pathname === "/status") {
+    /* The always-on fleet board (dev.meyempire.com): one lightweight page,
+     * every dev hostname's app with its live state. Per-hostname cold
+     * visits still get that app's own "waking up" placeholder via nginx. */
+    const list = await Promise.all(rows().map(async (row) => {
+      const node = currentNode(row);
+      let up = Date.now() < (upUntil.get(row.key) || 0);
+      if (!up && await httpReady(targetPort(row, node), 1200)) { upUntil.set(row.key, Date.now() + 2000); up = true; }
+      return { row, node, state: up ? "online" : starting.has(row.key) ? "starting" : "offline" };
+    }));
+    const body = list.map(({ row, node, state }) =>
+      `<tr><td><a href="https://${row.fqdn}/">${row.fqdn}</a></td><td>${node}</td><td class="s-${state}">${state}</td></tr>`).join("");
+    const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="10">
+<title>fleet board — dev.meyempire.com</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100dvh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f3ea;color:#1c1913}
+@media (prefers-color-scheme:dark){body{background:#171410;color:#f2ead9}}
+main{max-width:44rem;margin:0 auto;padding:2.2rem 1.25rem 3rem}
+h1{font-size:1.25rem;margin:0 0 .3rem;font-weight:650}
+p.sub{margin:0 0 1.4rem;opacity:.7;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{padding:.55rem .4rem;border-bottom:1px solid rgba(128,110,60,.22);text-align:left}
+a{color:inherit;text-decoration:none} a:hover{text-decoration:underline}
+.s-online{color:#2e9e5b;font-weight:600}.s-starting{color:#c98a1b;font-weight:600}.s-offline{opacity:.55}
+.foot{margin-top:1.6rem;font-size:.8rem;opacity:.5}
+</style></head><body><main>
+<h1>Mey dev fleet</h1>
+<p class="sub">Every dev app, live. Cold apps show a “waking up” page and start on visit; the board refreshes itself.</p>
+<table><tr><th>host</th><th>node</th><th>state</th></tr>
+${body}
+</table>
+<p class="foot">dev.meyempire.com · wake daemon board · remotes first, PC last</p>
+</main></body></html>`;
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(html);
+    return;
+  }
   if (url.pathname === "/state") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ home: Object.fromEntries(home), lastSeen: Object.fromEntries(lastSeen), starting: [...starting.keys()] }));

@@ -25,7 +25,7 @@ else
   NAMES="$(awk -F'\t' '!/^#/ && NF>=6 {printf " -d %s", $6}' "$HERE/fleet.tsv")"
 fi
 
-echo "cert SANs:$NAMES"
+echo "cert SANs:$NAMES -d dev.meyempire.com"
 
 # token -> VPS /root/.cloudflare-token (0600), value never printed
 python3 - "$ENV_LOCAL" <<'PY' | ssh -o ConnectTimeout=10 vps 'sudo install -m 600 /dev/stdin /root/.cloudflare-token && echo token-installed'
@@ -43,5 +43,5 @@ PY
 ssh -o ConnectTimeout=10 vps "sudo certbot certonly --dns-cloudflare --dns-cloudflare-credentials /root/.cloudflare-token \
   --cert-name meyempire-dev --expand --non-interactive --agree-tos \
   --email admin@meyempire.com --deploy-hook 'systemctl reload nginx' \
-  --preferred-chain 'ISRG Root X1' $NAMES && sudo certbot certificates 2>/dev/null | sed -n '/meyempire-dev/,/^$/p' | head -8"
+  --preferred-chain 'ISRG Root X1' $NAMES -d dev.meyempire.com && sudo certbot certificates 2>/dev/null | sed -n '/meyempire-dev/,/^$/p' | head -8"
 echo "✓ fleet certificate issued/expanded on vps (certbot timer auto-renews)"

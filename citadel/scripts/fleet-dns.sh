@@ -31,7 +31,9 @@ case "$ARG" in
 esac
 
 # ---- the gate ---------------------------------------------------------------
-if [[ ! "$FQDN" =~ ^dev\.mey[a-z0-9-]*\.meyempire\.com$ ]]; then
+# Fleet law: dev.mey<word>.meyempire.com per app, plus the apex board host
+# dev.meyempire.com itself (the always-on fleet status page).
+if [[ "$FQDN" != "dev.meyempire.com" && ! "$FQDN" =~ ^dev\.mey[a-z0-9-]*\.meyempire\.com$ ]]; then
   echo "✖ '$FQDN' is not a fleet name — fleet law: dev.mey<word>.meyempire.com." >&2
   case "$ARG" in
     mey*) echo "  did you mean:  dev.$ARG.meyempire.com" >&2 ;;
