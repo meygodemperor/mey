@@ -109,21 +109,32 @@ status/port check later. Multiple servers may run at once:
 and refuses only a slug already listening. Starts require
 Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`).
 
-**Never spawn your own dev server.** No direct `next dev`, no
-`pnpm dev`, no spare-port servers, no restarts — ever. The dev
-service is the distributed fleet (`dev.<app>.meyempire.com` via
-`citadel/scripts/fleet.mjs`): mutagen mirrors the main tree to
+**Agents never spawn ad-hoc dev servers** — no direct `next dev`,
+no `pnpm dev`, no spare-port servers, no isolated copies. The
+sanctioned paths are `scripts/fleet.mjs` (fleet hosts; agents
+SHOULD use it to bring apps up) and `scripts/dev.mjs` (this PC,
+foreground work). The dev service is the distributed fleet
+(`dev.<app>.meyempire.com`): mutagen mirrors the main tree to
 fleet nodes (remotes first — naspi > chesspi > vps, this PC last),
-cold apps wake on demand. There is no permanent local dev server
-to keep alive — `:1111` and friends are just the apps' dev ports
-in the registry. Agents land code in main; the fleet serves it
-hot. Screenshot and verify against fleet hosts (tracked local
-`dev.mjs` servers only when already running). Ad-hoc servers exist
-because an agent improvised around an isolated copy instead of
-landing its fix in main. One tree, always: code lives in main and
-the dev server reflects main.
-If a tracked server or fleet host is down, report it read-only;
-do not replace, restart, or work around it. Leave
+so the fleet serves the **uncommitted** tree as-is — your edits
+are live on dev.* within seconds. There is no permanent local dev
+server to keep alive (`:1111` etc. are registry ports); never
+restart/kill the owner's local dev.mjs servers. Cold app =
+"waking up…" placeholder, real app in ~1–3 min — not an error,
+never "fix" it with a local server. LRU caps (naspi 6, chesspi 5,
+vps 3, citadel 2) may evict idle apps; down nodes are excluded
+automatically (`fleet.mjs status` ▲/▼) and their apps wake
+elsewhere. Transient 500s during host overload are melt symptoms
+— check node health/load before debugging an app. Fleet commands
+via fleet.mjs only (status/doctor/start/stop/move/sync/bootstrap/
+render/dns) — never hand-edit nginx on the VPS, hand-copy code to
+nodes, edit fleet.tsv's legacy tunnel column, add/remove registry
+rows without render + tunnel regeneration, or systemctl-stop
+meydev units en masse over ssh. Known live noise: MeyMultiverse
+500s (orbit eye bug, app-side); first-load chunks crawl on Pi
+Wi-Fi (VPS cache makes repeats fast). Down nodes: report
+read-only (owner power-cycles Pis; watchdog usually recovers in
+~15 min). Leave
 servers stopped at handoff unless the user explicitly wants
 concurrent servers left running; say so in the handoff. Always-on dev
 services run on the citadel fleet (`dev.<app>.meyempire.com` via
