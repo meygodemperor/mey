@@ -99,15 +99,15 @@ export function LeagueIntroductionDeck() {
       content: (
         <div className={CENTER}>
           <p className={KICKER} style={dim}>Boston · Bellville · Cape Town</p>
-          <span className="mt-6 block w-[min(52vw,240px)]" aria-hidden="true">
+          <span className="mt-6 block w-[min(52vw,240px)] md:w-[clamp(380px,52vh,680px)]" aria-hidden="true">
             <MeyEye element="water" crop emblem fluid label="MeyHero water eye" />
           </span>
-          <MeyWordmark element="water" className="mt-5 justify-center text-[clamp(2rem,6vw,3.6rem)]" />
+          <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
           <span
-            className="mt-2 inline-block border px-4 py-1.5"
+            className="mt-3 inline-block border px-5 py-2 md:mt-4 md:px-7 md:py-2.5"
             style={{ borderColor: "var(--mey-line-strong)" }}
           >
-            <span className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold tracking-[0.38em] uppercase">League</span>
+            <span className="font-heading text-[clamp(1.3rem,3.2vw,2.1rem)] font-semibold tracking-[0.38em] uppercase md:text-[clamp(2rem,4vw,3rem)]">League</span>
           </span>
           <p className="mt-6 text-[1.05rem] font-semibold" style={{ color: "var(--mey-accent)" }}>
             Become the hero of your own life
@@ -263,6 +263,7 @@ export function LeagueIntroductionDeck() {
   return (
     <MeySlideshow
       fullscreen
+      headerMode="first-slide"
       // Transparent root: the app shell's composite HeroStage (night sky)
       // shows through the deck instead of the kit's solid surface fill.
       style={{ background: "transparent" }}
