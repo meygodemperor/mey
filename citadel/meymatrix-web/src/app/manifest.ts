@@ -1,10 +1,13 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
+import { meyDevTierName } from "@meymatrix/pwa/config";
 import { MEY_PWA_CONFIG } from "@/lib/pwa";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const meyHost = (await headers()).get("host");
   return {
-    name: MEY_PWA_CONFIG.name,
-    short_name: MEY_PWA_CONFIG.shortName,
+    name: meyDevTierName(MEY_PWA_CONFIG.name, meyHost),
+    short_name: meyDevTierName(MEY_PWA_CONFIG.shortName, meyHost),
     description: MEY_PWA_CONFIG.description,
     start_url: MEY_PWA_CONFIG.startUrl,
     scope: MEY_PWA_CONFIG.scope,
