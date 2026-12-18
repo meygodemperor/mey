@@ -32,6 +32,15 @@ describe("MeySlideshow", () => {
     expect(html).toContain("Middle 1");
   });
 
+  it("first-slide header mode shows the full header on slide 1", () => {
+    const html = renderToStaticMarkup(
+      <MeySlideshow slides={slides} headerMode="first-slide" brand={<span>Deck brand</span>} onExit={() => undefined} />,
+    );
+    expect(html).toContain("Deck brand");
+    expect(html).toContain("mey-slideshow__exit");
+    expect(html).not.toContain("mey-slideshow__exit--floating");
+  });
+
   it("renders nothing for an empty deck", () => {
     expect(renderToStaticMarkup(<MeySlideshow slides={[]} />)).toBe("");
   });

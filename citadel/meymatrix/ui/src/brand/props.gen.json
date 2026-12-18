@@ -4948,6 +4948,12 @@
           "description": "Escape key + exit affordance handler"
         },
         {
+          "name": "headerMode",
+          "optional": true,
+          "type": "\"always\" | \"first-slide\"",
+          "description": "Header chrome per slide: \"always\" (default, brand + exit bar on every slide) or \"first-slide\" (full header only on slide 1; later slides get no top bar, just a floating exit button so the deck stays exitable)."
+        },
+        {
           "name": "exitLabel",
           "optional": true,
           "type": "string",

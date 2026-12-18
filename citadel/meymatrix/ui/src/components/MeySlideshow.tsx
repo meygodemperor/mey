@@ -27,6 +27,12 @@ export interface MeySlideshowProps {
   slides: MeySlide[];
   /** Escape key + exit affordance handler. Omit for no exit chrome. */
   onExit?: () => void;
+  /**
+   * Header chrome per slide: "always" (default, brand + exit bar on every
+   * slide) or "first-slide" (full header only on slide 1; later slides get
+   * no top bar, just a floating exit button so the deck stays exitable).
+   */
+  headerMode?: "always" | "first-slide";
   /** Exit affordance label (default "Exit"). */
   exitLabel?: string;
   /** Header brand slot (wordmark + deck name), rendered left. */
@@ -58,6 +64,7 @@ export interface MeySlideshowProps {
 export function MeySlideshow({
   slides,
   onExit,
+  headerMode = "always",
   exitLabel = "Exit",
   brand,
   label = "Slideshow",
@@ -191,16 +198,27 @@ export function MeySlideshow({
       aria-label={label}
       data-mey-slideshow
     >
-      <header className="mey-slideshow__top">
-        {brand}
-        {onExit ? (
-          <button type="button" className="mey-slideshow__exit" onClick={onExit}>
+      {headerMode === "always" || index === 0 ? (
+        <header className="mey-slideshow__top">
+          {brand}
+          {onExit ? (
+            <button type="button" className="mey-slideshow__exit" onClick={onExit}>
+              {exitLabel} <span aria-hidden="true">✕</span>
+            </button>
+          ) : null}
+        </header>
+      ) : null}
+
+      <div className="mey-slideshow__stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {onExit && headerMode === "first-slide" && index > 0 ? (
+          <button
+            type="button"
+            className="mey-slideshow__exit mey-slideshow__exit--floating"
+            onClick={onExit}
+          >
             {exitLabel} <span aria-hidden="true">✕</span>
           </button>
         ) : null}
-      </header>
-
-      <div className="mey-slideshow__stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {slides.map((slide, i) => (
           <section
             key={slide.id}
