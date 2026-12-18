@@ -5,7 +5,7 @@ description: Use when staging, committing, squashing, or deploying git work in /
 
 # Mey Git Gate
 
-Remote is `origin`, branch `master`. Agents never add/remove remotes, switch branches, or create worktrees unprompted.
+Remote is `origin`, branch `master`. Agents never add/remove remotes or switch branches. One tree, always: agents never create worktrees or isolated copies — all work lands in the main tree, which the dev server reflects.
 
 ## Free — no ask needed
 

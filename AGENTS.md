@@ -90,8 +90,9 @@ Node ≥24 — run under nvm 24.18.0 (`nvm use 24.18.0`).
 `:1111` is the owner's permanent server and the fleet
 (`dev.<app>.meyempire.com`) mirrors the main tree hot; agents land
 code in main and those services serve it. Ad-hoc servers exist
-because an agent improvised around a worktree instead of landing
-its fix — the worktree is for deploy bundles, never for serving.
+because an agent improvised around an isolated copy instead of
+landing its fix in main. One tree, always: code lives in main and
+the dev server reflects main.
 If a tracked server or fleet host is down, report it read-only;
 do not replace, restart, or work around it. Leave
 servers stopped at handoff unless the user explicitly wants
