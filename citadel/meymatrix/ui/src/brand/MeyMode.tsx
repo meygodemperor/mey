@@ -194,7 +194,25 @@ export function themeVarsFor(element: MeyElement, mode: MeyMode, packId?: string
         : mode === theme.modes[0]
           ? theme.tokens
           : (theme.tokensAlt ?? theme.tokens);
-    return { ...fonts, ...elementSet, ...theme.extras, ...bag, ...MEY_L2_BRIDGE, colorScheme: mode };
+    // On-accent ink is element-owned (2026-12-18 sun regression): the
+    // pack bag must never repaint --primary-foreground where the identity
+    // element can voice the pack's modes — sun's solid eye-tag text went
+    // near-black on orange when the flare bag's ink overrode sun's white.
+    // Packs that exceed the element's modes (arcade light on dark-only
+    // fire) keep bag ink: there is no element register to own it.
+    const elementOwnsInk = (packModes ?? []).every((m) => theme.modes.includes(m));
+    const ink =
+      (theme.extras as Record<string, unknown>)["--primary-foreground"] ??
+      (elementSet as Record<string, unknown>)["--primary-foreground"];
+    return {
+      ...fonts,
+      ...elementSet,
+      ...theme.extras,
+      ...bag,
+      ...(elementOwnsInk && ink !== undefined ? { "--primary-foreground": ink } : {}),
+      ...MEY_L2_BRIDGE,
+      colorScheme: mode,
+    };
   }
   if (theme.modes.length === 1) {
     return { ...fonts, ...theme.tokens, ...theme.extras, ...MEY_L2_BRIDGE, colorScheme: theme.modes[0] };

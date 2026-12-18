@@ -146,3 +146,21 @@ describe("cross-element resolution ignores the ambient pack bag", () => {
     expect(bag["--font-label"]).toContain("Oswald");
   });
 });
+
+describe("on-accent ink is element-owned in the identity case", () => {
+  it("sun under flare keeps sun's white --primary-foreground (solid-tag regression)", () => {
+    const vars = themeVarsFor("sun", "light", "flare") as Record<string, string>;
+    expect(vars["--primary-foreground"]).toBe("#ffffff");
+  });
+
+  it("charge under lightning keeps the element ink (near-black, unchanged)", () => {
+    const vars = themeVarsFor("lightning", "light", "charge") as Record<string, string>;
+    const elementOnly = themeVarsFor("lightning", "light") as Record<string, string>;
+    expect(vars["--primary-foreground"]).toBe(elementOnly["--primary-foreground"]);
+  });
+
+  it("arcade on fire keeps bag ink (pack exceeds element modes)", () => {
+    const vars = themeVarsFor("fire", "light", "arcade") as Record<string, string>;
+    expect(vars["--primary-foreground"]).toBe(PACK_LEGACY_TOKENS.arcade.light?.["--primary-foreground"]);
+  });
+});
