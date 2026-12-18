@@ -50,10 +50,12 @@
   --mey-info: #8a5a00;
   --mey-element-accent: #ff4400;
   --mey-radius-md: 0.75rem;
+  /* Sun voice: pack tokens match the identity element's fonts
+     * (fonts.ts sun) — a pack must never repaint its own element's type. */
   --mey-font-heading: "Oswald", system-ui, sans-serif;
-  --mey-font-body: "Space Grotesk", system-ui, sans-serif;
-  --mey-font-label: "JetBrains Mono", ui-monospace, monospace;
-  --mey-font-logo: "Oswald", system-ui, sans-serif;
+  --mey-font-body: "Oswald", system-ui, sans-serif;
+  --mey-font-label: "Oswald", system-ui, sans-serif;
+  --mey-font-logo: "Chakra Petch", system-ui, sans-serif;
   --mey-font-hero: "Oswald", system-ui, sans-serif;
   --mey-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --mey-nav-bg: linear-gradient(180deg, #ffffff 0%, #fbeee2 100%);

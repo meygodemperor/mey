@@ -176,7 +176,15 @@ export function themeVarsFor(element: MeyElement, mode: MeyMode, packId?: string
   // Bag selection mirrors the pack CSS: canonical block for modes[0], the
   // per-mode block otherwise. Unknown packs fall through to element data.
   const pack = packId ? PACK_LEGACY_TOKENS[packId] : undefined;
-  if (pack) {
+  // Cross-element rule (2026-12-18): an ambient pack paints only its
+  // identity element's surfaces. Resolving any OTHER element (an eye
+  // tag voicing its own element inside a pack-bound shell) ignores the
+  // bag entirely — that element's fonts, accent and register stay its
+  // own. Identity-less packs ("any") keep the bag as fallback voice.
+  const packIdentity = packId ? getMeyTheme(packId)?.identity : undefined;
+  const crossElement =
+    !!pack && !!packIdentity && packIdentity !== "any" && packIdentity !== element;
+  if (pack && !crossElement) {
     const packModes = getMeyTheme(packId!)?.modes;
     const canonicalMode = packModes?.[0];
     const bag = (mode === canonicalMode ? pack.canonical : (pack[mode] ?? pack.canonical)) as CSSProperties;

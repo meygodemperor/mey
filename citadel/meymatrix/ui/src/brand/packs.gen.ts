@@ -614,10 +614,10 @@ export const PACK_LEGACY_TOKENS: Record<
       "--ring": "#ff4400",
       "--radius": "0.75rem",
       "--font-heading": "\"Oswald\", system-ui, sans-serif",
-      "--font-body": "\"Space Grotesk\", system-ui, sans-serif",
-      "--font-logo": "\"Oswald\", system-ui, sans-serif",
+      "--font-body": "\"Oswald\", system-ui, sans-serif",
+      "--font-logo": "\"Chakra Petch\", system-ui, sans-serif",
       "--font-hero": "\"Oswald\", system-ui, sans-serif",
-      "--font-label": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--font-label": "\"Oswald\", system-ui, sans-serif",
       "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
       "--color-accent": "#ff4400",
       "--color-accent2": "#ff7a1a"

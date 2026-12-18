@@ -116,3 +116,33 @@ describe("self-scoping components paint the ambient pack, not the identity eleme
     expect(html).toContain("light|charge");
   });
 });
+
+/**
+ * Cross-element rule (2026-12-18 incident): an ambient pack paints only
+ * its identity element's surfaces. MeyAvatar binds flare (identity sun);
+ * before this rule the flare bag repainted every element-scoped surface
+ * under it — nav labels got JetBrains Mono, Transcend body got Space
+ * Grotesk, and the scorecard grade tag was flare-orange at every score.
+ */
+describe("cross-element resolution ignores the ambient pack bag", () => {
+  it("another element under a foreign pack keeps its own accent + register", () => {
+    const vars = themeVarsFor("water", "dark", "flare") as Record<string, string>;
+    expect(vars["--color-accent"]).toBe("#0066ff");
+    expect(vars["--background"]).not.toBe(PACK_LEGACY_TOKENS.flare.canonical["--background"]);
+  });
+
+  it("sun under flare paints sun voice fonts (MeyAvatar regression)", () => {
+    const vars = themeVarsFor("sun", "light", "flare") as Record<string, string>;
+    expect(vars["--font-body"]).toContain("Oswald");
+    expect(vars["--font-body"]).not.toContain("Space Grotesk");
+    expect(vars["--font-label"]).toContain("Oswald");
+    expect(vars["--font-label"]).not.toContain("JetBrains Mono");
+    expect(vars["--font-logo"]).toContain("Chakra Petch");
+  });
+
+  it("the flare bag itself carries sun voice fonts", () => {
+    const bag = PACK_LEGACY_TOKENS.flare.canonical;
+    expect(bag["--font-body"]).toContain("Oswald");
+    expect(bag["--font-label"]).toContain("Oswald");
+  });
+});
