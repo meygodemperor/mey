@@ -37,6 +37,21 @@ export async function GET(request: NextRequest) {
     const { error } = await client.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(origin + next);
     console.error("[auth/callback] code exchange failed: " + error.message);
+    // Retry once via a fresh Google code: a cold dev compile (fleet
+    // wake) can outlive the first code's validity. Cookie-guarded so a
+    // persistent failure still lands on login?error=exchange.
+    if (!request.cookies.get("mey-auth-retry")?.value) {
+      const retry = NextResponse.redirect(
+        origin + "/auth/google?next=" + encodeURIComponent(next),
+      );
+      retry.cookies.set("mey-auth-retry", "1", {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/auth",
+        maxAge: 300,
+      });
+      return retry;
+    }
     return NextResponse.redirect(
       origin + "/login?error=exchange&next=" + encodeURIComponent(next),
     );
