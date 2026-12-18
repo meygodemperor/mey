@@ -104,7 +104,7 @@ export function LeagueIntroductionDeck() {
           </span>
           <MeyWordmark element="water" className="mt-6 justify-center text-[clamp(2rem,6vw,3.6rem)] md:text-[clamp(3rem,7vw,5.25rem)]" />
           <span
-            className="mt-2 inline-block border px-4 py-1.5"
+            className="mt-1 inline-block border px-3 py-1"
             style={{
               borderColor: "var(--mey-accent)",
               background: "var(--mey-accent)",
@@ -267,7 +267,7 @@ export function LeagueIntroductionDeck() {
   return (
     <MeySlideshow
       fullscreen
-      headerMode="first-slide"
+      headerMode="none"
       // Transparent root: the app shell's composite HeroStage (night sky)
       // shows through the deck instead of the kit's solid surface fill.
       style={{ background: "transparent" }}
