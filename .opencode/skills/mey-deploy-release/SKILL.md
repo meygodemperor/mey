@@ -22,6 +22,7 @@ Each Mey project deploys individually, never whole citadel.
 - The closure bundling is generic (`citadel/scripts/closure.mjs` follows `workspace:*` deps): any workspace app deploys the same way. A new app needs only its projects.tsv row (the id may be the `TODO_vercel_project_id` placeholder — deploy bootstraps it same-run, see below).
 - Deploy only when user says so, never on agent decision. After deploy, report build clean as receipt.
 - **Fleet-wide prod deploys are MeyGateway-primary only** (owner law 2026-12-19). Sanctioned tool: `citadel/scripts/deploy-all.mjs` — parallel bounded jobs, clean-closure preflight, per-app logs at `/tmp/opencode/deploy-all/<key>.log`; mechanically refuses any session that is not the MeyGateway primary. App sessions deploy only their own app on explicit owner say-so and never mass-deploy.
+- **Vercel prod is allowlist-only** (owner law 2026-12-19): only projects in `citadel/scripts/prod-allowlist.txt` may deploy to production (currently `meyavatar` only — old team exhausted fair-use; no Pro spend). The list grows only on the owner's express permission. Enforced in `deploy.sh` + `deploy-all.mjs`. Dev fleet unaffected.
 
 ## First-deploy bootstrap (Round 9 lesson)
 

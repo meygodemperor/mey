@@ -54,6 +54,13 @@ fleet management are slated to fold into MeyParadise (correlation sent to the
 "Build MeyParadise CitadelOS" session); until then this section + `fleet.mjs`
 header are the contract.
 
+## Prod deploys — allowlist only
+
+Vercel production deploys are restricted to `scripts/prod-allowlist.txt`
+(owner law 2026-12-19; currently `meyavatar` only — grows only on the
+owner's express permission). `deploy.sh`/`deploy-all.mjs` refuse
+non-allowlisted projects. Dev fleet hosting is unaffected.
+
 ## Verify
 
 Scoped only: `pnpm --filter <pkg> typecheck`, `pnpm --filter @meymatrix/ui test`,

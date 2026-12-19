@@ -122,6 +122,12 @@ only reaches your own child sessions — cross-session contact uses:
   self-contained brief plus "execute via subagent, keep your main
   context free" (for replies: include commit hashes, evidence, and
   explicit follow-ups for the receiver's subagent).
+- **Small-fix exception (owner, 2026-12-19):** a scoped kit fix that is
+  not a new feature or systematic change (bugfix, token/pin correction)
+  may be landed directly by the app primary session that found it — no
+  delegation to MeyGateway needed. MeyGateway takes over only new
+  features and systematic changes. Report the hash in your final answer;
+  don't open a cross-session thread for a small fix.
 
 ### Primary sessions — one per app (13)
 
@@ -244,6 +250,15 @@ everyone else. App primary sessions deploy only their own app, only
 on explicit owner say-so; they do not mass-deploy and do not ask
 MeyGateway to do it for them as a favour — cross-app waves are
 MeyGateway's job by design.
+
+**Vercel prod is allowlist-only** (owner law, 2026-12-19, after the
+old team hit fair-use limits — no Pro spend): only projects listed in
+`citadel/scripts/prod-allowlist.txt` may deploy to Vercel production.
+Currently: `meyavatar` only. The list grows **only on the owner's
+express permission**. Enforced mechanically in `scripts/deploy.sh`
+and `scripts/deploy-all.mjs` (non-allowlisted deploys are refused).
+Dev fleet hosting (`dev.<app>.meyempire.com`) is unaffected by this
+gate — dev servers run as before for every app.
 
 ## Agent workspace — `/mey/abyss/opencode`
 
