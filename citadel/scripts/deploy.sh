@@ -62,6 +62,17 @@ else
   [[ -n "$DOMAIN_SUB" ]] || DOMAIN_SUB="$PROJECT_NAME"
 fi
 
+# --- Prod allowlist gate (owner law 2026-12-19) ------------------------------
+# Only allowlisted projects may deploy to production (Vercel). The list in
+# scripts/prod-allowlist.txt grows ONLY on the owner's express permission.
+# Dev fleet hosting is unaffected — this gate is prod/Vercel only.
+ALLOWLIST_FILE="$ROOT/scripts/prod-allowlist.txt"
+if [[ -f "$ALLOWLIST_FILE" ]] && ! grep -qx "$PROJECT_NAME" "$ALLOWLIST_FILE"; then
+  echo "✖ prod deploy blocked: '$PROJECT_NAME' is not on scripts/prod-allowlist.txt (Vercel prod is allowlist-only)." >&2
+  echo "  The list grows only on the owner's express permission. Dev fleet is unaffected." >&2
+  exit 1
+fi
+
 # --- SW-bump preflight (report mode first) ----------------------------------
 # Installed PWAs keep serving cached paint until public/sw.js VERSION bumps
 # past the latest CSS/theme commit (scripts/check-sw-bump.mjs). The gate
@@ -84,7 +95,7 @@ if [[ -f "$ROOT/$APP_REL/public/sw.js" ]]; then
 fi
 
 : "${VERCEL_TOKEN:?VERCEL_TOKEN must be set (see ~/.zshrc)}"
-ORG_ID="${VERCEL_ORG_ID:-team_Clvo6a3wRORIuas3doFpfvTy}"
+ORG_ID="${VERCEL_ORG_ID:-team_cKk50F9qmcZIoZfss8mI7dgB}"
 
 # ensure_prod_env <project-id> <env-file> — push the app's .env.local keys
 # to the project's PRODUCTION env, idempotently: keys already present for

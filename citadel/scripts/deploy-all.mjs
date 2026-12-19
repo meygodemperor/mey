@@ -15,7 +15,8 @@
  *   node scripts/deploy-all.mjs [--only k1,k2] [--jobs 4] [--push]
  *                               [--allow-dirty] [--dry-run] [--all]
  *
- * Defaults: all projects.tsv keys except meychess (--all includes it),
+ * Defaults: allowlist (scripts/prod-allowlist.txt) ∩ projects.tsv keys
+ * except meychess (--all includes it when allowlisted),
  * 4 parallel deploys, clean-closure preflight (deploy law), per-app logs
  * in /tmp/opencode/deploy-all/<key>.log. --push pushes master first
  * (sanctioned flow: commits land locally, push rides the deploy).
@@ -65,7 +66,23 @@ const only = val("--only", "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
-let selected = rows.filter((r) => INCLUDE_CHESS || r[0] !== "meychess");
+// Prod allowlist (owner law 2026-12-19): only listed keys may deploy to
+// Vercel prod; the list grows only on the owner's express permission.
+// scripts/deploy.sh enforces the same gate per single deploy.
+const allowlist = new Set(
+  readFileSync(join(ROOT, "scripts/prod-allowlist.txt"), "utf8")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith("#")),
+);
+const blockedOnly = only.filter((k) => !allowlist.has(k));
+if (blockedOnly.length) {
+  console.error(
+    `✖ prod deploy blocked: ${blockedOnly.join(", ")} not on scripts/prod-allowlist.txt (allowlist-only prod; grows only on owner's express permission).`,
+  );
+  process.exit(2);
+}
+let selected = rows.filter((r) => allowlist.has(r[0]) && (INCLUDE_CHESS || r[0] !== "meychess"));
 if (only.length) selected = rows.filter((r) => only.includes(r[0]));
 const missing = only.filter((k) => !rows.some((r) => r[0] === k));
 if (missing.length) {

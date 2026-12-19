@@ -1,0 +1,6 @@
+# Vercel production deploy allowlist — one deploy KEY per line (projects.tsv col 1).
+# Owner law (2026-12-19): only listed projects may deploy to Vercel prod.
+# The list grows ONLY on the owner's express permission. Dev fleet hosting
+# (dev.<app>.meyempire.com) is unaffected. Enforced in scripts/deploy.sh
+# and scripts/deploy-all.mjs — attempts to deploy anything else are blocked.
+meyavatar
