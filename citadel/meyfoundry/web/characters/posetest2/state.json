@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Pose Test 2",
+  "seed": 66,
+  "pose": {
+    "preset": "t-pose",
+    "bones": {
+      "upperarm_l": [
+        0,
+        0,
+        -78
+      ]
+    }
+  },
+  "garments": [],
+  "face": {
+    "marks": []
+  }
+}

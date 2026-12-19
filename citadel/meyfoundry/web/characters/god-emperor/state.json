@@ -1,0 +1,191 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "GodEmperor",
+  "seed": 66,
+  "pose": {
+    "targets": {
+      "rightWrist": {
+        "anchor": "Head",
+        "offset": [
+          -0.26,
+          0.35,
+          0.06
+        ]
+      },
+      "leftWrist": {
+        "anchor": "pelvis",
+        "offset": [
+          0.36,
+          0.1,
+          0.18
+        ]
+      },
+      "rightAnkle": {
+        "anchor": "pelvis",
+        "offset": [
+          -0.44,
+          -0.86,
+          0.02
+        ],
+        "yawDeg": -16
+      },
+      "leftAnkle": {
+        "anchor": "pelvis",
+        "offset": [
+          0.44,
+          -0.86,
+          -0.02
+        ],
+        "yawDeg": 16
+      },
+      "spine": {
+        "pitchDeg": 2,
+        "twistDeg": -6
+      },
+      "head": {
+        "pitchDeg": 1,
+        "yawDeg": 5
+      }
+    },
+    "grips": {
+      "right": {
+        "type": "wrap",
+        "radius": 0.017,
+        "bladeDirWorld": [
+          1,
+          0,
+          0
+        ]
+      },
+      "left": {
+        "type": "wrap",
+        "radius": 0.017,
+        "bladeDirWorld": [
+          0.72,
+          0.58,
+          0.38
+        ]
+      }
+    }
+  },
+  "garments": [
+    {
+      "recipeId": "suit-white",
+      "params": {
+        "color": "#f5f2ea"
+      },
+      "palette": {
+        "primary": "#f5f2ea",
+        "secondary": "#9aa0a8",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "emblem-sun",
+      "params": {
+        "shape": "sun-eye",
+        "sigil": "sun"
+      },
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "device-wrist",
+      "params": {},
+      "palette": {
+        "primary": "#1c2430",
+        "secondary": "#ff2438",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-sigil",
+      "params": {
+        "buckle": "sigil",
+        "band": 0.08,
+        "pouches": 1,
+        "sigil": "sun"
+      },
+      "palette": {
+        "primary": "#1a1a1a",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "cape-long",
+      "params": {
+        "length": 1.1,
+        "topWidth": 0.5,
+        "bottomWidth": 1.62,
+        "clasps": 1,
+        "scallops": 5,
+        "foldDepth": 0.05,
+        "flarePow": 0.75
+      },
+      "palette": {
+        "primary": "#9d0b18",
+        "secondary": "#14141a",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "prop-energy-blade",
+      "params": {
+        "style": "energy",
+        "mountRz": 0
+      },
+      "palette": {
+        "primary": "#ff2438",
+        "secondary": "#cfd4da",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "prop-sword",
+      "params": {
+        "style": "sword",
+        "mountRz": 18
+      },
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#2b2f36",
+        "accent": "#ffffff"
+      }
+    }
+  ],
+  "face": {
+    "marks": [
+      {
+        "recipeId": "mask-forehead-eye",
+        "params": {
+          "shape": "sun-eye",
+          "mount": "forehead",
+          "sigil": "sun"
+        },
+        "palette": {
+          "primary": "#ffffff",
+          "secondary": "#c1121f",
+          "accent": "#ffffff"
+        }
+      }
+    ],
+    "beard": {
+      "recipeId": "beard-asset",
+      "params": {
+        "asset": 1,
+        "mustache": 1,
+        "scale": 1
+      },
+      "palette": {
+        "primary": "#6b4a2f",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    }
+  }
+}

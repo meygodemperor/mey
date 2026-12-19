@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Smoke Hero",
+  "seed": 66,
+  "garments": [
+    {
+      "recipeId": "suit-ranger-male",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "emblem-star",
+      "params": {
+        "shape": "star"
+      },
+      "palette": {
+        "primary": "#ffd700",
+        "secondary": "#ffd700",
+        "accent": "#ffd700"
+      }
+    },
+    {
+      "recipeId": "belt-hex",
+      "params": {
+        "buckle": "hex",
+        "band": 0.085
+      },
+      "palette": {
+        "primary": "#4a2f1d",
+        "secondary": "#ffd700",
+        "accent": "#ffd700"
+      }
+    },
+    {
+      "recipeId": "cape-classic",
+      "params": {
+        "length": 1.05,
+        "topWidth": 0.42,
+        "bottomWidth": 0.62,
+        "clasps": 1
+      },
+      "palette": {
+        "primary": "#35205e",
+        "secondary": "#35205e",
+        "accent": "#35205e"
+      }
+    }
+  ],
+  "face": {
+    "marks": [],
+    "hair": {
+      "recipeId": "mask-hood-male",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    }
+  }
+}

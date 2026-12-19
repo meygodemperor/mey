@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Verdigris Sentinel",
+  "seed": 66,
+  "pose": {
+    "preset": "ready-idle"
+  },
+  "garments": [
+    {
+      "recipeId": "suit-white",
+      "params": {
+        "color": "#124f3e"
+      },
+      "palette": {
+        "primary": "#124f3e",
+        "secondary": "#2e7d66",
+        "accent": "#a9712e"
+      }
+    },
+    {
+      "recipeId": "emblem-sun",
+      "params": {
+        "shape": "sun-eye",
+        "sigil": "sun"
+      },
+      "palette": {
+        "primary": "#f5d98b",
+        "secondary": "#a9712e",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-sigil",
+      "params": {
+        "buckle": "sigil",
+        "band": 0.08,
+        "pouches": 1,
+        "sigil": "sun"
+      },
+      "palette": {
+        "primary": "#2b2118",
+        "secondary": "#a9712e",
+        "accent": "#e8d9b0"
+      }
+    },
+    {
+      "recipeId": "cape-long",
+      "params": {
+        "length": 1.1,
+        "topWidth": 0.5,
+        "bottomWidth": 1.62,
+        "clasps": 0,
+        "scallops": 5,
+        "foldDepth": 0.05,
+        "flarePow": 0.75
+      },
+      "palette": {
+        "primary": "#0c352b",
+        "secondary": "#051a15",
+        "accent": "#a9712e"
+      }
+    }
+  ],
+  "face": {
+    "beard": {
+      "recipeId": "beard-asset",
+      "params": {
+        "asset": 1,
+        "mustache": 1,
+        "scale": 1
+      },
+      "palette": {
+        "primary": "#6b4a2f",
+        "secondary": "#a9712e",
+        "accent": "#ffffff"
+      }
+    },
+    "marks": [
+      {
+        "recipeId": "mask-forehead-eye",
+        "params": {
+          "shape": "sun-eye",
+          "mount": "forehead",
+          "sigil": "sun"
+        },
+        "palette": {
+          "primary": "#f5d98b",
+          "secondary": "#a9712e",
+          "accent": "#ffffff"
+        }
+      }
+    ]
+  }
+}

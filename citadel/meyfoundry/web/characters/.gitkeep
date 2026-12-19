@@ -1,0 +1,3 @@
+# Agent-authored characters live here: characters/<slug>/state.json
+# (CharacterState — see src/lib/character-types.ts). This directory is the
+# agentic designer's workspace; renders land in shots/ (gitignored).

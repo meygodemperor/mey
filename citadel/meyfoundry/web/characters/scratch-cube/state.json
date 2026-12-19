@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Scratch Cube",
+  "seed": 66,
+  "garments": [
+    {
+      "recipeId": "cubeworld-male-1",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    }
+  ],
+  "face": {
+    "marks": []
+  }
+}

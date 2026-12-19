@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Eyestar Hero",
+  "seed": 66,
+  "garments": [
+    {
+      "recipeId": "emblem-star",
+      "params": {
+        "shape": "star"
+      },
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-classic",
+      "params": {
+        "buckle": "rect",
+        "band": 0.07
+      },
+      "palette": {
+        "primary": "#1a1a1a",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "cape-long",
+      "params": {
+        "length": 1.1,
+        "topWidth": 0.5,
+        "bottomWidth": 1.62,
+        "clasps": 1,
+        "scallops": 5,
+        "foldDepth": 0.05,
+        "flarePow": 0.75
+      },
+      "palette": {
+        "primary": "#9d0b18",
+        "secondary": "#5c060e",
+        "accent": "#ffffff"
+      }
+    }
+  ],
+  "face": {
+    "marks": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "baseId": "superhero-female",
+  "name": "Scratch C2F",
+  "seed": 66,
+  "garments": [
+    {
+      "recipeId": "ultimate-women-witch",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    }
+  ],
+  "face": {
+    "hair": {
+      "recipeId": "hair-buns",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    },
+    "marks": []
+  }
+}

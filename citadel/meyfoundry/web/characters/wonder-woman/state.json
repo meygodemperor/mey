@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "baseId": "superhero-female",
+  "name": "Wonder Woman",
+  "seed": 66,
+  "garments": [],
+  "face": { "marks": [] }
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "file": "smiling-superman.jpg",
+    "sourceFile": "Smiling Superman.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Smiling_Superman.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "greyloch",
+    "role": "PRIMARY reference \u2014 standing full body, front, cape down",
+    "bytes": 270968
+  },
+  {
+    "file": "flying-superman.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flying%20Superman.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "J F Willis",
+    "role": "inspiration \u2014 cape flow / suit read",
+    "bytes": 541206
+  },
+  {
+    "file": "superman-cosplay-behind-the-scenes.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Superman%20cosplay%20%28Behind%20the%20Scenes%29.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Olaf Gradin",
+    "role": "inspiration \u2014 cape flow / suit read",
+    "bytes": 223045
+  }
+]

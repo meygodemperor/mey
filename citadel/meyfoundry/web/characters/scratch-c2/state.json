@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Scratch C2",
+  "seed": 66,
+  "garments": [
+    {
+      "recipeId": "ultimate-men-swat",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "acc-pauldron-male",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-sigil",
+      "palette": {
+        "primary": "#1a1a1a",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "cape-long",
+      "palette": {
+        "primary": "#9d0b18",
+        "secondary": "#14141a",
+        "accent": "#ffffff"
+      }
+    }
+  ],
+  "face": {
+    "hair": {
+      "recipeId": "hair-long",
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    },
+    "marks": []
+  }
+}

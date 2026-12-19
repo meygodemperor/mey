@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Pose Test",
+  "seed": 66,
+  "pose": {
+    "preset": "hero-raise"
+  },
+  "garments": [
+    {
+      "recipeId": "suit-white",
+      "params": {
+        "color": "#f5f2ea"
+      },
+      "palette": {
+        "primary": "#f5f2ea",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "emblem-star",
+      "params": {
+        "shape": "star"
+      },
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "device-wrist",
+      "params": {},
+      "palette": {
+        "primary": "#1c2430",
+        "secondary": "#ff3355",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-utility",
+      "params": {
+        "buckle": "rect",
+        "band": 0.075,
+        "pouches": 1
+      },
+      "palette": {
+        "primary": "#1a1a1a",
+        "secondary": "#c1121f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "cape-classic",
+      "params": {
+        "length": 1.05,
+        "topWidth": 0.42,
+        "bottomWidth": 0.62,
+        "clasps": 1
+      },
+      "palette": {
+        "primary": "#c1121f",
+        "secondary": "#1a1a1a",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "prop-energy-blade",
+      "params": {
+        "style": "energy",
+        "mountRz": 0
+      },
+      "palette": {
+        "primary": "#ff2438",
+        "secondary": "#cfd4da",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "prop-sword",
+      "params": {
+        "style": "sword",
+        "mountRz": 18
+      },
+      "palette": {
+        "primary": "#ffffff",
+        "secondary": "#cfd4da",
+        "accent": "#ffffff"
+      }
+    }
+  ],
+  "face": {
+    "marks": [],
+    "beard": {
+      "recipeId": "mask-beard",
+      "params": {
+        "color": "#6b4a2f",
+        "scale": 1,
+        "mustache": 1,
+        "eyes": 0
+      },
+      "palette": {
+        "primary": "#6b4a2f",
+        "secondary": "#c9a227",
+        "accent": "#ffffff"
+      }
+    }
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Batman",
+  "seed": 66,
+  "pose": {
+    "targets": {
+      "rightWrist": {
+        "anchor": "pelvis",
+        "offset": [
+          -0.365,
+          0.03,
+          0.05
+        ]
+      },
+      "leftWrist": {
+        "anchor": "pelvis",
+        "offset": [
+          0.365,
+          0.03,
+          0.06
+        ]
+      },
+      "rightAnkle": {
+        "anchor": "pelvis",
+        "offset": [
+          -0.2,
+          -0.86,
+          -0.015
+        ],
+        "yawDeg": -16
+      },
+      "leftAnkle": {
+        "anchor": "pelvis",
+        "offset": [
+          0.2,
+          -0.86,
+          0.025
+        ],
+        "yawDeg": 16
+      },
+      "spine": {
+        "pitchDeg": 2,
+        "twistDeg": 0
+      },
+      "head": {
+        "pitchDeg": 4,
+        "yawDeg": 0
+      }
+    },
+    "grips": {
+      "right": {
+        "type": "wrap",
+        "radius": 0.02
+      },
+      "left": {
+        "type": "wrap",
+        "radius": 0.02
+      }
+    }
+  },
+  "garments": [
+    {
+      "recipeId": "suit-armored",
+      "params": {
+        "armor": 1
+      },
+      "palette": {
+        "primary": "#252830",
+        "secondary": "#272b33",
+        "accent": "#101114"
+      }
+    },
+    {
+      "recipeId": "emblem-bat",
+      "params": {
+        "shape": "bat",
+        "w": 0.27,
+        "aspect": 0.95,
+        "y": 0.06
+      },
+      "palette": {
+        "primary": "#252830",
+        "secondary": "#050506",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "gauntlet-fins",
+      "params": {
+        "fins": 3,
+        "finSize": 1
+      },
+      "palette": {
+        "primary": "#1d1f24",
+        "secondary": "#383e46",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "mask-cowl",
+      "params": {
+        "ears": 1,
+        "earHeight": 0.125,
+        "subdivide": 2
+      },
+      "palette": {
+        "primary": "#151619",
+        "secondary": "#26292f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-utility",
+      "params": {
+        "buckle": "oval",
+        "buckleSigil": "bat",
+        "buckleInk": "#101114",
+        "bandMode": "loft",
+        "band": 0.07,
+        "pouches": 1,
+        "flapColor": "#8a6d1f",
+        "pouchScale": 0.65,
+        "pouchSpread": 0.21
+      },
+      "palette": {
+        "primary": "#a37f22",
+        "secondary": "#b8912a",
+        "accent": "#8a6d1f"
+      }
+    },
+    {
+      "recipeId": "boots-armored",
+      "params": {
+        "shaft": 0.06
+      },
+      "palette": {
+        "primary": "#17181d",
+        "secondary": "#24262b",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "cape-long",
+      "params": {
+        "length": 1.32,
+        "topWidth": 0.64,
+        "bottomWidth": 1.45,
+        "clasps": 0,
+        "scallops": 7,
+        "foldDepth": 0.08,
+        "flarePow": 0.85,
+        "scallopDepth": 0.11,
+        "mountY": 0.075,
+        "billow": 1.15,
+        "backCurve": 0.17,
+        "shoulderDroop": 0.05
+      },
+      "palette": {
+        "primary": "#0f1013",
+        "secondary": "#1d1f24",
+        "accent": "#000000"
+      }
+    }
+  ],
+  "face": {
+    "marks": []
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "version": 2,
+  "baseId": "superhero-male",
+  "name": "Superman",
+  "seed": 66,
+  "pose": {
+    "targets": {
+      "rightWrist": {
+        "anchor": "pelvis",
+        "offset": [
+          -0.30,
+          -0.06,
+          0.075
+        ]
+      },
+      "leftWrist": {
+        "anchor": "pelvis",
+        "offset": [
+          0.30,
+          -0.06,
+          0.085
+        ]
+      },
+      "rightAnkle": {
+        "anchor": "pelvis",
+        "offset": [
+          -0.135,
+          -0.86,
+          -0.01
+        ],
+        "yawDeg": -20
+      },
+      "leftAnkle": {
+        "anchor": "pelvis",
+        "offset": [
+          0.135,
+          -0.86,
+          0.02
+        ],
+        "yawDeg": 20
+      },
+      "spine": {
+        "pitchDeg": 1,
+        "twistDeg": 0
+      },
+      "head": {
+        "pitchDeg": 1,
+        "yawDeg": 0
+      }
+    },
+    "grips": {
+      "right": {
+        "type": "wrap",
+        "radius": 0.017,
+        "curl": 0.45
+      },
+      "left": {
+        "type": "wrap",
+        "radius": 0.017,
+        "curl": 0.18
+      }
+    }
+  },
+  "garments": [
+    {
+      "recipeId": "suit-white",
+      "params": {
+        "color": "#1298e8",
+        "knees": 0,
+        "seams": "none",
+        "panels": 0,
+        "normalScale": 0.1,
+        "neckline": 0.155,
+        "neckSide": 0.215,
+        "neckBack": 0.2,
+        "subdivide": 2,
+        "boundarySmooth": 3
+      },
+      "palette": {
+        "primary": "#1298e8",
+        "secondary": "#0d6fb4",
+        "accent": "#7fb8e8"
+      }
+    },
+    {
+      "recipeId": "emblem-s-shield",
+      "params": {
+        "shape": "s-shield",
+        "w": 0.33,
+        "aspect": 0.82,
+        "y": 0.07
+      },
+      "palette": {
+        "primary": "#d81b26",
+        "secondary": "#d81b26",
+        "accent": "#f5e27a"
+      }
+    },
+    {
+      "recipeId": "trunks-shorts",
+      "params": {
+        "top": 0.05,
+        "dropFrac": 0.42,
+        "frontBoost": 0.12,
+        "innerRise": 0.06,
+        "backRise": 0.03
+      },
+      "palette": {
+        "primary": "#dd1a24",
+        "secondary": "#b3121c",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "boots-armored",
+      "params": {
+        "shaft": 0.06,
+        "smoothing": 1,
+        "lift": 0.002,
+        "topPoint": 0.11,
+        "rim": 0,
+        "subdivide": 1,
+        "boundarySmooth": 3
+      },
+      "palette": {
+        "primary": "#d81b26",
+        "secondary": "#8f0f18",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "belt-classic",
+      "params": {
+        "buckle": "oval",
+        "buckleSigil": "none",
+        "buckleColor": "#eab607",
+        "buckleY": -0.008,
+        "band": 0.06,
+        "bandMode": "loft",
+        "pouches": 0,
+        "buckleScale": 0.62
+      },
+      "palette": {
+        "primary": "#f2c20f",
+        "secondary": "#f2c20f",
+        "accent": "#ffffff"
+      }
+    },
+    {
+      "recipeId": "cape-long",
+      "params": {
+        "length": 1.16,
+        "topWidth": 0.46,
+        "bottomWidth": 0.95,
+        "clasps": 0,
+        "scallops": 0,
+        "foldDepth": 0.055,
+        "flarePow": 0.92,
+        "billow": 0.65,
+        "backCurve": 0.1,
+        "shoulderDroop": 0.02,
+        "mountY": 0.03,
+        "mountZ": -0.02,
+        "cornerDrop": 0.04,
+        "topCurve": 0.05,
+        "shoulderWrap": 0.05,
+        "seatTop": 1
+      },
+      "palette": {
+        "primary": "#dd1a24",
+        "secondary": "#8f0f18",
+        "accent": "#000000"
+      }
+    }
+  ],
+  "face": {
+    "hair": {
+      "recipeId": "hair-mass-slick",
+      "params": {
+        "front": 0.8,
+        "temple": 0.77,
+        "sideburn": 0.44,
+        "side": 0.4,
+        "nape": 0.2,
+        "dip": 0.045,
+        "volume": 0.004
+      },
+      "palette": {
+        "primary": "#1d1712",
+        "secondary": "#1d1712",
+        "accent": "#ffffff"
+      }
+    },
+    "marks": [],
+    "brows": {
+      "recipeId": "brows-generated",
+      "palette": {
+        "primary": "#241a15",
+        "secondary": "#241a15",
+        "accent": "#ffffff"
+      }
+    }
+  }
+}
