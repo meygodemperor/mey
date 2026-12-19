@@ -9,6 +9,13 @@ node_modules/
 # deterministic render output (harness artifacts, regenerated on demand)
 shots/
 
+# inspiration boards: downloaded Commons reference dumps, regenerable from
+# the per-hero inspiration/manifest.json (source + license record kept).
+# Code reads only characters/<slug>/reference.jpg, never these JPGs.
+characters/*/inspiration/*.jpg
+# generated close-up crops of reference.jpg (render tooling output)
+characters/*/reference-crops-*.png
+
 # misc
 *.tsbuildinfo
 next-env.d.ts
