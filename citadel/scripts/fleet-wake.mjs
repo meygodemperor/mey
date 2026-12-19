@@ -184,7 +184,7 @@ async function fleetRunning(nodes = NODE_ORDER) {
 function pickVictims(runningMap, excess) {
   const all = [];
   for (const [node, slugs] of runningMap) for (const slug of slugs) {
-    if (!PINNED.has(slug)) all.push({ slug, node, seen: lastSeen.get(slug) || 0 });
+    if (!PINNED.has(slug) && !starting.has(slug)) all.push({ slug, node, seen: lastSeen.get(slug) || 0 });
   }
   all.sort((a, b) => a.seen - b.seen);
   const stale = all.filter((v) => Date.now() - v.seen > 900000);
@@ -262,6 +262,7 @@ async function walk(slug) {
       await sleep(1500);
     }
     console.log(`[fleet-wake] ${slug} did not come up on ${node} — trying next with room`);
+    await stopOnNode(row, node); // free the failed copy: one compile at a time, no duplicate residencies for the sweep to fight
   }
   return false;
 }
@@ -278,8 +279,10 @@ setInterval(async () => {
   }
   for (const [slug, nodes] of bySlug) {
     if (nodes.length < 2) continue;
+    if (starting.has(slug)) continue; // a walk is in flight and owns placement — never kill its compiles
     const row = rows().find((r) => r.key === slug);
-    const keep = row ? currentNode(row) : nodes[0];
+    const homeNode = row ? currentNode(row) : nodes[0];
+    const keep = nodes.includes(homeNode) ? homeNode : nodes[0];
     for (const n of nodes) if (n !== keep) await evictOne(slug, n, `duplicate — home is ${keep}`);
   }
   for (const node of NODE_ORDER) {
@@ -287,7 +290,7 @@ setInterval(async () => {
     const cap = HARD_CAP[node] ?? 99;
     if (slugs.length <= cap) continue;
     const sorted = slugs.map((slug) => ({ slug, seen: lastSeen.get(slug) || 0 }))
-      .filter((v) => !PINNED.has(v.slug)).sort((a, b) => a.seen - b.seen);
+      .filter((v) => !PINNED.has(v.slug) && !starting.has(v.slug)).sort((a, b) => a.seen - b.seen);
     const stale = sorted.filter((v) => Date.now() - v.seen > 900000);
     for (const v of (stale.length ? stale : sorted).slice(0, slugs.length - cap)) await evictOne(v.slug, node, `over hard cap ${cap}`);
   }

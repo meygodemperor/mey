@@ -39,7 +39,11 @@ function fleetRows() {
     .map((l) => { const [key, dir, n, port, tunnel] = l.split("\t"); return { key, dir, node: n, port, tunnel }; });
 }
 
-const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
+/* MUST match NODE_ORDER in fleet.mjs + fleet-wake.mjs (slot series
+ * 13100+idx*4+nodeIdx): drift here silently binds Pis' tunnels on the
+ * wrong slots while nginx/daemon probe the right ones (found Dec 19
+ * night — Pi-homed apps unreachable despite healthy units). */
+const NODE_ORDER = ["vps", "naspi", "chesspi", "citadel"];
 function slotPort(slug, node) {
   const idx = fleetRows().findIndex((r) => r.key === slug);
   return 13100 + idx * 4 + NODE_ORDER.indexOf(node);
