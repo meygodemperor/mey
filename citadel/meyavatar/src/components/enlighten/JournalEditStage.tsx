@@ -49,10 +49,13 @@ export default function JournalEditStage({ id }: { id: string }) {
   }
 
   return (
-    <section className="av-section-tight">
-      <div className="av-container">
-        <JournalEditor entry={entry} />
-      </div>
-    </section>
+    /* BlockNote's pinned mobile scroll container — see JournalNewStage. */
+    <div className="bn-scroll-container">
+      <section className="av-section-tight">
+        <div className="av-container">
+          <JournalEditor entry={entry} />
+        </div>
+      </section>
+    </div>
   );
 }

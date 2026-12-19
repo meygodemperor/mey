@@ -30,7 +30,7 @@ export default function JournalCardList({
 
   if (entries === null) {
     return (
-      <div className="grid gap-4" aria-label="Opening journal">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4" aria-label="Opening journal">
         {[0, 1].map((i) => (
           <MeyCard key={i} element="sun" className="w-full animate-pulse">
             <div className="grid gap-2 py-2">
@@ -45,7 +45,7 @@ export default function JournalCardList({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {entries.map((entry) => (
         <JournalCard
           key={entry.id}

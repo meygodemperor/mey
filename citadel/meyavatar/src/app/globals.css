@@ -285,6 +285,45 @@ body:has(.calendar-page-lock) {
   }
 }
 
+/* The journal editor desks (new/edit) pin their scroller to the visual
+ * viewport via BlockNote's `bn-scroll-container` (fixed, `--bn-vv-*` —
+ * styles ship in BlockNote's stylesheet). The document no longer scrolls
+ * there, so the shell's in-flow clearances don't apply inside it: this
+ * rule carries them instead — desktop nav clearance at the top (the same
+ * 8.75rem the FAB pages reserve), mobile dock clearance at the bottom,
+ * and the wallpaper taskbar strip. While the mobile formatting strip is
+ * up, the container shrinks by the strip height (upstream's
+ * `[data-bn-mobile-toolbar]` inset, pre-adopted via `:has()` — 0.57's JS
+ * doesn't set the attribute): typed lines then scroll above the card's
+ * bottom edge, clear of the strip. */
+.bn-scroll-container {
+  height: calc(var(--bn-vv-height, 100dvh) - var(--mey-wallpaper-inset, 0px));
+  /* Native caret/scrollIntoView rides the same 80px as ProseMirror's
+   * mobile margin (lib/blocknote.ts): space below the caret line inside
+   * the card + a small gap above the strip/container bottom, uniform. */
+  scroll-padding-bottom: 5rem;
+}
+body:has(.bn-mobile-formatting-toolbar) .bn-scroll-container {
+  min-height: 0;
+  /* Strip height only (its card ≈36–44px; editor.css zeroes its old
+   * safe-area padding, so no safe term belongs in the reservation). */
+  height: calc(
+    var(--bn-vv-height, 100dvh) - var(--mey-wallpaper-inset, 0px) -
+      48px / var(--bn-vv-scale, 1)
+  );
+}
+@media (max-width: 639.98px) {
+  .bn-scroll-container {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 640px) {
+  .bn-scroll-container {
+    padding-top: 8.75rem;
+    scroll-padding-top: 8.75rem;
+  }
+}
+
 /* The manifest display graph: a static rendering in the graph
  * editor's comic skin (ink border, hard shadow, heading title,
  * dot-grid ground, straight connectors) so the creating view

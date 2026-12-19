@@ -91,6 +91,101 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
     };
   }, [editor, entry?.content]);
 
+  /* Follow-pin (owner, 2026-12-17): ProseMirror scrolls the caret into
+   * view on the way down, but it never scrolls back up — deleting lines
+   * leaves the freed space below the card, and tapping into the last
+   * block of a long entry (or the keyboard/strip resizing the pinned
+   * container) lands wherever things settle. Two corrections, both only
+   * while this editor holds focus:
+   *   A. Caret in the last block → coarse pointers pin the CARD's bottom
+   *      edge 16px above the container bottom (the caret line itself
+   *      rides 48–80px up depending on whether BlockNote's 30px trailing
+   *      block is present — text line vs empty line — but the card edge
+   *      the owner watches stays put); fine pointers pin the caret line
+   *      to the desktop margin (30%vh, lib/blocknote.ts).
+   *   B. Card bottom visible after an edit (coarse pointers) → pin the
+   *      card's bottom edge 16px above the container bottom, so deleting
+   *      lines anywhere above the end pulls the whole card back down
+   *      uniformly instead of leaving a growing gap under it.
+   * NOTE: `getSelection()` is undefined for a collapsed caret — the
+   * cursor block comes from `getTextCursorPosition()`. */
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ready || typeof window === "undefined") return;
+    let cancelled = false;
+    const pin = (allowCardPin: boolean) => {
+      try {
+        if (cancelled) return;
+        const root = rootRef.current;
+        const container = root?.closest<HTMLElement>(".bn-scroll-container");
+        if (!root || !container || !root.contains(document.activeElement)) return;
+        const coarse = window.matchMedia("(pointer: coarse)").matches;
+        const containerRect = container.getBoundingClientRect();
+        const blocks = editor.document;
+        const last = blocks[blocks.length - 1];
+        const inLastBlock =
+          !!last &&
+          (editor.getTextCursorPosition().block.id === last.id ||
+            (editor.getSelection()?.blocks.some((b) => b.id === last.id) ?? false));
+        if (inLastBlock) {
+          if (coarse) {
+            /* Pin the card edge, not the caret line: below an empty last
+             * line there is no trailing block, so a caret-based pin
+             * leaves the card floating ~31px higher on empty lines than
+             * on text lines (owner, 2026-12-17). */
+            const card = root.querySelector<HTMLElement>("[data-mey-card]");
+            const cardRect = card?.getBoundingClientRect();
+            if (cardRect) {
+              const delta = cardRect.bottom - (containerRect.bottom - 16);
+              if (Math.abs(delta) >= 1) container.scrollTop += delta;
+              return;
+            }
+          }
+          const box = editor.getSelectionBoundingBox();
+          if (!box) return;
+          const gap = Math.round(window.innerHeight * 0.3);
+          const delta = box.bottom - (containerRect.bottom - gap);
+          if (Math.abs(delta) >= 1) container.scrollTop += delta;
+          return;
+        }
+        if (allowCardPin && coarse) {
+          const card = root.querySelector<HTMLElement>("[data-mey-card]");
+          const cardRect = card?.getBoundingClientRect();
+          if (!cardRect || cardRect.bottom > containerRect.bottom + 1) return;
+          const delta = cardRect.bottom - (containerRect.bottom - 16);
+          if (Math.abs(delta) >= 1) container.scrollTop += delta;
+        }
+      } catch {
+        /* best-effort follower — never break typing */
+      }
+    };
+    /* Let ProseMirror's own scroll and the strip's container shrink land
+     * first, then correct whatever is left — plus a settled re-pin ~180ms
+     * after the last event, for the rare case where the keyboard
+     * animation or a late layout shift lands after the frame pins
+     * (owner: "space stays until I type again"). */
+    let settleTimer: number | undefined;
+    let latestAllowCardPin = false;
+    const runPin = () => pin(latestAllowCardPin);
+    const schedule = (allowCardPin: boolean) => () => {
+      latestAllowCardPin = allowCardPin;
+      requestAnimationFrame(() => requestAnimationFrame(runPin));
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(runPin, 180);
+    };
+    const offChange = editor.onChange(schedule(true));
+    const offSelection = editor.onSelectionChange(schedule(false));
+    const onResize = schedule(false);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(settleTimer);
+      if (typeof offChange === "function") offChange();
+      if (typeof offSelection === "function") offSelection();
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, [editor, ready]);
+
   async function save() {
     if (busy) return;
     setError(null);
@@ -114,7 +209,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
   }
 
   return (
-    <div className="grid gap-4">
+    <div ref={rootRef} className="grid gap-4">
       <MeyCard
         element="sun"
         className="mx-auto w-full max-w-4xl"

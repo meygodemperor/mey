@@ -138,7 +138,7 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
 
   return (
     <section className="av-section-tight" style={{ paddingTop: 0, paddingBottom: 0 }}>
-      <div className="grid gap-6 px-[clamp(1.15rem,4vw,3rem)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 px-[clamp(1.15rem,4vw,3rem)]">
         <div className="relative z-20">
         <SeatSlugHeader
           title="Journal"

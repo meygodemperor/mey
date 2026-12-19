@@ -20,10 +20,16 @@ const JournalEditor = dynamic(() => import("./JournalEditor"), {
 
 export default function JournalNewStage() {
   return (
-    <section className="av-section-tight">
-      <div className="av-container">
-        <JournalEditor />
-      </div>
-    </section>
+    /* BlockNote's pinned mobile scroll container: the desk scrolls inside
+     * the visual viewport, so the caret and card frame follow above the
+     * keyboard instead of behind it. App spacing for the fixed chrome
+     * lives on `.bn-scroll-container` in globals.css. */
+    <div className="bn-scroll-container">
+      <section className="av-section-tight">
+        <div className="av-container">
+          <JournalEditor />
+        </div>
+      </section>
+    </div>
   );
 }
