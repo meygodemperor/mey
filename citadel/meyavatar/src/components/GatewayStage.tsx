@@ -24,7 +24,7 @@ import {
   writeMeyTranscend,
 } from "@/lib/transcend";
 import { useMeyToday } from "@/lib/use-mey-today";
-import { meyScoreElement, meyScoreGrade, meyScoreTagCssVars, meyQuestAwardsStore } from "@/lib/quests";
+import { MEY_SCORE_TAG_CSS_VARS, meyScoreElement, meyScoreGrade, meyQuestAwardsStore } from "@/lib/quests";
 import { getBrowserClient } from "@meymatrix/supabase/client";
 
 /** Fit the whole mandala inside the nav-safe part of the viewport. */
@@ -104,7 +104,7 @@ export default function GatewayStage() {
           className="pointer-events-auto cursor-pointer bg-transparent p-0"
           disabled={loading}
         >
-          <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="lg" cssVars={meyScoreTagCssVars(score.score)}>
+          <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="lg" cssVars={MEY_SCORE_TAG_CSS_VARS}>
             <span className="font-heading text-[3.5rem] leading-none font-bold text-av-paper sm:text-[4.5rem]">
               {loading ? "…" : meyScoreGrade(score.score)}
             </span>
