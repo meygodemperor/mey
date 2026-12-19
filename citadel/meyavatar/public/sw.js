@@ -14,14 +14,14 @@
  */
 // Bump on every sw.js change — cache names derive from VERSION, so the
 // activate-time purge only fires for versions that actually change.
-const VERSION = "mey-avatar-2026-12-19-login-standard-2";
+const VERSION = "mey-avatar-2026-12-19-login-standard-3";
 const SHELL = "mey-shell-" + VERSION;
 const PAGES = "mey-pages-" + VERSION;
 const STATIC_CACHE = "mey-static-" + VERSION;
 
 // Race budget — slower than this, the cache wins and the network refreshes
 // it in the background. Slow wifi behaves like offline: instant, then fresh.
-const NAV_TIMEOUT_MS = 3333;
+const NAV_TIMEOUT_MS = 8000;
 
 const PRECACHE = [
   "/",
@@ -42,7 +42,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(SHELL)
-      .then((cache) => cache.addAll(PRECACHE).catch(() => {})),
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {})))),
   );
 });
 
@@ -76,7 +76,7 @@ function fetchWithTimeout(request, timeoutMs) {
 }
 
 async function handleNavigation(request) {
-  const cached = await caches.match(request);
+  const cached = await caches.match(request).catch(() => undefined);
   try {
     let response = await fetchWithTimeout(request.clone(), NAV_TIMEOUT_MS);
     // A navigation that server-redirects (e.g. /dashboard -> /, or a signed-out
@@ -84,12 +84,21 @@ async function handleNavigation(request) {
     // response to respondWith fails the navigation outright (net::ERR_FAILED
     // in Chrome) — the post-OAuth landing on /dashboard was exactly this.
     // Re-fetch the final URL so the response handed back is a plain 200.
+    // WebKitGTK (wallpaper player) throws on the Request-object re-fetch and
+    // on cache.put inside this path (2026-12-19): fetch by URL string, guard
+    // the put, and keep the original redirected response if the re-fetch
+    // fails — WebKit tolerates redirected responses, Chrome gets the 200.
     if (response && response.redirected && response.url) {
-      response = await fetchWithTimeout(new Request(response.url), NAV_TIMEOUT_MS);
+      try {
+        const refetched = await fetchWithTimeout(response.url, NAV_TIMEOUT_MS);
+        if (refetched && refetched.ok) response = refetched;
+      } catch {}
     }
-    if (response && response.ok) {
-      const cache = await caches.open(PAGES);
-      void cache.put(new Request(response.url || request.url), response.clone());
+    if (response && (response.ok || response.redirected)) {
+      try {
+        const cache = await caches.open(PAGES);
+        await cache.put(response.url || request.url, response.clone());
+      } catch {}
       return response;
     }
     throw new Error("bad-response");
