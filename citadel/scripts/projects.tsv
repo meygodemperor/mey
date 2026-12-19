@@ -2,7 +2,7 @@
 # key <TAB> app-relative-path <TAB> vercel-project-id <TAB> domain-sub (4th col; default = key)
 # meygateway has no Vercel project yet; it is a live workspace app that will
 # need an id before its first deploy.
-meyavatar	meyavatar	prj_0AHCbnPfvNtQyb1z60oYyKfWg3it	meyavatar
+meyavatar	meyavatar	prj_ANJ12wWUrD1RVpyjsUrVLBkMBsJf	meyavatar
 meygateway	meygateway	prj_57LFIiTltMOZQAhx9Mxo8R1jmhxz	meygateway
 meychess	meychess/app	prj_ZJFYE6zYosXdpgN3H2yGQ28xIrLc	meychess
 vanguard	meyvanguard	prj_dk2gB53fdnoUNx3q3WTYcCkSUg5U	vanguard
