@@ -8,11 +8,11 @@
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; min-height: 100dvh; display: grid; place-items: center;
-         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f7f3ea; color: #1c1913; }
+         font-family: 'Space Grotesk', system-ui, -apple-system, "Segoe UI", sans-serif; background: #faf8f6; color: #1c1913; }
   @media (prefers-color-scheme: dark) { body { background: #171410; color: #f2ead9; } }
   main { text-align: center; padding: 2rem 1.25rem; max-width: 26rem; }
   .ring { width: 44px; height: 44px; margin: 0 auto 1.1rem; border-radius: 50%;
-          border: 4px solid rgba(128,110,60,.25); border-top-color: #c98a1b;
+          border: 4px solid rgba(128,110,60,.25); border-top-color: #44ffff;
           animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   h1 { font-size: 1.3rem; margin: 0 0 .5rem; font-weight: 650; }
@@ -22,6 +22,7 @@
 </head>
 <body>
 <main>
+  <svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="margin-bottom:.8rem"><path d="M4 24 Q24 5 44 24 Q24 43 4 24 Z" stroke="#44ffff" stroke-width="2.5"/><circle cx="24" cy="24" r="7" fill="#44ffff"/></svg>
   <div class="ring" aria-hidden="true"></div>
   <h1>waking up…</h1>
   <p>This app isn't running yet, so the dev fleet is starting it now.

@@ -31,7 +31,9 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.FLEET_WAKE_PORT || 8311);
 const IDLE_STOP_MS = Number(process.env.FLEET_IDLE_STOP_HOURS || 0) * 3600_000;
-const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
+/* Placement priority (owner-directed Dec 19): VPS first (wired, public,
+ * zero tunnel latency), Pis for overflow, PC last. */
+const NODE_ORDER = ["vps", "naspi", "chesspi", "citadel"];
 /* Fleet-pool capacity: one pool of resident slots across all nodes
  * (FLEET_CAP); per-node HARD_CAPs are physical RAM safety rails only
  * (a Pi that holds more dev servers than its RAM melts — chesspi at 7,
@@ -39,7 +41,7 @@ const NODE_ORDER = ["naspi", "chesspi", "vps", "citadel"];
  * fleet has room elsewhere. Eviction happens ONLY when the whole fleet
  * is full, always longest-untouched first (idle >15min preferred).
  * PINNED apps are never victims (meyavatar must always be up). */
-const HARD_CAP = { naspi: 5, chesspi: 5, vps: 3, citadel: 2 };
+const HARD_CAP = { vps: 4, naspi: 5, chesspi: 5, citadel: 2 };
 const FLEET_CAP = 15;
 const PINNED = new Set(["meyavatar"]);
 /* node -> admin ssh via its reverse tunnel (see fleet-node.mjs ADMIN_PORT) */
@@ -373,10 +375,10 @@ ${body}
 <title>starting up — Mey dev fleet</title>
 <style>
 :root{color-scheme:light dark}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f3ea;color:#1c1913}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;font-family:'Space Grotesk',system-ui,-apple-system,"Segoe UI",sans-serif;background:#faf8f6;color:#1c1913}
 @media (prefers-color-scheme:dark){body{background:#171410;color:#f2ead9}}
 main{max-width:26rem;padding:2rem 1.25rem;text-align:left}
-.ring{width:40px;height:40px;margin-bottom:1.1rem;border-radius:50%;border:4px solid rgba(128,110,60,.25);border-top-color:#c98a1b;animation:spin 1s linear infinite}
+.ring{width:40px;height:40px;margin-bottom:1.1rem;border-radius:50%;border:4px solid rgba(128,110,60,.25);border-top-color:#44ffff;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 h1{font-size:1.3rem;margin:0 0 .9rem;font-weight:650}
 ol{margin:0;padding-left:1.2rem;line-height:1.9;opacity:.92}
@@ -384,6 +386,7 @@ li.done{opacity:.75} li.active{font-weight:600} li.todo{opacity:.45}
 p.note{opacity:.7;line-height:1.5;margin-top:1rem}
 .foot{margin-top:1.4rem;font-size:.8rem;opacity:.5}
 </style></head><body><main>
+<svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="margin-bottom:.8rem"><path d="M4 24 Q24 5 44 24 Q24 43 4 24 Z" stroke="#44ffff" stroke-width="2.5"/><circle cx="24" cy="24" r="7" fill="#44ffff"/></svg>
 <div class="ring" aria-hidden="true"></div>
 <h1>waking up…</h1>
 <ol>${steps}</ol>
@@ -399,7 +402,7 @@ setInterval(function(){el.textContent=Math.round((Date.now()-since)/1000)+"s";},
   }
   if (url.pathname === "/state") {
     res.writeHead(200, { "content-type": "application/json" });
-    res.end(JSON.stringify({ home: Object.fromEntries(home), lastSeen: Object.fromEntries(lastSeen), starting: [...starting.keys()] }));
+    res.end(JSON.stringify({ home: Object.fromEntries(home), lastSeen: Object.fromEntries(lastSeen), starting: [...starting.keys()], apps: rows().map((r) => ({ key: r.key, fqdn: r.fqdn, node: r.node })) }));
     return;
   }
   const tm = url.pathname.match(/^\/touch\/([\w-]+)$/);
@@ -410,6 +413,27 @@ setInterval(function(){el.textContent=Math.round((Date.now()-since)/1000)+"s";},
     const row = rows().find((r) => r.key === tm[1]);
     if (row) lastSeen.set(row.key, Date.now());
     res.writeHead(200, { "content-type": "text/plain" }).end("touched\n");
+    return;
+  }
+  const cm = url.pathname.match(/^\/command\/([\w-]+)\/(start|stop|warm)$/);
+  if (cm) {
+    /* Fleet-dashboard commands (MeyMatrix-web sky seat via /api/fleet ->
+     * nginx /fleet-command/ which injects the token). Disabled (401)
+     * until FLEET_TOKEN is set in the unit env on the vps. */
+    const token = process.env.FLEET_TOKEN || "";
+    if (!token || req.headers["x-fleet-token"] !== token) { res.writeHead(401).end("bad token\n"); return; }
+    const crow = rows().find((r) => r.key === cm[1]);
+    if (!crow) { res.writeHead(404).end("unknown app\n"); return; }
+    if (cm[2] === "stop") {
+      await stopOnNode(crow, currentNode(crow));
+      upUntil.delete(cm[1]);
+      res.writeHead(200, { "content-type": "text/plain" }).end("stopped\n");
+      return;
+    }
+    if (!starting.has(cm[1])) {
+      starting.set(cm[1], walk(cm[1]).catch(() => false).finally(() => { starting.delete(cm[1]); walkState.delete(cm[1]); }));
+    }
+    res.writeHead(200, { "content-type": "text/plain" }).end(cm[2] === "warm" ? "warming\n" : "starting\n");
     return;
   }
   const m = url.pathname.match(/^\/wake\/([\w-]+)$/);
