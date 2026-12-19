@@ -1,6 +1,7 @@
 packages:
   - "meyavatar"
   - "meygateway"
+  - "meygateway-newtab"
   - "meymatrix/*"
   - "meychess/app"
   - "meyvanguard"
@@ -11,6 +12,5 @@ packages:
   - "meyparadise"
   - "meygalaxy"
   - "meysuperpower"
-  - "meymatrix-web"
   - "meysaviour"
   - "meysingularity"
