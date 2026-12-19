@@ -5,7 +5,7 @@
  * decade02 = coach Merritt — this app's allocated pair on the shared
  * Supabase project, verified unique by scripts/check-seed-uuids.mjs).
  * Reads SUPABASE_SERVICE_ROLE_KEY + the publishable key from
- * meymatrix-web/.env.local; values are never printed.
+ * meymatrix/app/.env.local; values are never printed.
  * Idempotent: existing users are found by email and left as-is.
  */
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ const env = Object.fromEntries(
 );
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const service = env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !service) { console.error("missing Supabase env in meymatrix-web/.env.local"); process.exit(1); }
+if (!url || !service) { console.error("missing Supabase env in meymatrix/app/.env.local"); process.exit(1); }
 
 const admin = createClient(url, service, { auth: { persistSession: false } });
 

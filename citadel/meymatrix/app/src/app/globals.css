@@ -12,7 +12,7 @@ html, body { overscroll-behavior: none; }
 @import "@meymatrix/ui/themes/observatory";
 
 /* Scan the shared package for utility classes rendered inside Mey* components. */
-@source "../../../meymatrix/ui/src";
+@source "../../../ui/src";
 
 @theme inline {
   --color-destructive-foreground: var(--destructive-foreground);
