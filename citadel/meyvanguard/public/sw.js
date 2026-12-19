@@ -12,7 +12,9 @@
  *   and that pass cached the seats. Precaching seats at install would store
  *   logged-out redirects under seat URLs, so runtime caching owns them.
  */
-const VERSION = "meyvanguard-2";
+// Bump on every sw.js change — cache names derive from VERSION, so the
+// activate-time purge only fires for versions that actually change.
+const VERSION = "meyvanguard-3";
 const SHELL = "mey-shell-" + VERSION;
 const PAGES = "mey-pages-" + VERSION;
 const STATIC_CACHE = "mey-static-" + VERSION;
@@ -73,10 +75,18 @@ function fetchWithTimeout(request, timeoutMs) {
 async function handleNavigation(request) {
   const cached = await caches.match(request);
   try {
-    const response = await fetchWithTimeout(request.clone(), NAV_TIMEOUT_MS);
+    let response = await fetchWithTimeout(request.clone(), NAV_TIMEOUT_MS);
+    // A navigation that server-redirects (e.g. /dashboard -> /, or a signed-out
+    // seat -> /login?next=…) comes back flagged `redirected`; returning that
+    // response to respondWith fails the navigation outright (net::ERR_FAILED
+    // in Chrome) — the post-OAuth landing on /dashboard was exactly this.
+    // Re-fetch the final URL so the response handed back is a plain 200.
+    if (response && response.redirected && response.url) {
+      response = await fetchWithTimeout(new Request(response.url), NAV_TIMEOUT_MS);
+    }
     if (response && response.ok) {
       const cache = await caches.open(PAGES);
-      void cache.put(request, response.clone());
+      void cache.put(new Request(response.url || request.url), response.clone());
       return response;
     }
     throw new Error("bad-response");

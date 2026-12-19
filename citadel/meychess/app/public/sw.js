@@ -11,7 +11,9 @@
  *   any logged-in offline session necessarily had an online pass before it —
  *   and that pass cached the seats. Runtime caching owns their freshness.
  */
-const VERSION = "mey-chess-1";
+// Bump on every sw.js change — cache names derive from VERSION, so the
+// activate-time purge only fires for versions that actually change.
+const VERSION = "mey-chess-2";
 const SHELL = "chess-shell-" + VERSION;
 const PAGES = "chess-pages-" + VERSION;
 const STATIC_CACHE = "chess-static-" + VERSION;
@@ -75,10 +77,18 @@ function fetchWithTimeout(request, timeoutMs) {
 async function handleNavigation(request) {
   const cached = await caches.match(request);
   try {
-    const response = await fetchWithTimeout(request.clone(), NAV_TIMEOUT_MS);
+    let response = await fetchWithTimeout(request.clone(), NAV_TIMEOUT_MS);
+    // A navigation that server-redirects (e.g. /dashboard -> /, or a signed-out
+    // seat -> /login?next=…) comes back flagged `redirected`; returning that
+    // response to respondWith fails the navigation outright (net::ERR_FAILED
+    // in Chrome) — the post-OAuth landing on /dashboard was exactly this.
+    // Re-fetch the final URL so the response handed back is a plain 200.
+    if (response && response.redirected && response.url) {
+      response = await fetchWithTimeout(new Request(response.url), NAV_TIMEOUT_MS);
+    }
     if (response && response.ok) {
       const cache = await caches.open(PAGES);
-      void cache.put(request, response.clone());
+      void cache.put(new Request(response.url || request.url), response.clone());
       return response;
     }
     throw new Error("bad-response");
