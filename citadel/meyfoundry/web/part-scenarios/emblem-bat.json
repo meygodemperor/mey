@@ -1,0 +1,14 @@
+{
+  "recipeId": "emblem-bat",
+  "kind": "emblem",
+  "angles": ["flat", "front", "torso-closeup", "three-quarter", "top"],
+  "ghostAngles": ["front", "torso-closeup"],
+  "gates": {
+    "rollDeg": 2,
+    "normalAngleDeg": 5,
+    "edgeLiftRangeMm": 3,
+    "scaleResidual": 0.1,
+    "backfaceTris": 0
+  },
+  "graduation": "isolated clean + ghost probe pass + worn close-up pass"
+}

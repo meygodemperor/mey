@@ -9,7 +9,11 @@
     "start": "next start --port 3129",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "foundry:render": "node tooling/foundry-render/cli.mjs"
+    "foundry:render": "node tooling/foundry-render/cli.mjs",
+    "foundry:renderd": "node tooling/foundry-render/renderd.mjs",
+    "foundry:poster": "node tooling/foundry-render/poster.mjs",
+    "foundry:battery": "node tooling/foundry-render/battery.mjs",
+    "foundry:score": "node tooling/foundry-score/score.mjs"
   },
   "dependencies": {
     "@meymatrix/auth": "workspace:*",

@@ -1,0 +1,11 @@
+{
+  "recipeId": "cape-long",
+  "kind": "cape",
+  "angles": ["front", "back", "three-quarter", "top"],
+  "ghostAngles": ["back", "three-quarter"],
+  "gates": {},
+  "seating": {
+    "note": "cape/shoulder overlap judged by probeOverlap (T5.3); no decal gates"
+  },
+  "graduation": "isolated clean + ghost probe pass + worn close-up pass"
+}

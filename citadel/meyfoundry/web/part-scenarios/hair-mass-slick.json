@@ -1,0 +1,11 @@
+{
+  "recipeId": "hair-mass-slick",
+  "kind": "hairmass",
+  "angles": ["front", "three-quarter", "top", "head-closeup"],
+  "ghostAngles": ["front", "head-closeup"],
+  "gates": {
+    "penetratingPct": 2,
+    "badWeightSums": 0
+  },
+  "graduation": "isolated clean + ghost seating probe pass (probeSeating vs Head surface) + worn close-up pass"
+}
