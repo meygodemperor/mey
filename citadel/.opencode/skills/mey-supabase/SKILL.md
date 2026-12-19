@@ -289,12 +289,19 @@ dead-lettered (MeyAvatar board marks ate for a day, 2026-12-18).
 
 - **URL Configuration (dashboard → Authentication):** Site URL
   `https://meyavatar.meyempire.com`; Redirect URLs are exactly the
-  26 explicit entries — 13 prod (`<sub>.meyempire.com/**` per
-  `projects.tsv` domain-subs) + 13 dev (`dev.<fleet-name>.meyempire
+  26 explicit entries — 13 prod on their REAL `mey*` domains
+  (`meyavatar`, `meygateway`, `meyvanguard`, `meyfoundry`, `meyhero`,
+  `meyagency`, `meycitadel`, `meyparadise`, `meygalaxy`,
+  `meysuperpower`, `meymatrix`, `meysaviour`, `meysingularity` —
+  all `.meyempire.com/**`) + 13 dev (`dev.<fleet-name>.meyempire
   .com/**` per `fleet.tsv`). No localhost/LAN/wildcard entries
-  (owner law). Google login broke fleet-wide when Site URL sat at
-  the `localhost:3000` default and the allowlist lacked the app
-  origins — every OAuth return fell back to Site URL.
+  (owner law). **The `projects.tsv` domain-sub is the deploy-key
+  fragment, NOT the public subdomain** — using the short slugs
+  (`matrixweb.…`, `agency.…`) silently breaks those apps' OAuth
+  returns (fallback to Site URL = MeyAvatar). Google login broke
+  fleet-wide when Site URL sat at the `localhost:3000` default and
+  the allowlist lacked the app origins — every OAuth return fell
+  back to Site URL.
 - **One Management API token exists:** `SUPABASE_ACCESS_TOKEN`
   (sbp_ PAT) lives ONLY in `meyavatar/.env.local`. Never copy it
   to `~/.zshrc` or other `.env` files — stale copies (a dead PAT
