@@ -10,11 +10,24 @@ import { supabaseEnv } from "./env";
  * Reads (and writes, where the context allows) the auth cookies.
  * Import from `@meymatrix/supabase/server` — never from client code.
  */
+/** Shared-cookie domain from a public host header. The fleet dev tier
+ * reaches `next dev` through nginx + an SSH tunnel, so the listen host
+ * (`request.nextUrl.hostname`, e.g. 0.0.0.0) is NOT the public host —
+ * deriving the cookie domain from it silently drops `.meyempire.com`
+ * on dev and writes host-only duplicates next to the shared cookie
+ * (prod/Vercel unaffected, which hid this). Always prefer the
+ * forwarded/public Host the browser actually used. */
+function sharedCookieDomain(hostish: string | null | undefined): string | undefined {
+  const hostname = (hostish ?? "").split(":")[0]?.trim().toLowerCase();
+  return hostname?.endsWith(".meyempire.com") ? ".meyempire.com" : undefined;
+}
+
 export async function createServerSupabaseClient(): Promise<SupabaseClient> {
   const { url, publishableKey } = supabaseEnv();
   const store = await cookies();
-  const host = (await headers()).get("host") ?? "";
-  const domain = host.split(":")[0]?.endsWith(".meyempire.com") ? ".meyempire.com" : undefined;
+  const hdrs = await headers();
+  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "";
+  const domain = sharedCookieDomain(host);
   return createServerClient(url, publishableKey, {
     cookieOptions: { domain },
     cookies: {
@@ -115,9 +128,10 @@ export async function getPublicUrlFromStorage(bucket: string, path: string): Pro
 export async function updateSession(request: NextRequest): Promise<SessionRefresh> {
   const response = NextResponse.next({ request });
   const { url, publishableKey } = supabaseEnv();
-  const domain = request.nextUrl.hostname.endsWith(".meyempire.com")
-    ? ".meyempire.com"
-    : undefined;
+  // Public host from headers, never nextUrl.hostname (dev listen host).
+  const publicHost =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.hostname;
+  const domain = sharedCookieDomain(publicHost);
   const client = createServerClient(url, publishableKey, {
     cookieOptions: { domain },
     cookies: {
