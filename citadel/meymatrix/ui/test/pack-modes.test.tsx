@@ -164,3 +164,17 @@ describe("on-accent ink is element-owned in the identity case", () => {
     expect(vars["--primary-foreground"]).toBe(PACK_LEGACY_TOKENS.arcade.light?.["--primary-foreground"]);
   });
 });
+
+describe("cross-element --primary re-pin", () => {
+  it("foreign-element resolution restores the element accent as --primary", () => {
+    const cross = themeVarsFor("cross", "dark", "flare") as Record<string, string>;
+    expect(cross["--primary"]).toBe("#e5483c");
+    const earth = themeVarsFor("earth", "dark", "flare") as Record<string, string>;
+    expect(earth["--primary"]).toBe("#cc00ff");
+  });
+
+  it("identity resolution keeps the pack register --primary", () => {
+    const obs = themeVarsFor("shadow", "dark", "observatory") as Record<string, string>;
+    expect(obs["--primary"]).toBe(PACK_LEGACY_TOKENS.observatory.dark?.["--primary"] ?? PACK_LEGACY_TOKENS.observatory.canonical["--primary"]);
+  });
+});
