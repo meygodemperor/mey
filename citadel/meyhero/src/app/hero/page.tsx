@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { MeyCard, MeyIcon, MeyPageHeader } from "@meymatrix/ui";
 import { formatNumber } from "@/lib/format";
 import { getDeeds, getMyRanking, getNotifications } from "@/lib/server-data";
-import { myHero } from "@/lib/session";
+import { sessionHero } from "@/lib/session";
 import { DeedCard } from "@/components/DeedCard";
 import LogDeedForm from "@/components/LogDeedForm";
 import ProfileForm from "@/components/ProfileForm";
@@ -21,8 +21,9 @@ export const dynamic = "force-dynamic";
 const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16";
 
 export default async function HeroSeatPage() {
-  const me = await myHero();
-  if (!me) redirect("/login?next=%2Fhero");
+  const session = await sessionHero();
+  if (!session) redirect("/login?next=%2Fhero");
+  const me = session.hero;
   const [ranking, myDeeds, notifications] = await Promise.all([
     getMyRanking(),
     getDeeds({ authorId: me.id, limit: 30 }),

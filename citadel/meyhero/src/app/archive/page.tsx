@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { MeyCard, MeyPageHeader } from "@meymatrix/ui";
 import { formatDateShort, formatNumber } from "@/lib/format";
 import { getLedgerForHero, getVerifiedDeeds } from "@/lib/server-data";
-import { myHero } from "@/lib/session";
+import { sessionHero } from "@/lib/session";
 import { DeedCard } from "@/components/DeedCard";
 import RealtimeRefresh from "@/components/RealtimeRefresh";
 
@@ -19,8 +19,9 @@ export const dynamic = "force-dynamic";
 const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16";
 
 export default async function ArchivePage() {
-  const me = await myHero();
-  if (!me) redirect("/login?next=%2Farchive");
+  const session = await sessionHero();
+  if (!session) redirect("/login?next=%2Farchive");
+  const me = session.hero;
   const [verified, ledger] = await Promise.all([getVerifiedDeeds(30), getLedgerForHero(me.id)]);
   const total = ledger.reduce((s, r) => s + r.points, 0);
 

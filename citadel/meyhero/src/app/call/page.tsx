@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MeyCard, MeyPageHeader } from "@meymatrix/ui";
 import { getSquads } from "@/lib/server-data";
-import { myHero } from "@/lib/session";
+import { sessionHero } from "@/lib/session";
 import SquadJoinButton from "@/components/SquadButtons";
 import RealtimeRefresh from "@/components/RealtimeRefresh";
 
@@ -18,8 +18,8 @@ export const dynamic = "force-dynamic";
 const SECTION = "relative z-10 mx-auto max-w-[1200px] px-6 pb-16";
 
 export default async function CallPage() {
-  const me = await myHero();
-  if (!me) redirect("/login?next=%2Fcall");
+  const session = await sessionHero();
+  if (!session) redirect("/login?next=%2Fcall");
   const squads = await getSquads();
 
   return (
