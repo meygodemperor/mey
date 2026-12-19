@@ -5,9 +5,11 @@
  * MeyMatrix is the shadow enterprise (Layer: Integration): the VR
  * training OS around the headset — programmes, imported sessions,
  * derived skills, and a practice log where failure costs nothing.
- * The app directory is `meymatrix-web/` because `meymatrix/` is the
- * kit; the package scope is `@meymatrixweb/app` (the generator slug),
- * dev slug `matrixweb`.
+ * The app directory is `meymatrix/app/` — inside the kit folder,
+ * alongside the kit packages it consumes (moved from the old
+ * `meymatrix-web/` sibling, 2026-12-19); the package scope stays
+ * `@meymatrixweb/app` (the generator slug), dev slug `matrixweb`,
+ * serving on meymatrix.meyempire.com.
  */
 import type { MeyElement } from "@meymatrix/ui";
 
