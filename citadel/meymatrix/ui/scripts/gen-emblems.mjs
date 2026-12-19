@@ -33,6 +33,7 @@ const FILE_ELEMENT = {
   "meygalaxy.svg": "tree",
   "meysingularity.svg": "wheel",
   "meyklipperkiller.svg": "style",
+  "meygateway.svg": "way",
 };
 
 const TIGHT_MARGIN = 0.02;

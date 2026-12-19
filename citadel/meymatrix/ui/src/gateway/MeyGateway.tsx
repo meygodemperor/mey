@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { SHARED_VIEW_BOX, EMBLEM_EYE_WIDTH, emblemSpec } from "../emblems";
+import type { MeyCoreElement } from "../elements";
 import { MeyEye } from "../eye/MeyEye";
 import { MeyGlyph } from "../glyphs/MeyGlyph";
 import {
@@ -85,11 +86,10 @@ export const GATEWAY_POSITIONS: Record<MeyGatewayElement, { x: number; y: number
 const [, , SHARED_W, SHARED_H] = SHARED_VIEW_BOX.split(" ").map(Number);
 const FRAME_WU = SHARED_W / EMBLEM_EYE_WIDTH;
 const FRAME_HU = SHARED_H / EMBLEM_EYE_WIDTH;
-function tightBoxUnits(id: MeyGatewayElement): { x0: number; y0: number; x1: number; y1: number } {
+function tightBoxUnits(id: MeyCoreElement, p: { x: number; y: number }): { x0: number; y0: number; x1: number; y1: number } {
   const spec = emblemSpec(id);
   const [vx, vy, vw, vh] = spec.viewBox.split(" ").map(Number);
   const [tx, ty, tw, th] = spec.tightViewBox.split(" ").map(Number);
-  const p = GATEWAY_POSITIONS[id];
   const s = Math.min(FRAME_WU / vw, FRAME_HU / vh);
   const ox = (FRAME_WU - vw * s) / 2;
   const oy = (FRAME_HU - vh * s) / 2;
@@ -100,7 +100,7 @@ function tightBoxUnits(id: MeyGatewayElement): { x0: number; y0: number; x1: num
     y1: p.y - FRAME_HU / 2 + oy + (ty + th - vy) * s,
   };
 }
-const TIGHT_BOXES = GATEWAY_ELEMENTS.map(tightBoxUnits);
+const TIGHT_BOXES = GATEWAY_ELEMENTS.map((id) => tightBoxUnits(id, GATEWAY_POSITIONS[id]));
 // Tag clearance past the ink — bottom tags straddle the white's rim, top
 // tags ride the tight rim; the pad keeps the plates on the canvas.
 const GATEWAY_INK_PAD = 0.15;
@@ -160,7 +160,7 @@ export function gatewayEyeWidth(widthPx: number): number {
 // to Trial's line, never the reverse. The enthroned pair lifts a further 6
 // points onto the ink. Solo seats keep their own rim. Applied only when a `tags` slot is present — MeyEye's own anchoring is untouched.
 const [, TAG_FRAME_Y, , TAG_FRAME_H] = SHARED_VIEW_BOX.split(" ").map(Number);
-function tightRimPct(element: MeyGatewayElement, edge: "top" | "bottom"): number {
+function tightRimPct(element: MeyCoreElement, edge: "top" | "bottom"): number {
   const [, ty, , th] = emblemSpec(element).tightViewBox.split(" ").map(Number);
   return edge === "top"
     ? ((ty - TAG_FRAME_Y) / TAG_FRAME_H) * 100
@@ -186,6 +186,39 @@ const GATEWAY_TAG_BASELINE: Record<MeyGatewayElement, { top: number; bottom: num
   }
   return baseline;
 })();
+
+/** Extended mode — the way seat. The twelve never move: the canvas grows
+ * one row under the tree and the way eye seats in it, on the wheel/tree
+ * axis. Eye mode only — glyph mode ignores `extended`. */
+/** Center-to-center step from the tree down to the way seat — the same step
+ * the abyss/shadow row takes down to the tree. */
+export const GATEWAY_WAY_GAP =
+  GATEWAY_POSITIONS.tree.y - GATEWAY_POSITIONS.abyss.y;
+/** The way seat's spread position (extended mode) — one row-step below the
+ * tree, centered on the axis. */
+export const GATEWAY_WAY_POSITION = {
+  x: 0.5,
+  y: GATEWAY_POSITIONS.tree.y + GATEWAY_WAY_GAP,
+};
+/** The extended canvas: the twelve's box grown down to the way eye's ink
+ * plus the usual pad. Same width, same top — the twelve keep their place. */
+export const GATEWAY_EXTENDED_UNITS = (() => {
+  const y1 = tightBoxUnits("way", GATEWAY_WAY_POSITION).y1 + GATEWAY_INK_PAD;
+  return { ...GATEWAY_UNITS, h: y1 - GATEWAY_UNITS.y };
+})();
+/** The way seat's tag baseline — a solo row, no lift. The bottom tag rides
+ * just under the EYE itself (the master eye path's bottom edge, nudged a
+ * little further down so the plate clears the eye), not under the torii
+ * pillars the tight rim would give (owner). */
+const EYE_WHITE_BOTTOM = 58.963;
+const WAY_TAG_DROP = 22;
+const GATEWAY_WAY_BASELINE = {
+  top: tightRimPct("way", "top"),
+  bottom:
+    ((TAG_FRAME_Y + TAG_FRAME_H - (EYE_WHITE_BOTTOM + WAY_TAG_DROP)) /
+      TAG_FRAME_H) *
+    100,
+};
 
 export interface MeyGatewayProps {
   /** Static marks: no follow, no blink. Default off. */
@@ -226,6 +259,17 @@ export interface MeyGatewayProps {
    * seat 0, the rest -1) for Arrow/Home/End navigation by the container.
    * Absent = plain buttons, no tab semantics. */
   seatSelected?: (element: MeyGatewayElement) => boolean;
+  /** Extended: seat the way eye as a thirteenth below the tree — the gate
+   * map. Eye mode only; default off, the twelve render exactly as before. */
+  extended?: boolean;
+  /** Bottom tag on the way seat (extended only). */
+  wayTag?: ReactNode;
+  /** Accessible name for the way seat. Default: "The way". */
+  wayLabel?: string;
+  /** Way seat tap. Present (or `onWayHold`) renders the seat as a button. */
+  onWay?: () => void;
+  /** Way seat long-press — direct action, no dialog. */
+  onWayHold?: () => void;
 }
 
 /** MeyGateway — the seated eyes in mandala origination, or the same seats as
@@ -244,8 +288,20 @@ export function MeyGateway({
   seatEnabled,
   seatLabel,
   seatSelected,
+  extended = false,
+  wayTag,
+  wayLabel,
+  onWay,
+  onWayHold,
 }: MeyGatewayProps) {
-  const { x: bx, y: by, w: bw, h: bh } = glyph ? GATEWAY_GLYPH_UNITS : GATEWAY_UNITS;
+  // Extended grows the canvas only: the twelve keep their exact raw
+  // coordinates (same layout, taller box), and the way eye takes the new
+  // band under the tree. Glyph mode ignores `extended`.
+  const { x: bx, y: by, w: bw, h: bh } = glyph
+    ? GATEWAY_GLYPH_UNITS
+    : extended
+      ? GATEWAY_EXTENDED_UNITS
+      : GATEWAY_UNITS;
   const itemW = ((glyph ? GATEWAY_GLYPH_SLOT : FRAME_WU) / bw) * 100;
   const rootRef = useRef<HTMLDivElement>(null);
   // Single active press — one finger, one timer. A hold fires `onSeatHold`
@@ -310,6 +366,90 @@ export function MeyGateway({
       ro.disconnect();
     };
   }, [tags, glyph, width, fluid]);
+
+  // The way seat — extended, eye mode. Same contract as the twelve: tap
+  // fires `onWay`, hold fires `onWayHold` (a hold swallows the click);
+  // bare presentational div when neither handler is present.
+  const waySeat = (() => {
+    if (glyph || !extended) return null;
+    const p = GATEWAY_WAY_POSITION;
+    const seatStyle: CSSProperties = {
+      position: "absolute",
+      left: `${((p.x - bx) / bw) * 100}%`,
+      top: `${((p.y - by) / bh) * 100}%`,
+      width: `${itemW}%`,
+      aspectRatio: `${SHARED_W} / ${SHARED_H}`,
+      translate: "-50% -50%",
+    };
+    const eye = (
+      <MeyEye
+        element="way"
+        fluid
+        emblem={emblem}
+        bottomTag={wayTag}
+        style={
+          wayTag
+            ? ({
+                "--eye-tag-top": `${GATEWAY_WAY_BASELINE.top}%`,
+                "--eye-tag-bottom": `${GATEWAY_WAY_BASELINE.bottom}%`,
+              } as CSSProperties)
+            : undefined
+        }
+      />
+    );
+    if (!(onWay || onWayHold)) {
+      return (
+        <div key="way" data-gateway-seat="way" style={seatStyle}>
+          {eye}
+        </div>
+      );
+    }
+    return (
+      <button
+        key="way"
+        type="button"
+        data-gateway-seat="way"
+        aria-label={wayLabel ?? "The way"}
+        onPointerDown={() => {
+          heldRef.current = false;
+          cancelHold();
+          if (!onWayHold) return;
+          holdTimer.current = setTimeout(() => {
+            heldRef.current = true;
+            holdTimer.current = null;
+            onWayHold();
+          }, GATEWAY_HOLD_MS);
+        }}
+        onPointerUp={cancelHold}
+        onPointerLeave={cancelHold}
+        onPointerCancel={cancelHold}
+        onContextMenu={(e) => {
+          if (onWayHold) e.preventDefault();
+        }}
+        onClick={() => {
+          if (heldRef.current) {
+            heldRef.current = false;
+            return;
+          }
+          onWay?.();
+        }}
+        style={{
+          ...seatStyle,
+          background: "none",
+          border: "none",
+          padding: 0,
+          cursor: "pointer",
+          userSelect: "none",
+          WebkitTouchCallout: "none",
+          WebkitTapHighlightColor: "transparent",
+          touchAction: "manipulation",
+        }}
+      >
+        {eye}
+      </button>
+    );
+  })();
+
   return (
     <div
       role="group"
@@ -416,6 +556,7 @@ export function MeyGateway({
           </div>
         );
       })}
+      {waySeat}
     </div>
   );
 }

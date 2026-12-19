@@ -434,7 +434,7 @@ describe("MeyModeProvider hydration safety (round 8 regression)", () => {
     };
     try {
       const html = renderToStaticMarkup(
-        <MeyProvider element="delta">
+        <MeyProvider element="water">
           <MeyModeProvider defaultMode="dark">
             <span>probe</span>
           </MeyModeProvider>

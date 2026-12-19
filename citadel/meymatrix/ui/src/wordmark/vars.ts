@@ -21,6 +21,20 @@ export type MeyWordmarkFont = keyof typeof MEY_WORDMARK_FONTS;
 
 export const MEY_WORDMARK_FONT_KEYS = Object.keys(MEY_WORDMARK_FONTS) as MeyWordmarkFont[];
 
+/** Canonical enterprise suffix per gateway element — the wordmark's default
+ * mark. Element theme labels are pack names (Aperture, Depot, Cloister…),
+ * never companies, so the generic lockup reads its mark from here. */
+export const MEY_ENTERPRISE_WORDMARK_LABELS: Partial<Record<MeyElement, string>> = {
+  earth: "Foundry",
+  air: "Citadel",
+  sky: "Paradise",
+  abyss: "Vanguard",
+  cross: "Saviour",
+  shadow: "Matrix",
+  tree: "Galaxy",
+  wheel: "Singularity",
+};
+
 /** The element theme's accent, if it has one — the mark color when present.
  * Wordmark-only elements (e.g. `way`) carry no accent, so their mark color is
  * open to tuning instead. */

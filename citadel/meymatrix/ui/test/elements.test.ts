@@ -4,11 +4,11 @@ import { ELEMENTS, elementMeta, isMeyCoreElement, isMeyElement, type MeyCoreElem
 describe("ELEMENTS", () => {
   it("holds every element exactly once", () => {
     const ids = ELEMENTS.map((e) => e.id);
-    expect(ids).toHaveLength(19);
-    expect(new Set(ids).size).toBe(19);
+    expect(ids).toHaveLength(13);
+    expect(new Set(ids).size).toBe(13);
     const expected: MeyElement[] = [
       "fire", "earth", "water", "air", "sun", "abyss",
-      "sky", "shadow", "cross", "lightning", "tree", "wheel", "style", "delta", "halo", "ember", "orbit", "burst", "quill",
+      "sky", "shadow", "cross", "lightning", "tree", "wheel", "way",
     ];
     expect([...ids].sort()).toEqual([...expected].sort());
   });
@@ -34,7 +34,7 @@ describe("ELEMENTS", () => {
     expect(isMeyElement("way")).toBe(true);
     expect(isMeyElement("meybuddy")).toBe(false);
     expect(isMeyElement(undefined)).toBe(false);
-    expect(isMeyCoreElement("way")).toBe(false);
+    expect(isMeyCoreElement("way")).toBe(true);
     expect(isMeyCoreElement("air")).toBe(true);
   });
 });

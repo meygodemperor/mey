@@ -20,14 +20,14 @@ describe("MeyQR", () => {
     expect(html).toContain('data-element="air"');
   });
 
-  it("throws without an element and rejects the wordmark-only way", () => {
+  it("throws without an element but renders the way eye", () => {
     expect(() => renderToStaticMarkup(<MeyQR url="https://meycult.com" />)).toThrow();
-    expect(() =>
+    expect(
       renderToStaticMarkup(
         <MeyProvider element="way">
           <MeyQR url="https://meycult.com" />
         </MeyProvider>,
       ),
-    ).toThrow(/wordmark-only/);
+    ).toContain('data-element="way"');
   });
 });

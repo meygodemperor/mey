@@ -47,14 +47,14 @@ describe("MeyWordmark", () => {
     expect(sun).toContain(">Avatar</span>");
   });
 
-  it("renders MeyPower as the canon lightning lockup", () => {
+  it("renders MeySuperpower as the canon lightning lockup", () => {
     const html = renderToStaticMarkup(<MeyWordmark element="lightning" />);
     expect(html).toContain("mey-wordmark--lightning");
     expect(html).not.toContain("mey-wordmark--generic");
     expect(html).toContain('data-wordmark-element="lightning"');
-    expect(html).toContain('aria-label="MeyPower"');
+    expect(html).toContain('aria-label="MeySuperpower"');
     expect(html).toContain(">Mey</span>");
-    expect(html).toContain(">Power</span>");
+    expect(html).toContain(">Superpower</span>");
     expect(html).toContain("--mey-wordmark-accent:#F9C440");
   });
 
@@ -81,14 +81,12 @@ describe("MeyWordmark", () => {
     expect(dark).toContain("--mey-wordmark-accent:#F9C440");
   });
 
-  it("gives the wordmark-only way a real gateway theme without eye geometry", () => {
+  it("gives way a real gateway theme with eye geometry", () => {
     const theme = getElementTheme("way");
     expect(theme.modes).toEqual(["dark", "light"]);
     expect((theme.extras as Record<string, string>)["--color-accent"]).toBe("#9146ef");
     expect((theme.tokens as Record<string, string>)["--background"]).toBe("#07060a");
     expect((themeVarsFor("way", "dark") as Record<string, string>)["--background"]).toBe("#07060a");
-    expect(() => renderToStaticMarkup(<MeyEye element={"way" as never} />)).toThrow(
-      /wordmark-only/,
-    );
+    expect(renderToStaticMarkup(<MeyEye element="way" />)).toContain("mey-eye");
   });
 });

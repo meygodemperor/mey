@@ -9,6 +9,9 @@ import {
   GATEWAY_NUDGE,
   GATEWAY_POSITIONS,
   GATEWAY_UNITS,
+  GATEWAY_EXTENDED_UNITS,
+  GATEWAY_WAY_GAP,
+  GATEWAY_WAY_POSITION,
   GATEWAY_GLYPH_SLOT,
   GATEWAY_GLYPH_UNITS,
   GATEWAY_GLYPH_POSITIONS,
@@ -21,11 +24,11 @@ import {
 const at = (id: (typeof GATEWAY_ELEMENTS)[number]) => GATEWAY_LAYOUT[id];
 
 describe("GATEWAY_LAYOUT", () => {
-  it("seats every gateway element once — never the style extra", () => {
+  it("seats every gateway element once — never the way extra", () => {
     expect(new Set(GATEWAY_ELEMENTS).size).toBe(GATEWAY_ELEMENTS.length);
     expect(Object.keys(GATEWAY_LAYOUT).sort()).toEqual([...GATEWAY_ELEMENTS].sort());
-    expect(GATEWAY_SEATLESS).toEqual(["style", "delta", "halo", "ember", "quill", "burst", "orbit"]);
-    expect(GATEWAY_ELEMENTS).not.toContain("style");
+    expect(GATEWAY_SEATLESS).toEqual(["way"]);
+    expect(GATEWAY_ELEMENTS).not.toContain("way");
   });
 
   it("accounts for every element — seated or explicitly seatless", () => {
@@ -208,5 +211,82 @@ describe("MeyGateway seatEnabled/seatLabel/seatSelected", () => {
     expect(sky).toContain('aria-label="Mandala"');
     expect(sky).toContain('aria-selected="true"');
     expect(sky).toContain('tabindex="0"');
+  });
+});
+
+describe("MeyGateway extended — the way seat", () => {
+  it("grows the canvas by one row; the twelve keep their box", () => {
+    expect(GATEWAY_EXTENDED_UNITS.w).toBe(GATEWAY_UNITS.w);
+    expect(GATEWAY_EXTENDED_UNITS.h).toBeGreaterThan(GATEWAY_UNITS.h);
+    // the way center sits one abyss→tree step below the tree, on the axis
+    expect(GATEWAY_WAY_POSITION.x).toBe(0.5);
+    expect(GATEWAY_WAY_GAP).toBeCloseTo(
+      GATEWAY_POSITIONS.tree.y - GATEWAY_POSITIONS.abyss.y, 9,
+    );
+    expect(GATEWAY_WAY_POSITION.y - GATEWAY_POSITIONS.tree.y).toBeCloseTo(
+      GATEWAY_WAY_GAP, 9,
+    );
+    expect(GATEWAY_WAY_POSITION.y).toBeGreaterThan(GATEWAY_POSITIONS.tree.y);
+  });
+
+  it("renders no way seat by default", () => {
+    const html = renderToStaticMarkup(createElement(MeyGateway, { width: 444 }));
+    expect(html).not.toContain('data-gateway-seat="way"');
+  });
+
+  it("extended seats the way eye below the tree, taller canvas", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyGateway, {
+        width: 444,
+        extended: true,
+        wayTag: "MeyGateway",
+        onWay: () => {},
+      }),
+    );
+    expect(html).toContain('data-gateway-seat="way"');
+    expect(html).toContain('aria-label="The way"');
+    expect(html).toContain("MeyGateway");
+    // first aspect-ratio in the markup is the root canvas — taller than twelve
+    const ar = html.match(/aspect-ratio:([^;"]+)/)?.[1] ?? "";
+    const [arW, arH] = ar.split("/").map((n) => parseFloat(n));
+    expect(arW / arH).toBeLessThan(GATEWAY_UNITS.w / GATEWAY_UNITS.h);
+  });
+
+  it("wayLabel names the seat; no handler keeps it bare", () => {
+    const bare = renderToStaticMarkup(
+      createElement(MeyGateway, { width: 444, extended: true, wayLabel: "The gate" }),
+    );
+    expect(bare).toContain('data-gateway-seat="way"');
+    expect(bare).not.toMatch(/<button[^>]*data-gateway-seat="way"/);
+    const button = renderToStaticMarkup(
+      createElement(MeyGateway, {
+        width: 444,
+        extended: true,
+        wayLabel: "The gate",
+        onWay: () => {},
+      }),
+    );
+    expect(button.match(/<button[^>]*data-gateway-seat="way"/)).toBeTruthy();
+    expect(button).toContain('aria-label="The gate"');
+  });
+
+  it("glyph mode ignores extended", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyGateway, { width: 444, glyph: true, extended: true, onWay: () => {} }),
+    );
+    expect(html).not.toContain('data-gateway-seat="way"');
+  });
+
+  it("the way tag rides under the eye, not under the torii pillars", () => {
+    const html = renderToStaticMarkup(
+      createElement(MeyGateway, { width: 444, extended: true, wayTag: "MeyGateway" }),
+    );
+    const pct = html.match(
+      /data-gateway-seat="way"[\s\S]*?--eye-tag-bottom:([\d.]+)%/,
+    )?.[1];
+    expect(pct).toBeTruthy();
+    // eye-anchored ≈40% of frame height; tight-rim anchored would be ≈19%
+    expect(parseFloat(pct!)).toBeGreaterThan(35);
+    expect(parseFloat(pct!)).toBeLessThan(45);
   });
 });

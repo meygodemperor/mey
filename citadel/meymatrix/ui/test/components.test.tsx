@@ -176,7 +176,7 @@ describe("MeyButton + MeyCard render", () => {
     expect(html).toContain("data-wordmark-element=\"earth\"");
     expect(html).toContain("--mey-wordmark-accent:#cc00ff");
     expect(html).toContain(">Mey</span>");
-    expect(html).toContain(">Earth</span>");
+    expect(html).toContain(">Foundry</span>");
   });
 
   it("keeps fire, sun and way on their custom titles", () => {

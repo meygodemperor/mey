@@ -13,13 +13,7 @@ import { SHAPE_D as crossShape, VIEW_BOX as crossBox, TIGHT_VIEW_BOX as crossTig
 import { SHAPE_D as lightningShape, VIEW_BOX as lightningBox, TIGHT_VIEW_BOX as lightningTight } from "./lightning";
 import { SHAPE_D as treeShape, VIEW_BOX as treeBox, TIGHT_VIEW_BOX as treeTight } from "./tree";
 import { SHAPE_D as wheelShape, VIEW_BOX as wheelBox, TIGHT_VIEW_BOX as wheelTight } from "./wheel";
-import { SHAPE_D as styleShape, VIEW_BOX as styleBox, TIGHT_VIEW_BOX as styleTight, PARTS as styleParts } from "./style";
-import { SHAPE_D as deltaShape, VIEW_BOX as deltaBox, TIGHT_VIEW_BOX as deltaTight } from "./delta";
-import { SHAPE_D as haloShape, VIEW_BOX as haloBox, TIGHT_VIEW_BOX as haloTight } from "./halo";
-import { SHAPE_D as emberShape, VIEW_BOX as emberBox, TIGHT_VIEW_BOX as emberTight } from "./ember";
-import { SHAPE_D as quillShape, VIEW_BOX as quillBox, TIGHT_VIEW_BOX as quillTight } from "./quill";
-import { SHAPE_D as burstShape, VIEW_BOX as burstBox, TIGHT_VIEW_BOX as burstTight } from "./burst";
-import { SHAPE_D as orbitShape, VIEW_BOX as orbitBox, TIGHT_VIEW_BOX as orbitTight } from "./orbit";
+import { SHAPE_D as wayShape, VIEW_BOX as wayBox, TIGHT_VIEW_BOX as wayTight } from "./way";
 
 /** A named piece of an element's surround, so a brand can colour it separately
  * (e.g. KlipperKiller's purple scissors + red comb). Geometry only — the fill
@@ -80,10 +74,7 @@ export const EMBLEMS: Record<MeyCoreElement, MeyEmblemSpec> = {
   lightning: spec("lightning", lightningShape, lightningBox, lightningTight),
   tree: spec("tree", treeShape, treeBox, treeTight),
   wheel: spec("wheel", wheelShape, wheelBox, wheelTight),
-  style: spec("style", styleShape, styleBox, styleTight, styleParts),
-  delta: spec("delta", deltaShape, deltaBox, deltaTight),
-  halo: spec("halo", haloShape, haloBox, haloTight),  ember: spec("ember", emberShape, emberBox, emberTight),  quill: spec("quill", quillShape, quillBox, quillTight),  burst: spec("burst", burstShape, burstBox, burstTight),
-  orbit: spec("orbit", orbitShape, orbitBox, orbitTight),
+  way: spec("way", wayShape, wayBox, wayTight),
 };
 
 export function emblemSpec(element: MeyCoreElement): MeyEmblemSpec {

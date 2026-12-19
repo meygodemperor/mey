@@ -6,7 +6,7 @@ import type { MeyMode } from "../brand/types";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme, resolveMeyComponent } from "../brand/registry";
 import { useMeyMode } from "../brand/MeyMode";
-import { meyWordmarkAccent, meyWordmarkVars, type MeyWordmarkFont } from "./vars";
+import { MEY_ENTERPRISE_WORDMARK_LABELS, meyWordmarkAccent, meyWordmarkVars, type MeyWordmarkFont } from "./vars";
 import "./wordmark.css";
 
 /**
@@ -70,7 +70,7 @@ export function MeyWordmark(props: MeyWordmarkProps) {
 function MeyWordmarkFallback({ element, name, mode: modeProp, accent, color, font, className, style }: MeyWordmarkImplProps) {
   const { mode: ambient } = useMeyMode();
   const mode = modeProp ?? ambient;
-  const label = name ?? getElementTheme(element).label;
+  const label = name ?? MEY_ENTERPRISE_WORDMARK_LABELS[element] ?? getElementTheme(element).label;
   const classes = ["mey-wordmark", "mey-wordmark--generic", className].filter(Boolean).join(" ");
   return (
     <span

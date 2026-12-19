@@ -11,7 +11,7 @@ describe("GLYPHS", () => {
     expect(Object.keys(GLYPHS).sort()).toEqual(ELEMENTS.map((e) => e.id).sort());
   });
 
-  it("holds the landed glyphs as local stroke data; style is not yet drawn", () => {
+  it("holds the landed glyphs as local stroke data", () => {
     for (const e of ELEMENTS) {
       expect(glyphSpec(e.id), e.id).toBe(GLYPHS[e.id]);
       expect(isGlyphDrawn(e.id), e.id).toBe(GLYPHS[e.id].length > 0);
@@ -19,9 +19,9 @@ describe("GLYPHS", () => {
     const drawn = ELEMENTS.filter((e) => isGlyphDrawn(e.id)).map((e) => e.id);
     expect(drawn).toEqual([
       "fire", "air", "water", "earth", "sun", "sky",
-      "abyss", "cross", "shadow", "lightning", "wheel", "tree", "delta", "halo", "ember", "quill", "burst", "orbit",
+      "abyss", "cross", "shadow", "lightning", "wheel", "tree", "way",
     ]);
-    expect(isGlyphDrawn("style")).toBe(false);
+    expect(isGlyphDrawn("way")).toBe(true);
     // spot-checks against the hand drawings (em square, base 800 / cap 200)
     expect(GLYPHS.fire).toContain("M120");
     expect(GLYPHS.sun.match(/Z/g)?.length).toBe(2);
@@ -30,8 +30,8 @@ describe("GLYPHS", () => {
   });
 
   it("exposes only drawn glyphs to friezes", () => {
-    expect(MEY_GLYPH_ELEMENTS).toEqual(ELEMENTS.filter((e) => e.id !== "style").map((e) => e.id));
-    expect(MEY_GLYPH_ELEMENTS).not.toContain("style");
+    expect(MEY_GLYPH_ELEMENTS).toEqual(ELEMENTS.map((e) => e.id));
+    expect(MEY_GLYPH_ELEMENTS).toContain("way");
   });
 
   it("pins the shared viewBox and stroke", () => {
@@ -57,10 +57,10 @@ describe("MeyGlyph render", () => {
     expect(renderToStaticMarkup(<MeyGlyph element="sun" fluid />)).toContain("width:100%");
   });
 
-  it("renders a frieze without an empty style slot", () => {
+  it("renders a frieze including the landed way slot", () => {
     const html = renderToStaticMarkup(<MeyGlyphFrieze repeat={1} />);
     expect(html).toContain('data-element="fire"');
-    expect(html).not.toContain('data-element="style"');
+    expect(html).toContain('data-element="way"');
   });
 
   it("falls back to the provider, never guesses", () => {

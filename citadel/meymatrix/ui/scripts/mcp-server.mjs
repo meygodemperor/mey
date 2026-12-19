@@ -1512,13 +1512,13 @@ function kitContext(a = {}) {
   const task = a.task ?? "element";
   if (task === "element") {
     const builtin = readSlice(join(uiRoot, "src/brand/builtin.ts"), 0, 400);
-    const deltaAt = builtin.indexOf("  delta: {");
+    const wayAt = builtin.indexOf("  way: {");
     return {
       task,
       checklist: readSlice(join(uiRoot, "docs/ELEMENT-CREATION.md"), 0, 60),
-      neighborEmblem: readSlice(join(uiRoot, "src/emblems/delta.ts"), 0, 12),
-      builtinNeighborExcerpt: deltaAt >= 0 ? builtin.slice(deltaAt, deltaAt + 700) : "(delta entry not found — search builtin.ts for generic() entries)",
-      note: "Canonical recent example: delta (git show f0717d2). Copy its shape across the six registration points, then run gen + typecheck; compiler errors guide the rest.",
+      neighborEmblem: readSlice(join(uiRoot, "src/emblems/way.ts"), 0, 12),
+      builtinNeighborExcerpt: wayAt >= 0 ? builtin.slice(wayAt, wayAt + 700) : "(way entry not found — search builtin.ts for generic() entries)",
+      note: "Canonical recent example: way. Copy its shape across the registration points, then run gen + typecheck; compiler errors guide the rest.",
     };
   }
   if (task === "theme") {

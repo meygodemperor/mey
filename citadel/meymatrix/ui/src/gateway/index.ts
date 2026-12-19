@@ -20,6 +20,9 @@ export {
   GATEWAY_GLYPH_POSITIONS,
   GATEWAY_GLYPH_UNITS,
   GATEWAY_UNITS,
+  GATEWAY_EXTENDED_UNITS,
+  GATEWAY_WAY_GAP,
+  GATEWAY_WAY_POSITION,
   gatewayEyeWidth,
   type MeyGatewayProps,
 } from "./MeyGateway";

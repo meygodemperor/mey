@@ -6,8 +6,8 @@
  * geometry codegen reads paths only, never colors.
  */
 /** The core elements — the elements with full geometry (emblem, glyph) and a
- * theme. `style` is an extra geometry element: it has an emblem, glyph and
- * theme, but no seat in the MeyGateway mandala. */
+ * theme. `way` (MeyGateway) has an emblem, glyph and theme but no seat in
+ * the MeyGateway mandala. */
 export type MeyCoreElement =
   | "fire"
   | "air"
@@ -21,17 +21,12 @@ export type MeyCoreElement =
   | "lightning"
   | "wheel"
   | "tree"
-  | "style"
-  | "delta"
-  | "halo"
-  | "ember"
-  | "quill"
-  | "burst"
-  | "orbit";
+  | "way";
 
 /** Wordmark-only elements — real elements (their own title) that carry NO
- * geometry or theme of their own. `way` = MeyGateway. */
-export const MEY_WORDMARK_ONLY_ELEMENTS = ["way"] as const;
+ * geometry or theme of their own. Empty: `way` (MeyGateway) graduated to a
+ * full eye. Kept as the empty tuple so `isMeyElement` still narrows. */
+export const MEY_WORDMARK_ONLY_ELEMENTS = [] as const;
 export type MeyWordmarkOnlyElement = (typeof MEY_WORDMARK_ONLY_ELEMENTS)[number];
 
 /** Every element — the core geometry set plus the wordmark-only ones. */
@@ -57,13 +52,7 @@ export const ELEMENTS: MeyElementMeta[] = [
   { id: "lightning", label: "Lightning", accent: "#f9c440" },
   { id: "wheel", label: "Wheel", accent: "#6c004b" },
   { id: "tree", label: "Tree", accent: "#00a86b" },
-  { id: "style", label: "Style", accent: "#6610f2" },
-  { id: "delta", label: "Delta", accent: "#0070f3" },
-  { id: "halo", label: "Halo", accent: "#ffa92e" },
-  { id: "ember", label: "Ember", accent: "#ff5a1f" },
-  { id: "quill", label: "Quill", accent: "#e8a317" },
-  { id: "burst", label: "Burst", accent: "#ffb800" },
-  { id: "orbit", label: "Orbit", accent: "#b08a3e" },
+  { id: "way", label: "Way", accent: "#9146ef" },
 ];
 
 /** @deprecated `prompt` (Round 10–11): the element was created for

@@ -39,6 +39,5 @@ export { MeyGlyphFrieze, type MeyGlyphFriezeProps } from "./MeyGlyphFrieze";
 export { MeyTablet, type MeyTabletProps, type MeyTabletImplProps } from "./MeyTablet";
 export { MeyGlyphCard, type MeyGlyphCardProps, type MeyGlyphCardImplProps } from "./MeyGlyphCard";
 export { MeyDivider, MeyDividerFallback, type MeyDividerProps, type MeyDividerImplProps } from "./MeyDivider";
-export { MeyStyleDivider } from "./style/MeyStyleDivider";
 export { MeyCountdown, type MeyCountdownProps, type MeyCountdownImplProps } from "./MeyCountdown";
 export { MeyHashScroll } from "./MeyHashScroll";
