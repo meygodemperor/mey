@@ -173,6 +173,12 @@ describe("cross-element --primary re-pin", () => {
     expect(earth["--primary"]).toBe("#cc00ff");
   });
 
+  it("sky themed pair survives the fortress bag spread (fg re-pinned)", () => {
+    const skyLight = themeVarsFor("sky", "light", "flare") as Record<string, string>;
+    expect(skyLight["--primary"]).toBe("#38d6e8");
+    expect(skyLight["--primary-foreground"]).toBe("#12263f");
+  });
+
   it("identity resolution keeps the pack register --primary", () => {
     const obs = themeVarsFor("shadow", "dark", "observatory") as Record<string, string>;
     expect(obs["--primary"]).toBe(PACK_LEGACY_TOKENS.observatory.dark?.["--primary"] ?? PACK_LEGACY_TOKENS.observatory.canonical["--primary"]);

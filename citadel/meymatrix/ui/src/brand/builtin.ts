@@ -112,11 +112,15 @@ const AVATAR_TOKENS = {
 const LIGHTNING_PAPER_TOKENS = {
   ...themedTokens("#F9C440", "#0A0A0A").light,
   ...PACK_LEGACY_TOKENS.paper.canonical,
+  "--primary": "#f9c440",
+  "--primary-foreground": "#0a0a0a",
 } as CSSProperties;
 
 const LIGHTNING_INK_TOKENS = {
   ...themedTokens("#F9C440", "#0A0A0A").dark,
   ...PACK_LEGACY_TOKENS.paper.dark,
+  "--primary": "#f9c440",
+  "--primary-foreground": "#0a0a0a",
 } as CSSProperties;
 
 /** Host-loaded faces first (`--font-load-*` from next/font), literal fallbacks
@@ -166,8 +170,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "earth",
     label: "Earth",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#cc00ff", "#ffffff").dark, ...PACK_LEGACY_TOKENS.earth.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#cc00ff", "#241040").light, ...PACK_LEGACY_TOKENS.earth.light } as CSSProperties,
+    tokens: { ...themedTokens("#cc00ff", "#ffffff").dark, ...PACK_LEGACY_TOKENS.earth.canonical, "--primary": "#cc00ff", "--primary-foreground": "#ffffff" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#cc00ff", "#241040").light, ...PACK_LEGACY_TOKENS.earth.light, "--primary": "#cc00ff", "--primary-foreground": "#241040" } as CSSProperties,
     extras: {
       "--color-accent": "#cc00ff",
       "--color-accent2": "#a855f7",
@@ -180,8 +184,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "water",
     label: "Water",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#0066ff", "#e8eef9").dark, ...PACK_LEGACY_TOKENS.water.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#0066ff", "#0a1830").light, ...PACK_LEGACY_TOKENS.water.light } as CSSProperties,
+    tokens: { ...themedTokens("#0066ff", "#e8eef9").dark, ...PACK_LEGACY_TOKENS.water.canonical, "--primary": "#0066ff", "--primary-foreground": "#e8eef9" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#0066ff", "#0a1830").light, ...PACK_LEGACY_TOKENS.water.light, "--primary": "#0066ff", "--primary-foreground": "#0a1830" } as CSSProperties,
     extras: {
       "--color-accent": "#0066ff",
       "--color-accent2": "#38bdf8",
@@ -195,8 +199,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "air",
     label: "Cloister",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#22e06a", "#f0ead8").dark, ...PACK_LEGACY_TOKENS.cloister.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#22e06a", "#16251c").light, ...PACK_LEGACY_TOKENS.cloister.light } as CSSProperties,
+    tokens: { ...themedTokens("#22e06a", "#f0ead8").dark, ...PACK_LEGACY_TOKENS.cloister.canonical, "--primary": "#22e06a", "--primary-foreground": "#f0ead8" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#22e06a", "#16251c").light, ...PACK_LEGACY_TOKENS.cloister.light, "--primary": "#22e06a", "--primary-foreground": "#16251c" } as CSSProperties,
     extras: {
       "--color-accent": "#22e06a",
       "--color-accent2": "#baa382",
@@ -231,8 +235,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "abyss",
     label: "Struggle",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#ff0066", "#ffffff").dark, ...PACK_LEGACY_TOKENS.struggle.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#ff0066", "#ffffff").light, ...PACK_LEGACY_TOKENS.struggle.light } as CSSProperties,
+    tokens: { ...themedTokens("#ff0066", "#ffffff").dark, ...PACK_LEGACY_TOKENS.struggle.canonical, "--primary": "#ff0066", "--primary-foreground": "#ffffff" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#ff0066", "#ffffff").light, ...PACK_LEGACY_TOKENS.struggle.light, "--primary": "#ff0066", "--primary-foreground": "#ffffff" } as CSSProperties,
     extras: {
       "--color-accent": "#ff0066",
       "--color-accent2": "#ff8ab5",
@@ -243,8 +247,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "sky",
     label: "Fortress",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#38d6e8", "#eaf4fb").dark, ...PACK_LEGACY_TOKENS.fortress.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#38d6e8", "#12263f").light, ...PACK_LEGACY_TOKENS.fortress.light } as CSSProperties,
+    tokens: { ...themedTokens("#38d6e8", "#eaf4fb").dark, ...PACK_LEGACY_TOKENS.fortress.canonical, "--primary": "#38d6e8", "--primary-foreground": "#eaf4fb" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#38d6e8", "#12263f").light, ...PACK_LEGACY_TOKENS.fortress.light, "--primary": "#38d6e8", "--primary-foreground": "#12263f" } as CSSProperties,
     extras: {
       "--color-accent": "#38d6e8",
       "--color-accent2": "#f2b544",
@@ -259,8 +263,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "shadow",
     label: "Shadow",
     modes: ["dark", "light"],
-    tokens: { ...themedTokens("#1456f7", "#ffffff").dark, ...PACK_LEGACY_TOKENS.terminal.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#1456f7", "#ffffff").light, ...PACK_LEGACY_TOKENS.terminal.light } as CSSProperties,
+    tokens: { ...themedTokens("#1456f7", "#ffffff").dark, ...PACK_LEGACY_TOKENS.terminal.canonical, "--primary": "#1456f7", "--primary-foreground": "#ffffff" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#1456f7", "#ffffff").light, ...PACK_LEGACY_TOKENS.terminal.light, "--primary": "#1456f7", "--primary-foreground": "#ffffff" } as CSSProperties,
     extras: {
       "--color-accent": "#1456f7",
       "--color-accent2": "#7aa5ff",
@@ -281,8 +285,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "cross",
     label: "Depot",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#e5483c", "#e9eef5").dark, ...PACK_LEGACY_TOKENS.depot.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#e5483c", "#1d2735").light, ...PACK_LEGACY_TOKENS.depot.light } as CSSProperties,
+    tokens: { ...themedTokens("#e5483c", "#e9eef5").dark, ...PACK_LEGACY_TOKENS.depot.canonical, "--primary": "#e5483c", "--primary-foreground": "#e9eef5" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#e5483c", "#1d2735").light, ...PACK_LEGACY_TOKENS.depot.light, "--primary": "#e5483c", "--primary-foreground": "#1d2735" } as CSSProperties,
     extras: {
       "--color-accent": "#e5483c",
       "--color-accent2": "#d9a441",
@@ -316,8 +320,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "tree",
     label: "Probe",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#00a86b", "#e9f2ea").dark, ...PACK_LEGACY_TOKENS.probe.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#00a86b", "#143324").light, ...PACK_LEGACY_TOKENS.probe.light } as CSSProperties,
+    tokens: { ...themedTokens("#00a86b", "#e9f2ea").dark, ...PACK_LEGACY_TOKENS.probe.canonical, "--primary": "#00a86b", "--primary-foreground": "#e9f2ea" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#00a86b", "#143324").light, ...PACK_LEGACY_TOKENS.probe.light, "--primary": "#00a86b", "--primary-foreground": "#143324" } as CSSProperties,
     extras: {
       "--color-accent": "#00a86b",
       "--color-accent2": "#c9a45c",
@@ -330,8 +334,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "wheel",
     label: "Aperture",
     modes: ["dark","light"],
-    tokens: { ...themedTokens("#6c004b", "#f5eaf2").dark, ...PACK_LEGACY_TOKENS.aperture.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#6c004b", "#2a0f22").light, ...PACK_LEGACY_TOKENS.aperture.light } as CSSProperties,
+    tokens: { ...themedTokens("#6c004b", "#f5eaf2").dark, ...PACK_LEGACY_TOKENS.aperture.canonical, "--primary": "#6c004b", "--primary-foreground": "#f5eaf2" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#6c004b", "#2a0f22").light, ...PACK_LEGACY_TOKENS.aperture.light, "--primary": "#6c004b", "--primary-foreground": "#2a0f22" } as CSSProperties,
     extras: {
       "--color-accent": "#6c004b",
       "--color-accent2": "#2dd4bf",
@@ -344,8 +348,8 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     element: "way",
     label: "Way",
     modes: ["dark", "light"],
-    tokens: { ...themedTokens("#9146ef", "#ffffff").dark, ...PACK_LEGACY_TOKENS.way.canonical } as CSSProperties,
-    tokensAlt: { ...themedTokens("#9146ef", "#17101f").light, ...PACK_LEGACY_TOKENS.way.light } as CSSProperties,
+    tokens: { ...themedTokens("#9146ef", "#ffffff").dark, ...PACK_LEGACY_TOKENS.way.canonical, "--primary": "#9146ef", "--primary-foreground": "#ffffff" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#9146ef", "#17101f").light, ...PACK_LEGACY_TOKENS.way.light, "--primary": "#9146ef", "--primary-foreground": "#17101f" } as CSSProperties,
     extras: {
       "--color-accent": "#9146ef",
       "--color-accent2": "#c9a4ff",
