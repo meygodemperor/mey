@@ -36,9 +36,9 @@ import { useMeyToday } from "@/lib/use-mey-today";
 import DayMarkEye from "./DayMarkEye";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import {
+  MEY_SCORE_TAG_CSS_VARS,
   meyScoreElement,
   meyScoreGrade,
-  meyScoreTagCssVars,
   meyQuestAwardsStore,
   type MeyQuestAwardRow,
 } from "@/lib/quests";
@@ -318,7 +318,6 @@ function CitadelHeatmap({
                   element={score ? meyScoreElement(score.score) : "sun"}
                   variant="solid"
                   size="sm"
-                  cssVars={score ? meyScoreTagCssVars(score.score) : undefined}
                   title={`${grade} — ${meyDayLabel(day)}`}
                   className="flex-none"
                   style={{ width: CELL_PX, marginRight: GAP_PX, fontSize: "0.6rem", paddingInline: 0 }}
@@ -382,7 +381,7 @@ function CitadelDayCard({
                 </MeyEyeTag>
               )}
             </span>
-            <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="md" className="shrink-0" cssVars={meyScoreTagCssVars(score.score)}>
+            <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="md" className="shrink-0" cssVars={MEY_SCORE_TAG_CSS_VARS}>
               <span className="font-heading text-xl leading-none font-bold">{grade}</span>
             </MeyEyeTag>
           </div>

@@ -373,21 +373,6 @@ export function meyScoreElement(score: number): MeyGatewayElement {
   return "earth";
 }
 
-/**
- * Score-tag vars. The kit re-pins --primary to the element accent in
- * cross-element resolution (ff4878a), so grade boxes wear element colours
- * by construction. Sky is the one band whose pack light foreground
- * (#f4fafd) is near-white on its bright cyan accent — pin its ink to the
- * themedTokens light foreground (#12263f) so A-band glyphs stay legible at
- * heatmap size. All other bands keep the scoped font vars untouched.
- */
-export function meyScoreTagCssVars(score: number): CSSProperties {
-  if (meyScoreElement(score) === "sky") {
-    return { ...MEY_SCORE_TAG_CSS_VARS, "--primary-foreground": "#12263f" } as CSSProperties;
-  }
-  return MEY_SCORE_TAG_CSS_VARS;
-}
-
 /** Bank the bonus award once per quest/part — replays never double-dip. */
 async function bankAward(questId: string, partId: string | null, points: number): Promise<void> {
   const id = `${questId}:${partId ?? "quest"}`;
