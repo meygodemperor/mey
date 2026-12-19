@@ -7,7 +7,7 @@ import {
   registerElementTheme,
   resolveMeyComponent,
 } from "../src/brand/registry";
-import { themeVarsFor } from "../src/brand/MeyMode";
+import { elementAccent, themeVarsFor } from "../src/brand/MeyMode";
 import { MeyButton } from "../src/components/MeyButton";
 import { MeyCard } from "../src/components/MeyCard";
 
@@ -148,6 +148,10 @@ describe("element-brand registry", () => {
     // deprecation of prompt; see elements.ts nameplate).
     expect(token(themeVarsFor("shadow", "dark"), "--background")).toBe("#080808");
     expect(token(themeVarsFor("shadow", "light"), "--background")).toBe("#fafafa");
+  });
+
+  it("elementAccent reads the canonical ELEMENTS accent table", () => {
+    for (const e of ELEMENTS) expect(elementAccent(e.id), e.id).toBe(e.accent);
   });
 
   it("supports runtime registration", () => {

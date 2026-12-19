@@ -168,14 +168,14 @@ describe("on-accent ink is element-owned in the identity case", () => {
 describe("cross-element --primary re-pin", () => {
   it("foreign-element resolution restores the element accent as --primary", () => {
     const cross = themeVarsFor("cross", "dark", "flare") as Record<string, string>;
-    expect(cross["--primary"]).toBe("#e5483c");
+    expect(cross["--primary"]).toBe("#ff0606");
     const earth = themeVarsFor("earth", "dark", "flare") as Record<string, string>;
     expect(earth["--primary"]).toBe("#cc00ff");
   });
 
   it("sky themed pair survives the fortress bag spread (fg re-pinned)", () => {
     const skyLight = themeVarsFor("sky", "light", "flare") as Record<string, string>;
-    expect(skyLight["--primary"]).toBe("#38d6e8");
+    expect(skyLight["--primary"]).toBe("#44ffff");
     expect(skyLight["--primary-foreground"]).toBe("#12263f");
   });
 

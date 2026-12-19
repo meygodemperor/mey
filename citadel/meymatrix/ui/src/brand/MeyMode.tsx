@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import type { MeyElement } from "../elements";
+import { ELEMENTS, type MeyElement } from "../elements";
 import { useMeyElement } from "../provider/MeyProvider";
 import { getElementTheme } from "./registry";
 import { elementFontVars } from "./fonts";
@@ -217,7 +217,7 @@ export function themeVarsFor(element: MeyElement, mode: MeyMode, packId?: string
   // Cross-element resolution re-pins --primary to the element accent:
   // builtin element tokens spread their pack bag AFTER themedTokens, so
   // the bag register --primary (e.g. depot #b42318) would otherwise
-  // overwrite the element accent (cross #e5483c) in foreign-element
+  // overwrite the element accent (cross #ff0606) in foreign-element
   // surfaces like scorecard grade tags. themedTokens' invariant is
   // "accent as --primary" — restore it here. Identity/pack-bound
   // resolution above keeps the bag register (pack-voiced apps).
@@ -231,7 +231,10 @@ export function themeVarsFor(element: MeyElement, mode: MeyMode, packId?: string
   return { ...fonts, ...set, ...theme.extras, ...primaryPin, ...MEY_L2_BRIDGE, colorScheme: resolvedMode };
 }
 
-/** The element's canonical accent. */export function elementAccent(element: MeyElement): string {
+/** The element's canonical accent. */
+export function elementAccent(element: MeyElement): string {
+  const canonical = ELEMENTS.find((e) => e.id === element)?.accent;
+  if (canonical) return canonical;
   const accent = (getElementTheme(element).extras as Record<string, string> | undefined)?.["--color-accent"];
   return accent ?? "#737373";
 }
