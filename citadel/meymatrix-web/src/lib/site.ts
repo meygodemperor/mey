@@ -45,7 +45,7 @@ export const SEATS: Record<string, MatrixSeat> = {
   lightning: { element: "lightning", label: "Skills", href: "/skills", direction: "Lightning" },
   tree: { element: "tree", label: "Scenarios", href: "/scenarios", direction: "Tree" },
   shadow: { element: "shadow", label: "Board", href: "/", direction: "Shadow" },
-  sky: { element: "sky", label: "Assistant", href: "/assistant", direction: "Sky" },
+  sky: { element: "sky", label: "Fleet", href: "/fleet", direction: "Sky" },
 };
 
 export const SEAT_LIST: MatrixSeat[] = Object.values(SEATS);
@@ -76,6 +76,7 @@ export const GUARDED_PREFIXES = [
   "/practice",
   "/scenarios",
   "/assistant",
+  "/fleet",
   "/import",
   "/settings",
 ];

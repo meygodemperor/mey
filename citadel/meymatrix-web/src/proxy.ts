@@ -14,6 +14,7 @@ const PROTECTED_PREFIXES = [
   "/practice",
   "/scenarios",
   "/assistant",
+  "/fleet",
   "/import",
   "/settings",
 ];
