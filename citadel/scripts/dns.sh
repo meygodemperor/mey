@@ -8,7 +8,7 @@
 #   scripts/dns.sh <subdomain> [zone] [--a <ipv4>]
 #                                   # zone defaults to meyempire.com
 #
-# Creates/repairs: CNAME <sub>.<zone> -> 575df72efc9acc.vercel-dns-017.com,
+# Creates/repairs: CNAME <sub>.<zone> -> cname.vercel-dns.com,
 # proxied: false. With --a <ipv4>: A record to a self-hosted origin (VPS
 # prod), proxied: false — dns-only, origin terminates TLS. Idempotent.
 # Reads CLOUDFLARE_API_TOKEN from env (exported in ~/.zshrc) or
@@ -20,19 +20,25 @@ ENV_LOCAL="$HERE/../.env.local"
 CF_TOKEN="${CLOUDFLARE_API_TOKEN:-$(grep -m1 '^CLOUDFLARE_API_TOKEN=' "$ENV_LOCAL" 2>/dev/null | cut -d= -f2- || true)}"
 : "${CF_TOKEN:?CLOUDFLARE_API_TOKEN not set (see ~/.zshrc / citadel/.env.local)}"
 
-SUB="${1:?usage: dns.sh <subdomain> [zone] [--a <ipv4>]}"
+SUB="${1:?usage: dns.sh <subdomain> [zone] [--a <ipv4> | --txt <value>]}"
 ZONE="meyempire.com"
 REC_TYPE="CNAME"
-TARGET="575df72efc9acc.vercel-dns-017.com"
+TARGET="cname.vercel-dns.com"
 case "${2:-}" in
   --a) REC_TYPE="A"; TARGET="${3:?--a needs an IPv4 address}" ;;
+  --txt) REC_TYPE="TXT"; TARGET="${3:?--txt needs a value}" ;;
   "") ;;
-  *) ZONE="$2"; if [ "${3:-}" = "--a" ]; then REC_TYPE="A"; TARGET="${4:?--a needs an IPv4 address}"; fi ;;
+  *) ZONE="$2"; case "${3:-}" in
+       --a) REC_TYPE="A"; TARGET="${4:?--a needs an IPv4 address}" ;;
+       --txt) REC_TYPE="TXT"; TARGET="${4:?--txt needs a value}" ;;
+     esac ;;
 esac
 
 # ---- the gate ---------------------------------------------------------------
 SUB="$(echo "$SUB" | tr '[:upper:]' '[:lower:]')"
-if [[ ! "$SUB" =~ ^mey[a-z0-9-]*$ ]]; then
+if [[ "$SUB" == "_vercel" && "$REC_TYPE" == "TXT" ]]; then
+  : # Vercel domain-ownership TXT at apex level (dns.sh _vercel --txt ...)
+elif [[ ! "$SUB" =~ ^mey[a-z0-9-]*$ ]]; then
   FIX="$(echo "$SUB" | sed -E 's/^my/Mey/; s/[^a-z0-9-]//g')"
   echo "✖ '$SUB' is not a Mey name — Mey law: brands are Mey-prefixed, one word." >&2
   if [[ "$FIX" == Mey* ]]; then
