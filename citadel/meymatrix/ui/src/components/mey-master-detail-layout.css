@@ -38,6 +38,16 @@
   /* Mobile: exactly one pane — the other is display:none, not unmounted,
    * so state (scroll, drafts) survives the flip. */
   @media (max-width: 767.98px) {
+    /* One explicit track for the one visible pane. Without it the
+     * implicit auto track sizes to max-content (nowrap card titles,
+     * fixed eye/action slots) and can exceed the container — the
+     * card list bleeds off the right edge in WebKit/PWA views even
+     * though Chrome clamps it. minmax(0, 1fr) can never grow past
+     * the container; titles ellipsize inside it instead. */
+    :where([data-mey-master-detail-layout]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     :where([data-mey-master-detail-layout][data-mobile-view="detail"]) .mey-master-detail-layout__list {
       display: none;
     }
@@ -58,6 +68,14 @@
     font-family: var(--mey-font-heading, var(--font-heading, sans-serif));
     font-size: 1rem;
     font-weight: 700;
+  }
+
+  /* Custom scrollbar chrome is desktop-only (the panes scroll
+   * themselves there). On mobile the thumb track must not sit in
+   * flow — its JS-set height would stretch the pane with empty
+   * space below the content. */
+  .mey-master-detail-layout__thumb-track {
+    display: none;
   }
 
   /* Desktop: both panes, list sticky + independently scrollable, detail
@@ -125,6 +143,7 @@
     /* Custom thumb track: starts exactly at the first card (below the
      * nav pad + fade zone), never above it. */
     .mey-master-detail-layout__thumb-track {
+      display: block;
       position: absolute;
       top: calc(var(--mey-master-detail-pad-top, 0px) + 2.5rem);
       bottom: 0;

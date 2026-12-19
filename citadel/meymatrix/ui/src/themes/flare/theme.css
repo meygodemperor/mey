@@ -678,17 +678,36 @@
   border-color: var(--mey-accent, #ff4400);
 }
 
-/* Hover/focus: colour only — no lift, no shadow growth, resting border
- * stays ink (selected keeps its accent border). Geometry never moves. */
-[data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"]:hover,
+/* Master-detail on mobile: there is no selection — a tap navigates and
+ * the list pane is the whole screen — so the selected accent border
+ * never shows there, in any layout app. Desktop (both panes) keeps it. */
+@media (max-width: 767.98px) {
+  [data-mey-theme="flare"] [data-mey-master-detail-layout] [data-mey-action-card][data-selected="true"] {
+    border-color: var(--mey-text);
+  }
+}
+
+/* Focus/hover: colour only — no lift, no shadow growth, resting border
+ * stays ink (selected keeps its accent border). Geometry never moves.
+ * Hover is gated to hover-capable pointers: on touch, taps stick as
+ * :hover and would leave the accent shadow glowing after the press —
+ * touch feedback is the press rule below, not hover. */
 [data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"]:focus-visible {
   transform: none;
   border-color: var(--mey-text);
   box-shadow: 6px 6px 0 var(--mey-accent, #ff4400), 0 18px 48px rgba(26, 11, 11, 0.14);
 }
 
-[data-mey-theme="flare"] [data-mey-action-card][data-selected="true"][data-interactive="true"]:hover {
-  border-color: var(--mey-accent, #ff4400);
+@media (hover: hover) and (pointer: fine) {
+  [data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"]:hover {
+    transform: none;
+    border-color: var(--mey-text);
+    box-shadow: 6px 6px 0 var(--mey-accent, #ff4400), 0 18px 48px rgba(26, 11, 11, 0.14);
+  }
+
+  [data-mey-theme="flare"] [data-mey-action-card][data-selected="true"][data-interactive="true"]:hover {
+    border-color: var(--mey-accent, #ff4400);
+  }
 }
 
 /* Press (mouse :active, or keyboard data-pressed): travel the theme
@@ -702,9 +721,15 @@
 }
 
 [data-mey-theme="flare"] .mey-action-card__kicker {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
+  /* Plate hugs the text only up to the text column: as a grid item it
+   * shrink-wraps (justify-self start) and caps at max-width 100% with
+   * overflow hidden, so long day labels ellipsize/clip like the base
+   * kicker. (width: fit-content on an inline-flex plate let WebKit
+   * size it to the full nowrap text in the PWA — the overflow.) */
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   margin: 0;
   padding: 0.15rem 0.5rem;
   background: var(--mey-text);

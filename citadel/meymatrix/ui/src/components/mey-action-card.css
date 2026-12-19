@@ -32,6 +32,11 @@
    * accent caps, no plate). The flare pack replaces it with the journal's
    * black-plate kicker for the sun theme. */
   .mey-action-card__kicker {
+    /* Shrink-to-fit within its grid area, never wider: justify-self
+     * start + min-width 0 lets the plate cap at the text column and
+     * ellipsize instead of sizing the track to its nowrap text. */
+    justify-self: start;
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
     font-family: var(--mey-font-label, var(--font-mono, monospace));

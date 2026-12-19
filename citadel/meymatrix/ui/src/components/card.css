@@ -52,9 +52,14 @@
     transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
   }
 
-  :where([data-mey-card][data-interactive="true"]:hover) {
-    border-color: var(--mey-card-line-hover);
-    box-shadow: var(--mey-card-shadow-hover);
+  /* Hover-capable pointers only: on touch a tap sticks as :hover and
+   * the accent line/shadow would linger after the press. Touch feedback
+   * belongs to :active press states (MeyActionCard) instead. */
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-mey-card][data-interactive="true"]:hover) {
+      border-color: var(--mey-card-line-hover);
+      box-shadow: var(--mey-card-shadow-hover);
+    }
   }
 }
 
