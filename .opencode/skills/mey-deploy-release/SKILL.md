@@ -21,6 +21,7 @@ Each Mey project deploys individually, never whole citadel.
 - `CLOUDFLARE_API_TOKEN` is an account-scoped `cfat_` token, saved in TWO homes: exported in `~/.zshrc` (every shell/session) and in `citadel/.env.local` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_MEYEMPIRE` (the `meyempire.com` zone id). **Read env first — NEVER ask the user for it; they must never have to paste it again.** Verify: `GET /client/v4/accounts/<account_id>/tokens/verify`. DNS add: `POST /client/v4/zones/<zone_id>/dns_records` with `{"type":"CNAME","name":"<sub>","content":"575df72efc9acc.vercel-dns-017.com","proxied":false}`. If the token ever fails, tell the user it needs rotating — do not request a new one in chat by default.
 - The closure bundling is generic (`citadel/scripts/closure.mjs` follows `workspace:*` deps): any workspace app deploys the same way. A new app needs only its projects.tsv row (the id may be the `TODO_vercel_project_id` placeholder — deploy bootstraps it same-run, see below).
 - Deploy only when user says so, never on agent decision. After deploy, report build clean as receipt.
+- **Fleet-wide prod deploys are MeyGateway-primary only** (owner law 2026-12-19). Sanctioned tool: `citadel/scripts/deploy-all.mjs` — parallel bounded jobs, clean-closure preflight, per-app logs at `/tmp/opencode/deploy-all/<key>.log`; mechanically refuses any session that is not the MeyGateway primary. App sessions deploy only their own app on explicit owner say-so and never mass-deploy.
 
 ## First-deploy bootstrap (Round 9 lesson)
 

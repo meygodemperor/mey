@@ -231,9 +231,19 @@ was off" — a missing browser is a five-second fix, not a reason to
 ship unverified visuals. Only if the launch itself fails (no binary,
 no display) do you stop and report the exact failure.
 
-## Deploy — one project at a time
+## Deploy — one project at a time; fleet deploys are MeyGateway-only
 
 `scripts/deploy.sh` + `scripts/projects.tsv`, per-project Vercel, clean tree required. Deploy only on user say-so. See `@mey-deploy-release` for the bundle deploy, the `pnpm@8.15.9` pin, Cloudflare CNAME.
+
+**Fleet-wide (all-app) prod deploys belong to the MeyGateway primary
+session only** (owner law, 2026-12-19): it is the station networked
+with all apps. The sanctioned tool is `citadel/scripts/deploy-all.mjs`
+(parallel, bounded jobs, clean-closure preflight, per-app logs) —
+mechanically gated on the MeyGateway primary session id and refuses
+everyone else. App primary sessions deploy only their own app, only
+on explicit owner say-so; they do not mass-deploy and do not ask
+MeyGateway to do it for them as a favour — cross-app waves are
+MeyGateway's job by design.
 
 ## Agent workspace — `/mey/abyss/opencode`
 
