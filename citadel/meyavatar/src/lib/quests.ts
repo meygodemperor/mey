@@ -373,6 +373,36 @@ export function meyScoreElement(score: number): MeyGatewayElement {
   return "earth";
 }
 
+/**
+ * Score-tag vars pinned to the canonical element accents (elements.ts —
+ * the colours the eyes themselves paint). The kit's themed-pair re-pins
+ * (ff4878a/34267b1) read builtin extras `--color-accent`, which diverged
+ * from elements.ts for cross (#e5483c vs #ff0606) and sky (#38d6e8 vs
+ * #44ffff) in 8a8d958, so grade boxes rendered salmon/deep-cyan instead of
+ * the eye colours. Pin accent + ink per band until the kit aligns
+ * elementAccent() with the elements.ts table; then this is removable.
+ */
+export function meyScoreTagCssVars(score: number): CSSProperties {
+  const pin = (hex: string, fg: string): CSSProperties =>
+    ({ ...MEY_SCORE_TAG_CSS_VARS, "--mey-accent": hex, "--color-accent": hex, "--primary": hex, "--primary-foreground": fg }) as CSSProperties;
+  switch (meyScoreElement(score)) {
+    case "cross":
+      return pin("#ff0606", "#0a0a0a");
+    case "abyss":
+      return pin("#ff0066", "#ffffff");
+    case "tree":
+      return pin("#00a86b", "#fafafa");
+    case "water":
+      return pin("#0066ff", "#ffffff");
+    case "sky":
+      return pin("#44ffff", "#0a0a0a");
+    case "earth":
+      return pin("#cc00ff", "#ffffff");
+    default:
+      return MEY_SCORE_TAG_CSS_VARS;
+  }
+}
+
 /** Bank the bonus award once per quest/part — replays never double-dip. */
 async function bankAward(questId: string, partId: string | null, points: number): Promise<void> {
   const id = `${questId}:${partId ?? "quest"}`;
