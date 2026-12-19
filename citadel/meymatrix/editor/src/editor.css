@@ -169,6 +169,30 @@
   padding-block: 6px;
 }
 
+/* ---- mobile strip sits flush on the keyboard -------------------------
+ * BlockNote's dist rule gives the strip `padding-bottom: env(safe-area-
+ * inset-bottom)` — with the keyboard open that band renders as a visible
+ * gap between the toolbar card and the keyboard (the safe area is behind
+ * the keyboard, not above it). The strip only shows while the keyboard
+ * is up, so the padding just floats it. Zero it; the card's own ink
+ * border/shadow is the visual edge. */
+.bn-mobile-formatting-toolbar {
+  padding-bottom: 0;
+}
+
+/* ---- mobile toolbar dropdowns stay above the keyboard ---------------
+ * The strip pins to the visual viewport via `--bn-vv-*` (BlockNote's own
+ * rules in its dist stylesheet), but dropdowns sized against the layout
+ * viewport can still open behind the keyboard on iOS. Cap every menu to
+ * the visual height minus the strip on phone widths. */
+@media (max-width: 767.98px) {
+  .bn-menu-dropdown,
+  .bn-suggestion-menu {
+    max-height:
+      min(var(--available-height, 66vh), calc(var(--bn-vv-height, 100dvh) - 4rem));
+  }
+}
+
 /* ---- headings always sit centered ----------------------------------
  * BlockNote's alignment rules carry !important on the same element's
  * data-text-alignment attribute; equal specificity + !important + later
