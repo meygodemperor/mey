@@ -109,15 +109,19 @@ only reaches your own child sessions — cross-session contact uses:
 - Pair the message with a durable drawer note in
   `/mey/abyss/opencode/` — the message wakes the agent, the note
   survives for every future session.
-- **Receiving a delegation: spawn a subagent, don't burn your main
-  context.** When another session messages you work, acknowledge
-  briefly, then hand the actual execution to a `subagent`
-  (general/explore) with a self-contained brief and keep your main
-  thread free for the owner. Consuming the receiving session's
-  main context with delegated work derails its owner conversation —
-  that is the failure this rule prevents (observed 2026-12-19).
-  Senders: phrase delegations subagent-ready — self-contained
-  brief plus "execute via subagent, keep your main context free".
+- **Receiving ANY cross-session message: spawn a subagent, don't
+  burn your main context.** Delegations AND replies/reports back
+  alike (owner law, extended 2026-12-19): when another session
+  messages you — whether it hands you work or reports results that
+  spawn follow-up work — acknowledge briefly, then hand execution
+  to a `subagent` (general/explore) with a self-contained brief and
+  keep your main thread free for the owner. Consuming the receiving
+  session's main context with cross-session work derails its owner
+  conversation — that is the failure this rule prevents (observed
+  2026-12-19). Senders: phrase every message subagent-ready —
+  self-contained brief plus "execute via subagent, keep your main
+  context free" (for replies: include commit hashes, evidence, and
+  explicit follow-ups for the receiver's subagent).
 
 ### Primary sessions — one per app (13)
 
