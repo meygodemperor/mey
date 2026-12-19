@@ -369,7 +369,7 @@ export function meyScoreElement(score: number): MeyGatewayElement {
   if (score <= 3) return "abyss";
   if (score <= 6) return "tree";
   if (score <= 9) return "water";
-  if (score <= 12) return "sky";
+  if (score <= 12) return "wheel";
   return "earth";
 }
 
@@ -394,8 +394,8 @@ export function meyScoreTagCssVars(score: number): CSSProperties {
       return pin("#00a86b", "#fafafa");
     case "water":
       return pin("#0066ff", "#ffffff");
-    case "sky":
-      return pin("#44ffff", "#0a0a0a");
+    case "wheel":
+      return pin("#6c004b", "#f5eaf2");
     case "earth":
       return pin("#cc00ff", "#ffffff");
     default:
