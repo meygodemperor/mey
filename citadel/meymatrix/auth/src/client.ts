@@ -28,7 +28,9 @@ export function signInWithGoogle(nextPath = "/") {
   const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
   return getBrowserClient().auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo },
+    // prompt=select_account: always show Google's account chooser so
+    // signed-in accounts are one click (see server factory).
+    options: { redirectTo, queryParams: { prompt: "select_account" } },
   });
 }
 

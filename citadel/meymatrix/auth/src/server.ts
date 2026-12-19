@@ -72,6 +72,11 @@ export function createGoogleRoute(options?: { fallback?: string }) {
     const authorize = new URL(supabaseUrl + "/auth/v1/authorize");
     authorize.searchParams.set("provider", "google");
     authorize.searchParams.set("redirect_to", callback.toString());
+    // Always show Google's account chooser (owner law 2026-12-18):
+    // signed-in accounts are one click, never a forced password
+    // re-entry. Without this param Google silently SSOs for a single
+    // remembered account and drops to identifier entry otherwise.
+    authorize.searchParams.set("prompt", "select_account");
     authorize.searchParams.set("code_challenge", challenge);
     authorize.searchParams.set("code_challenge_method", "s256");
 
