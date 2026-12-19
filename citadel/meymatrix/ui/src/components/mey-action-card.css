@@ -76,6 +76,13 @@
 
   :where([data-mey-action-card][data-selectable="true"]) {
     cursor: pointer;
+    /* Mobile tap hygiene (mirrors MeyActionButton): no double-tap-zoom
+     * click delay, no grey flash masking the press dip, no text
+     * selection tearing the card on a held press. */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   :where([data-mey-action-card][data-selectable="true"]:focus-visible) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import type { MeyElement } from "../elements";
 import { resolveMeyElement, useMeyElement } from "../provider/MeyProvider";
 import { resolveMeyComponent } from "../brand/registry";
@@ -54,6 +54,7 @@ function MeyActionCardImpl({
   onSelect,
   className,
   style,
+  onClick,
   onKeyDown,
   onKeyUp,
   onBlur,
@@ -71,26 +72,69 @@ function MeyActionCardImpl({
    * so a quick click never freezes mid-dip and springs back. */
   const pressStart = useRef(0);
   const releaseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function pressDown() {
-    pressStart.current = Date.now();
+  /* Deferred select: on mobile the tap's action hides the card at once
+   * (master-detail flips the list to display:none, journal/mandala push
+   * a new route and unmount the list), so a synchronous onSelect cuts
+   * the dip before it can paint. Holding the action until the minimum
+   * press window elapses lets the animation complete first. */
+  const selectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+  function clearRelease() {
     if (releaseTimer.current) {
       clearTimeout(releaseTimer.current);
       releaseTimer.current = null;
     }
+  }
+  function clearSelect() {
+    if (selectTimer.current) {
+      clearTimeout(selectTimer.current);
+      selectTimer.current = null;
+    }
+  }
+  function pressDown() {
+    pressStart.current = Date.now();
+    clearRelease();
     setPressed(true);
   }
   function pressUp() {
+    /* A pending select owns the release — it fires (and releases) once
+     * the minimum press window elapses. */
+    if (selectTimer.current) return;
     const wait = Math.max(0, MIN_PRESS_MS - (Date.now() - pressStart.current));
     if (wait > 0) {
-      if (releaseTimer.current) clearTimeout(releaseTimer.current);
+      clearRelease();
       releaseTimer.current = setTimeout(() => setPressed(false), wait);
     } else {
       setPressed(false);
     }
   }
+  /* Hold the select until the press has been down MIN_PRESS_MS so the
+   * dip paints fully before the action hides/unmounts the card. A press
+   * that never started (programmatic click) fires at once. */
+  function commitSelect() {
+    const fn = onSelectRef.current;
+    if (!fn) return;
+    clearRelease();
+    clearSelect();
+    const wait = Math.max(0, MIN_PRESS_MS - (Date.now() - pressStart.current));
+    if (wait > 0) {
+      selectTimer.current = setTimeout(() => {
+        selectTimer.current = null;
+        setPressed(false);
+        fn();
+      }, wait);
+    } else {
+      setPressed(false);
+      fn();
+    }
+  }
   useEffect(
     () => () => {
-      if (releaseTimer.current) clearTimeout(releaseTimer.current);
+      clearRelease();
+      clearSelect();
     },
     [],
   );
@@ -100,7 +144,7 @@ function MeyActionCardImpl({
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       pressDown();
-      onSelect();
+      commitSelect();
     }
   }
   function handleKeyUp(e: KeyboardEvent<HTMLDivElement>) {
@@ -121,13 +165,20 @@ function MeyActionCardImpl({
       else onPointerCancel?.(e);
     };
   }
+  /* Click commits the select through the minimum-press hold so the dip
+   * completes even when the action immediately hides this card. A
+   * caller-supplied onClick (via ...rest) still runs at once. */
+  function handleClick(e: ReactMouseEvent<HTMLDivElement>) {
+    onClick?.(e);
+    if (!e.defaultPrevented) commitSelect();
+  }
 
   return (
     <MeyCard
       element={element}
       style={style}
       interactive={!!onSelect}
-      onClick={onSelect ? () => onSelect() : undefined}
+      onClick={onSelect || onClick ? handleClick : undefined}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       onBlur={(e) => {

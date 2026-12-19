@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MeyActionCard } from "../src/components/MeyActionCard";
 import { MeyProvider } from "../src/provider/MeyProvider";
+
+const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 describe("MeyActionCard", () => {
   it("renders eye, kicker, title and actions on the MeyCard frame", () => {
@@ -48,5 +51,15 @@ describe("MeyActionCard", () => {
     expect(html).toContain('role="button"');
     expect(html).toContain('aria-current="true"');
     expect(html).toContain('tabindex="0"');
+  });
+
+  it("selectable cards carry mobile tap hygiene (no click delay, no tap flash)", () => {
+    // Regression: on touch the :active dip flashes too briefly or not at
+    // all, and the tap's action hides the card before the press paints.
+    // The press state is data-driven, but the tap still needs
+    // manipulation (no double-tap-zoom click delay) and no grey flash.
+    const css = read("../src/components/mey-action-card.css");
+    expect(css).toContain("touch-action: manipulation");
+    expect(css).toContain("-webkit-tap-highlight-color: transparent");
   });
 });
