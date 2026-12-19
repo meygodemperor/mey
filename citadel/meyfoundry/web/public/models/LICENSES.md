@@ -25,3 +25,13 @@
   (`assets/models/outfits/`, Quaternius CC0 packs reorganised).
 - Cape, belt and emblem pieces are procedural (generated in-app from
   parameters, see `src/lib/pieces.ts`) — no external assets.
+- Phase C2 packs (converted GLBs in `pieces/`, full provenance,
+  digests and skip log in `VENDORED.md`): Quaternius Ultimate Modular
+  Men/Women characters, Pirate Kit, Zombie Apocalypse Kit and Cube
+  World assets from the CC0 `agentkaerf/FreeModels` mirror
+  (HEAD `db3df04d1e4714298a09510b26fb6de6645138a2`), plus UAL2 pose
+  stances extracted from `UAL2_Standard.glb` (no mannequin meshes
+  registered). Pirate/Zombie/Cube game characters are catalog-only
+  (chibi-rig misbind on the humanoid skeleton — see `VENDORED.md`);
+  static environment/prop/weapon assets are catalog-only by design.
+  All **CC0 1.0 Universal**.
