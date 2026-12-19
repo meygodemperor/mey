@@ -11,9 +11,10 @@ set -euo pipefail
 CITDEL="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 USER_DIR="$HOME/.config/systemd/user"
 mkdir -p "$USER_DIR"
-for u in "meydev@" meyfleet-lockfile meyfleet-wake meyfleet-tunnel meyfleet-activity; do
+for u in "meydev@" notify-ntfy@ meyfleet-lockfile meyfleet-wake meyfleet-tunnel meyfleet-activity; do
   src="$CITDEL/scripts/fleet/$u.service"
   [ -f "$src" ] && sed "s|@CITDEL@|$CITDEL|g" "$src" > "$USER_DIR/$u.service"
+  [ -f "$HOME/.config/meyfleet/ntfy-topic" ] && sed -i "s|@@FLEET_TOPIC@@|$(cat "$HOME/.config/meyfleet/ntfy-topic")|g" "$USER_DIR/$u.service" || true
 done
 
 set -a; . "$HOME/.config/meyfleet/node.env"; set +a

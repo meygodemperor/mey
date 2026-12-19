@@ -2,6 +2,8 @@
 Description=Mey fleet dev server %i (next dev)
 After=network-online.target
 Wants=network-online.target
+StartLimitIntervalSec=0
+OnFailure=notify-ntfy@%n.service
 
 [Service]
 Type=simple
@@ -9,10 +11,14 @@ WorkingDirectory=@CITDEL@
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 EnvironmentFile=-%h/.config/meyfleet/node.env
 ExecStart=/usr/bin/node @CITDEL@/scripts/fleet-run.mjs %i
-Restart=on-failure
+Environment=NODE_OPTIONS=--max-old-space-size=768
+MemoryHigh=700M
+MemoryMax=900M
+MemorySwapMax=512M
+Restart=always
 RestartSec=5
-TimeoutStopSec=20
 KillMode=control-group
+TimeoutStopSec=20
 
 [Install]
 WantedBy=default.target

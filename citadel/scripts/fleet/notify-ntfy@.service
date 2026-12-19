@@ -1,0 +1,6 @@
+[Unit]
+Description=Alert: unit %i failed (ntfy push to owner iPhone)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/curl -fsS -m 10 -d "unit %i failed on %H" https://dev.meyempire.com/ntfy/@@FLEET_TOPIC@@
