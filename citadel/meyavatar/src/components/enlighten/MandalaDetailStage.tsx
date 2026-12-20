@@ -33,6 +33,7 @@ import { useMeyStoreRow } from "@meymatrix/pwa/react";
 import {
   deleteMeyMandala,
   meyMandalaStore,
+  setMeyMandalaTitle,
   setMeyMandalaWord,
   swapMeyMandalaWords,
   upgradeMeyMandalaToWay,
@@ -58,6 +59,10 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
   const row = useMeyStoreRow(meyMandalaStore, id);
   const [editing, setEditing] = useState<MeyGatewayElement | null>(null);
   const [draft, setDraft] = useState("");
+  /* Title editing mirrors the eye-word editor: tap the name, type inline,
+   * Enter/blur commits, Escape discards. */
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
   const [spot, setSpot] = useState<EditSpot | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -98,13 +103,14 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
       top = r.top - rootRect.top;
       // The tag's cqi type drops to ~4px on phones — floor the input so the
       // caret stays workable; the committed tag keeps the measured size.
-      fontSize = `max(${getComputedStyle(tag).fontSize}, 0.66rem)`;
+      // The floor is 1rem: below 16px iOS zooms on focus (and stays zoomed).
+      fontSize = `max(${getComputedStyle(tag).fontSize}, 1rem)`;
     } else {
       // Bare eye — hang the input under the eye-white rim, where a tag would.
       const r = seat.getBoundingClientRect();
       left = r.left + r.width / 2 - rootRect.left;
       top = r.bottom - rootRect.top - (TAG_ANCHOR_PCT / 100) * r.height;
-      fontSize = "0.66rem";
+      fontSize = "1rem";
     }
     setEditing(key);
     setDraft(row?.words[key] ?? "");
@@ -128,6 +134,25 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
     setEditing(null);
     setSpot(null);
     setDraft("");
+  }
+
+  function openTitleEditor() {
+    if (!row || editingTitle) return;
+    setSwapping(false);
+    setSwapPick(null);
+    setTitleDraft(row.title);
+    setEditingTitle(true);
+  }
+
+  async function commitTitle() {
+    if (!editingTitle || !row) return;
+    setEditingTitle(false);
+    await setMeyMandalaTitle(row.id, titleDraft);
+  }
+
+  function cancelTitleEditor() {
+    setEditingTitle(false);
+    setTitleDraft("");
   }
 
   /**
@@ -241,8 +266,13 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
 
   return (
     <>
+      {/* The viewport lock marker belongs to the standalone page, not the
+          embedded pane stage: on the shelf the embedded detail sits in the
+          DOM (display:none on mobile), and its marker locked the whole
+          shelf document — no scroller anywhere, so touch drags over the
+          cards activated them instead of scrolling. */}
       <section
-        data-mandala-page
+        data-mandala-page={embedded ? undefined : true}
         className={
           embedded
             ? "relative grid h-full w-full place-items-center overflow-hidden px-0 py-4 [--mandala-clear:7rem] select-none"
@@ -251,7 +281,38 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
       >
         <div className="grid w-full justify-items-center gap-3 sm:gap-4">
           <h1 className="font-heading m-0 max-w-[28ch] text-balance text-center text-2xl leading-tight font-bold sm:text-3xl">
-            {row.title}
+            {editingTitle ? (
+              <input
+                value={titleDraft}
+                autoFocus
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => setTitleDraft(e.target.value)}
+                onBlur={() => void commitTitle()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void commitTitle();
+                  } else if (e.key === "Escape") {
+                    cancelTitleEditor();
+                  }
+                }}
+                placeholder="Mandala name"
+                aria-label="Mandala name"
+                className="w-full bg-transparent text-center outline-none"
+                style={{ font: "inherit", color: "inherit" }}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={openTitleEditor}
+                aria-label={`Rename ${row.title}`}
+                title="Tap to rename"
+                className="cursor-pointer bg-transparent text-inherit"
+                style={{ font: "inherit" }}
+              >
+                {row.title}
+              </button>
+            )}
           </h1>
           {swapping && (
             <p className="av-kicker m-0" role="status">
@@ -306,7 +367,9 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
                   }}
                   aria-label={`Word for the ${editing} eye`}
                   maxLength={24}
-                  spellCheck={false}
+                  spellCheck
+                  autoCorrect="on"
+                  autoCapitalize="words"
                   autoComplete="off"
                   style={{
                     width: "6.5rem",
@@ -347,7 +410,7 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
             )}
           </div>
           {embedded && (
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <div className="hidden flex-wrap items-center justify-center gap-2 pt-2 sm:flex">
               {row.type !== "way" ? (
                 <MeyActionButton element="sun" color="water" icon="arrowUp" label="Upgrade" text="Upgrade" size="sm" onClick={() => setUpgrading(true)} disabled={busy} />
               ) : null}
@@ -357,6 +420,49 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
           )}
         </div>
       </section>
+      {/* Mobile: the same actions ride the FAB rail (icon circles above
+          the dock) instead of an inline row under the mandala. The
+          sm:hidden wrapper keeps desktop on the inline pane row above;
+          on the shelf's mobile list view the detail pane is display:none,
+          so this rail hides with it and the shelf FAB stands alone. */}
+      {embedded && (
+        <div className="sm:hidden">
+          <MeyFABSection
+            element="sun"
+            label="Mandala actions"
+            items={[
+              ...(row.type === "way"
+                ? []
+                : [
+                    {
+                      id: "upgrade",
+                      label: "Upgrade",
+                      icon: "arrowUp" as const,
+                      color: "water" as const,
+                      onClick: () => setUpgrading(true),
+                      disabled: busy,
+                    },
+                  ]),
+              {
+                id: "swap",
+                label: swapping ? "Cancel" : "Swap",
+                icon: "swap",
+                color: "sun" as const,
+                onClick: toggleSwap,
+                disabled: busy,
+              },
+              {
+                id: "delete",
+                label: "Delete",
+                icon: "x",
+                color: "cross",
+                onClick: () => setConfirming(true),
+                disabled: busy,
+              },
+            ]}
+          />
+        </div>
+      )}
       {!embedded && (
         <MeyFABSection
           element="sun"
@@ -427,14 +533,16 @@ const HEIGHT_STYLE = {
  * The mandala page: card list left + mandala stage right on desktop
  * (stage fits its pane, no scroll), detail-only on mobile with a back
  * button to the shelf. `embedded` renders just the stage for the
- * shelf's detail pane (actions inline, no second FAB rail).
+ * shelf's detail pane (actions inline on desktop, FAB rail on mobile).
  */
 export default function MandalaDetailStage({ id, embedded }: { id: string; embedded?: boolean }) {
   const router = useRouter();
   if (embedded) return <MandalaDetailBody id={id} embedded />;
 
   return (
-    <section className="av-section-tight" style={{ paddingTop: 0, paddingBottom: 0 }}>
+    /* The detail page owns the viewport lock (its panes scroll themselves
+       on desktop; the stage fits on mobile) — the shelf page does not. */
+    <section data-mandala-page className="av-section-tight" style={{ paddingTop: 0, paddingBottom: 0 }}>
       <div className="av-container relative z-20">
         <SeatSlugHeader
           title="Mandala"

@@ -86,6 +86,16 @@ export async function createMeyMandala(input: {
   return row;
 }
 
+/** Rename a mandala; a blank title keeps the existing name. */
+export async function setMeyMandalaTitle(id: string, title: string): Promise<void> {
+  const existing = await mandalaStore.read(id);
+  if (!existing) return;
+  const trimmed = title.trim();
+  if (!trimmed || trimmed === existing.title) return;
+  await mandalaStore.write({ ...existing, title: trimmed, updated_at: nowIso() });
+  notifyMandalaChanged();
+}
+
 /** Set one eye's bottom-tag word; an empty (or blank) word clears it. */
 export async function setMeyMandalaWord(
   id: string,
