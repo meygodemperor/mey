@@ -230,15 +230,18 @@ async function walk(slug) {
   const healthy = NODE_ORDER.filter((n) => nodeHealth.get(n));
   const pools = healthy.length ? healthy : [...NODE_ORDER];
   const pref = [...new Set([row.node, ...NODE_ORDER.filter((n) => n !== row.node)])].filter((n) => pools.includes(n));
+  /* Pinned apps (meyavatar) live on their registry home permanently and
+   * never spill (owner law Dec 20): candidates = home node only. */
+  const pinnedPref = PINNED.has(slug) ? pref.filter((n) => n === row.node) : pref;
   /* Spill-first: only healthy nodes with a free slot are candidates. A full
    * home node spills to the next node with room — eviction happens ONLY
    * when the whole fleet pool is full (steady state: 13 apps, 15 slots). */
   const runningMap = await fleetRunning(pools);
-  let roomy = pref.filter((n) => (runningMap.get(n)?.length || 0) < (HARD_CAP[n] ?? 99));
+  let roomy = pinnedPref.filter((n) => (runningMap.get(n)?.length || 0) < (HARD_CAP[n] ?? 99));
   if (!roomy.length) {
     console.log(`[fleet-wake] fleet pool full — evicting global LRU for ${slug}`);
     await evictGlobalLRU(runningMap, 1);
-    roomy = pref.slice(0, 1);
+    roomy = pinnedPref.slice(0, 1);
   }
   for (const node of roomy) {
     walkState.set(slug, { node, at: Date.now() });
@@ -300,7 +303,7 @@ setInterval(async () => {
     for (const row of rows()) {
       const node = currentNode(row);
       const seen = lastSeen.get(row.key) || 0;
-      if (Date.now() - seen > IDLE_STOP_MS && await httpReady(targetPort(row, node))) {
+      if (!PINNED.has(row.key) && Date.now() - seen > IDLE_STOP_MS && await httpReady(targetPort(row, node))) {
         console.log(`[fleet-wake] idle-stop ${row.key} on ${node} (unvisited ${Math.round((Date.now() - seen) / 60000)}m)`);
         await stopOnNode(row, node);
       }
