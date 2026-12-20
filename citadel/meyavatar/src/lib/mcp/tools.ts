@@ -381,7 +381,7 @@ async function meyMcpCompleteQuestPart(input: unknown): Promise<MeyMcpToolResult
 async function meyMcpUncompleteQuestPart(input: unknown): Promise<MeyMcpToolResult> {
   const { questId, partId } = questPartSchema.parse(input);
   return meyMcpText(
-    (await questData.meyMcpUncompleteQuestPart(meyMcpCtx().userId, questId, partId)) ?? { error: "Quest or part not found." },
+    (await questData.meyMcpUncompleteQuestPart(meyMcpCtx().userId, questId, partId, meyMcpCtx().timezone)) ?? { error: "Quest or part not found." },
   );
 }
 
@@ -664,7 +664,7 @@ export function meyMcpRegisterTools(server: { registerTool: MeyMcpRegisterTool }
   );
   server.registerTool(
     "complete_quest_part",
-    { description: "Manually complete one part of a multi quest — marks the primary eye done and banks the part bonus. Note: parts bound to a manifestation converge to that manifestation's root state on the next cloud evaluation.", inputSchema: questPartSchema },
+    { description: "Manually complete one part of a multi quest — marks the primary eye done and banks the part bonus. Bound parts also complete their manifestation's root, so the completion survives cloud evaluation.", inputSchema: questPartSchema },
     (input) => meyMcpCompleteQuestPart(input),
   );
   server.registerTool(

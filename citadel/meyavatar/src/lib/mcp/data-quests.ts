@@ -251,17 +251,47 @@ async function bankPartAward(userId: string, questId: string, part: MeyMcpQuestP
   if (error) throw error;
 }
 
-/** Manual part completion — the app's contract, server-side. Script-bound parts still converge to their manifestation on the next evaluation. */
+/**
+ * Drive a bound manifestation's root to match a manual part toggle. The
+ * evaluator converges bound parts from root state on every pass, so a
+ * part-only completion is reverted (bonus retracted) at the next ping —
+ * root-first makes manual MCP completion durable. The root write runs
+ * its own evaluation, which completes/retracts the part through the
+ * normal engine path when the quest script binds it.
+ */
+async function syncBoundManifestationRoot(
+  userId: string,
+  part: MeyMcpQuestPart,
+  mode: MeyManifestNodeMode,
+  timezone: string | null,
+): Promise<void> {
+  if (!part.manifestationId) return;
+  const manifestation = await meyMcpGetManifestation(userId, part.manifestationId);
+  if (!manifestation) return;
+  await meyMcpSetManifestationNode(userId, part.manifestationId, manifestation.rootId, mode, timezone);
+}
+
+/** Manual part completion — the app's contract, server-side. Bound parts complete their manifestation root first so the completion sticks. */
 export async function meyMcpCompleteQuestPart(
   userId: string,
   questId: string,
   partId: string,
   timezone: string | null,
 ): Promise<MeyMcpQuestRow | null> {
-  const quest = await meyMcpGetQuest(userId, questId);
+  let quest = await meyMcpGetQuest(userId, questId);
   if (!quest || !quest.multi) return null;
-  const part = quest.parts.find((p) => p.id === partId);
+  let part = quest.parts.find((p) => p.id === partId);
   if (!part || part.done) return quest;
+  if (part.manifestationId) {
+    await syncBoundManifestationRoot(userId, part, "completed", timezone);
+    const fresh = await meyMcpGetQuest(userId, questId);
+    const freshPart = fresh?.parts.find((p) => p.id === partId);
+    if (freshPart?.done) return fresh;
+    if (fresh) {
+      quest = fresh;
+      part = freshPart ?? part;
+    }
+  }
   const day = meyMcpToday(timezone);
   await markEyeDone(userId, quest.primaryEye, day);
   await bankPartAward(userId, questId, part, day);
@@ -278,11 +308,26 @@ export async function meyMcpCompleteQuestPart(
   return data ? toQuest(data as ServerQuest) : null;
 }
 
-export async function meyMcpUncompleteQuestPart(userId: string, questId: string, partId: string): Promise<MeyMcpQuestRow | null> {
-  const quest = await meyMcpGetQuest(userId, questId);
+export async function meyMcpUncompleteQuestPart(
+  userId: string,
+  questId: string,
+  partId: string,
+  timezone: string | null,
+): Promise<MeyMcpQuestRow | null> {
+  let quest = await meyMcpGetQuest(userId, questId);
   if (!quest || !quest.multi) return null;
-  const part = quest.parts.find((p) => p.id === partId);
+  let part = quest.parts.find((p) => p.id === partId);
   if (!part || !part.done) return quest;
+  if (part.manifestationId) {
+    await syncBoundManifestationRoot(userId, part, "clear", timezone);
+    const fresh = await meyMcpGetQuest(userId, questId);
+    const freshPart = fresh?.parts.find((p) => p.id === partId);
+    if (fresh && freshPart && !freshPart.done) return fresh;
+    if (fresh) {
+      quest = fresh;
+      part = freshPart ?? part;
+    }
+  }
   const client = meyMcpService();
   const { error: awardError } = await client
     .from("meyavatar_quest_awards")
