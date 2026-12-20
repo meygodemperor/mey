@@ -33,9 +33,16 @@ export interface SaMonthGridProps {
   onSelect: (date: CalendarDate) => void;
   /** Fired when a spill-over day from another month is picked. */
   onAdjacentSelect?: (date: CalendarDate) => void;
+  /**
+   * "comfortable" (calendar page): wider-shorter cells, day number tucked
+   * in the corner, eye dominant. "compact" (journal picker): the original
+   * stacked number-over-small-eye cell.
+   */
+  density?: "comfortable" | "compact";
 }
 
-export function SaMonthGrid({ year, monthIndex, selected, today, onSelect, onAdjacentSelect }: SaMonthGridProps) {
+export function SaMonthGrid({ year, monthIndex, selected, today, onSelect, onAdjacentSelect, density = "compact" }: SaMonthGridProps) {
+  const comfortable = density === "comfortable";
   const daysInMonth = calendarMonthLength(monthIndex, year);
   const cells = Array.from({ length: daysInMonth }, (_, i) =>
     calendarFromDate(dateFromCalendar(year, monthIndex, i + 1)),
@@ -91,14 +98,25 @@ export function SaMonthGrid({ year, monthIndex, selected, today, onSelect, onAdj
               if (isAdjacent) onAdjacentSelect?.(cell);
             }}
             style={isSelectedRow && !isToday ? { borderColor: "#ff4400" } : undefined}
-            className={`flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-av-ink px-1 py-1 text-center shadow-[3px_3px_0_#1a0b0b] ${
-              isToday ? "bg-[#ff4400] text-white" : "bg-white text-av-ink"
-            } ${isAdjacent ? "opacity-45" : ""}`}
+            className={`flex cursor-pointer items-center justify-center rounded-lg border-2 border-av-ink text-center shadow-[3px_3px_0_#1a0b0b] ${
+              comfortable ? "relative aspect-[6/5] px-1 py-1" : "aspect-[4/5] flex-col gap-0.5 px-1 py-1"
+            } ${isToday ? "bg-[#ff4400] text-white" : "bg-white text-av-ink"} ${isAdjacent ? "opacity-45" : ""}`}
           >
-            <span className="font-heading text-lg leading-none font-bold">{cell.day}</span>
-            <span className="block h-6 w-6" aria-hidden="true">
-              <MeyEye element={dayElement(cell.dayName)} fluid crop centerPupil label="" />
-            </span>
+            {comfortable ? (
+              <>
+                <span className="font-heading absolute top-1 left-1.5 text-sm leading-none font-bold sm:text-base">{cell.day}</span>
+                <span className="block w-[66%]" aria-hidden="true">
+                  <MeyEye element={dayElement(cell.dayName)} fluid crop centerPupil label="" />
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="font-heading text-lg leading-none font-bold">{cell.day}</span>
+                <span className="block h-6 w-6" aria-hidden="true">
+                  <MeyEye element={dayElement(cell.dayName)} fluid crop centerPupil label="" />
+                </span>
+              </>
+            )}
           </div>
         );
       })}
@@ -204,16 +222,16 @@ export function SaMonthTitle({
           type="button"
           onClick={() => setPickerOpen(true)}
           aria-label={`Select month and year, currently ${CALENDAR_MONTHS[monthIndex].name} ${calendarEraLabel(year)}`}
-          className="flex items-center gap-3 rounded-xl border-2 border-av-ink bg-white px-5 py-2.5 shadow-[3px_3px_0_#1a0b0b]"
+          className="flex items-center gap-3 rounded-xl border-2 border-av-ink bg-white px-4 py-2 shadow-[3px_3px_0_#1a0b0b]"
         >
-          <span className="block h-10 w-10 shrink-0" aria-hidden="true">
+          <span className="block h-9 w-9 shrink-0" aria-hidden="true">
             <MeyEye element={CALENDAR_MONTHS[monthIndex].element as MeyGatewayElement} fluid crop centerPupil label="" />
           </span>
           <span className="text-left">
-            <span className="font-heading block text-3xl leading-none font-bold text-av-ink">
+            <span className="font-heading block text-2xl leading-none font-bold text-av-ink">
               {CALENDAR_MONTHS[monthIndex].name}
             </span>
-            <span className="block text-base font-bold text-av-ink/60">
+            <span className="block text-sm font-bold text-av-ink/60">
               {calendarEraLabel(year)}{isCalendarFlightYear(year) ? " · flight year" : ""}
             </span>
           </span>

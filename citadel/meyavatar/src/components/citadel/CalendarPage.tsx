@@ -61,9 +61,18 @@ export default function CalendarPage() {
         prev={{ label: "History", href: "/citadel/history" }}
         next={{ label: "History", href: "/citadel/history" }}
       />
-      <section className="av-section-tight calendar-page-lock">
-        <div className="av-container">
-          <div className="mx-auto grid w-full max-w-3xl gap-6">
+      {/* The calendar block is vertically centred in the space between the
+          fixed seat header (spacer 7.25rem; +8rem desktop nav pad) and the
+          mobile dock clearance (7rem) — same centred composition on every
+          viewport, instead of hugging the top on mobile. */}
+      <section className="av-section-tight calendar-page-lock flex min-h-[calc(100dvh-14.25rem)] flex-col justify-center sm:min-h-[calc(100dvh-15.25rem)]">
+        <div className="av-container w-full">
+          {/* Height-locked page (100dvh, no scroll): the column width is
+              capped by viewport height too, so the title, grid and the
+              conversion bar below all fit above the fold on desktop. */}
+          <div
+            className="mx-auto grid w-full gap-4 sm:max-w-[clamp(19rem,calc(100dvh-23rem),36rem)]"
+          >
           <SaMonthTitle
             year={viewYear}
             monthIndex={viewMonth}
@@ -80,6 +89,7 @@ export default function CalendarPage() {
             monthIndex={viewMonth}
             selected={selected}
             today={today}
+            density="comfortable"
             onSelect={setSelected}
             onAdjacentSelect={(date) => {
               setViewYear(date.year);
@@ -87,21 +97,26 @@ export default function CalendarPage() {
             }}
           />
 
-          <div className="flex w-full items-center rounded-xl border-2 border-av-ink bg-white px-4 py-3 shadow-[3px_3px_0_#1a0b0b]">
-            <div className="grid flex-[0.8] place-items-center">
-              <span className="block h-16 w-16" aria-hidden="true">
-                <MeyEye element={dayElement(selected.dayName)} fluid crop centerPupil label="" />
-              </span>
-            </div>
-            <div className="-ml-10 flex-[1.2]">
-              <p className="font-heading m-0 text-xl leading-tight font-bold text-av-ink">{selected.dayName}</p>
-              <p className="m-0 text-sm text-av-ink/70">
+          {/* Conversion bar — the selected day in SA ↔ Gregorian. */}
+          <div
+            className="flex w-full items-center gap-3 rounded-xl border-2 border-av-ink bg-white px-4 py-3 shadow-[3px_3px_0_#1a0b0b]"
+            aria-label={`Selected day: ${selected.dayName}, ${selected.day} ${selected.monthName}, ${calendarEraLabel(selected.year)}, which is ${GREGORIAN_FORMAT.format(dateFromCalendar(selected.year, selected.monthIndex, selected.day))} in the Gregorian calendar`}
+          >
+            <span className="block h-12 w-12 shrink-0" aria-hidden="true">
+              <MeyEye element={dayElement(selected.dayName)} fluid crop centerPupil label="" />
+            </span>
+            <div className="min-w-0" aria-hidden="true">
+              <p className="font-heading m-0 truncate text-lg leading-tight font-bold text-av-ink">{selected.dayName}</p>
+              <p className="m-0 text-sm whitespace-nowrap text-av-ink/70">
                 {selected.day} {selected.monthName} · {calendarEraLabel(selected.year)}
               </p>
-              <p aria-hidden="true" className="m-0 leading-none text-av-ink/50">
-                •
-              </p>
-              <p className="m-0 text-sm text-av-ink/70">
+            </div>
+            <span aria-hidden="true" className="font-heading mx-auto text-xl leading-none font-bold text-av-ink/50">
+              →
+            </span>
+            <div className="shrink-0 text-right" aria-hidden="true">
+              <p className="m-0 text-[11px] leading-tight font-bold tracking-[0.18em] text-av-ink/50 uppercase">Gregorian</p>
+              <p className="m-0 text-sm font-bold whitespace-nowrap text-av-ink">
                 {GREGORIAN_FORMAT.format(dateFromCalendar(selected.year, selected.monthIndex, selected.day))}
               </p>
             </div>
