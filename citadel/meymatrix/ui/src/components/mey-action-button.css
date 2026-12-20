@@ -18,8 +18,12 @@
     transition: transform 120ms ease;
   }
 
-  .mey-action-button:hover {
-    transform: translateY(-1px);
+  /* Hover-capable pointers only: on touch a tap sticks as :hover and
+   * the lift would linger after the press. */
+  @media (hover: hover) and (pointer: fine) {
+    .mey-action-button:hover {
+      transform: translateY(-1px);
+    }
   }
 
   .mey-action-button:active {

@@ -62,6 +62,7 @@ function MeyActionCardImpl({
   onPointerUp,
   onPointerLeave,
   onPointerCancel,
+  onPointerMove,
   ...rest
 }: MeyActionCardImplProps) {
   /* Keyboard press mirrors the mouse :active press (canonical pattern):
@@ -82,6 +83,23 @@ function MeyActionCardImpl({
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
+  /* Scroll intent: a press that moves past a small slop is a scroll/drag,
+   * never a tap — cancel the press (dip releases at once) and suppress the
+   * trailing click's select, instead of relying on the browser to cancel
+   * the click after the pan (PWA WebViews don't always). */
+  const pressOrigin = useRef<{ x: number; y: number } | null>(null);
+  const dragCancelled = useRef(false);
+  /* Touch/pen presses paint their dip only after a short beat: a scroll
+   * gesture claims the pointer (move past slop, or pointercancel) within
+   * that window, so scrolling across a card never flashes its press
+   * animation. Mouse presses paint at once (no scroll-from-card). */
+  const pressDelay = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function clearPressDelay() {
+    if (pressDelay.current) {
+      clearTimeout(pressDelay.current);
+      pressDelay.current = null;
+    }
+  }
   function clearRelease() {
     if (releaseTimer.current) {
       clearTimeout(releaseTimer.current);
@@ -100,6 +118,7 @@ function MeyActionCardImpl({
     setPressed(true);
   }
   function pressUp() {
+    clearPressDelay();
     /* A pending select owns the release — it fires (and releases) once
      * the minimum press window elapses. */
     if (selectTimer.current) return;
@@ -135,6 +154,7 @@ function MeyActionCardImpl({
     () => () => {
       clearRelease();
       clearSelect();
+      clearPressDelay();
     },
     [],
   );
@@ -155,11 +175,51 @@ function MeyActionCardImpl({
    * alone flashes too briefly (or not at all) on touch taps. */
   function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     onPointerDown?.(e);
-    if (e.button === 0 || e.pointerType === "touch" || e.pointerType === "pen") pressDown();
+    if (e.button === 0 || e.pointerType === "touch" || e.pointerType === "pen") {
+      pressStart.current = Date.now();
+      clearRelease();
+      clearPressDelay();
+      pressOrigin.current = { x: e.clientX, y: e.clientY };
+      dragCancelled.current = false;
+      /* Mouse dips at once; touch/pen dip only once the gesture is known
+       * to be a tap (still down, unmoved, after the beat). */
+      if (e.pointerType === "mouse") {
+        setPressed(true);
+      } else {
+        pressDelay.current = setTimeout(() => setPressed(true), 70);
+      }
+    }
+  }
+  function handlePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    onPointerMove?.(e);
+    const origin = pressOrigin.current;
+    if (!origin || dragCancelled.current) return;
+    if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) <= 10) return;
+    dragCancelled.current = true;
+    pressOrigin.current = null;
+    clearSelect();
+    clearRelease();
+    clearPressDelay();
+    setPressed(false);
   }
   function handlePointerRelease(kind: "up" | "leave" | "cancel") {
     return (e: ReactPointerEvent<HTMLDivElement>) => {
-      pressUp();
+      /* A scroll-taken pointer (cancel) or an already-cancelled drag
+       * releases at once — no minimum-press dip hold while scrolling. */
+      if (kind === "cancel") {
+        dragCancelled.current = true;
+        pressOrigin.current = null;
+        clearSelect();
+        clearRelease();
+        clearPressDelay();
+        setPressed(false);
+      } else if (dragCancelled.current) {
+        clearRelease();
+        clearPressDelay();
+        setPressed(false);
+      } else {
+        pressUp();
+      }
       if (kind === "up") onPointerUp?.(e);
       else if (kind === "leave") onPointerLeave?.(e);
       else onPointerCancel?.(e);
@@ -170,6 +230,12 @@ function MeyActionCardImpl({
    * caller-supplied onClick (via ...rest) still runs at once. */
   function handleClick(e: ReactMouseEvent<HTMLDivElement>) {
     onClick?.(e);
+    pressOrigin.current = null;
+    /* The click trailing a scroll drag is not a tap. */
+    if (dragCancelled.current) {
+      dragCancelled.current = false;
+      return;
+    }
     if (!e.defaultPrevented) commitSelect();
   }
 
@@ -186,6 +252,7 @@ function MeyActionCardImpl({
         onBlur?.(e);
       }}
       onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
       onPointerUp={handlePointerRelease("up")}
       onPointerLeave={handlePointerRelease("leave")}
       onPointerCancel={handlePointerRelease("cancel")}

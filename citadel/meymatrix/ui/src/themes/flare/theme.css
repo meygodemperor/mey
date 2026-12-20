@@ -144,7 +144,13 @@
 [data-mey-theme="flare"] [data-mey-card][data-interactive="true"] {
   box-shadow: var(--mey-shadow);
 }
-[data-mey-theme="flare"] [data-mey-card][data-interactive="true"]:hover,
+/* Hover gated to hover-capable pointers (touch taps stick as :hover);
+ * keyboard focus keeps the highlight everywhere. */
+@media (hover: hover) and (pointer: fine) {
+  [data-mey-theme="flare"] [data-mey-card][data-interactive="true"]:hover {
+    box-shadow: 8px 8px 0 rgba(255, 68, 0, 0.9), var(--mey-shadow);
+  }
+}
 [data-mey-theme="flare"] [data-mey-card][data-interactive="true"]:focus-visible {
   box-shadow: 8px 8px 0 rgba(255, 68, 0, 0.9), var(--mey-shadow);
 }
@@ -652,8 +658,10 @@
 /* Small buttons: hover may lift 1px (kit behaviour) but the shadow
  * geometry never grows; press travels the full 3px offset while
  * the shadow collapses to 0. Transforms only — neighbours never move. */
-[data-mey-theme="flare"] .mey-action-button:hover:not(:disabled) {
-  box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
+@media (hover: hover) and (pointer: fine) {
+  [data-mey-theme="flare"] .mey-action-button:hover:not(:disabled) {
+    box-shadow: 3px 3px 0 rgba(26, 11, 11, 0.9);
+  }
 }
 
 [data-mey-theme="flare"] .mey-action-button:active:not(:disabled) {
@@ -710,11 +718,19 @@
   }
 }
 
-/* Press (mouse :active, or keyboard data-pressed): travel the theme
- * shadow's full 6px offset and collapse the shadow to nothing.
+/* Press: travel the theme shadow's full 6px offset and collapse the
+ * shadow to nothing. Mouse gets :active (hover-capable pointers only —
+ * on touch :active sticks for the whole scroll drag). Touch/pen and
+ * keyboard arrive via data-pressed, which the component only sets once
+ * the gesture is a tap, never mid-scroll.
  * Specificity (0,4,0) + later order beats the flare card hover rule
  * above (also 0,4,0) — mouse presses are always hovered. */
-[data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"]:active,
+@media (hover: hover) and (pointer: fine) {
+  [data-mey-theme="flare"] [data-mey-action-card][data-selectable="true"]:active {
+    transform: translate(6px, 6px);
+    box-shadow: none;
+  }
+}
 [data-mey-theme="flare"] [data-mey-action-card][data-interactive="true"][data-pressed="true"] {
   transform: translate(6px, 6px);
   box-shadow: none;
