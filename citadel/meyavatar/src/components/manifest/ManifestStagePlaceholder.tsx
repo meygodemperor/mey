@@ -6,6 +6,7 @@
  */
 import { MeyCard, MeyEye, type MeyGatewayElement } from "@meymatrix/ui";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import { manifestStageNeighbors } from "@/components/seat/SeatTabs";
 
 export default function ManifestStagePlaceholder({
   element,
@@ -22,6 +23,7 @@ export default function ManifestStagePlaceholder({
         <SeatSlugHeader
           title={stage}
           centerHref="/manifest"
+          {...manifestStageNeighbors(`/manifest/${stage.toLowerCase()}`)}
           eyes={[
             { element: "abyss", label: "Manifest", href: "/manifest" },
             { element, label: stage, href: `/manifest/${stage.toLowerCase()}` },

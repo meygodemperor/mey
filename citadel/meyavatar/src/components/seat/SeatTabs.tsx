@@ -50,21 +50,33 @@ export function CitadelTabs() {
  * recipes shelf; the rest are blank seats until their work lands. Plan is
  * the home for manifest work that isn't a recipe.
  */
+export const MANIFEST_STAGE_TABS = [
+  { value: "prototype", element: "sun", label: "Prototype", href: "/manifest/prototype" },
+  { value: "optimise", element: "sky", label: "Optimise", href: "/manifest/optimise" },
+  { value: "tools", element: "abyss", label: "Tools", href: "/manifest/manifest" },
+  { value: "style", element: "fire", label: "Style", href: "/manifest/style" },
+  { value: "build", element: "earth", label: "Build", href: "/manifest/build" },
+  { value: "plan", element: "water", label: "Plan", href: "/manifest/plan" },
+  { value: "debug", element: "air", label: "Debug", href: "/manifest/debug" },
+] as const;
+
+/** Ring neighbours of a manifest stage by href — prev/next arrows derive
+ * from the stage list, never hand-wired per page. */
+export function manifestStageNeighbors(href: string) {
+  const i = MANIFEST_STAGE_TABS.findIndex((t) => t.href === href);
+  if (i < 0) return {};
+  const n = MANIFEST_STAGE_TABS.length;
+  const prev = MANIFEST_STAGE_TABS[(i - 1 + n) % n];
+  const next = MANIFEST_STAGE_TABS[(i + 1) % n];
+  return {
+    prev: { label: prev.label, href: prev.href },
+    next: { label: next.label, href: next.href },
+  };
+}
+
 export function ManifestTabs() {
   return (
-    <SeatMandalaTabs
-      label="Manifest shelves"
-      selectorHref="/manifest"
-      tabs={[
-        { value: "prototype", element: "sun", label: "Prototype", href: "/manifest/prototype" },
-        { value: "optimise", element: "sky", label: "Optimise", href: "/manifest/optimise" },
-        { value: "tools", element: "abyss", label: "Tools", href: "/manifest/manifest" },
-        { value: "style", element: "fire", label: "Style", href: "/manifest/style" },
-        { value: "build", element: "earth", label: "Build", href: "/manifest/build" },
-        { value: "plan", element: "water", label: "Plan", href: "/manifest/plan" },
-        { value: "debug", element: "air", label: "Debug", href: "/manifest/debug" },
-      ]}
-    />
+    <SeatMandalaTabs label="Manifest shelves" selectorHref="/manifest" tabs={[...MANIFEST_STAGE_TABS]} />
   );
 }
 
