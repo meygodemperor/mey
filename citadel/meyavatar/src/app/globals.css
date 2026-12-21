@@ -909,30 +909,18 @@ section[id] {
     height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 0.5rem);
   }
   .avatar-nav-v2__toolbar {
-    /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks under the
-     * dock's top edge. The bar's background/border/shadow live on the
-     * clip wrapper so the expand frame can tuck behind the bar. */
-    bottom: calc(0.5rem + 36px);
-    width: min(calc(100vw - 4rem), 72rem);
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-  }
-  .avatar-nav-v2__clip {
-    display: flex;
-    flex: 1;
-    min-width: 0;
+    /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 24px under
+     * the dock's top edge so it emerges from behind the nav. Height
+     * rides max-height so the expand tween can grow/shrink it. */
+    bottom: calc(0.5rem + 20px);
+    height: auto;
+    min-height: 4.5rem;
+    max-height: 4.5rem;
     overflow: hidden;
-    min-height: 3.5rem;
-    max-height: 3.5rem;
-    transition: max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
-    position: relative;
-    z-index: 1;
-    background: var(--mey-nav-bg, linear-gradient(180deg, #ffffff 0%, #fbeee2 100%));
-    border: 2px solid var(--color-av-ink, #1a0b0b);
-    border-bottom: 0;
+    transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease, max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+    width: min(calc(100vw - 4rem), 72rem);
     border-radius: 1rem 1rem 0 0;
-    box-shadow: 3px 3px 0 var(--color-av-ink, #1a0b0b);
+    border-bottom: 0;
   }
   /* Expanded: slots stack their buttons one per row with text back,
    * toolbar grows to fit two rows (one row = same height as collapsed). */
@@ -940,15 +928,9 @@ section[id] {
     /* Visible gaps all measure 20px: top pad 16px + stacked borders,
      * slot gap 20px, bottom pad (20px + 6px dock-overlap adjust). */
     padding-top: 1rem;
-    padding-bottom: calc(1.25rem + 6px);
+    padding-bottom: calc(1.25rem + 24px);
     align-items: flex-start;
-  }
-  /* No forced collapsed height when expanded: the bar is exactly
-   * padding + rows + gaps, so above/between/below all measure 12px. */
-  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__clip {
     min-height: 0;
-  }
-  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__clip {
     max-height: 12rem;
   }
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot {
@@ -980,12 +962,14 @@ section[id] {
     justify-content: center;
     position: absolute;
     left: 50%;
-    top: -32px;
     transform: translateX(-50%);
-    /* Behind the clip bar (z-1): only the peeking top shows. Extra
-     * height + bottom padding give the chevron air below it before
-     * the toolbar edge cuts across. */
+    /* Behind the toolbar (z-0 sibling): only the peeking top shows.
+     * Bottom is set by measurement in AvatarNavV2 (rides the toolbar's
+     * top edge as it tweens); this is the collapsed fallback. Extra
+     * height + bottom padding give the chevron air below it. */
+    bottom: calc(0.5rem + 20px + 4.5rem - 12px);
     z-index: 0;
+    transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease;
     width: 4rem;
     height: 2.75rem;
     padding: 0 0 8px;
@@ -1004,7 +988,9 @@ section[id] {
   .avatar-nav-v2__expand[aria-expanded="true"] svg {
     transform: rotate(180deg);
   }
-  .avatar-nav-v2__toolbar--closed .avatar-nav-v2__expand {
+  .avatar-nav-v2__expand--closed {
+    transform: translate(-50%, 48px);
+    opacity: 0;
     pointer-events: none;
   }
   /* The enthroned centre eye's oversized span overflows into the
@@ -1050,9 +1036,10 @@ section[id] {
    * inverted vs desktop (left-registered actions render right, and
    * vice versa). No dock overlap anymore, so no compensating pad. */
   .avatar-nav-v2__slot {
-    /* 10px bottom pad: measured from the toolbar's border top to the
-     * dock's top edge, the air above and below the button is equal. */
-    padding-bottom: 10px;
+    /* 26px bottom pad against the 24px dock overlap: measured from
+     * the toolbar's border top to the dock's top edge, the air above
+     * and below the button is equal. */
+    padding-bottom: 26px;
     justify-content: center;
   }
   .avatar-nav-v2__slot--left {
