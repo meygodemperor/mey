@@ -40,7 +40,8 @@ export interface MeyMcpBoardRow {
   day: string;
   status: "off" | "done";
   note: string;
-  /** Auto-completed abyss row (system-set, no manual tap behind it). */
+  /** Auto-completed row (system-set, no manual tap behind it): abyss by
+   * derivation, cross while the Overcome Lust quest is active. */
   auto?: boolean;
   updated_at: string;
 }
@@ -63,6 +64,44 @@ async function recomputeAbyssAuto(userId: string, day: string): Promise<void> {
     .from("meyavatar_transcend")
     .upsert(
       { user_id: userId, element: "abyss", day, status: desired, note: abyss?.note ?? "", auto: true, updated_at: nowIso() },
+      { onConflict: "user_id,element,day" },
+    );
+  if (error) throw error;
+}
+
+/** Overcome Lust quest id — canonical seed in lib/quests.ts; client mirror
+ * recomputeMeySacrificeAuto in lib/transcend.ts. Kept local here like the
+ * abyss mirror above so the MCP route never pulls the client store module. */
+const MEY_OVERCOME_LUST_QUEST_ID = "seed-overcome-lust";
+
+/**
+ * Overcome Lust auto-completion — mirrors recomputeMeySacrificeAuto:
+ * while the permanent quest is active, sacrifice (cross) completes today
+ * by itself. A manual cross row (auto falsy, including a manual off
+ * today) persists for the day — sacrifice is deliberately NOT tap-locked
+ * the way auto-abyss is; only auto/missing rows follow quest status.
+ * Today only — past days are never rewritten.
+ */
+async function recomputeSacrificeAuto(userId: string, day: string, timezone?: string | null): Promise<void> {
+  if (day !== meyMcpToday(timezone ?? null)) return;
+  const { data: quest, error: questError } = await meyMcpService()
+    .from("meyavatar_quests")
+    .select("status")
+    .eq("user_id", userId)
+    .eq("id", MEY_OVERCOME_LUST_QUEST_ID)
+    .maybeSingle();
+  if (questError) throw questError;
+  const active = (quest as { status: string } | null)?.status === "active";
+  const rows = await meyMcpGetBoard(userId, day);
+  const cross = rows.find((r) => r.element === "cross");
+  if (cross && !cross.auto) return;
+  const desired = active ? "done" : "off";
+  if (cross?.status === desired) return;
+  if (!cross && desired === "off") return;
+  const { error } = await meyMcpService()
+    .from("meyavatar_transcend")
+    .upsert(
+      { user_id: userId, element: "cross", day, status: desired, note: cross?.note ?? "", auto: true, updated_at: nowIso() },
       { onConflict: "user_id,element,day" },
     );
   if (error) throw error;
@@ -98,16 +137,30 @@ export async function meyMcpSetBoardStatus(
   note: string,
   timezone?: string | null,
 ): Promise<MeyMcpBoardRow> {
+  /* Auto-failure tap-lock (abyss only) — mirrors writeMeyTranscend: an
+   * auto-completed abyss row cannot be cancelled or flipped manual.
+   * Cancelling is a no-op returning the row unchanged; a note-only edit
+   * keeps the auto provenance. Manual abyss rows behave as before. */
+  let preserveAuto = false;
+  if (element === "abyss") {
+    const existing = (await meyMcpGetBoard(userId, day)).find((r) => r.element === "abyss");
+    if (existing?.auto && existing.status === "done") {
+      if (status === "off" || note === existing.note) return existing;
+      preserveAuto = true;
+    }
+  }
   const { data, error } = await meyMcpService()
     .from("meyavatar_transcend")
     // Explicit writes are manual: clear any prior auto flag so the tap persists.
-    .upsert({ user_id: userId, element, day, status, note, auto: false, updated_at: nowIso() }, { onConflict: "user_id,element,day" })
+    .upsert({ user_id: userId, element, day, status, note, auto: preserveAuto, updated_at: nowIso() }, { onConflict: "user_id,element,day" })
     .select("element, day, status, note, auto, updated_at")
     .single();
   if (error) throw error;
   // Failure auto-completion re-derives for the day (manual rows persist),
-  // then board writes converge scripted quests (e.g. Microtranscendents) inline.
+  // sacrifice follows Overcome Lust, then board writes converge scripted
+  // quests (e.g. Microtranscendents) inline.
   await recomputeAbyssAuto(userId, day).catch(() => {});
+  await recomputeSacrificeAuto(userId, day, timezone).catch(() => {});
   // Best-effort: the write already landed, and the next evaluation catches up.
   await evaluateMeyQuestsForUser(userId, meyMcpToday(timezone ?? null)).catch(() => {});
   return data as MeyMcpBoardRow;

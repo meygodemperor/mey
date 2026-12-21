@@ -73,8 +73,11 @@ export default function GatewayStage() {
     await writeMeyTranscend(element, current?.status === "done" ? "off" : "done", current?.note ?? "");
   }
 
-  const abyssAutoNow = useMemo(
-    () => (todayRows ?? []).some((row) => row.element === "abyss" && row.auto && row.status === "done"),
+  // Auto-completed eyes wear the solid tag with black ink — any eye whose
+  // own row is auto+done (failure by derivation; sacrifice while the
+  // Overcome Lust quest is active), never an abyss-only rule.
+  const autoDoneElements = useMemo(
+    () => new Set((todayRows ?? []).filter((row) => row.auto && row.status === "done").map((row) => row.element)),
     [todayRows],
   );
 
@@ -83,16 +86,16 @@ export default function GatewayStage() {
     if (!title) return undefined;
     // While loading, tags stay unskinned (no tag) rather than flashing ink.
     if (loading) return undefined;
-    // Auto-completed failure wears the completed solid tag, but its letter
+    // An auto-completed eye wears the completed solid tag, but its letter
     // is black where a manual completion's is white.
-    const autoAbyss = element === "abyss" && abyssAutoNow;
+    const autoDone = autoDoneElements.has(element);
     return {
       bottomTag: (
         <MeyEyeTag
           element="sun"
           variant={doneByElement.get(element) ? "solid" : "ink"}
           size="sm"
-          cssVars={autoAbyss ? ({ "--primary-foreground": "#1a0b0b" } as CSSProperties) : undefined}
+          cssVars={autoDone ? ({ "--primary-foreground": "#1a0b0b" } as CSSProperties) : undefined}
         >
           {title}
         </MeyEyeTag>

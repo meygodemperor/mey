@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { MeyButton, MeyEye, MeyEyeTag, MeyLabel, MeySkeleton, MeySkeletonText, MeyTextarea, type MeyGatewayElement } from "@meymatrix/ui";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
@@ -86,6 +86,11 @@ function MarkForm({
     setNote((prev) => (prev === next.note ? prev : next.note));
   }, [boardRows, element, today]);
 
+  // Auto-completed eyes wear black ink on the solid tag here too — the
+  // same generalized rule as the board mandala (any eye, not abyss-only).
+  const liveRow = boardRows?.find((r) => r.element === element && r.day === today);
+  const autoDone = !!liveRow?.auto && liveRow.status === "done" && status === "done";
+
   function back() {
     router.replace("/transcend");
   }
@@ -113,7 +118,12 @@ function MarkForm({
           size={222}
           crop
           bottomTag={
-            <MeyEyeTag element="sun" variant={status === "done" ? "solid" : "ink"} size="lg">
+            <MeyEyeTag
+              element="sun"
+              variant={status === "done" ? "solid" : "ink"}
+              size="lg"
+              cssVars={autoDone ? ({ "--primary-foreground": "#1a0b0b" } as CSSProperties) : undefined}
+            >
               {GATEWAY_TAGS[element]}
             </MeyEyeTag>
           }

@@ -23,10 +23,12 @@ import { randomUUID } from "./id";
 import { meyUnconvergedRowIds } from "./unconverged";
 import { MEY_MANIFEST_EVENT } from "./manifest";
 import {
+  MEY_OVERCOME_LUST_QUEST_ID,
   MEY_TRANSCEND_CHANGED_EVENT,
   meyToday,
   meyTranscendStore,
   readMeyTranscendToday,
+  recomputeMeySacrificeAuto,
   writeMeyTranscend,
 } from "./transcend";
 
@@ -179,6 +181,25 @@ export const MEY_FESTIVAL_SCRIPT = [
   "  do complete-part event.manifestationId",
 ].join("\n");
 
+/**
+ * Overcome Lust — permanent and script-inert. The mechanic is the board
+ * recompute (`recomputeMeySacrificeAuto` in transcend.ts, mirrored in the
+ * cloud evaluator): while this quest is active, sacrifice (cross)
+ * auto-completes daily; a manual off stands for that day. The script
+ * itself never fires (score.today is never negative) — it exists so the
+ * quest is system-managed like the other scripted seeds: no parts, no
+ * awards, no manual complete/reopen, no completion state.
+ */
+export const MEY_OVERCOME_LUST_SCRIPT = [
+  "# Overcome Lust — permanent. While active, sacrifice (cross) auto-completes",
+  "# daily via the board recompute in lib/transcend.ts (mirrors failure",
+  "# auto-completion): a manual off stands for that day, tomorrow completes",
+  "# again. No parts, no awards, no completion — this script never fires.",
+  "on transcend.changed",
+  "  when score.today < 0",
+  "  do award 0 while-holds",
+].join("\n");
+
 /** Pre-indentation seed scripts — migrated to the formatted form on sight. */
 const LEGACY_SEED_SCRIPTS: Record<string, string> = {
   "seed-christmas-gifts": [
@@ -259,6 +280,21 @@ const SEED_MEYAVATAR_FESTIVAL: MeyQuestRow = {
   ],
 };
 
+const SEED_OVERCOME_LUST: MeyQuestRow = {
+  id: MEY_OVERCOME_LUST_QUEST_ID,
+  updated_at: "2026-12-21T00:00:00.000Z",
+  name: "Overcome Lust",
+  description:
+    "Permanent quest — while active, sacrifice completes itself every day. Turn sacrifice off and the off stands for that day; tomorrow it completes again. Nothing to finish, nothing to win.",
+  multi: false,
+  status: "active",
+  done: false,
+  primaryEye: "cross",
+  bonusMarks: [],
+  script: MEY_OVERCOME_LUST_SCRIPT,
+  parts: [],
+};
+
 /** Seeds retired for having no logic yet — rows a previous seed wrote are
  * deleted (awards included) so they leave the shelf for good. */
 const RETIRED_QUEST_IDS = ["seed-jesus-sacrifice", "seed-meyavatar-mvp", "seed-still-water"] as const;
@@ -275,7 +311,7 @@ export async function ensureMeyQuestSeeds(): Promise<void> {
     await questsStore.remove(retiredId);
     notifyQuestsChanged();
   }
-  for (const seed of [SEED_CHRISTMAS_GIFTS, SEED_MICROTRANSCENDENTS, SEED_MEYAVATAR_FESTIVAL]) {
+  for (const seed of [SEED_CHRISTMAS_GIFTS, SEED_MICROTRANSCENDENTS, SEED_MEYAVATAR_FESTIVAL, SEED_OVERCOME_LUST]) {
     const existing = await questsStore.read(seed.id);
     if (!existing) {
       await questsStore.write(seed);
@@ -303,6 +339,9 @@ export async function ensureMeyQuestSeeds(): Promise<void> {
       await questsStore.write({ ...merged, updated_at: nowIso() });
     }
   }
+  // Freshly seeded/activated Overcome Lust completes today's sacrifice
+  // (no-op when the quest is not active or today carries a manual row).
+  await recomputeMeySacrificeAuto(meyToday());
 }
 
 /** Primary eye with fallback for rows forged before it existed. */
@@ -518,6 +557,10 @@ export async function activateMeyQuest(questId: string): Promise<void> {
     updated_at: nowIso(),
   });
   notifyQuestsChanged();
+  // Activating Overcome Lust completes today's sacrifice right away.
+  if (questId === MEY_OVERCOME_LUST_QUEST_ID) {
+    await recomputeMeySacrificeAuto(meyToday());
+  }
 }
 
 export async function deleteMeyQuest(questId: string): Promise<void> {

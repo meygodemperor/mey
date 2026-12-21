@@ -52,14 +52,28 @@ export default function CitadelDayStage({ day }: { day: string }) {
     [dayRows],
   );
 
+  // Auto-completed eyes wear black ink on the solid tag — the same
+  // generalized rule as the live board (any eye, not abyss-only). This
+  // replay mirrors it from the stored rows' own auto flags.
+  const autoDoneElements = useMemo(
+    () => new Set((dayRows ?? []).filter((row) => row.auto && row.status === "done").map((row) => row.element)),
+    [dayRows],
+  );
+
   function gatewayTags(element: MeyGatewayElement) {
     const title = GATEWAY_TAGS[element];
     if (!title) return undefined;
     // While loading, tags stay unskinned (no tag) rather than flashing ink.
     if (loading) return undefined;
+    const autoDone = autoDoneElements.has(element);
     return {
       bottomTag: (
-        <MeyEyeTag element="sun" variant={doneByElement.get(element) ? "solid" : "ink"} size="sm">
+        <MeyEyeTag
+          element="sun"
+          variant={doneByElement.get(element) ? "solid" : "ink"}
+          size="sm"
+          cssVars={autoDone ? ({ "--primary-foreground": "#1a0b0b" } as CSSProperties) : undefined}
+        >
           {title}
         </MeyEyeTag>
       ),

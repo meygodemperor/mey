@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import {
   MeyActionButton,
@@ -343,6 +343,11 @@ function ExerciseForm({
     setExercises(next);
   };
 
+  // Auto-completed eyes wear black ink on the solid tag — the same
+  // generalized rule as the board mandala (any eye, not abyss-only).
+  const liveBoardRow = boardRows?.find((r) => r.element === element && r.day === day);
+  const autoDone = !!liveBoardRow?.auto && liveBoardRow.status === "done" && status === "done";
+
   return (
     <section className="av-section">
       <div className="av-container grid justify-items-center gap-6">
@@ -352,7 +357,12 @@ function ExerciseForm({
           size={222}
           crop
           bottomTag={
-            <MeyEyeTag element="sun" variant={status === "done" ? "solid" : "ink"} size="lg">
+            <MeyEyeTag
+              element="sun"
+              variant={status === "done" ? "solid" : "ink"}
+              size="lg"
+              cssVars={autoDone ? ({ "--primary-foreground": "#1a0b0b" } as CSSProperties) : undefined}
+            >
               {GATEWAY_TAGS[element]}
             </MeyEyeTag>
           }

@@ -16,6 +16,11 @@ import {
 
 const nowIso = (): string => new Date().toISOString();
 
+/** Overcome Lust quest id — canonical seed in lib/quests.ts, client mirror
+ * in lib/transcend.ts. Kept local here (like the abyss mirror in data.ts)
+ * so the evaluator route never pulls the client store module. */
+const MEY_OVERCOME_LUST_QUEST_ID = "seed-overcome-lust";
+
 interface ServerQuestRow {
   id: string;
   name: string;
@@ -82,7 +87,7 @@ export async function evaluateMeyQuestsForUser(userId: string, day: string): Pro
       .select("id,recipe_id,nodes,root_id,status")
       .eq("user_id", userId),
     client.from("meyavatar_transcend")
-      .select("element,day,status,note")
+      .select("element,day,status,note,auto")
       .eq("user_id", userId),
   ]);
   for (const result of [questRows, awardRows, manifestationRows, boardRows]) {
@@ -98,7 +103,7 @@ export async function evaluateMeyQuestsForUser(userId: string, day: string): Pro
       script_state: row.script_state ?? {},
     });
   }
-  const board = (boardRows.data ?? []) as Array<{ element: string; day: string; status: string; note: string }>;
+  const board = (boardRows.data ?? []) as Array<{ element: string; day: string; status: string; note: string; auto?: boolean }>;
   const noteByKey = new Map(board.map((row) => [`${row.element}:${row.day}`, row.note] as const));
 
   const actions: MeyEngineAction[] = evaluateQuestScripts({
@@ -217,6 +222,37 @@ export async function evaluateMeyQuestsForUser(userId: string, day: string): Pro
     } else if (action.kind === "set-script-state") {
       quest.script_state = { ...action.state };
       applied += 1;
+    }
+  }
+
+  // Overcome Lust (permanent, script-inert): while its quest is active,
+  // sacrifice (cross) auto-completes for `day` — the server mirror of
+  // recomputeMeySacrificeAuto in lib/transcend.ts. A manual cross row
+  // (auto falsy, including a manual off today) always persists for the
+  // day; only auto/missing rows follow the quest's active state. Runs
+  // after script actions and never marks the quest touched (its row is
+  // not rewritten by evaluation). Idempotent like every action above.
+  const lustQuest = quests.get(MEY_OVERCOME_LUST_QUEST_ID);
+  if (lustQuest) {
+    const cross = board.find((row) => row.element === "cross" && row.day === day);
+    if (!cross || cross.auto) {
+      const desired = lustQuest.status === "active" ? "done" : "off";
+      if (cross?.status !== desired && (cross || desired === "done")) {
+        const { error } = await client.from("meyavatar_transcend").upsert(
+          {
+            user_id: userId,
+            element: "cross",
+            day,
+            status: desired,
+            note: noteByKey.get(`cross:${day}`) ?? "",
+            auto: true,
+            updated_at: nowIso(),
+          },
+          { onConflict: "user_id,element,day" },
+        );
+        if (error) throw error;
+        applied += 1;
+      }
     }
   }
 

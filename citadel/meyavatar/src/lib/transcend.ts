@@ -25,7 +25,8 @@ export interface MeyTranscendRow {
   status: MeyTranscendStatus;
   note: string;
   /**
-   * Auto-completed state (abyss only): the system set this row, no manual
+   * Auto-completed state (abyss failure derivation; cross sacrifice while
+   * the Overcome Lust quest is active): the system set this row, no manual
    * tap behind it. Manual writes always clear the flag and then persist
    * regardless of the other eyes (see meyAbyssAutoStatus).
    */
@@ -107,6 +108,50 @@ export async function recomputeMeyAbyssAuto(day: string): Promise<void> {
   dispatchTranscendChanged("abyss", day, desired);
 }
 
+/**
+ * Overcome Lust quest id — the canonical seed row lives in lib/quests.ts;
+ * the id is defined here so board recomputes never import the quests
+ * module (it imports this one).
+ */
+export const MEY_OVERCOME_LUST_QUEST_ID = "seed-overcome-lust";
+
+/**
+ * Overcome Lust auto-completion — mirrors the abyss pattern above for the
+ * sacrifice (cross) eye. While the permanent quest is active, cross
+ * completes today by itself; a manual cross row (auto falsy, including a
+ * manual off today) persists for that day, and the next day — a fresh row
+ * set — completes again. Today only: past days are never rewritten, so
+ * activating the quest cannot falsify history. Inactive quest: auto rows
+ * fall back off, manual rows still persist. Writes go straight to the
+ * store so this never recurses through the manual write path.
+ */
+export async function recomputeMeySacrificeAuto(day: string): Promise<void> {
+  if (day !== meyToday()) return;
+  let active = false;
+  try {
+    const quest = await meyDbGet<{ status?: string }>("quests", MEY_OVERCOME_LUST_QUEST_ID);
+    active = quest?.status === "active";
+  } catch {
+    return;
+  }
+  const rows = (await transcendStore.readAll()).filter((row) => row.day === day);
+  const cross = rows.find((row) => row.element === "cross");
+  if (cross && !cross.auto) return;
+  const desired: MeyTranscendStatus = active ? "done" : "off";
+  if (cross?.status === desired) return;
+  if (!cross && desired === "off") return;
+  await transcendStore.write({
+    id: `cross:${day}`,
+    element: "cross",
+    day,
+    status: desired,
+    note: cross?.note ?? "",
+    auto: true,
+    updated_at: new Date().toISOString(),
+  });
+  dispatchTranscendChanged("cross", day, desired);
+}
+
 export async function writeMeyTranscend(
   element: MeyGatewayElement,
   status: MeyTranscendStatus,
@@ -114,8 +159,32 @@ export async function writeMeyTranscend(
 ): Promise<void> {
   const day = meyToday();
   const id = `${element}:${day}`;
-  /* Every explicit write is manual — including abyss taps, which then
-   * persist against the auto derivation until tapped again. */
+  /* Auto-failure tap-lock (abyss only): an auto-completed abyss row
+   * cannot be cancelled or flipped manual by a tap — the write is a
+   * no-op (a note-only edit keeps the auto provenance). Manual abyss
+   * rows are untouched: completing/cancelling them behaves as before.
+   * Sacrifice is deliberately NOT locked this way — Overcome Lust
+   * relies on the manual off persisting for the day instead. */
+  if (element === "abyss") {
+    const existing = (await transcendStore.readAll()).find(
+      (row) => row.element === "abyss" && row.day === day,
+    );
+    if (existing?.auto && existing.status === "done") {
+      if (status === "off" || note === existing.note) return;
+      await transcendStore.write({
+        ...existing,
+        note,
+        updated_at: new Date().toISOString(),
+      });
+      dispatchTranscendChanged(element, day, status);
+      await recomputeMeyAbyssAuto(day);
+      await recomputeMeySacrificeAuto(day);
+      return;
+    }
+  }
+  /* Every explicit write is manual — including abyss taps on manual
+   * rows, which then persist against the auto derivation until tapped
+   * again. */
   await transcendStore.write({
     id,
     element,
@@ -127,6 +196,7 @@ export async function writeMeyTranscend(
   });
   dispatchTranscendChanged(element, day, status);
   await recomputeMeyAbyssAuto(day);
+  await recomputeMeySacrificeAuto(day);
 }
 
 export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlushResult> {
@@ -217,6 +287,9 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
   for (const day of days) {
     await recomputeMeyAbyssAuto(day);
   }
+  // Overcome Lust: today's sacrifice follows the quest's active state
+  // (today only — past days are never rewritten by this derivation).
+  await recomputeMeySacrificeAuto(meyToday());
   return result;
 }
 
