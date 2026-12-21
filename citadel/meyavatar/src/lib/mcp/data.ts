@@ -47,10 +47,14 @@ export interface MeyMcpBoardRow {
 }
 
 /** Failure auto-completion — mirrors meyAbyssAutoStatus in lib/transcend.ts
- * (kept local so the MCP route never pulls the client store module). */
+ * (kept local so the MCP route never pulls the client store module):
+ * fires iff M ≥ 1 manual (non-auto) done among the other eleven AND
+ * T < 11 total done — autos never enable it but do count toward the
+ * all-done upper limit (M=10 + auto 11th → T=11 → no fire). */
 function abyssAutoStatus(rows: MeyMcpBoardRow[]): "off" | "done" {
   const done = rows.filter((r) => r.element !== "abyss" && r.status === "done").length;
-  return done > 0 && done < 11 ? "done" : "off";
+  const manualDone = rows.filter((r) => r.element !== "abyss" && r.status === "done" && !r.auto).length;
+  return manualDone > 0 && done < 11 ? "done" : "off";
 }
 
 async function recomputeAbyssAuto(userId: string, day: string): Promise<void> {

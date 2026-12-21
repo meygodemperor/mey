@@ -73,14 +73,24 @@ function dispatchTranscendChanged(element: string, day: string, status: MeyTrans
 
 /**
  * Failure auto-completion: abyss completes by itself exactly when the day
- * is a partial effort — some of the other eleven eyes done, but not all.
- * None done means the day was never attempted (no failure counted); all
- * done means nothing failed. Pure derivation from one day's rows.
+ * is a partial effort — at least one ACTUAL (manual, non-auto) completion
+ * among the other eleven eyes, and not all eleven done. Autos are invalid
+ * for the lower bound (the Overcome Lust auto-sacrifice alone never
+ * triggers failure) but valid for the upper limit: manual=10 plus the
+ * auto-completed 11th reaches T=11 and failure un-autos. Pure derivation
+ * from one day's rows. (Score counting elsewhere still reads stored rows
+ * as-is — only this derivation, and therefore the stored abyss row,
+ * changes.)
  */
-export function meyAbyssAutoStatus(rows: Array<Pick<MeyTranscendRow, "element" | "status">>): MeyTranscendStatus {
+export function meyAbyssAutoStatus(
+  rows: Array<Pick<MeyTranscendRow, "element" | "status" | "auto">>,
+): MeyTranscendStatus {
   const total = GATEWAY_ORDER.length - 1;
   const done = rows.filter((row) => row.element !== "abyss" && row.status === "done").length;
-  return done > 0 && done < total ? "done" : "off";
+  const manualDone = rows.filter(
+    (row) => row.element !== "abyss" && row.status === "done" && !row.auto,
+  ).length;
+  return manualDone > 0 && done < total ? "done" : "off";
 }
 
 /**
