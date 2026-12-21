@@ -244,6 +244,15 @@ async function markEyeDone(userId: string, element: string, day: string): Promis
 async function bankPartAward(userId: string, questId: string, part: MeyMcpQuestPart, day: string): Promise<void> {
   const points = (part.bonusMarks ?? []).reduce((sum, m) => sum + Math.max(0, Math.floor(m.points)), 0);
   if (points <= 0) return;
+  // One-shot per part: a re-bank must never re-stamp the award's day,
+  // or yesterday's bonus resurrects on today's card.
+  const { data: existing } = await meyMcpService()
+    .from("meyavatar_quest_awards")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("id", `${questId}:${part.id}`)
+    .maybeSingle();
+  if (existing) return;
   const { error } = await meyMcpService().from("meyavatar_quest_awards").upsert(
     { user_id: userId, id: `${questId}:${part.id}`, quest_id: questId, part_id: part.id, day, points, updated_at: nowIso() },
     { onConflict: "user_id,id" },

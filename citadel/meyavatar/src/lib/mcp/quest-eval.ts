@@ -144,13 +144,19 @@ export async function evaluateMeyQuestsForUser(userId: string, day: string): Pro
     if (error) throw error;
   }
 
+  // Awards are one-shot per id: the first bank fixes the day forever.
+  // Re-upserting on a later evaluation would re-stamp `day` to the
+  // evaluation day and resurrect yesterday's bonus on today's card.
+  const existingAwardIds = new Set(((awardRows.data ?? []) as ServerAwardRow[]).map((a) => a.id));
+
   async function bankAward(id: string, questId: string, partId: string | null, points: number): Promise<void> {
-    if (points <= 0) return;
+    if (points <= 0 || existingAwardIds.has(id)) return;
     const { error } = await client.from("meyavatar_quest_awards").upsert(
       { user_id: userId, id, quest_id: questId, part_id: partId, day, points, updated_at: nowIso() },
       { onConflict: "user_id,id" },
     );
     if (error) throw error;
+    existingAwardIds.add(id);
   }
 
   async function retractAward(id: string): Promise<void> {
@@ -182,7 +188,13 @@ export async function evaluateMeyQuestsForUser(userId: string, day: string): Pro
       finalizeStatus(quest);
       applied += 1;
     } else if (action.kind === "complete-quest") {
-      if (quest.done && quest.status === "completed") continue;
+      // Multi quests never flip `done`, so the engine re-emits
+      // complete-quest on every pass — skip once completed, or the
+      // primary eye gets re-marked done every new day.
+      const alreadyCompleted = quest.multi
+        ? quest.status === "completed" && quest.parts.every((p) => p.done)
+        : quest.done && quest.status === "completed";
+      if (alreadyCompleted) continue;
       await markEye(quest.primary_eye, day);
       if (!quest.multi) {
         await bankAward(`${quest.id}:quest`, quest.id, null, bonusPoints(quest.bonus_marks));
