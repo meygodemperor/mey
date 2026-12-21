@@ -61,10 +61,12 @@ describe("MeyEye exchange foil", () => {
   it("paints the exchange surround as an animated gold foil sweep", () => {
     const html = renderToStaticMarkup(<MeyEye element="exchange" />);
     expect(html).toContain('id="mey-foil-exchange"');
+    // Base shape stays solid gold; the foil is a transparent overlay sweep.
+    expect(html).toContain('fill="#d8ac24"');
     expect(html).toContain('fill="url(#mey-foil-exchange)"');
     expect(html).toContain("<animateTransform");
-    // Gold stays gold: every stop is a gold-family shade around the accent.
-    expect(html).toContain('stop-color="#d8ac24"');
+    expect(html).toContain("177 190");
+    expect(html).toContain('dur="3s"');
     expect(html).not.toContain('stop-color="#8be9e0"');
   });
 
