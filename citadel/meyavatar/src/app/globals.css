@@ -836,10 +836,18 @@ section[id] {
   padding-inline: 0.5rem;
 }
 .avatar-nav-v2__slot--left {
-  justify-content: flex-start;
+  justify-content: center;
 }
 .avatar-nav-v2__slot--right {
-  justify-content: flex-end;
+  justify-content: center;
+}
+/* Toolbar actions are icon-only at every width (mirrors mobile) with
+ * symmetric pill padding so no empty tail follows the icon. */
+.avatar-nav-v2__slot .mey-action-button__text {
+  display: none;
+}
+.avatar-nav-v2__slot .mey-action-button--pill {
+  padding-inline: 0.5rem;
 }
 /* The mandala bar slot: layering is nav (3) > mandala bar (2) > toolbar
  * (1) — the replica slug card rides above the toolbar, tucked behind
@@ -890,21 +898,38 @@ section[id] {
    * the eyes, tight eyes-to-title gap, stock space below the title) */
 }
 @media (max-width: 639.5px) {
-  .avatar-nav-v2 { bottom: 0; top: auto; }
+  /* Full-height anchor: the mandala bar overlays at the top while the
+   * toolbar/dock anchor to the bottom of the same fixed wrapper. */
+  .avatar-nav-v2 { bottom: 0; top: 0; }
   .avatar-nav-v2__toolbar {
     /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
      * its top edge, riding above the dock toward the content. */
     bottom: calc(0.5rem + 36px);
-    height: 4rem;
-    width: min(calc(100vw - 2.5rem), 72rem);
+    height: 3.25rem;
+    width: min(calc(100vw - 4rem), 72rem);
     border-radius: 1rem 1rem 0 0;
     border-bottom: 0;
   }
-  /* Mandala bar: bottom edge rests on the dock's top edge (0.5rem
-   * margin + 44px dock), title clear above the dock, card over the
-   * toolbar, eyes visible at its top. */
+  /* Mandala bar on mobile: a top overlay (the old slug-card station),
+   * title below the eyes like desktop. */
   .avatar-nav-v2__card {
-    bottom: calc(0.5rem + 44px);
+    top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    bottom: auto;
+  }
+  .avatar-nav-v2__card-col {
+    /* Title back below the eyes (mirrors desktop); air above the eyes
+     * and below the title even and tight — the extra top space is a
+     * desktop-only emerging-from-the-nav effect. Card height matches
+     * (12 + 44 + 2 + 26 + 12) so the bar itself takes less room. */
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  .avatar-nav-v2__card > div {
+    height: 6rem !important;
+  }
+  /* Icon-only buttons: symmetric padding so no empty tail on the right. */
+  .avatar-nav-v2__slot .mey-action-button--pill {
+    padding-inline: 0.5rem;
   }
   /* Closed = pulled back down inside the dock, behind it. */
   .avatar-nav-v2__toolbar--closed {
@@ -913,14 +938,28 @@ section[id] {
     pointer-events: none;
   }
   .avatar-nav-v2__card--closed {
-    transform: translate(-50%, 56px);
+    transform: translate(-50%, -56px);
     opacity: 0;
     pointer-events: none;
   }
   /* Slot content centres in the VISIBLE toolbar segment: the bottom
-   * 8px hide behind the dock, so pad past them. */
+   * 8px hide behind the dock, so pad past them. Buttons go icon-only
+   * and centre in their halves on mobile — sides inverted vs desktop
+   * (left-registered actions render right, and vice versa). */
   .avatar-nav-v2__slot {
     padding-bottom: 8px;
+    justify-content: center;
+  }
+  .avatar-nav-v2__slot--left {
+    order: 2;
+    justify-content: flex-end;
+  }
+  .avatar-nav-v2__slot--right {
+    order: 1;
+    justify-content: flex-start;
+  }
+  .avatar-nav-v2__slot .mey-action-button__text {
+    display: none;
   }
 }
 /* While V2 is mounted the page-level top cards retire — the replica
