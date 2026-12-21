@@ -263,7 +263,7 @@ def fetch_transcend_today(force: bool = False) -> dict:
             {
                 str(row.get("element") or "")
                 for row in rows
-                if row.get("status") == "done" and row.get("element")
+                if isinstance(row, dict) and row.get("status") == "done" and row.get("element")
             }
         )
         auto = sorted(
