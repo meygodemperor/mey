@@ -47,42 +47,26 @@ export function AvatarShell({ children }: AvatarShellProps) {
   }, []);
 
   return (
-    <>
-      <div className="av-dots" aria-hidden="true">
-        <div className="av-dots__pool av-dots__pool--1">
-          <span className="av-dots__field" />
+    <MeyShell
+      navClearance={false}
+      theme="flare"
+      pwa={<MeyPwaMount />}
+      nav={() => (
+        <div data-avatar-nav>
+          <AvatarNav />
         </div>
-        <div className="av-dots__pool av-dots__pool--2">
-          <span className="av-dots__field" />
+      )}
+      footer={() => (
+        <div data-avatar-footer>
+          <AvatarFooter />
         </div>
-        <div className="av-dots__pool av-dots__pool--3">
-          <span className="av-dots__field" />
-        </div>
-        <div className="av-dots__pool av-dots__pool--4">
-          <span className="av-dots__field" />
-        </div>
-      </div>
-      <MeyShell
-        navClearance={false}
-        theme="flare"
-        pwa={<MeyPwaMount />}
-        nav={() => (
-          <div data-avatar-nav>
-            <AvatarNav />
-          </div>
-        )}
-        footer={() => (
-          <div data-avatar-footer>
-            <AvatarFooter />
-          </div>
-        )}
-      >
-        {/* No MeyScrollbar mount (owner: the 18px comic bar read broken
-            in inner scroll regions) — native scrollbars styled by the
-            flare pack's ::-webkit-scrollbar voice + scrollbar-color. */}
-        <div data-avatar-content>{children}</div>
-      </MeyShell>
-    </>
+      )}
+    >
+      {/* No MeyScrollbar mount (owner: the 18px comic bar read broken
+          in inner scroll regions) — native scrollbars styled by the
+          flare pack's ::-webkit-scrollbar voice + scrollbar-color. */}
+      <div data-avatar-content>{children}</div>
+    </MeyShell>
   );
 }
 

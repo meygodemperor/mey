@@ -95,121 +95,37 @@ html, body { overscroll-behavior: none; }
   --color-av-accent-ink: #b23400;
 }
 
-/* App-wide dot pools (owner): every route sits on the same halftone
- * stage — the dots stay IN PLACE on their own fixed layer (z-1: above
- * the sun stage at z-0, below the shell content wrapper at z-10); the
- * circular mask pools drift over them, so dots fade in/out as pools
- * pass. Each pool wrapper carries a single radial mask anchored at its
- * FROM centre and transform-animates to its delta; each inner field
- * counter-transforms by the exact inverse, so the dot pattern never
- * moves on screen — only the pool window does. Both are transform-only
- * (compositor): no custom-property/mask animation (that repainted every
- * frame and froze under load), no JS. */
-.av-dots {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-.av-dots__pool {
-  position: absolute;
-  inset: 0;
-}
-.av-dots__pool--1 {
-  -webkit-mask-image: radial-gradient(circle 570px at 8% 10%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle 570px at 8% 10%, black 0%, transparent 78%);
-  animation: av-dots-pool-1 2.5s linear infinite alternate;
-}
-.av-dots__pool--2 {
-  -webkit-mask-image: radial-gradient(circle 540px at 88% 18%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle 540px at 88% 18%, black 0%, transparent 78%);
-  animation: av-dots-pool-2 3.5s linear infinite alternate;
-}
-.av-dots__pool--3 {
-  -webkit-mask-image: radial-gradient(circle 555px at 18% 60%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle 555px at 18% 60%, black 0%, transparent 78%);
-  animation: av-dots-pool-3 2s linear infinite alternate;
-}
-.av-dots__pool--4 {
-  -webkit-mask-image: radial-gradient(circle 510px at 84% 72%, black 0%, transparent 78%);
-  mask-image: radial-gradient(circle 510px at 84% 72%, black 0%, transparent 78%);
-  animation: av-dots-pool-4 3s linear infinite alternate;
-}
-.av-dots__field {
-  display: block;
-  position: absolute;
-  inset: 0;
+/* App-wide dot composite (owner): every route sits on the same
+ * halftone stage — dots on their own fixed layer behind the shell
+ * content (above the sun stage, below every page), radial falloff
+ * centred in the viewport so edges stay clean. The mask touches
+ * only this layer, never the foreground. Scoped to the innermost
+ * shell so nested shells (countdown) don't double it. */
+/* iOS Safari bottom bar (owner): the URL bar is transparent, so
+ * scrolled content peeks through below the mobile dock and the
+ * abrupt end of the fade gradient reads broken. A solid paper
+ * strip under the dock (mobile only) makes everything below the
+ * nav bar read as the page ground. It must sit BELOW the shell
+ * content wrapper (z-10) — at z-45 it painted over the dock and
+ * cut its bottom edge off; z-1 keeps it under stage content but
+ * over the ambient stage, and the extra height covers the
+ * transparent Safari bar zone behind the dock. */
+[data-mey-shell]:not(:has([data-mey-shell]))::before {
   background-image: radial-gradient(rgba(26, 11, 11, 0.23) 2.2px, transparent 2.3px);
   background-size: 14px 14px;
-}
-.av-dots__pool--1 .av-dots__field {
-  animation: av-dots-field-1 2.5s linear infinite alternate;
-}
-.av-dots__pool--2 .av-dots__field {
-  animation: av-dots-field-2 3.5s linear infinite alternate;
-}
-.av-dots__pool--3 .av-dots__field {
-  animation: av-dots-field-3 2s linear infinite alternate;
-}
-.av-dots__pool--4 .av-dots__field {
-  animation: av-dots-field-4 3s linear infinite alternate;
-}
-@keyframes av-dots-pool-1 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(26vw, 26vh); }
-}
-@keyframes av-dots-field-1 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-26vw, -26vh); }
-}
-@keyframes av-dots-pool-2 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-30vw, 28vh); }
-}
-@keyframes av-dots-field-2 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(30vw, -28vh); }
-}
-@keyframes av-dots-pool-3 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(28vw, 28vh); }
-}
-@keyframes av-dots-field-3 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-28vw, -28vh); }
-}
-@keyframes av-dots-pool-4 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-28vw, 20vh); }
-}
-@keyframes av-dots-field-4 {
-  from { transform: translate(0, 0); }
-  to { transform: translate(28vw, -20vh); }
-}
-@media (max-width: 639px) {
-  .av-dots__pool--1 {
-    -webkit-mask-image: radial-gradient(circle 263px at 8% 10%, black 0%, transparent 78%);
-    mask-image: radial-gradient(circle 263px at 8% 10%, black 0%, transparent 78%);
-  }
-  .av-dots__pool--2 {
-    -webkit-mask-image: radial-gradient(circle 248px at 88% 18%, black 0%, transparent 78%);
-    mask-image: radial-gradient(circle 248px at 88% 18%, black 0%, transparent 78%);
-  }
-  .av-dots__pool--3 {
-    -webkit-mask-image: radial-gradient(circle 255px at 18% 60%, black 0%, transparent 78%);
-    mask-image: radial-gradient(circle 255px at 18% 60%, black 0%, transparent 78%);
-  }
-  .av-dots__pool--4 {
-    -webkit-mask-image: radial-gradient(circle 233px at 84% 72%, black 0%, transparent 78%);
-    mask-image: radial-gradient(circle 233px at 84% 72%, black 0%, transparent 78%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .av-dots__pool,
-  .av-dots__field {
-    animation: none;
-  }
+  content: "";
+  animation: av-pool1 2.5s linear infinite alternate, av-pool2 3.5s linear infinite alternate, av-pool3 2s linear infinite alternate, av-pool4 3s linear infinite alternate;
+  -webkit-mask-image: radial-gradient(circle var(--av-r1, 570px) at var(--av-x1, 20%) var(--av-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--av-r2, 540px) at var(--av-x2, 82%) var(--av-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--av-r3, 555px) at var(--av-x3, 30%) var(--av-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--av-r4, 510px) at var(--av-x4, 78%) var(--av-y4, 78%), black 0%, transparent 78%);
+  mask-image: radial-gradient(circle var(--av-r1, 570px) at var(--av-x1, 20%) var(--av-y1, 20%), black 0%, transparent 78%), radial-gradient(circle var(--av-r2, 540px) at var(--av-x2, 82%) var(--av-y2, 28%), black 0%, transparent 78%), radial-gradient(circle var(--av-r3, 555px) at var(--av-x3, 30%) var(--av-y3, 68%), black 0%, transparent 78%), radial-gradient(circle var(--av-r4, 510px) at var(--av-x4, 78%) var(--av-y4, 78%), black 0%, transparent 78%);
+  inset: -12%;
+  mask-composite: add;
+  -webkit-mask-composite: source-over;
+  pointer-events: none;
+  position: fixed;
+  /* Above the ambient sun stage (z-0, opaque paper fill) and below
+   * the shell content wrapper (z-10): dots composite over the
+   * stage without ever touching foreground content. */
+  z-index: 1;
 }
 
 html {
@@ -848,6 +764,32 @@ section[id] {
   50% {
     color: var(--color-av-accent-2);
   }
+}
+
+@media (max-width: 639px) {
+  [data-mey-shell]:not(:has([data-mey-shell]))::before {
+    --av-r1: 263px;
+    --av-r2: 248px;
+    --av-r3: 255px;
+    --av-r4: 233px;
+          }
+}
+
+/* DVD pool drift (owner): registered custom props animate the mask pools. */
+@property --av-x1 { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --av-y1 { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --av-x2 { syntax: "<percentage>"; inherits: false; initial-value: 82%; }
+@property --av-y2 { syntax: "<percentage>"; inherits: false; initial-value: 28%; }
+@property --av-x3 { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --av-y3 { syntax: "<percentage>"; inherits: false; initial-value: 68%; }
+@property --av-x4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
+@property --av-y4 { syntax: "<percentage>"; inherits: false; initial-value: 78%; }
+@keyframes av-pool1 { from { --av-x1: 8%; --av-y1: 10%; } to { --av-x1: 34%; --av-y1: 36%; } }
+@keyframes av-pool2 { from { --av-x2: 88%; --av-y2: 18%; } to { --av-x2: 58%; --av-y2: 46%; } }
+@keyframes av-pool3 { from { --av-x3: 18%; --av-y3: 60%; } to { --av-x3: 46%; --av-y3: 88%; } }
+@keyframes av-pool4 { from { --av-x4: 84%; --av-y4: 72%; } to { --av-x4: 56%; --av-y4: 92%; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-mey-shell]:not(:has([data-mey-shell]))::before { animation: none; }
 }
 
 /* Quest-list bonus eyes ride the card's top right, not its middle. */
