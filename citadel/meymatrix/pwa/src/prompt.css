@@ -70,6 +70,31 @@
   border-color: transparent;
 }
 
+/* Update spinner: the banner's only affordance while a fresher worker
+ * hands over by itself (no button — the reload follows automatically). */
+.mey-pwa-prompt__spinner {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--mey-text, #1a0b0b) 25%, transparent);
+  border-top-color: var(--mey-accent, var(--mey-text, #1a0b0b));
+  animation: mey-pwa-prompt-spin 0.8s linear infinite;
+}
+
+@keyframes mey-pwa-prompt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mey-pwa-prompt__spinner {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 .mey-pwa-prompt__btn:focus-visible {
   outline: 2px solid var(--mey-accent, var(--mey-text, #1a0b0b));
   outline-offset: 2px;

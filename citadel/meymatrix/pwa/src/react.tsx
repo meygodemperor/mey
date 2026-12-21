@@ -359,8 +359,9 @@ const IOS_STEPS: Record<"ios" | "ios-chrome", string[]> = {
  * dock there), bottom on desktop (nav rides the top) — so the banner
  * never covers the eye row at any width. Behaviours are the historical
  * ones: install fires
- * the deferred prompt, "Not now" dismisses for good, update posts
- * SKIP_WAITING to the waiting worker. Apps that must suppress a banner
+ * the deferred prompt, "Not now" dismisses for good, and an available
+ * update applies itself (SKIP_WAITING posted automatically; the banner
+ * shows only a spinner until the reload lands). Apps that must suppress a banner
  * gate the corresponding boolean before passing it in.
  *
  * Install intent (`?install=1` / `#install`): the banner shows
@@ -442,6 +443,19 @@ export function MeyPwaPrompt({
     window.addEventListener("mey-install-outcome", onOutcome);
     return () => window.removeEventListener("mey-install-outcome", onOutcome);
   }, [report]);
+
+  // Updates apply themselves: the moment a fresher worker is waiting, hand
+  // it control (SKIP_WAITING) and let controllerchange reload into it. The
+  // banner only ever shows the spinner while that lands — no Update button
+  // to babysit, and backgrounded tabs still get the silent handoff above.
+  // Retried on an interval because `updatefound` can fire slightly before
+  // the worker reaches `waiting`.
+  useEffect(() => {
+    if (!updateAvailable) return;
+    applyUpdate();
+    const timer = setInterval(applyUpdate, 1000);
+    return () => clearInterval(timer);
+  }, [updateAvailable, applyUpdate]);
 
   const dismissIntent = useCallback(() => {
     setIntentDismissed(true);
@@ -596,11 +610,9 @@ export function MeyPwaPrompt({
       )}
       {backBar}
       {updateAvailable && (
-        <div role="dialog" aria-label="Update available" data-mey-pwa-prompt="update" className="mey-pwa-prompt">
-          <p className="mey-pwa-prompt__text">A fresher version awaits — reload to update.</p>
-          <button type="button" className="mey-pwa-prompt__btn" onClick={applyUpdate}>
-            Update
-          </button>
+        <div role="dialog" aria-label="Updating" data-mey-pwa-prompt="update" className="mey-pwa-prompt">
+          <p className="mey-pwa-prompt__text">A fresher version awaits — updating…</p>
+          <span className="mey-pwa-prompt__spinner" aria-hidden="true" />
         </div>
       )}
     </>
