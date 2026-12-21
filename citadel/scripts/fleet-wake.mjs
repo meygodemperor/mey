@@ -123,10 +123,15 @@ async function runningOn(node) {
 }
 async function startOnNode(row, node) {
   const unit = `meydev@${row.key}.service`;
-  if (node === "vps") return execFileP("systemctl", ["--user", "start", unit]);
+  /* reset-failed first (idempotent): a unit left in failed state by an
+   * earlier stop/exit must never block a walk revive (start-limit class). */
+  if (node === "vps") {
+    await execFileP("systemctl", ["--user", "reset-failed", unit]);
+    return execFileP("systemctl", ["--user", "start", unit]);
+  }
   const args = sshArgs(node);
   if (!args) return false;
-  return execFileP("ssh", [...args, "systemctl", "--user", "start", unit]);
+  return execFileP("ssh", [...args, `systemctl --user reset-failed ${unit}; systemctl --user start ${unit}`]);
 }
 async function stopOnNode(row, node) {
   const unit = `meydev@${row.key}.service`;
@@ -134,6 +139,13 @@ async function stopOnNode(row, node) {
   const args = sshArgs(node);
   if (!args) return false;
   return execFileP("ssh", [...args, "systemctl", "--user", "stop", unit]);
+}
+async function restartOnNode(row, node) {
+  const unit = `meydev@${row.key}.service`;
+  if (node === "vps") return execFileP("systemctl", ["--user", "restart", unit], 40000);
+  const args = sshArgs(node);
+  if (!args) return false;
+  return execFileP("ssh", [...args, "systemctl", "--user", "restart", unit], 40000);
 }
 async function applyConf(row, node) {
   const port = targetPort(row, node);
@@ -268,7 +280,19 @@ async function walk(slug) {
       await sleep(1500);
     }
     console.log(`[fleet-wake] ${slug} did not come up on ${node} — trying next with room`);
-    await stopOnNode(row, node); // free the failed copy: one compile at a time, no duplicate residencies for the sweep to fight
+    if (PINNED.has(slug)) {
+      /* Pinned apps have no next node (pinnedPref is home-only), so stopping
+       * the failed copy frees nothing — and an explicit stop suppresses
+       * Restart=always, turning a slow/wedged 150s poll miss into an
+       * unbounded outage (2026-12-21 07:26: stopOnNode killed the pinned
+       * meyavatar unit, down ~3h until the next request; repeated 11:40).
+       * Restart instead: a running-but-unresponsive pinned unit gets
+       * bounced and is never left stopped (never-off law, Dec 20). */
+      console.log(`[fleet-wake] ${slug} is PINNED — restarting on ${node} instead of stopping (never-off law)`);
+      await restartOnNode(row, node);
+    } else {
+      await stopOnNode(row, node); // free the failed copy: one compile at a time, no duplicate residencies for the sweep to fight
+    }
   }
   return false;
 }
