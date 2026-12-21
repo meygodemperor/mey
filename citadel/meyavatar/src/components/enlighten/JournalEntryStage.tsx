@@ -10,7 +10,8 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { MeyCard, MeyEye, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
+import { MeyActionButton, MeyCard, MeyEye, MeyMasterDetailLayout } from "@meymatrix/ui";
+import NavToolbarActions from "@/lib/nav-toolbar";
 import { useMeyStoreRow } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import {
@@ -96,30 +97,14 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
         </div>
         <JournalReader markdown={entry.content} />
       </MeyCard>
-      {/* The page's single FAB rail (top, under the nav): the shelf
-          combines New/Edit/Delete into it; the entry page shows
-          Edit/Delete here. Embedded-without-rail renders no actions. */}
+      {/* Actions ride the nav toolbar (V2): the shelf combines
+          New/Edit/Delete there; the entry page shows Edit/Delete.
+          Embedded-without-rail renders no actions. */}
       {showRail && (
-        <MeyFABSection
-          element="sun"
-          items={[
-            {
-              id: "edit",
-              label: "Edit entry",
-              icon: "pencil" as const,
-              color: "water" as const,
-              href: `/enlighten/${entry.id}/edit`,
-            },
-            {
-              id: "delete",
-              label: "Delete",
-              icon: "x" as const,
-              color: "cross" as const,
-              onClick: () => setConfirming(true),
-              disabled: busy,
-            },
-          ]}
-        />
+        <NavToolbarActions side="right">
+          <MeyActionButton element="sun" color="water" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${entry.id}/edit`} />
+          <MeyActionButton element="sun" color="cross" icon="x" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
+        </NavToolbarActions>
       )}
       <JournalDeleteDialog
         entry={entry}

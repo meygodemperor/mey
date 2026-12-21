@@ -825,8 +825,18 @@ section[id] {
   box-shadow: 3px 3px 0 var(--color-av-ink, #1a0b0b);
 }
 .avatar-nav-v2__slot {
-  width: 4.5rem;
-  flex: none;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 0.5rem;
+}
+.avatar-nav-v2__slot--left {
+  justify-content: flex-start;
+}
+.avatar-nav-v2__slot--right {
+  justify-content: flex-end;
 }
 /* The mandala bar slot: layering is nav (3) > mandala bar (2) > toolbar
  * (1) — the replica slug card rides above the toolbar, tucked behind
@@ -843,7 +853,7 @@ section[id] {
   .avatar-nav-v2__toolbar {
     /* Nav bar: sm:top-12 (3rem) + 69px tall — toolbar tucks 8px under it. */
     top: calc(3rem + 61px);
-    height: 3.25rem;
+    height: 3.75rem;
     border-radius: 0 0 1rem 1rem;
     border-top: 0;
   }
@@ -852,6 +862,11 @@ section[id] {
    * top padding inside the card puts the eyes just below the nav. */
   .avatar-nav-v2__card {
     top: calc(3rem + 45px);
+  }
+  /* Slot content centres in the VISIBLE toolbar segment: the top 8px
+   * of the toolbar hide behind the nav bar, so pad past them. */
+  .avatar-nav-v2__slot {
+    padding-top: 8px;
   }
   /* (card column spacing lives inline in AvatarNavV2: extra air above
    * the eyes, tight eyes-to-title gap, stock space below the title) */
@@ -862,7 +877,7 @@ section[id] {
     /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
      * its top edge, riding above the dock toward the content. */
     bottom: calc(0.5rem + 36px);
-    height: 3.5rem;
+    height: 4rem;
     width: min(calc(100vw - 2.5rem), 72rem);
     border-radius: 1rem 1rem 0 0;
     border-bottom: 0;
@@ -872,6 +887,11 @@ section[id] {
    * toolbar, eyes visible at its top. */
   .avatar-nav-v2__card {
     bottom: calc(0.5rem + 44px);
+  }
+  /* Slot content centres in the VISIBLE toolbar segment: the bottom
+   * 8px hide behind the dock, so pad past them. */
+  .avatar-nav-v2__slot {
+    padding-bottom: 8px;
   }
 }
 /* While V2 is mounted the page-level top cards retire — the replica

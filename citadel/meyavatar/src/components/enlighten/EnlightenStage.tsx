@@ -2,7 +2,7 @@
  * The journal shelf — master-detail: the card list left, the newest
  * entry open on the right at desktop width (auto-selected, no
  * navigation needed); on mobile the list alone until a tap routes to
- * the entry page. One combined FAB rail at the top: New entry always,
+ * the entry page. Actions ride the nav toolbar (V2): New entry always,
  * plus Edit/Delete for the open entry when the shelf has one.
  * Skeleton/empty states render only once the mirror has spoken.
  */
@@ -10,7 +10,8 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
+import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyMasterDetailLayout } from "@meymatrix/ui";
+import NavToolbarActions from "@/lib/nav-toolbar";
 import { deleteMeyJournalEntry } from "@/lib/enlighten";
 import JournalCardList, { useSortedJournalEntries } from "./JournalCardList";
 import JournalDeleteDialog from "./JournalDeleteDialog";
@@ -115,31 +116,15 @@ export default function EnlightenStage() {
   return (
     <>
       {content}
-      <MeyFABSection
-        element="sun"
-        items={[
-          { id: "new", label: "New entry", icon: "plus", color: "water", href: "/enlighten/new" },
-          ...(newest && !narrowLayout
-            ? [
-                {
-                  id: "edit",
-                  label: "Edit entry",
-                  icon: "pencil" as const,
-                  color: "water" as const,
-                  href: `/enlighten/${newest.id}/edit`,
-                },
-                {
-                  id: "delete",
-                  label: "Delete",
-                  icon: "x" as const,
-                  color: "cross" as const,
-                  onClick: () => setConfirming(true),
-                  disabled: busy,
-                },
-              ]
-            : []),
-        ]}
-      />
+      <NavToolbarActions side="left">
+        <MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />
+      </NavToolbarActions>
+      {newest && !narrowLayout && (
+        <NavToolbarActions side="right">
+          <MeyActionButton element="sun" color="water" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${newest.id}/edit`} />
+          <MeyActionButton element="sun" color="cross" icon="x" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
+        </NavToolbarActions>
+      )}
       {newest && (
         <JournalDeleteDialog
           entry={newest}

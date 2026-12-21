@@ -147,8 +147,8 @@ export default function AvatarNavV2() {
         />
       </div>
       <div className="avatar-nav-v2__toolbar" aria-label="Nav tools">
-        <span className="avatar-nav-v2__slot" aria-hidden="true" />
-        <span className="avatar-nav-v2__slot" aria-hidden="true" />
+        <span className="avatar-nav-v2__slot avatar-nav-v2__slot--left" data-avatar-nav-toolbar-slot="left" />
+        <span className="avatar-nav-v2__slot avatar-nav-v2__slot--right" data-avatar-nav-toolbar-slot="right" />
       </div>
       {section && barTitle && (
         <div className="avatar-nav-v2__card">

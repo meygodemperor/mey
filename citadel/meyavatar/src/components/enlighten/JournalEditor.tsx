@@ -9,7 +9,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { useCreateBlockNote } from "@meymatrix/editor";
 import { MeyBlockNoteView } from "@meymatrix/editor";
-import { MeyCard, MeyFABSection, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
+import { MeyActionButton, MeyCard, MeyShrineEyePicker, type MeyGatewayElement } from "@meymatrix/ui";
+import NavToolbarActions from "@/lib/nav-toolbar";
 import { SaMonthGrid, SaMonthTitle } from "@/components/calendar/SaCalendar";
 import { calendarFromDate, calendarFromIsoDay, isoDayFromCalendar } from "@/lib/calendar";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
@@ -304,26 +305,29 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
         </p>
       )}
       </MeyCard>
-      <MeyFABSection
-        element="sun"
-        items={[
-          {
-            id: "save",
-            label: busy ? "Saving…" : entry ? "Save entry" : "Write entry",
-            icon: "check",
-            color: "air",
-            onClick: () => void save(),
-            disabled: busy || !ready,
-          },
-          {
-            id: "cancel",
-            label: "Back",
-            icon: "arrowLeft",
-            color: "sun",
-            onClick: () => router.push(entry ? `/enlighten/${entry.id}` : "/enlighten/journal"),
-          },
-        ]}
-      />
+      <NavToolbarActions side="left">
+        <MeyActionButton
+          element="sun"
+          color="air"
+          icon="check"
+          label={busy ? "Saving…" : entry ? "Save entry" : "Write entry"}
+          text={busy ? "Saving…" : entry ? "Save entry" : "Write entry"}
+          size="sm"
+          onClick={() => void save()}
+          disabled={busy || !ready}
+        />
+      </NavToolbarActions>
+      <NavToolbarActions side="right">
+        <MeyActionButton
+          element="sun"
+          color="sun"
+          icon="arrowLeft"
+          label="Back"
+          text="Back"
+          size="sm"
+          onClick={() => router.push(entry ? `/enlighten/${entry.id}` : "/enlighten/journal")}
+        />
+      </NavToolbarActions>
     </div>
   );
 }
