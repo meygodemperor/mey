@@ -841,6 +841,10 @@ section[id] {
 .avatar-nav-v2__slot--right {
   justify-content: flex-end;
 }
+/* Mobile-only expand chevron (grey cap between the toolbar slots). */
+.avatar-nav-v2__expand {
+  display: none;
+}
 /* The mandala bar slot: layering is nav (3) > mandala bar (2) > toolbar
  * (1) — the replica slug card rides above the toolbar, tucked behind
  * the nav bar's bottom edge, eyes visible just below it. */
@@ -900,12 +904,67 @@ section[id] {
   }
   .avatar-nav-v2__toolbar {
     /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
-     * its top edge, riding above the dock toward the content. */
+     * its top edge, riding above the dock toward the content. Height
+     * rides max-height so the expand tween can grow/shrink it. */
     bottom: calc(0.5rem + 36px);
-    height: 3.25rem;
+    height: auto;
+    max-height: 3.75rem;
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease, max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
     width: min(calc(100vw - 4rem), 72rem);
     border-radius: 1rem 1rem 0 0;
     border-bottom: 0;
+  }
+  /* Expanded: slots stack their buttons one per row with text back,
+   * toolbar grows to fit two rows (one row = same height as collapsed). */
+  .avatar-nav-v2__toolbar--expanded {
+    max-height: 12rem;
+    padding-block: 0.375rem;
+    align-items: flex-start;
+  }
+  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  /* Expanded buttons size to their text (not stretched rows), hugging
+   * their outer edges: left-registered slot is visual-right on mobile. */
+  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot--left {
+    align-items: flex-end;
+  }
+  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot--right {
+    align-items: flex-start;
+  }
+  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot .mey-action-button__text {
+    display: inline;
+  }
+  /* Expand chevron straddles the toolbar's top edge at centre (sibling
+   * of the toolbar, above it, below the nav) — clear of the dock's
+   * enthroned eye hit area. */
+  .avatar-nav-v2__expand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(0.5rem + 36px + 3.75rem - 1.125rem);
+    /* Above the nav wrapper (3): the enthroned centre eye's hit rect
+     * overlaps this spot — the chevron must win the tap. */
+    z-index: 4;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--muted-foreground, #6f5a58);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .avatar-nav-v2__expand svg {
+    transition: transform 0.3s ease;
+  }
+  .avatar-nav-v2__expand[aria-expanded="true"] svg {
+    transform: rotate(180deg);
   }
   /* Mandala bar on mobile: a top overlay (the old slug-card station),
    * title below the eyes like desktop. */
@@ -948,7 +1007,7 @@ section[id] {
     justify-content: center;
   }
   .avatar-nav-v2__slot--left {
-    order: 2;
+    order: 3;
     justify-content: flex-end;
   }
   .avatar-nav-v2__slot--right {
