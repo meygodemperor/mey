@@ -57,6 +57,26 @@ describe("MeyEyeTag", () => {
   });
 });
 
+describe("MeyEye exchange foil", () => {
+  it("paints the exchange surround as an animated gold foil sweep", () => {
+    const html = renderToStaticMarkup(<MeyEye element="exchange" />);
+    expect(html).toContain('id="mey-foil-exchange"');
+    expect(html).toContain('fill="url(#mey-foil-exchange)"');
+    expect(html).toContain("<animateTransform");
+    // Gold stays gold: every stop is a gold-family shade around the accent.
+    expect(html).toContain('stop-color="#d8ac24"');
+    expect(html).not.toContain('stop-color="#8be9e0"');
+  });
+
+  it("leaves other elements solid, and an explicit accent override wins", () => {
+    const sun = renderToStaticMarkup(<MeyEye element="sun" />);
+    expect(sun).not.toContain("mey-foil-");
+    const overridden = renderToStaticMarkup(<MeyEye element="exchange" accent="#ff0000" />);
+    expect(overridden).not.toContain("mey-foil-");
+    expect(overridden).toContain('fill="#ff0000"');
+  });
+});
+
 describe("MeyEye tag slots", () => {
   it("renders a top and bottom slot against the emblem's tight box", () => {
     const html = renderToStaticMarkup(

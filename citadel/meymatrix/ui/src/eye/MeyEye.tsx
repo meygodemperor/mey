@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MeyCoreElement } from "../elements";
 import { isMeyCoreElement } from "../elements";
 import { emblemSpec, viewportForEye } from "../emblems";
@@ -117,6 +117,22 @@ export function MeyEye({
   }
   const spec = emblemSpec(element);
   const fill = accent ?? spec.accent;
+  // Exchange (MeyBit) voice: a holographic foil sweep over its gold —
+  // the base colour never changes, a pale-gold light band travels the
+  // surround. Only the default voice; an explicit `accent` override
+  // paints solid. SMIL carries the motion; reduced-motion freezes it
+  // on the gold (effect lands after mount, so SSR markup never differs).
+  const foil = element === "exchange" && !accent && !spec.parts;
+  const foilId = `mey-foil-${element}`;
+  const [foilStill, setFoilStill] = useState(false);
+  useEffect(() => {
+    if (!foil) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setFoilStill(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setFoilStill(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [foil]);
   const glowVar =
     glow ? ({ "--mey-eye-glow": `drop-shadow(0 0 12px ${glow})` } as CSSProperties) : undefined;
   const frame = crop ? spec.tightViewBox : spec.viewBox;
@@ -289,6 +305,36 @@ export function MeyEye({
   const artwork = (
     <>
       <svg viewBox={frame} width="100%" height="100%" style={{ overflow: "visible" }}>
+        {foil && (
+          <defs>
+            <linearGradient
+              id={foilId}
+              gradientUnits="userSpaceOnUse"
+              x1="-140"
+              y1="-150"
+              x2="140"
+              y2="150"
+            >
+              <stop offset="0" stopColor="#b8860b" />
+              <stop offset="0.38" stopColor={fill} />
+              <stop offset="0.5" stopColor="#f6dd8f" />
+              <stop offset="0.62" stopColor={fill} />
+              <stop offset="1" stopColor="#b8860b" />
+              {!foilStill && (
+                <animateTransform
+                  attributeName="gradientTransform"
+                  type="translate"
+                  values="-70 0; 70 0; -70 0"
+                  keyTimes="0; 0.5; 1"
+                  calcMode="spline"
+                  keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"
+                  dur="6s"
+                  repeatCount="indefinite"
+                />
+              )}
+            </linearGradient>
+          </defs>
+        )}
         {spec.parts ? (
           spec.parts.map((part) => (
             <path
@@ -301,7 +347,7 @@ export function MeyEye({
             />
           ))
         ) : (
-          <path id="shape" d={spec.shape} fill={fill} />
+          <path id="shape" d={spec.shape} fill={foil ? `url(#${foilId})` : fill} />
         )}
         <g className={blinkClass}>
           <path id="eye" d={spec.eye} fill={eyeFill ?? "#ffffff"} />
