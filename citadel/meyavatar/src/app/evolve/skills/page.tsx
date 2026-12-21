@@ -4,7 +4,7 @@ import SkillsTabs from "@/components/skills/SkillsTabs";
 
 export const metadata: Metadata = {
   title: "Skills",
-  description: "Skills — the earth seat of MeyAvatar.",
+  description: "Skills — the abyss seat of MeyAvatar.",
   alternates: { canonical: "/evolve/skills" },
   robots: { index: false, follow: true },
 };

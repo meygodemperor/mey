@@ -1,5 +1,5 @@
 /**
- * Manifestations — the abyss seat's work, local-first mirror of
+ * Manifestations — the earth seat's work, local-first mirror of
  * `meyavatar_manifestations`. A manifestation is a recipe instance: the
  * Christmas Gift recipe materialized per recipient, or the MeyAvatar
  * Festival. Nodes carry their graph layout + completion/mystery states;

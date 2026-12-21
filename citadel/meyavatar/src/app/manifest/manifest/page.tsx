@@ -6,12 +6,12 @@ import ManifestStage from "@/components/manifest/ManifestStage";
 
 export const metadata: Metadata = {
   title: "Manifest",
-  description: "Manifest — the abyss seat of MeyAvatar.",
+  description: "Manifest — the earth seat of MeyAvatar.",
   alternates: { canonical: "/manifest/manifest" },
   robots: { index: false, follow: true },
 };
 
-/** The abyss seat shelf — mock crafting recipes left, empty detail panel right. */
+/** The Tools shelf (abyss seat of the manifest axial) — mock crafting recipes left, empty detail panel right. */
 export default function ManifestShelfPage() {
   return (
     <>
@@ -23,7 +23,7 @@ export default function ManifestShelfPage() {
             centerHref="/manifest"
             {...manifestStageNeighbors("/manifest/manifest")}
             eyes={[
-              { element: "abyss", label: "Manifest", href: "/manifest" },
+              { element: "earth", label: "Manifest", href: "/manifest" },
               { element: "abyss", label: "Tools", href: "/manifest/manifest" },
             ]}
           />

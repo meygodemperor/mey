@@ -20,7 +20,7 @@ export default function EvolveToolsPage() {
             title="Tools"
             centerHref="/evolve"
             eyes={[
-              { element: "earth", label: "Evolve", href: "/evolve" },
+              { element: "abyss", label: "Evolve", href: "/evolve" },
               { element: "earth", label: "Tools", href: "/evolve/tools" },
             ]}
             prev={{ label: "Skills", href: "/evolve/skills" }}

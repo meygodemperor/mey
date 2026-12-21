@@ -1,6 +1,6 @@
 /**
  * ManifestStagePlaceholder — a blank stage seat of the manifest sun axial
- * (Prototype / Optimise / Style / Build / Plan / Debug). Tools (abyss)
+ * (Prototype / Optimise / Style / Manifest / Plan / Debug). Tools (abyss)
  * carries the real recipes shelf; these seats stay quiet until their work
  * lands. Plan is the home for manifest work that isn't a recipe.
  */
@@ -11,10 +11,13 @@ import { manifestStageNeighbors } from "@/components/seat/SeatTabs";
 export default function ManifestStagePlaceholder({
   element,
   stage,
+  slug = stage.toLowerCase(),
   blurb,
 }: {
   element: MeyGatewayElement;
   stage: string;
+  /** Route slug under /manifest when it differs from the stage label (Manifest stage lives at /manifest/build). */
+  slug?: string;
   blurb: string;
 }) {
   return (
@@ -23,10 +26,10 @@ export default function ManifestStagePlaceholder({
         <SeatSlugHeader
           title={stage}
           centerHref="/manifest"
-          {...manifestStageNeighbors(`/manifest/${stage.toLowerCase()}`)}
+          {...manifestStageNeighbors(`/manifest/${slug}`)}
           eyes={[
-            { element: "abyss", label: "Manifest", href: "/manifest" },
-            { element, label: stage, href: `/manifest/${stage.toLowerCase()}` },
+            { element: "earth", label: "Manifest", href: "/manifest" },
+            { element, label: stage, href: `/manifest/${slug}` },
           ]}
         />
         <MeyCard element="sun" className="mx-auto w-full max-w-md text-center">

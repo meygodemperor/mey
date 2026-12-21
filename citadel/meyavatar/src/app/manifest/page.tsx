@@ -6,12 +6,12 @@ import { topLevelNeighbors } from "@/components/seat/SeatTabs";
 
 export const metadata: Metadata = {
   title: "Manifest",
-  description: "Manifest — the abyss seat of MeyAvatar.",
+  description: "Manifest — the earth seat of MeyAvatar.",
   alternates: { canonical: "/manifest" },
   robots: { index: false, follow: true },
 };
 
-/** The abyss seat's front door — its mandala; Manifest rides the abyss eye. */
+/** The earth seat's front door — its mandala; Manifest rides the earth eye. */
 export default function ManifestPage() {
   return (
     <>
@@ -21,7 +21,7 @@ export default function ManifestPage() {
         centerHref="/transcend"
         prev={topLevelNeighbors("/manifest").prev}
         next={topLevelNeighbors("/manifest").next}
-        eyes={[{ element: "abyss", label: "Manifest", href: "/manifest" }]}
+        eyes={[{ element: "earth", label: "Manifest", href: "/manifest" }]}
       />
       <section className="av-section-tight">
         <div className="av-container grid gap-6">

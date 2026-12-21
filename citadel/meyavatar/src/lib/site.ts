@@ -28,8 +28,8 @@ export const SUN_SEAT = {
 export const SEATS = {
   sun: SUN_SEAT,
   sky: { label: "Enlighten", href: "/enlighten" },
-  abyss: { label: "Manifest", href: "/manifest" },
-  earth: { label: "Evolve", href: "/evolve" },
+  abyss: { label: "Evolve", href: "/evolve" },
+  earth: { label: "Manifest", href: "/manifest" },
   water: { label: "Quests", href: "/quests" },
   air: { label: "Citadel", href: "/citadel" },
 } as const;

@@ -44,8 +44,8 @@ export function CitadelTabs() {
 }
 
 /**
- * Manifest (abyss seat) — the seven making-stage seats of the sun axial
- * (owner law, 2026-12-21): Prototype · Optimise · Tools · Style · Build ·
+ * Manifest (earth seat) — the seven making-stage seats of the sun axial
+ * (owner law, 2026-12-21): Prototype · Optimise · Tools · Style · Manifest ·
  * Plan · Debug. Only Tools (abyss) has content so far — the manifestation
  * recipes shelf; the rest are blank seats until their work lands. Plan is
  * the home for manifest work that isn't a recipe.
@@ -55,7 +55,7 @@ export const MANIFEST_STAGE_TABS = [
   { value: "optimise", element: "sky", label: "Optimise", href: "/manifest/optimise" },
   { value: "tools", element: "abyss", label: "Tools", href: "/manifest/manifest" },
   { value: "style", element: "fire", label: "Style", href: "/manifest/style" },
-  { value: "build", element: "earth", label: "Build", href: "/manifest/build" },
+  { value: "manifest", element: "earth", label: "Manifest", href: "/manifest/build" },
   { value: "plan", element: "water", label: "Plan", href: "/manifest/plan" },
   { value: "debug", element: "air", label: "Debug", href: "/manifest/debug" },
 ] as const;
@@ -80,7 +80,7 @@ export function ManifestTabs() {
   );
 }
 
-/** Evolve (earth seat) — Tools on the earth eye, Skills on the sun eye. */
+/** Evolve (abyss seat) — Tools on the earth eye, Skills on the sun eye. */
 export function EvolveTabs() {
   return (
     <SeatMandalaTabs

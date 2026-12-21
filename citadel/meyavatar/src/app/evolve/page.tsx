@@ -6,12 +6,12 @@ import { topLevelNeighbors } from "@/components/seat/SeatTabs";
 
 export const metadata: Metadata = {
   title: "Evolve",
-  description: "Evolve — the earth seat of MeyAvatar.",
+  description: "Evolve — the abyss seat of MeyAvatar.",
   alternates: { canonical: "/evolve" },
   robots: { index: false, follow: true },
 };
 
-/** The earth seat's front door — its mandala; Tools rides earth, Skills the sun. */
+/** The abyss seat's front door — its mandala; Tools rides earth, Skills the sun. */
 export default function EvolvePage() {
   return (
     <>
@@ -22,7 +22,7 @@ export default function EvolvePage() {
         centerHref="/transcend"
         prev={topLevelNeighbors("/evolve").prev}
         next={topLevelNeighbors("/evolve").next}
-        eyes={[{ element: "earth", label: "Evolve", href: "/evolve" }]}
+        eyes={[{ element: "abyss", label: "Evolve", href: "/evolve" }]}
       />
       <section className="av-section-tight">
         <div className="av-container grid gap-6">

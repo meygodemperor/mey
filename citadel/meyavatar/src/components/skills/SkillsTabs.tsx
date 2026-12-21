@@ -72,13 +72,13 @@ export function SkillsMandalaTabs() {
 export default function SkillsTabs() {
   const { rows, mandala } = useSkillsMandala();
 
-  // Tab select always at the top: section eye (earth) first, then Skills (sun).
+  // Tab select always at the top: section eye (abyss) first, then Skills (sun).
   const header = (
     <SeatSlugHeader
       title="Skills"
       centerHref="/evolve"
       eyes={[
-        { element: "earth", label: "Evolve", href: "/evolve" },
+        { element: "abyss", label: "Evolve", href: "/evolve" },
         { element: "sun", label: "Skills", href: "/evolve/skills" },
       ]}
       prev={{ label: "Tools", href: "/evolve/tools" }}

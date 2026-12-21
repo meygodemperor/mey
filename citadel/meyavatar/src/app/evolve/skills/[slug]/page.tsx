@@ -4,7 +4,7 @@ import SeatWordPage from "@/components/skills/SeatWordPage";
 
 export const metadata: Metadata = {
   title: "Skills",
-  description: "A word of the Skills mandala — the earth seat of MeyAvatar.",
+  description: "A word of the Skills mandala — the abyss seat of MeyAvatar.",
   alternates: { canonical: "/evolve/skills" },
   robots: { index: false, follow: true },
 };

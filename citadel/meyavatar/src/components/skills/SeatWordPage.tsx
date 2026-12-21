@@ -71,7 +71,7 @@ export default function SeatWordPage({ slug }: { slug: string }) {
           title={entry.word}
           centerHref="/evolve/skills"
           eyes={[
-            { element: "earth", label: "Evolve", href: "/evolve" },
+            { element: "abyss", label: "Evolve", href: "/evolve" },
             { element: "sun", label: "Skills", href: "/evolve/skills" },
             { element: entry.eye, label: entry.word, href: hrefFor(entry.word) },
           ]}
