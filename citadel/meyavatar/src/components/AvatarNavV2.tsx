@@ -185,6 +185,17 @@ export default function AvatarNavV2() {
           LinkComponent={AvatarNavLink}
         />
       </div>
+      <button
+        type="button"
+        className={`avatar-nav-v2__expand${hasActions ? "" : " avatar-nav-v2__expand--closed"}`}
+        aria-expanded={toolbarExpanded}
+        aria-label={toolbarExpanded ? "Collapse toolbar" : "Expand toolbar"}
+        onClick={() => setToolbarExpanded((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 15l7-7 7 7" />
+        </svg>
+      </button>
       <div
         className={`avatar-nav-v2__toolbar${hasActions ? "" : " avatar-nav-v2__toolbar--closed"}${toolbarExpanded ? " avatar-nav-v2__toolbar--expanded" : ""}`}
         aria-label="Nav tools"
@@ -193,17 +204,6 @@ export default function AvatarNavV2() {
           <span className="avatar-nav-v2__slot avatar-nav-v2__slot--left" data-avatar-nav-toolbar-slot="left" />
           <span className="avatar-nav-v2__slot avatar-nav-v2__slot--right" data-avatar-nav-toolbar-slot="right" />
         </div>
-        <button
-          type="button"
-          className="avatar-nav-v2__expand"
-          aria-expanded={toolbarExpanded}
-          aria-label={toolbarExpanded ? "Collapse toolbar" : "Expand toolbar"}
-          onClick={() => setToolbarExpanded((v) => !v)}
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 15l7-7 7 7" />
-          </svg>
-        </button>
       </div>
       {barMounted && bar.title && (
         <div className={`avatar-nav-v2__card${barOpen ? "" : " avatar-nav-v2__card--closed"}`}>

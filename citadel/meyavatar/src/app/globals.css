@@ -909,11 +909,9 @@ section[id] {
     height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 0.5rem);
   }
   .avatar-nav-v2__toolbar {
-    /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
-     * its top edge, riding above the dock toward the content. Height
-     * rides the clip wrapper's max-height tween (below) so the chevron
-     * frame riding the top edge is never clipped by it. */
-    bottom: calc(0.5rem + 36px);
+    /* Dock: 0.5rem bottom margin + 44px tall — toolbar rides above the
+     * dock with a small gap for the expand frame hanging underneath. */
+    bottom: calc(0.5rem + 36px + 24px);
     width: min(calc(100vw - 4rem), 72rem);
     border-radius: 1rem 1rem 0 0;
     border-bottom: 0;
@@ -955,29 +953,36 @@ section[id] {
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot .mey-action-button__text {
     display: inline;
   }
-  /* Expand chevron in its own little frame riding the toolbar's top
-   * edge at centre — inside the toolbar, so it grows upward with the
-   * bar when expanded and vanishes with it when the bar retracts. */
+  /* Expand chevron in its own little frame BEHIND the toolbar (z-0,
+   * sibling before it): the frame's top hides behind the toolbar and
+   * its bottom tab peeks out underneath — the same emerging-from-
+   * underneath effect the toolbar itself has under the nav. */
   .avatar-nav-v2__expand {
     display: flex;
     align-items: center;
     justify-content: center;
     position: absolute;
     left: 50%;
-    top: -24px;
     transform: translateX(-50%);
-    z-index: 2;
+    bottom: calc(0.5rem + 36px);
+    z-index: 0;
     width: 4rem;
     height: 2.25rem;
     padding: 0;
     background: var(--mey-nav-bg, linear-gradient(180deg, #ffffff 0%, #fbeee2 100%));
     border: 2px solid var(--color-av-ink, #1a0b0b);
-    border-bottom: 0;
-    border-radius: 0.75rem 0.75rem 0 0;
+    border-top: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
     box-shadow: 2px 2px 0 var(--color-av-ink, #1a0b0b);
     color: var(--muted-foreground, #6f5a58);
     cursor: pointer;
     pointer-events: auto;
+    transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease;
+  }
+  .avatar-nav-v2__expand--closed {
+    transform: translate(-50%, 48px);
+    opacity: 0;
+    pointer-events: none;
   }
   .avatar-nav-v2__expand svg {
     transition: transform 0.3s ease;
@@ -1020,12 +1025,11 @@ section[id] {
     opacity: 0;
     pointer-events: none;
   }
-  /* Slot content centres in the VISIBLE toolbar segment: the bottom
-   * 8px hide behind the dock, so pad past them. Buttons go icon-only
-   * and centre in their halves on mobile — sides inverted vs desktop
-   * (left-registered actions render right, and vice versa). */
+  /* Buttons go icon-only and centre in their halves on mobile — sides
+   * inverted vs desktop (left-registered actions render right, and
+   * vice versa). No dock overlap anymore, so no compensating pad. */
   .avatar-nav-v2__slot {
-    padding-bottom: 8px;
+    padding-bottom: 0;
     justify-content: center;
   }
   .avatar-nav-v2__slot--left {
