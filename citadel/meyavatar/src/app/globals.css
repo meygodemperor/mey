@@ -908,7 +908,8 @@ section[id] {
      * rides max-height so the expand tween can grow/shrink it. */
     bottom: calc(0.5rem + 36px);
     height: auto;
-    max-height: 3.75rem;
+    min-height: 4.5rem;
+    max-height: 4.5rem;
     overflow: hidden;
     transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease, max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
     width: min(calc(100vw - 4rem), 72rem);
@@ -937,9 +938,9 @@ section[id] {
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot .mey-action-button__text {
     display: inline;
   }
-  /* Expand chevron straddles the toolbar's top edge at centre (sibling
-   * of the toolbar, above it, below the nav) — clear of the dock's
-   * enthroned eye hit area. */
+  /* Expand chevron sits in the toolbar's middle at centre (sibling of
+   * the toolbar so it can stack above the nav wrapper and win taps
+   * over the dock's enthroned eye hit area). */
   .avatar-nav-v2__expand {
     display: flex;
     align-items: center;
@@ -947,7 +948,7 @@ section[id] {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(0.5rem + 36px + 3.75rem - 1.125rem);
+    bottom: calc(0.5rem + 36px + 18px);
     /* Above the nav wrapper (3): the enthroned centre eye's hit rect
      * overlaps this spot — the chevron must win the tap. */
     z-index: 4;
