@@ -823,6 +823,9 @@ section[id] {
   background: var(--mey-nav-bg, linear-gradient(180deg, #ffffff 0%, #fbeee2 100%));
   border: 2px solid var(--color-av-ink, #1a0b0b);
   box-shadow: 3px 3px 0 var(--color-av-ink, #1a0b0b);
+  /* Tweened slide in/out of the nav frame — eased, never linear. */
+  transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease;
+  will-change: transform;
 }
 .avatar-nav-v2__slot {
   flex: 1;
@@ -847,6 +850,8 @@ section[id] {
   transform: translateX(-50%);
   z-index: 2;
   pointer-events: auto;
+  transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease;
+  will-change: transform;
 }
 @media (min-width: 640px) {
   .avatar-nav-v2 { top: 0; }
@@ -862,6 +867,17 @@ section[id] {
    * top padding inside the card puts the eyes just below the nav. */
   .avatar-nav-v2__card {
     top: calc(3rem + 45px);
+  }
+  /* Closed = pulled back up inside the nav bar, behind it. */
+  .avatar-nav-v2__toolbar--closed {
+    transform: translate(-50%, -115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .avatar-nav-v2__card--closed {
+    transform: translate(-50%, -56px);
+    opacity: 0;
+    pointer-events: none;
   }
   /* Slot content centres in the VISIBLE toolbar segment: the top 8px
    * of the toolbar hide behind the nav bar, so pad past them. */
@@ -888,6 +904,17 @@ section[id] {
   .avatar-nav-v2__card {
     bottom: calc(0.5rem + 44px);
   }
+  /* Closed = pulled back down inside the dock, behind it. */
+  .avatar-nav-v2__toolbar--closed {
+    transform: translate(-50%, 115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .avatar-nav-v2__card--closed {
+    transform: translate(-50%, 56px);
+    opacity: 0;
+    pointer-events: none;
+  }
   /* Slot content centres in the VISIBLE toolbar segment: the bottom
    * 8px hide behind the dock, so pad past them. */
   .avatar-nav-v2__slot {
@@ -906,6 +933,12 @@ body:has(.avatar-nav-v2) .mey-mandala-tabs__card {
  * crisp above the dock. */
 body:has(.avatar-nav-v2) .mey-axial-nav-fade {
   display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-nav-v2__toolbar,
+  .avatar-nav-v2__card {
+    transition: none;
+  }
 }
 
 /* Quest-list bonus eyes ride the card's top right, not its middle. */

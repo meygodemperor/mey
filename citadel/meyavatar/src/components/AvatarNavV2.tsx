@@ -12,6 +12,7 @@
  */
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { MeyActionButton, MeyAxialNav, MeyEye, type MeyElement, type MeyGatewayElement, type MeyNavLinkProps } from "@meymatrix/ui";
@@ -132,6 +133,41 @@ export default function AvatarNavV2() {
     : isFrontDoor ? topLevelNeighbors(section.href).next
     : ringIndex >= 0 && section.tabs.length > 1 ? section.tabs[(ringIndex + 1) % section.tabs.length]
     : undefined;
+
+  /* Presence + animation state. The two bars are independent: the
+   * toolbar slides out only while a page has actions portaled into its
+   * slots; the mandala bar only on sections that have a slug bar. Each
+   * tweens out of / back into the nav frame on its own (CSS classes). */
+  const hasBar = section != null && barTitle != null;
+  const [hasActions, setHasActions] = useState(false);
+  useEffect(() => {
+    const slots = [...document.querySelectorAll("[data-avatar-nav-toolbar-slot]")];
+    const check = () => setHasActions(slots.some((s) => s.childElementCount > 0));
+    check();
+    const mo = new MutationObserver(check);
+    slots.forEach((s) => mo.observe(s, { childList: true }));
+    return () => mo.disconnect();
+  }, []);
+  const lastBar = useRef({ title: barTitle, eyes: barEyes, centerHref: barCenterHref, prev: barPrev, next: barNext });
+  useEffect(() => {
+    if (hasBar) lastBar.current = { title: barTitle, eyes: barEyes, centerHref: barCenterHref, prev: barPrev, next: barNext };
+  });
+  const [barMounted, setBarMounted] = useState(hasBar);
+  const [barOpen, setBarOpen] = useState(false);
+  useEffect(() => {
+    if (hasBar) {
+      setBarMounted(true);
+      const raf = requestAnimationFrame(() => requestAnimationFrame(() => setBarOpen(true)));
+      return () => cancelAnimationFrame(raf);
+    }
+    setBarOpen(false);
+    const t = setTimeout(() => setBarMounted(false), 500);
+    return () => clearTimeout(t);
+  }, [hasBar]);
+  const bar = hasBar
+    ? { title: barTitle, eyes: barEyes, centerHref: barCenterHref, prev: barPrev, next: barNext }
+    : lastBar.current;
+
   return (
     <div className="avatar-nav-v2">
       <div className="avatar-nav-v2__nav">
@@ -146,12 +182,12 @@ export default function AvatarNavV2() {
           LinkComponent={AvatarNavLink}
         />
       </div>
-      <div className="avatar-nav-v2__toolbar" aria-label="Nav tools">
+      <div className={`avatar-nav-v2__toolbar${hasActions ? "" : " avatar-nav-v2__toolbar--closed"}`} aria-label="Nav tools">
         <span className="avatar-nav-v2__slot avatar-nav-v2__slot--left" data-avatar-nav-toolbar-slot="left" />
         <span className="avatar-nav-v2__slot avatar-nav-v2__slot--right" data-avatar-nav-toolbar-slot="right" />
       </div>
-      {section && barTitle && (
-        <div className="avatar-nav-v2__card">
+      {barMounted && bar.title && (
+        <div className={`avatar-nav-v2__card${barOpen ? "" : " avatar-nav-v2__card--closed"}`}>
           {/* Exact slug-header card markup (SeatSlugHeader), gradient
               background like the toolbar/nav instead of flat white. */}
           <div
@@ -166,23 +202,23 @@ export default function AvatarNavV2() {
               element="sun"
               color="sun"
               icon="arrowLeft"
-              label={barPrev ? `Previous: ${barPrev.label}` : "Previous"}
+              label={bar.prev ? `Previous: ${bar.prev.label}` : "Previous"}
               size="sm"
-              disabled={!barPrev}
-              style={!barPrev ? { opacity: 0.45 } : undefined}
-              href={barPrev?.href}
+              disabled={!bar.prev}
+              style={!bar.prev ? { opacity: 0.45 } : undefined}
+              href={bar.prev?.href}
             />
             <div
               className="avatar-nav-v2__card-col flex flex-col items-center gap-[2px]"
               style={{ alignSelf: "stretch", justifyContent: "flex-start", paddingTop: "36px", paddingBottom: "7px" }}
             >
               <div className="flex items-center gap-3">
-                {barEyes.map((eye, i) => {
-                  const isOwn = i === barEyes.length - 1;
+                {bar.eyes.map((eye, i) => {
+                  const isOwn = i === bar.eyes.length - 1;
                   return (
                     <Link
                       key={`${eye.href}-${i}`}
-                      href={isOwn ? barCenterHref : eye.href}
+                      href={isOwn ? bar.centerHref : eye.href}
                       aria-label={isOwn ? `${eye.label} — back to the mandala` : eye.label}
                       title={eye.label}
                       className="block h-11 w-11"
@@ -193,22 +229,22 @@ export default function AvatarNavV2() {
                 })}
               </div>
               <Link
-                href={barCenterHref}
-                aria-label={`${barTitle} — back to the mandala`}
+                href={bar.centerHref}
+                aria-label={`${bar.title} — back to the mandala`}
                 className="font-heading text-[1.5rem] leading-[1.1] font-bold text-av-ink"
               >
-                {barTitle}
+                {bar.title}
               </Link>
             </div>
             <MeyActionButton
               element="sun"
               color="sun"
               icon="arrowRight"
-              label={barNext ? `Next: ${barNext.label}` : "Next"}
+              label={bar.next ? `Next: ${bar.next.label}` : "Next"}
               size="sm"
-              disabled={!barNext}
-              style={!barNext ? { opacity: 0.45 } : undefined}
-              href={barNext?.href}
+              disabled={!bar.next}
+              style={!bar.next ? { opacity: 0.45 } : undefined}
+              href={bar.next?.href}
             />
           </div>
         </div>
