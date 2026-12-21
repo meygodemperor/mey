@@ -55,7 +55,7 @@ describe("MeyWordmark", () => {
     expect(html).toContain('aria-label="MeySuperpower"');
     expect(html).toContain(">Mey</span>");
     expect(html).toContain(">Superpower</span>");
-    expect(html).toContain("--mey-wordmark-accent:#F9C440");
+    expect(html).toContain("--mey-wordmark-accent:#f9c440");
   });
 
   it("honours a renamed enterprise in the sun and lightning canon lockups", () => {
@@ -77,8 +77,8 @@ describe("MeyWordmark", () => {
     const dark = renderToStaticMarkup(<MeyWordmark element="lightning" mode="dark" />);
     expect(light).toContain('data-mode="light"');
     expect(dark).toContain('data-mode="dark"');
-    expect(light).toContain("--mey-wordmark-accent:#F9C440");
-    expect(dark).toContain("--mey-wordmark-accent:#F9C440");
+    expect(light).toContain("--mey-wordmark-accent:#f9c440");
+    expect(dark).toContain("--mey-wordmark-accent:#f9c440");
   });
 
   it("gives way a real gateway theme with eye geometry", () => {

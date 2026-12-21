@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
-import type { MeyElement } from "../elements";
-import { getElementTheme } from "../brand/registry";
+import { elementMeta, type MeyElement } from "../elements";
 
 /**
  * Fonts selectable for a title's SECOND part (the mark). The `Mey` prefix is
@@ -35,12 +34,12 @@ export const MEY_ENTERPRISE_WORDMARK_LABELS: Partial<Record<MeyElement, string>>
   wheel: "Singularity",
 };
 
-/** The element theme's accent, if it has one — the mark color when present.
- * Wordmark-only elements (e.g. `way`) carry no accent, so their mark color is
- * open to tuning instead. */
-export function meyWordmarkAccent(element: MeyElement): string | undefined {
-  const extras = getElementTheme(element).extras as Record<string, string> | undefined;
-  return extras?.["--color-accent"];
+/** The element's canonical accent (the elements-table geometry accent) —
+ * the wordmark/title voice contract, always matching the eye itself.
+ * Theme extras accents are pack register colours (shadow rides the
+ * terminal pack's blue on surfaces) and must never repaint the mark. */
+export function meyWordmarkAccent(element: MeyElement): string {
+  return elementMeta(element).accent;
 }
 
 /**
