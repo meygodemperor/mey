@@ -893,6 +893,11 @@ section[id] {
   /* Full-height anchor: the mandala bar overlays at the top while the
    * toolbar/dock anchor to the bottom of the same fixed wrapper. */
   .avatar-nav-v2 { bottom: 0; top: 0; }
+  /* Content starts a normal card-gap below the (now shorter) mandala
+   * bar instead of the old slug card's full clearance. */
+  body:has(.avatar-nav-v2) .seat-tabs-spacer {
+    height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 0.5rem);
+  }
   .avatar-nav-v2__toolbar {
     /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
      * its top edge, riding above the dock toward the content. */
