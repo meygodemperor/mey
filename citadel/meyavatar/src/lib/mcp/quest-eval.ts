@@ -137,6 +137,9 @@ export async function evaluateMeyQuestsForUser(userId: string, day: string): Pro
         day: eyeDay,
         status: "done",
         note: noteByKey.get(`${element}:${eyeDay}`) ?? "",
+        // Quest-driven marks are manual-grade: they clear any auto flag so
+        // the mark persists against the abyss auto derivation.
+        auto: false,
         updated_at: nowIso(),
       },
       { onConflict: "user_id,element,day" },

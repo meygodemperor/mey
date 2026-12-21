@@ -73,14 +73,27 @@ export default function GatewayStage() {
     await writeMeyTranscend(element, current?.status === "done" ? "off" : "done", current?.note ?? "");
   }
 
+  const abyssAutoNow = useMemo(
+    () => (todayRows ?? []).some((row) => row.element === "abyss" && row.auto && row.status === "done"),
+    [todayRows],
+  );
+
   function gatewayTags(element: MeyGatewayElement) {
     const title = GATEWAY_TAGS[element];
     if (!title) return undefined;
     // While loading, tags stay unskinned (no tag) rather than flashing ink.
     if (loading) return undefined;
+    // Auto-completed failure wears the completed solid tag, but its letter
+    // is black where a manual completion's is white.
+    const autoAbyss = element === "abyss" && abyssAutoNow;
     return {
       bottomTag: (
-        <MeyEyeTag element="sun" variant={doneByElement.get(element) ? "solid" : "ink"} size="sm">
+        <MeyEyeTag
+          element="sun"
+          variant={doneByElement.get(element) ? "solid" : "ink"}
+          size="sm"
+          cssVars={autoAbyss ? ({ "--primary-foreground": "#1a0b0b" } as CSSProperties) : undefined}
+        >
           {title}
         </MeyEyeTag>
       ),

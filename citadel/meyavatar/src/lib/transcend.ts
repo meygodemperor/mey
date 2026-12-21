@@ -4,7 +4,7 @@
  * with no reset job. Missing row means off.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { MeyGatewayElement } from "@meymatrix/ui";
+import { GATEWAY_ORDER, type MeyGatewayElement } from "@meymatrix/ui";
 import { subscribeTableChanges } from "@meymatrix/supabase/realtime";
 import {
   createMeySyncedStore,
@@ -24,6 +24,12 @@ export interface MeyTranscendRow {
   day: string;
   status: MeyTranscendStatus;
   note: string;
+  /**
+   * Auto-completed state (abyss only): the system set this row, no manual
+   * tap behind it. Manual writes always clear the flag and then persist
+   * regardless of the other eyes (see meyAbyssAutoStatus).
+   */
+  auto?: boolean;
   updated_at: string;
 }
 
@@ -56,6 +62,51 @@ export async function readMeyTranscendToday(): Promise<MeyTranscendRow[]> {
   return rows.filter((row) => row.day === day);
 }
 
+function dispatchTranscendChanged(element: string, day: string, status: MeyTranscendStatus): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(MEY_TRANSCEND_CHANGED_EVENT, { detail: { element, day, status } }),
+    );
+  }
+}
+
+/**
+ * Failure auto-completion: abyss completes by itself exactly when the day
+ * is a partial effort — some of the other eleven eyes done, but not all.
+ * None done means the day was never attempted (no failure counted); all
+ * done means nothing failed. Pure derivation from one day's rows.
+ */
+export function meyAbyssAutoStatus(rows: Array<Pick<MeyTranscendRow, "element" | "status">>): MeyTranscendStatus {
+  const total = GATEWAY_ORDER.length - 1;
+  const done = rows.filter((row) => row.element !== "abyss" && row.status === "done").length;
+  return done > 0 && done < total ? "done" : "off";
+}
+
+/**
+ * Recompute one day's abyss auto-state. A manual abyss row (auto falsy,
+ * including every pre-auto row) always persists as the user set it; only
+ * auto rows (or a missing row) follow the derivation. Writes go straight
+ * to the store so this never recurses through the manual write path.
+ */
+export async function recomputeMeyAbyssAuto(day: string): Promise<void> {
+  const rows = (await transcendStore.readAll()).filter((row) => row.day === day);
+  const abyss = rows.find((row) => row.element === "abyss");
+  if (abyss && !abyss.auto) return;
+  const desired = meyAbyssAutoStatus(rows);
+  if (abyss?.status === desired) return;
+  if (!abyss && desired === "off") return;
+  await transcendStore.write({
+    id: `abyss:${day}`,
+    element: "abyss",
+    day,
+    status: desired,
+    note: abyss?.note ?? "",
+    auto: true,
+    updated_at: new Date().toISOString(),
+  });
+  dispatchTranscendChanged("abyss", day, desired);
+}
+
 export async function writeMeyTranscend(
   element: MeyGatewayElement,
   status: MeyTranscendStatus,
@@ -63,19 +114,19 @@ export async function writeMeyTranscend(
 ): Promise<void> {
   const day = meyToday();
   const id = `${element}:${day}`;
+  /* Every explicit write is manual — including abyss taps, which then
+   * persist against the auto derivation until tapped again. */
   await transcendStore.write({
     id,
     element,
     day,
     status,
     note,
+    auto: false,
     updated_at: new Date().toISOString(),
   });
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent(MEY_TRANSCEND_CHANGED_EVENT, { detail: { element, day, status } }),
-    );
-  }
+  dispatchTranscendChanged(element, day, status);
+  await recomputeMeyAbyssAuto(day);
 }
 
 export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlushResult> {
@@ -106,6 +157,7 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
           day: payload.day ?? "",
           status: payload.status ?? "off",
           note: payload.note ?? "",
+          auto: payload.auto ?? false,
           updated_at: (payload.updated_at as string) ?? op.updatedAt,
         },
         { onConflict: "user_id,element,day" },
@@ -123,7 +175,7 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
   // and the merge below only lands rows newer than the local copy.
   const { data: rows, error } = await client
     .from("meyavatar_transcend")
-    .select("element,day,status,note,updated_at")
+    .select("element,day,status,note,auto,updated_at")
     .eq("user_id", user.id);
   if (error) throw error;
   const serverIds = new Set<string>();
@@ -132,6 +184,7 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     day: string;
     status: MeyTranscendStatus;
     note: string;
+    auto?: boolean;
     updated_at: string;
   }>) {
     const id = `${row.element}:${row.day}`;
@@ -156,6 +209,13 @@ export async function flushMeyTranscend(client: SupabaseClient): Promise<MeyFlus
     for (const row of local) {
       if (!serverIds.has(row.id)) await meyDbDelete("transcend", row.id);
     }
+  }
+  // History backfill: every mirrored day's abyss row re-derives unless it
+  // carries a manual tap. Runs after the merge so pulled days resolve too;
+  // writes enqueue sync ops for the next flush.
+  const days = [...new Set((await transcendStore.readAll()).map((row) => row.day))];
+  for (const day of days) {
+    await recomputeMeyAbyssAuto(day);
   }
   return result;
 }

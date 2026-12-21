@@ -40,13 +40,38 @@ export interface MeyMcpBoardRow {
   day: string;
   status: "off" | "done";
   note: string;
+  /** Auto-completed abyss row (system-set, no manual tap behind it). */
+  auto?: boolean;
   updated_at: string;
+}
+
+/** Failure auto-completion — mirrors meyAbyssAutoStatus in lib/transcend.ts
+ * (kept local so the MCP route never pulls the client store module). */
+function abyssAutoStatus(rows: MeyMcpBoardRow[]): "off" | "done" {
+  const done = rows.filter((r) => r.element !== "abyss" && r.status === "done").length;
+  return done > 0 && done < 11 ? "done" : "off";
+}
+
+async function recomputeAbyssAuto(userId: string, day: string): Promise<void> {
+  const rows = await meyMcpGetBoard(userId, day);
+  const abyss = rows.find((r) => r.element === "abyss");
+  if (abyss && !abyss.auto) return;
+  const desired = abyssAutoStatus(rows);
+  if (abyss?.status === desired) return;
+  if (!abyss && desired === "off") return;
+  const { error } = await meyMcpService()
+    .from("meyavatar_transcend")
+    .upsert(
+      { user_id: userId, element: "abyss", day, status: desired, note: abyss?.note ?? "", auto: true, updated_at: nowIso() },
+      { onConflict: "user_id,element,day" },
+    );
+  if (error) throw error;
 }
 
 export async function meyMcpGetBoard(userId: string, day: string): Promise<MeyMcpBoardRow[]> {
   const { data, error } = await meyMcpService()
     .from("meyavatar_transcend")
-    .select("element, day, status, note, updated_at")
+    .select("element, day, status, note, auto, updated_at")
     .eq("user_id", userId)
     .eq("day", day);
   if (error) throw error;
@@ -56,7 +81,7 @@ export async function meyMcpGetBoard(userId: string, day: string): Promise<MeyMc
 export async function meyMcpGetHistory(userId: string, fromDay: string, toDay: string): Promise<MeyMcpBoardRow[]> {
   const { data, error } = await meyMcpService()
     .from("meyavatar_transcend")
-    .select("element, day, status, note, updated_at")
+    .select("element, day, status, note, auto, updated_at")
     .eq("user_id", userId)
     .gte("day", fromDay)
     .lte("day", toDay)
@@ -75,11 +100,14 @@ export async function meyMcpSetBoardStatus(
 ): Promise<MeyMcpBoardRow> {
   const { data, error } = await meyMcpService()
     .from("meyavatar_transcend")
-    .upsert({ user_id: userId, element, day, status, note, updated_at: nowIso() }, { onConflict: "user_id,element,day" })
-    .select("element, day, status, note, updated_at")
+    // Explicit writes are manual: clear any prior auto flag so the tap persists.
+    .upsert({ user_id: userId, element, day, status, note, auto: false, updated_at: nowIso() }, { onConflict: "user_id,element,day" })
+    .select("element, day, status, note, auto, updated_at")
     .single();
   if (error) throw error;
-  // Board writes converge scripted quests (e.g. Microtranscendents) inline.
+  // Failure auto-completion re-derives for the day (manual rows persist),
+  // then board writes converge scripted quests (e.g. Microtranscendents) inline.
+  await recomputeAbyssAuto(userId, day).catch(() => {});
   // Best-effort: the write already landed, and the next evaluation catches up.
   await evaluateMeyQuestsForUser(userId, meyMcpToday(timezone ?? null)).catch(() => {});
   return data as MeyMcpBoardRow;
