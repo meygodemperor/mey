@@ -835,6 +835,12 @@ section[id] {
   gap: 0.75rem;
   padding-inline: 0.5rem;
 }
+/* Slots clip wrapper: on mobile it owns the expand height tween
+ * (overflow hidden + max-height) so the chevron frame riding the
+ * toolbar's top edge is never clipped by it. Desktop: transparent. */
+.avatar-nav-v2__clip {
+  display: contents;
+}
 .avatar-nav-v2__slot--left {
   justify-content: flex-start;
 }
@@ -905,23 +911,30 @@ section[id] {
   .avatar-nav-v2__toolbar {
     /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
      * its top edge, riding above the dock toward the content. Height
-     * rides max-height so the expand tween can grow/shrink it. */
+     * rides the clip wrapper's max-height tween (below) so the chevron
+     * frame riding the top edge is never clipped by it. */
     bottom: calc(0.5rem + 36px);
-    height: auto;
-    min-height: 3.5rem;
-    max-height: 3.5rem;
-    overflow: hidden;
-    transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease, max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
     width: min(calc(100vw - 4rem), 72rem);
     border-radius: 1rem 1rem 0 0;
     border-bottom: 0;
   }
+  .avatar-nav-v2__clip {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    min-height: 3.5rem;
+    max-height: 3.5rem;
+    transition: max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
   /* Expanded: slots stack their buttons one per row with text back,
    * toolbar grows to fit two rows (one row = same height as collapsed). */
   .avatar-nav-v2__toolbar--expanded {
-    max-height: 12rem;
     padding-block: 0.75rem;
     align-items: flex-start;
+  }
+  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__clip {
+    max-height: 12rem;
   }
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot {
     flex-direction: column;
@@ -971,6 +984,9 @@ section[id] {
   }
   .avatar-nav-v2__expand[aria-expanded="true"] svg {
     transform: rotate(180deg);
+  }
+  .avatar-nav-v2__toolbar--closed .avatar-nav-v2__expand {
+    pointer-events: none;
   }
   /* Mandala bar on mobile: a top overlay (the old slug-card station),
    * title below the eyes like desktop. */
