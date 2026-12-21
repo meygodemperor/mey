@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MeyFABSection, MeyPageChrome } from "@meymatrix/ui";
+import { MeyPageChrome } from "@meymatrix/ui";
 import CitadelDayStage from "@/components/citadel/CitadelDayStage";
 import { meyDayLabel, meyDayValid } from "@/lib/citadel";
 
@@ -24,12 +24,8 @@ export default async function CitadelDayPage({ params }: DayPageProps) {
   if (!meyDayValid(day)) notFound();
   return (
     <>
-      <MeyPageChrome fullBleed fabs />
+      <MeyPageChrome fullBleed />
       <CitadelDayStage day={day} />
-      <MeyFABSection
-        element="sun"
-        items={[{ id: "back", label: "Back", icon: "arrowLeft", color: "sun", href: "/citadel/history" }]}
-      />
     </>
   );
 }

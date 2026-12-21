@@ -175,8 +175,8 @@ body:has(.calendar-page-lock) {
  * `:has()` on the server render, so navigating never remounts the shell,
  * nav, footer or ambient background to change them.
  *
- * Overlay chrome (owner): the fixed axial nav and the FAB rail float
- * ABOVE the content at all times — master-detail layout pages bleed to
+ * Overlay chrome (owner): the fixed axial nav floats ABOVE the
+ * content at all times — master-detail layout pages bleed to
  * the viewport top and scroll beneath them (no top reservation; the
  * panes carry their own pad-top). Every other page keeps the classic
  * top clearance below the desktop nav bar so it never starts underneath
@@ -190,11 +190,6 @@ body:has(.calendar-page-lock) {
     padding-top: 8rem;
     padding-bottom: 0;
   }
-  /* Any page rendering a FAB rail reserves its space automatically — no
-   * per-page marker needed, the rail's own presence triggers it. */
-  [data-mey-shell]:has([data-mey-fab-section]) [data-avatar-content] {
-    padding-top: 8.75rem;
-  }
   /* Side-by-side layout pages own the viewport top (bleed under the
    * nav) — no top reservation for them. */
   [data-mey-shell]:has([data-mey-master-detail-layout]) [data-avatar-content] {
@@ -206,7 +201,7 @@ body:has(.calendar-page-lock) {
   padding-bottom: 0;
 }
 /* The wallpaper inset as one variable: every fixed bottom-docked surface
-   (content padding below, FAB rail, the AI chat section) clears the
+   (content padding below, the AI chat section) clears the
    taskbar strip through it — new sections get support by using the var,
    no per-page expression needed. */
 [data-mey-shell][data-mey-wallpaper] {
@@ -234,8 +229,7 @@ body:has(.calendar-page-lock) {
 /* The seat tab bar is fixed at the top of every page — it never scrolls
  * away. Same top as the in-flow card's old position (24px mobile, 180px
  * under the desktop nav bar). The spacer reserves its flow slot so page
- * content starts exactly where it did; content then scrolls beneath it.
- * On desktop the FAB rail docks below the fixed bar instead of under it. */
+ * content starts exactly where it did; content then scrolls beneath it. */
 .seat-tabs-fixed {
   position: fixed;
   top: 1.5rem;
@@ -257,12 +251,8 @@ body:has(.calendar-page-lock) {
 }
 @media (min-width: 640px) {
   .seat-tabs-fixed {
-    /* Just below the desktop nav bar (bottom ≈117px) with the same
-       1rem gap the FAB rail keeps below the tab bar. */
+    /* Just below the desktop nav bar (bottom ≈117px). */
     top: 8.3rem;
-  }
-  [data-mey-shell]:has(.seat-tabs-fixed) [data-mey-fab-section] {
-    top: calc(8.3rem + var(--mey-mandala-tabs-card-height, 5.75rem) + 1rem);
   }
 }
 
@@ -808,7 +798,24 @@ section[id] {
 .avatar-nav-v2__nav {
   position: relative;
   z-index: 3;
+  /* Hit discipline (owner): the nav layer never steals events from the
+   * mandala bar or toolbar layered beneath it. Only the seat links
+   * themselves take clicks — the bar box's gaps and padding fall
+   * through to whatever is painted below. */
+  pointer-events: none;
+}
+.avatar-nav-v2__nav [data-mey-axial-nav] a,
+.avatar-nav-v2__nav [data-mey-axial-nav] button {
   pointer-events: auto;
+}
+/* While the mandala bar / toolbar are tweening in from behind the nav
+ * frame, their buttons pass through the nav band — the nav seat links
+ * sit inert for that window so a click on a travelling mandala-bar or
+ * toolbar button can never land on a nav seat instead. */
+.avatar-nav-v2--settling .avatar-nav-v2__nav,
+.avatar-nav-v2--settling .avatar-nav-v2__nav a,
+.avatar-nav-v2--settling .avatar-nav-v2__nav button {
+  pointer-events: none !important;
 }
 .avatar-nav-v2__toolbar {
   position: absolute;

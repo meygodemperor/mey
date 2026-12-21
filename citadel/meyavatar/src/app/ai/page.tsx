@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function AiPage() {
   return (
     <>
-      <MeyPageChrome fabs />
+      <MeyPageChrome />
       <MeyAiStage />
     </>
   );

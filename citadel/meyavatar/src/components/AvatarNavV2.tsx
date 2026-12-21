@@ -214,6 +214,16 @@ export default function AvatarNavV2() {
   const bar = hasBar
     ? { title: barTitle, eyes: barEyes, centerHref: barCenterHref, prev: barPrev, next: barNext }
     : lastBar.current;
+  /* Entrance-tween guard (owner): while the mandala bar / toolbar slide
+   * in from behind the nav frame, the nav seats stay inert so their
+   * boxes can't swallow clicks aimed at the travelling buttons. */
+  const [settling, setSettling] = useState(false);
+  useEffect(() => {
+    if (!barOpen && !hasActions) return;
+    setSettling(true);
+    const t = setTimeout(() => setSettling(false), 600);
+    return () => clearTimeout(t);
+  }, [barOpen, hasActions]);
   /* Mobile only (owner): journal entry/edit pages get no mandala bar —
    * only the journal shelf (all cards) shows it. Desktop unchanged. */
   const seg = pathname.split("/").filter(Boolean);
@@ -221,7 +231,7 @@ export default function AvatarNavV2() {
     seg[0] === "enlighten" && seg.length >= 2 && seg[1] !== "journal" && seg[1] !== "mandala";
 
   return (
-    <div className="avatar-nav-v2">
+    <div className={`avatar-nav-v2${settling ? " avatar-nav-v2--settling" : ""}`}>
       <div className="avatar-nav-v2__nav">
         <MeyAxialNav
           element="sun"

@@ -35,7 +35,7 @@ export default function JournalDeleteDialog({
           <MeyActionButton
             element="sun"
             color="cross"
-            icon="x"
+            icon="trash"
             label="Delete entry"
             text="Delete"
             onClick={onConfirm}

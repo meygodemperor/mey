@@ -6,12 +6,12 @@
  */
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { MeyActionButton, MeyCard, MeyEye, MeyMasterDetailLayout } from "@meymatrix/ui";
-import NavToolbarActions from "@/lib/nav-toolbar";
+import { MasterDetailToolbarActions } from "@/lib/nav-toolbar";
 import { useMeyStoreRow } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import {
@@ -41,16 +41,6 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
   // Live row — `undefined` while the mirror loads (a skeleton, never a
   // wrong entry); the store write on delete/edit re-renders us in place.
   const entry = useMeyStoreRow(meyJournalStore, id);
-  // Back lives in the toolbar on mobile only — desktop shows list +
-  // detail side by side, so no back button there.
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639.5px)");
-    const sync = () => setIsMobile(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -59,7 +49,9 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
     setBusy(true);
     try {
       await deleteMeyJournalEntry(entry.id);
-      router.push("/enlighten/journal");
+      // Standalone page: back to the shelf. Shelf pane: the store
+      // update swaps in the next newest entry in place.
+      if (showRail) router.push("/enlighten/journal");
     } finally {
       setBusy(false);
     }
@@ -107,27 +99,22 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
         </div>
         <JournalReader markdown={entry.content} />
       </MeyCard>
-      {/* Actions ride the nav toolbar (V2): Back on the left, the shelf
-          combines New/Edit/Delete there; the entry page shows
-          Back/Edit/Delete. Embedded-without-rail renders no actions. */}
-      {showRail && isMobile && (
-        <NavToolbarActions side="left">
-          <MeyActionButton element="sun" color="sun" icon="arrowLeft" label="Back" text="Back" size="sm" href="/enlighten/journal" />
-        </NavToolbarActions>
-      )}
-      {/* Desktop entry view: list + detail share the screen, so no Back —
-          New entry takes the left slot instead. */}
-      {showRail && !isMobile && (
-        <NavToolbarActions side="left">
-          <MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />
-        </NavToolbarActions>
-      )}
-      {showRail && (
-        <NavToolbarActions side="right">
-          <MeyActionButton element="sun" color="water" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${entry.id}/edit`} />
-          <MeyActionButton element="sun" color="cross" icon="x" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
-        </NavToolbarActions>
-      )}
+      {/* Master-detail toolbar integration (shared with mandala): the
+          standalone page (`showRail`) is its own mobile view (Back
+          left, actions right) and shares one toolbar on desktop (New
+          entry left); the shelf pane joins the shelf's toolbar on
+          desktop only. */}
+      <MasterDetailToolbarActions
+        mode={showRail ? "page" : "pane"}
+        mobileBack={<MeyActionButton element="sun" color="sun" icon="arrowLeft" label="Back" text="Back" size="sm" href="/enlighten/journal" />}
+        desktopNew={<MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />}
+        actions={
+          <>
+            <MeyActionButton element="sun" color="sky" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${entry.id}/edit`} />
+            <MeyActionButton element="sun" color="cross" icon="trash" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
+          </>
+        }
+      />
       <JournalDeleteDialog
         entry={entry}
         open={confirming}

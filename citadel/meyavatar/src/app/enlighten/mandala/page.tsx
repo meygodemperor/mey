@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function MandalaPage() {
   return (
     <>
-      <MeyPageChrome fabs />
+      <MeyPageChrome />
       <MandalaStage />
     </>
   );

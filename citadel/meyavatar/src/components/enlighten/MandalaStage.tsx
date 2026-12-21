@@ -10,7 +10,8 @@
 
 import { useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyFABSection, MeyMasterDetailLayout } from "@meymatrix/ui";
+import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyMasterDetailLayout } from "@meymatrix/ui";
+import NavToolbarActions from "@/lib/nav-toolbar";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
 import MandalaCardList, { useSortedMandalas } from "./MandalaCardList";
 import MandalaDetailStage from "./MandalaDetailStage";
@@ -111,18 +112,11 @@ export default function MandalaStage() {
           </div>
         )}
       </section>
-      <MeyFABSection
-        element="sun"
-        items={[
-          {
-            id: "new",
-            label: "New mandala",
-            icon: "plus",
-            color: "water",
-            onClick: () => setCreating(true),
-          },
-        ]}
-      />
+      {/* New mandala rides the V2 toolbar (the FAB rail is deprecated):
+          left on desktop, right on mobile — same as journal's New entry. */}
+      <NavToolbarActions side="left" invertMobile>
+        <MeyActionButton element="sun" color="water" icon="plus" label="New mandala" text="New mandala" size="sm" onClick={() => setCreating(true)} />
+      </NavToolbarActions>
       <NewMandalaDialog open={creating} onClose={() => setCreating(false)} />
     </>
   );

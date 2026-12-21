@@ -22,7 +22,6 @@ import {
   MeyActionButton,
   MeyAxial,
   MeyEyeTag,
-  MeyFABSection,
   MeyGateway,
   MeyMasterDetailLayout,
   SHARED_VIEW_BOX,
@@ -39,8 +38,10 @@ import {
   upgradeMeyMandalaToWay,
 } from "@/lib/mandala";
 import SeatSlugHeader from "@/components/seat/SeatSlugHeader";
+import { MasterDetailToolbarActions } from "@/lib/nav-toolbar";
 import MandalaCardList from "./MandalaCardList";
 import MandalaDeleteDialog from "./MandalaDeleteDialog";
+import NewMandalaDialog from "./NewMandalaDialog";
 import MandalaUpgradeDialog from "./MandalaUpgradeDialog";
 
 // MeyEye anchors bottom tags at the eye-white rim — (vby + vbh - 59) / vbh of
@@ -54,7 +55,7 @@ interface EditSpot {
   fontSize: string;
 }
 
-function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean }) {
+function MandalaDetailBody({ id, embedded, page }: { id: string; embedded?: boolean; page?: boolean }) {
   // Live row — `undefined` while the mirror loads, `null` when the id is dead.
   const row = useMeyStoreRow(meyMandalaStore, id);
   const [editing, setEditing] = useState<MeyGatewayElement | null>(null);
@@ -67,9 +68,10 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
   const wrapRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [upgrading, setUpgrading] = useState(false);
   const [busy, setBusy] = useState(false);
-  // Swap mode — the FAB arms it, then two seat taps exchange only their
+  // Swap mode — the toolbar Swap button arms it, then two seat taps exchange only their
   // words (either side may be empty). Same seat twice cancels the pick.
   const [swapping, setSwapping] = useState(false);
   const [swapPick, setSwapPick] = useState<MeyGatewayElement | null>(null);
@@ -241,7 +243,7 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
 
   // Fit the whole group above the fold: the mandala's width caps at the
   // nav-, title- and dock-safe height through the box's own aspect. The
-  // paddings, title row and FAB rail ride in --mandala-clear.
+  // paddings and title row ride in --mandala-clear.
   const aspect = (
     row.type === "way" ? GATEWAY_UNITS.w / GATEWAY_UNITS.h : AXIAL_UNITS.w / AXIAL_UNITS.h
   ).toFixed(4);
@@ -409,102 +411,30 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
               `}</style>
             )}
           </div>
-          {embedded && (
-            <div className="hidden flex-wrap items-center justify-center gap-2 pt-2 sm:flex">
-              {row.type !== "way" ? (
-                <MeyActionButton element="sun" color="water" icon="arrowUp" label="Upgrade" text="Upgrade" size="sm" onClick={() => setUpgrading(true)} disabled={busy} />
-              ) : null}
-              <MeyActionButton element="sun" color="sun" icon="swap" label={swapping ? "Cancel" : "Swap"} text={swapping ? "Cancel" : "Swap"} size="sm" onClick={toggleSwap} disabled={busy} />
-              <MeyActionButton element="sun" color="cross" icon="x" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
-            </div>
-          )}
         </div>
       </section>
-      {/* Mobile: the same actions ride the FAB rail (icon circles above
-          the dock) instead of an inline row under the mandala. The
-          sm:hidden wrapper keeps desktop on the inline pane row above;
-          on the shelf's mobile list view the detail pane is display:none,
-          so this rail hides with it and the shelf FAB stands alone. */}
-      {embedded && (
-        <div className="sm:hidden">
-          <MeyFABSection
-            element="sun"
-            label="Mandala actions"
-            items={[
-              ...(row.type === "way"
-                ? []
-                : [
-                    {
-                      id: "upgrade",
-                      label: "Upgrade",
-                      icon: "arrowUp" as const,
-                      color: "water" as const,
-                      onClick: () => setUpgrading(true),
-                      disabled: busy,
-                    },
-                  ]),
-              {
-                id: "swap",
-                label: swapping ? "Cancel" : "Swap",
-                icon: "swap",
-                color: "sun" as const,
-                onClick: toggleSwap,
-                disabled: busy,
-              },
-              {
-                id: "delete",
-                label: "Delete",
-                icon: "x",
-                color: "cross",
-                onClick: () => setConfirming(true),
-                disabled: busy,
-              },
-            ]}
-          />
-        </div>
-      )}
-      {!embedded && (
-        <MeyFABSection
-          element="sun"
-          items={[
-          {
-            id: "back",
-            label: "Back",
-            icon: "arrowLeft",
-            color: "sun",
-            href: "/enlighten/mandala",
-          },
-          ...(row.type === "way"
-            ? []
-            : [
-                {
-                  id: "upgrade",
-                  label: "Upgrade",
-                  icon: "arrowUp" as const,
-                  color: "water" as const,
-                  onClick: () => setUpgrading(true),
-                  disabled: busy,
-                },
-              ]),
-          {
-            id: "swap",
-            label: swapping ? "Cancel" : "Swap",
-            icon: "swap",
-            color: "sun" as const,
-            onClick: toggleSwap,
-            disabled: busy,
-          },
-          {
-            id: "delete",
-            label: "Delete",
-            icon: "x",
-            color: "cross",
-            onClick: () => setConfirming(true),
-            disabled: busy,
-          },
-          ]}
-        />
-      )}
+      {/* Master-detail toolbar integration (shared with journal): the
+          standalone page is its own mobile view (Back left, actions
+          right) and shares one toolbar on desktop (New mandala left);
+          the shelf pane joins the shelf's toolbar on desktop only. */}
+      <MasterDetailToolbarActions
+        mode={page || !embedded ? "page" : "pane"}
+        mobileBack={<MeyActionButton element="sun" color="sun" icon="arrowLeft" label="Back" text="Back" size="sm" href="/enlighten/mandala" />}
+        desktopNew={
+          page ? (
+            <MeyActionButton element="sun" color="water" icon="plus" label="New mandala" text="New mandala" size="sm" onClick={() => setCreating(true)} />
+          ) : undefined
+        }
+        actions={
+          <>
+            {row.type !== "way" ? (
+              <MeyActionButton element="sun" color="water" icon="arrowUp" label="Upgrade" text="Upgrade" size="sm" onClick={() => setUpgrading(true)} disabled={busy} />
+            ) : null}
+            <MeyActionButton element="sun" color="sky" icon="swap" label={swapping ? "Cancel" : "Swap"} text={swapping ? "Cancel" : "Swap"} size="sm" onClick={toggleSwap} disabled={busy} />
+            <MeyActionButton element="sun" color="cross" icon="trash" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
+          </>
+        }
+      />
       <MandalaUpgradeDialog
         mandala={row}
         open={upgrading}
@@ -519,6 +449,7 @@ function MandalaDetailBody({ id, embedded }: { id: string; embedded?: boolean })
         onClose={() => setConfirming(false)}
         onConfirm={() => void remove()}
       />
+      <NewMandalaDialog open={creating} onClose={() => setCreating(false)} />
     </>
   );
 }
@@ -533,7 +464,8 @@ const HEIGHT_STYLE = {
  * The mandala page: card list left + mandala stage right on desktop
  * (stage fits its pane, no scroll), detail-only on mobile with a back
  * button to the shelf. `embedded` renders just the stage for the
- * shelf's detail pane (actions inline on desktop, FAB rail on mobile).
+ * shelf's detail pane (actions inline on desktop; the standalone page
+ * puts them in the V2 toolbar on mobile).
  */
 export default function MandalaDetailStage({ id, embedded }: { id: string; embedded?: boolean }) {
   const router = useRouter();
@@ -560,8 +492,6 @@ export default function MandalaDetailStage({ id, embedded }: { id: string; embed
           style={HEIGHT_STYLE}
           mobileView="detail"
           detailScroll={false}
-          onBack={() => router.push("/enlighten/mandala")}
-          backLabel="Mandala"
           listLabel="Mandalas"
           detailLabel="Mandala"
           list={
@@ -570,7 +500,7 @@ export default function MandalaDetailStage({ id, embedded }: { id: string; embed
               onSelect={(next) => router.replace(`/enlighten/mandala/${next}`)}
             />
           }
-          detail={<MandalaDetailBody id={id} embedded />}
+          detail={<MandalaDetailBody id={id} embedded page />}
         />
       </div>
     </section>

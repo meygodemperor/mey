@@ -9,6 +9,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import {
   GATEWAY_UNITS,
+  MeyActionButton,
   MeyCard,
   MeyEyeTag,
   MeyGateway,
@@ -20,6 +21,7 @@ import { meyTranscendStore } from "@/lib/transcend";
 import { MEY_SCORE_TAG_CSS_VARS, meyScoreElement, meyScoreGrade, meyQuestAwardsStore } from "@/lib/quests";
 import { meyDayLabel, meyDayScore } from "@/lib/citadel";
 import { calendarFromIsoDay, formatCalendarShort } from "@/lib/calendar";
+import NavToolbarActions from "@/lib/nav-toolbar";
 
 /** Fit the whole mandala inside the nav-safe part of the viewport. */
 const GATEWAY_ASPECT = GATEWAY_UNITS.w / GATEWAY_UNITS.h;
@@ -65,6 +67,12 @@ export default function CitadelDayStage({ day }: { day: string }) {
   }
 
   return (
+    <>
+      {/* Back rides the V2 toolbar (the FAB rail is deprecated) — this
+          read-only day has no list beside it, so Back shows everywhere. */}
+      <NavToolbarActions side="left">
+        <MeyActionButton element="sun" color="sun" icon="arrowLeft" label="Back" text="Back" size="sm" href="/citadel/history" />
+      </NavToolbarActions>
     <div
       data-gateway-page
       className={
@@ -135,5 +143,6 @@ export default function CitadelDayStage({ day }: { day: string }) {
         style={{ width: GATEWAY_WIDTH }}
       />
     </div>
+    </>
   );
 }

@@ -5,7 +5,6 @@ import {
   MeyActionButton,
   MeyButton,
   MeyComposer,
-  MeyFABSection,
   MeyBugTicket,
   type MeyBugTicketEnvironment,
   type MeyBugTicketHistoryEntry,
@@ -18,6 +17,7 @@ import {
   MeyActionCard,
   MeyToolCallCard,
 } from "@meymatrix/ui";
+import NavToolbarActions from "@/lib/nav-toolbar";
 
 /**
  * The MeyAvatar AI stage — an agent app, not a form. Two panes like the
@@ -649,6 +649,16 @@ export default function MeyAiStage() {
   const [sessions, setSessions] = useState<MeyAiSessionItem[]>([]);
   const [activeID, setActiveID] = useState("");
   const [view, setView] = useState<"sessions" | "chat">("sessions");
+  // New session rides the V2 toolbar — hidden only on the mobile chat
+  // view, where the composer owns the bottom (the old FAB rule).
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639.5px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   const [messages, setMessages] = useState<MeyAiMessage[]>([]);
   const [permissions, setPermissions] = useState<MeyAiPermission[]>([]);
   const [composer, setComposer] = useState("");
@@ -1218,7 +1228,7 @@ export default function MeyAiStage() {
   }
 
   return (
-    <div data-mey-ai-stage className={`mx-auto grid w-full gap-0 overflow-x-clip px-3 pt-3 sm:px-4 md:grid-cols-[24rem_1fr] md:gap-6 md:pt-16 md:pb-10 ${view === "chat" ? "pb-2" : "pb-24"}`}>
+    <div data-mey-ai-stage className={`mx-auto grid w-full max-w-[77.5rem] gap-0 overflow-x-clip px-[clamp(1.15rem,4vw,3rem)] pt-3 md:grid-cols-[24rem_1fr] md:gap-6 md:pt-16 md:pb-10 ${view === "chat" ? "pb-2" : "pb-24"}`}>
       {/* Sessions pane */}
       <section className={`${view === "chat" ? "hidden md:block" : "block"}`} aria-label="Sessions">
         <div className="relative flex items-center justify-center px-1 py-3">
@@ -1253,7 +1263,8 @@ export default function MeyAiStage() {
                   confirmDeleteID === session.id ? (
                     <MeyActionButton
                       element="sun"
-                      icon="x"
+                      color="cross"
+                      icon="trash"
                       label={`Confirm delete ${session.title}`}
                       text="Delete?"
                       size="sm"
@@ -1262,7 +1273,8 @@ export default function MeyAiStage() {
                   ) : (
                     <MeyActionButton
                       element="sun"
-                      icon="x"
+                      color="cross"
+                      icon="trash"
                       label={`Delete ${session.title}`}
                       size="sm"
                       onClick={() => setConfirmDeleteID(session.id)}
@@ -1621,25 +1633,13 @@ export default function MeyAiStage() {
         </>
       )}
       </section>
-      {/* FAB rail for the sessions list — a labelled pill on desktop, a
-          circle on mobile; never over the chat on mobile. */}
-      {(
-        <div className={view === "chat" ? "hidden md:block" : "block"}>
-          <MeyFABSection
-          element="sun"
-          label="AI actions"
-          items={[
-            {
-              id: "new-session",
-              label: "New session",
-              icon: "plus" as const,
-              color: "sun" as const,
-              disabled: !primaryReady,
-              onClick: () => void newSession(),
-            },
-          ]}
-          />
-        </div>
+      {/* New session rides the V2 toolbar (the FAB rail is deprecated):
+          left on desktop, right on mobile; hidden on the mobile chat
+          view, where the composer owns the bottom. */}
+      {!(view === "chat" && isMobile) && (
+        <NavToolbarActions side="left" invertMobile>
+          <MeyActionButton element="sun" color="water" icon="plus" label="New session" text="New session" size="sm" disabled={!primaryReady} onClick={() => void newSession()} />
+        </NavToolbarActions>
       )}
     </div>
   );

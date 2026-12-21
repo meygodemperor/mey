@@ -35,7 +35,7 @@ export default function MandalaDeleteDialog({
           <MeyActionButton
             element="sun"
             color="cross"
-            icon="x"
+            icon="trash"
             label="Delete mandala"
             text="Delete"
             onClick={onConfirm}

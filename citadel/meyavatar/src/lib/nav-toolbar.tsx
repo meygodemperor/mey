@@ -30,3 +30,57 @@ export default function NavToolbarActions({ children, side = "left", invertMobil
   if (!target) return <>{children}</>;
   return createPortal(children, target);
 }
+
+/**
+ * MasterDetailToolbarActions — the shared toolbar integration for
+ * MeyMasterDetailLayout pages (journal, mandala, …). The layout is one
+ * screen on desktop (>=768px, the layout's own breakpoint) and two
+ * separate screens on mobile, so placement follows the layout, not the
+ * page:
+ *
+ * - mode "page" (standalone master-detail page, detail pane):
+ *   mobile shows the detail view alone — `mobileBack` left, `actions`
+ *   right. Desktop shares one toolbar — `desktopNew` left (the
+ *   collection's create action), `actions` right.
+ * - mode "pane" (detail pane embedded in a shelf master-detail):
+ *   desktop shares the shelf's toolbar — `actions` right (the shelf
+ *   page owns the create action). Mobile hides the pane — nothing.
+ *
+ * Pane bodies own their action state (busy, dialogs); this component
+ * only decides where those nodes land per layout mode.
+ */
+export function MasterDetailToolbarActions({
+  mode,
+  mobileBack,
+  desktopNew,
+  actions,
+}: {
+  mode: "page" | "pane";
+  mobileBack?: ReactNode;
+  desktopNew?: ReactNode;
+  actions: ReactNode;
+}) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767.98px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  if (mode === "pane") {
+    if (mobile) return null;
+    return <NavToolbarActions side="right">{actions}</NavToolbarActions>;
+  }
+  return (
+    <>
+      {mobile ? (
+        mobileBack ? <NavToolbarActions side="left">{mobileBack}</NavToolbarActions> : null
+      ) : desktopNew ? (
+        <NavToolbarActions side="left">{desktopNew}</NavToolbarActions>
+      ) : null}
+      <NavToolbarActions side="right">{actions}</NavToolbarActions>
+    </>
+  );
+}

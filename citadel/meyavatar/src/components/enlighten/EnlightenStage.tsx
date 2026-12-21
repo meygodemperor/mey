@@ -2,19 +2,19 @@
  * The journal shelf — master-detail: the card list left, the newest
  * entry open on the right at desktop width (auto-selected, no
  * navigation needed); on mobile the list alone until a tap routes to
- * the entry page. Actions ride the nav toolbar (V2): New entry always,
- * plus Edit/Delete for the open entry when the shelf has one.
+ * the entry page. Actions ride the nav toolbar (V2): New entry here,
+ * Edit/Delete from the open entry's pane (shared master-detail
+ * toolbar integration — desktop shares one toolbar, mobile views
+ * split).
  * Skeleton/empty states render only once the mirror has spoken.
  */
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { MeyActionButton, MeyCard, MeyEye, MeyEyeTag, MeyMasterDetailLayout } from "@meymatrix/ui";
 import NavToolbarActions from "@/lib/nav-toolbar";
-import { deleteMeyJournalEntry } from "@/lib/enlighten";
 import JournalCardList, { useSortedJournalEntries } from "./JournalCardList";
-import JournalDeleteDialog from "./JournalDeleteDialog";
 import JournalEntryStage from "./JournalEntryStage";
 
 const HEIGHT_STYLE = {
@@ -26,31 +26,7 @@ const HEIGHT_STYLE = {
 export default function EnlightenStage() {
   const router = useRouter();
   const entries = useSortedJournalEntries();
-  const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
   const newest = entries && entries.length > 0 ? entries[0] : null;
-  /* Mobile shelf shows only New — Edit/Delete act on the open entry,
-   * which on mobile lives on its own page (with its own rail there).
-   * The three-button merged rail is desktop-only. */
-  const [narrowLayout, setNarrowLayout] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767.98px)");
-    const sync = () => setNarrowLayout(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  async function remove() {
-    if (busy || !newest) return;
-    setBusy(true);
-    try {
-      await deleteMeyJournalEntry(newest.id);
-    } finally {
-      setBusy(false);
-      setConfirming(false);
-    }
-  }
 
   const content =
     entries === null ? (
@@ -119,21 +95,6 @@ export default function EnlightenStage() {
       <NavToolbarActions side="left" invertMobile>
         <MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />
       </NavToolbarActions>
-      {newest && !narrowLayout && (
-        <NavToolbarActions side="right">
-          <MeyActionButton element="sun" color="water" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${newest.id}/edit`} />
-          <MeyActionButton element="sun" color="cross" icon="x" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
-        </NavToolbarActions>
-      )}
-      {newest && (
-        <JournalDeleteDialog
-          entry={newest}
-          open={confirming}
-          busy={busy}
-          onClose={() => setConfirming(false)}
-          onConfirm={() => void remove()}
-        />
-      )}
     </>
   );
 }
