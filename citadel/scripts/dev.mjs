@@ -118,6 +118,12 @@ function resolveSlug(all, name) {
 if (!cmd || cmd === "status") {
   status();
 } else if (cmd === "start") {
+  /* Owner law (Dec 21): no dev servers on this PC (citadel). Dev runs on
+   * the distributed fleet only. This tool's start is retired — status
+   * and stop keep working so locally-started leftovers can be cleaned
+   * up. Start fleet-side instead: node scripts/fleet.mjs start <slug>. */
+  console.error(`refusing to start on citadel (owner PC): dev servers run on the fleet only. Use: node scripts/fleet.mjs start <slug> — or open https://dev.<app>.meyempire.com`);
+  process.exit(1);
   const major = Number(process.versions.node.split(".")[0]);
   if (major < 24) {
     console.error(`refusing to start under Node ${process.version}: the citadel stack runs on Node 24 (nvm install 24.18.0 && nvm use 24.18.0).`);

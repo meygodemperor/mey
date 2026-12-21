@@ -155,11 +155,17 @@ function cmdStartStop(verb, names) {
   for (const name of names) {
     const r = rowFor(name);
     if (!r) { console.error(`unknown app "${name}" — known: ${rows().map((x) => x.key).join(", ")}`); process.exitCode = 1; continue; }
+    /* Owner law (Dec 21): citadel (owner PC) is never a dev placement. */
+    if ((verb === "start" || verb === "restart") && r.node === "citadel") {
+      console.error(`refusing to ${verb} ${r.key} on citadel (owner PC): fleet-only placement — move it first: node scripts/fleet.mjs move ${r.key} <node>`);
+      process.exitCode = 1;
+      continue;
+    }
     if (verb === "start") {
       /* Fleet-pool placement: home node if healthy with room, else the next
        * healthy node with a free slot (priority order). Never target a down
        * or full node while the pool has room elsewhere. */
-      const pref = [r.node, ...NODE_ORDER.filter((n) => n !== r.node)];
+      const pref = [r.node, ...NODE_ORDER.filter((n) => n !== r.node && n !== "citadel")].filter((n) => n !== "citadel");
       let pick = null;
       for (const n of pref) { if (nodeUp(n) && countRunning(n) < HARD_CAP[n]) { pick = n; break; } }
       if (!pick) {
@@ -192,6 +198,7 @@ function cmdMove(slugRaw, node) {
   const r = rowFor(slugRaw);
   if (!r) { console.error(`unknown app "${slugRaw}"`); process.exit(1); }
   if (!NODES[node]) { console.error(`unknown node "${node}" — known: ${Object.keys(NODES).join(", ")}`); process.exit(1); }
+  if (node === "citadel") { console.error(`refusing to move ${r.key} to citadel (owner PC): fleet-only placement (owner law Dec 21)`); process.exit(1); }
   const old = r.node;
   if (old === node) { console.log(`${r.key} already on ${node}`); return; }
   const lines = readFileSync(join(here, "fleet.tsv"), "utf8").split("\n").map((l) => {

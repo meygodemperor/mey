@@ -228,7 +228,10 @@ async function walk(slug) {
   const row = rows().find((r) => r.key === slug);
   if (!row) return false;
   const healthy = NODE_ORDER.filter((n) => nodeHealth.get(n));
-  const pools = healthy.length ? healthy : [...NODE_ORDER];
+  /* Citadel (owner PC) is NEVER a placement target (owner law Dec 21):
+   * all dev service runs on the distributed fleet, not the owner's
+   * machine. NODE_ORDER keeps citadel last for slotPort math only. */
+  const pools = healthy.filter((n) => n !== "citadel");
   const pref = [...new Set([row.node, ...NODE_ORDER.filter((n) => n !== row.node)])].filter((n) => pools.includes(n));
   /* Pinned apps (meyavatar) live on their registry home permanently and
    * never spill (owner law Dec 20): candidates = home node only. */
