@@ -17,17 +17,14 @@ for u in "meydev@" notify-ntfy@ meyfleet-lockfile meyfleet-wake meyfleet-tunnel 
   [ -f "$HOME/.config/meyfleet/ntfy-topic" ] && sed -i "s|@@FLEET_TOPIC@@|$(cat "$HOME/.config/meyfleet/ntfy-topic")|g" "$USER_DIR/$u.service" || true
 done
 
-# Pinned meyavatar (largest app, permanently on vps) outgrows the template
-# MemoryHigh=700M in normal serving — 2026-12-21: MemoryPeak 701MiB since
-# the 11:40 start alone, ~375MiB resident swap at snapshot. Throttling at
-# the high watermark contributes to multi-minute unresponsiveness during
-# compile melt (the 07:26/11:40 wake-poll misses). Per-instance ceiling
-# only: High 1100M / Max 1400M — above observed footprint incl. swap spill
-# (~972MiB) plus compile-surge headroom; JS heap stays capped at 768M by
-# NODE_OPTIONS and these are ceilings, not reservations, so no other app
-# loses headroom unless meyavatar actually grows into it.
+# Pinned meyavatar (largest app, permanently on vps): NO memory ceilings
+# (owner directive Dec 21: "give it as much memory as possible" — it must
+# not crash). MemoryMax/MemoryHigh/MemorySwapMax = infinity; JS heap cap
+# raised 768M -> 3072M. The node-level nets remain: earlyoom + zram swap
+# absorb/protect the vps if the whole box truly exhausts, instead of a
+# per-unit cap killing the pinned app mid-compile.
 mkdir -p "$USER_DIR/meydev@meyavatar.service.d"
-printf '[Service]\nMemoryHigh=1100M\nMemoryMax=1400M\n' > "$USER_DIR/meydev@meyavatar.service.d/override.conf"
+printf '[Service]\nMemoryHigh=infinity\nMemorySwapMax=infinity\nMemoryMax=infinity\nEnvironment=NODE_OPTIONS=--max-old-space-size=3072\n' > "$USER_DIR/meydev@meyavatar.service.d/override.conf"
 
 set -a; . "$HOME/.config/meyfleet/node.env"; set +a
 export FLEET_NODE="${FLEET_NODE:?node.env missing FLEET_NODE}"
