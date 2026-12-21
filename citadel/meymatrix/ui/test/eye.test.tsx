@@ -69,7 +69,7 @@ describe("MeyEye exchange foil", () => {
     expect(html).toContain("<animateTransform");
     expect(html).toContain("260 278");
     expect(html).toContain('dur="6.6s"');
-    expect(html).toContain('dur="8s"');
+    expect(html).toContain('dur="2.2s"');
     // Hue stays gold: no prismatic stops anywhere in the foil stack.
     expect(html).not.toContain('stop-color="#8be9e0"');
   });
