@@ -918,10 +918,14 @@ section[id] {
     height: calc(var(--mey-mandala-tabs-card-height, 5.75rem) + 0.5rem);
   }
   .avatar-nav-v2__toolbar {
-    /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 24px under
-     * the dock's top edge so it emerges from behind the nav. Height
-     * rides max-height so the expand tween can grow/shrink it. */
-    bottom: calc(0.5rem + 20px);
+    /* Dock: 0.5rem bottom margin + safe-area inset + 44px tall —
+     * toolbar tucks 24px under the dock's top edge so it emerges from
+     * behind the nav. The safe-area term tracks the dock's own anchor
+     * (MeyAxialNav) so in the installed PWA, where the dock rides the
+     * home-indicator inset, the toolbar rises with it instead of
+     * disappearing behind it. Height rides max-height so the expand
+     * tween can grow/shrink it. */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem + 20px);
     height: auto;
     min-height: 4.5rem;
     max-height: 4.5rem;
@@ -981,7 +985,7 @@ section[id] {
      * Bottom is set by measurement in AvatarNavV2 (rides the toolbar's
      * top edge as it tweens); this is the collapsed fallback. Extra
      * height + bottom padding give the chevron air below it. */
-    bottom: calc(0.5rem + 20px + 4.5rem - 12px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem + 20px + 4.5rem - 12px);
     z-index: 0;
     transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease;
     width: 4rem;
