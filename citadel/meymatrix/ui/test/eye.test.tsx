@@ -81,6 +81,16 @@ describe("MeyEye exchange foil", () => {
     expect(overridden).not.toContain("mey-foil-");
     expect(overridden).toContain('fill="#ff0000"');
   });
+
+  it("foil flag opts any eye in, and exchange out, in the element's own shades", () => {
+    const sunFoil = renderToStaticMarkup(<MeyEye element="sun" foil />);
+    expect(sunFoil).toContain('id="mey-foil-sun-base"');
+    // Sun accent #ff4400 shaded toward black — the foil rides sun's hue.
+    expect(sunFoil).toContain('stop-color="#bd3200"');
+    const exchangeSolid = renderToStaticMarkup(<MeyEye element="exchange" foil={false} />);
+    expect(exchangeSolid).not.toContain("mey-foil-");
+    expect(exchangeSolid).toContain('fill="#d8ac24"');
+  });
 });
 
 describe("MeyEye tag slots", () => {

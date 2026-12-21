@@ -17,6 +17,17 @@ import "./eye.css";
  */
 export const CENTER_PUPIL_DIAMETER_FRACTION = 0.31;
 
+/** Mix a #rrggbb colour toward black/white by `amt` (0..1) — foil shades
+ * are derived from the element's own accent so the sweep rides its hue. */
+function mixHex(hex: string, target: readonly [number, number, number], amt: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
+  const mixed = c.map((v, i) => Math.round(v + (target[i] - v) * amt));
+  return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+const shadeBlack = (hex: string, amt: number) => mixHex(hex, [0, 0, 0], amt);
+const shadeWhite = (hex: string, amt: number) => mixHex(hex, [255, 255, 255], amt);
+
 /**
  * Dead space below the drawn frame's bottom edge in a square
  * pupil-centered box, as a fraction of box width — the generic term
@@ -72,6 +83,12 @@ export interface MeyEyeProps {
   centerPupil?: boolean;
   /** Surround fill override. Falls back to the element's hand-authored accent. */
   accent?: string;
+  /** Holographic foil over the surround, in the element's own accent
+   * shades (repeating metallic band + specular sweep + vignette).
+   * Default: on for exchange (MeyBit), off for every other element —
+   * pass `foil` to opt any eye in or out. Ignored with an explicit
+   * `accent` override (solid) and on multi-part surrounds. */
+  foil?: boolean;
   /** Per-part fills for a multi-part surround, keyed by part name (e.g.
    * `{ scissors: "#6610f2", comb: "#ff2d4b" }`). Missing parts fall back to
    * `accent`. Ignored by single-shape elements. */
@@ -101,6 +118,7 @@ export function MeyEye({
   crop = false,
   centerPupil = false,
   accent,
+  foil: foilProp,
   partFills,
   eyeFill,
   glow,
@@ -117,16 +135,25 @@ export function MeyEye({
   }
   const spec = emblemSpec(element);
   const fill = accent ?? spec.accent;
-  // Exchange (MeyBit) voice: holographic gold foil (cards-css "gold"
-  // recipe adapted to SVG) — a repeating gold-band metallic base that
+  // Holographic foil (cards-css "gold" recipe adapted to SVG, in the
+  // element's own accent shades) — a repeating metallic band base that
   // drifts along its axis one full period per loop (seamless), a soft
   // specular sweep band travelling top→bottom with the band parked
   // off-shape at both ends (seamless restart), and a static edge
-  // vignette for minted depth. The hue stays gold throughout. Only
-  // the default voice; an explicit `accent` override paints solid.
-  // SMIL carries the motion; reduced-motion freezes both drifts
-  // (effect lands after mount, so SSR markup is stable).
-  const foil = element === "exchange" && !accent && !spec.parts;
+  // vignette for minted depth. The hue stays the element's accent
+  // throughout. Default on for exchange only; an explicit `accent`
+  // override paints solid. SMIL carries the motion; reduced-motion
+  // freezes both drifts (effect lands after mount, SSR markup stable).
+  const foil = (foilProp ?? element === "exchange") && !accent && !spec.parts;
+  const foilShades = foil
+    ? {
+        deep: shadeBlack(fill, 0.26),
+        mid: shadeBlack(fill, 0.12),
+        light: shadeWhite(fill, 0.42),
+        sheen: shadeWhite(fill, 0.72),
+        sheenCore: shadeWhite(fill, 0.88),
+      }
+    : null;
   const foilId = `mey-foil-${element}`;
   const [foilStill, setFoilStill] = useState(false);
   useEffect(() => {
@@ -320,13 +347,13 @@ export function MeyEye({
               y2="96"
               spreadMethod="repeat"
             >
-              <stop offset="0" stopColor="#b57f14" />
-              <stop offset="0.27" stopColor="#c9971c" />
-              <stop offset="0.45" stopColor="#eec53f" />
-              <stop offset="0.55" stopColor="#f9e79f" />
-              <stop offset="0.64" stopColor="#eec53f" />
-              <stop offset="0.82" stopColor="#c9971c" />
-              <stop offset="1" stopColor="#b57f14" />
+              <stop offset="0" stopColor={foilShades!.deep} />
+              <stop offset="0.27" stopColor={foilShades!.mid} />
+              <stop offset="0.45" stopColor={fill} />
+              <stop offset="0.55" stopColor={foilShades!.light} />
+              <stop offset="0.64" stopColor={fill} />
+              <stop offset="0.82" stopColor={foilShades!.mid} />
+              <stop offset="1" stopColor={foilShades!.deep} />
               {!foilStill && (
                 <animateTransform
                   attributeName="gradientTransform"
@@ -345,13 +372,13 @@ export function MeyEye({
               x2="300"
               y2="321"
             >
-              <stop offset="0" stopColor="#ffe9a8" stopOpacity="0" />
-              <stop offset="0.34" stopColor="#ffe9a8" stopOpacity="0" />
-              <stop offset="0.46" stopColor="#ffe9a8" stopOpacity="0.9" />
-              <stop offset="0.5" stopColor="#fffbe8" stopOpacity="1" />
-              <stop offset="0.54" stopColor="#ffe9a8" stopOpacity="0.9" />
-              <stop offset="0.66" stopColor="#ffe9a8" stopOpacity="0" />
-              <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+              <stop offset="0" stopColor={foilShades!.sheen} stopOpacity="0" />
+              <stop offset="0.34" stopColor={foilShades!.sheen} stopOpacity="0" />
+              <stop offset="0.46" stopColor={foilShades!.sheen} stopOpacity="0.9" />
+              <stop offset="0.5" stopColor={foilShades!.sheenCore} stopOpacity="1" />
+              <stop offset="0.54" stopColor={foilShades!.sheen} stopOpacity="0.9" />
+              <stop offset="0.66" stopColor={foilShades!.sheen} stopOpacity="0" />
+              <stop offset="1" stopColor={foilShades!.sheen} stopOpacity="0" />
               {!foilStill && (
                 <animateTransform
                   attributeName="gradientTransform"
@@ -363,9 +390,9 @@ export function MeyEye({
               )}
             </linearGradient>
             <radialGradient id={`${foilId}-vig`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="195">
-              <stop offset="0" stopColor="#2e1a00" stopOpacity="0" />
-              <stop offset="0.55" stopColor="#2e1a00" stopOpacity="0" />
-              <stop offset="1" stopColor="#2e1a00" stopOpacity="0.28" />
+              <stop offset="0" stopColor="#000000" stopOpacity="0" />
+              <stop offset="0.55" stopColor="#000000" stopOpacity="0" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0.28" />
             </radialGradient>
           </defs>
         )}
