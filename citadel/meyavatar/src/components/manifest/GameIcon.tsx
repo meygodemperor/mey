@@ -1,7 +1,9 @@
 /**
- * GameIcon — a small stroke-icon suite for the manifesting bench.
- * 24-grid, round caps, currentColor, same stroke voice as MeyActionButton.
- * Local to the dev lab; the kit's MeyGlyph set stays untouched.
+ * GameIcon — a small stroke-icon suite for the manifest stage tabs and
+ * transcend exercise/read cards. 24-grid, round caps, currentColor, same
+ * stroke voice as MeyActionButton. Local to MeyAvatar; the kit's MeyGlyph
+ * set stays untouched. (Moved here from the removed /dev manifest bench,
+ * which was the only other consumer.)
  */
 "use client";
 

@@ -28,7 +28,7 @@ import {
   type MeyVerdictValue,
   MeyVerdict,
 } from "@meymatrix/ui";
-import GameIcon from "@/components/dev/manifesting/GameIcon";
+import GameIcon from "@/components/manifest/GameIcon";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
 import { useMeyStoreRow, useMeyStoreRows } from "@meymatrix/pwa/react";
 import {

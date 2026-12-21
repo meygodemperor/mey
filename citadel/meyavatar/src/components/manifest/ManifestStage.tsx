@@ -29,7 +29,7 @@ import {
 } from "@meymatrix/ui";
 import { useMeyStoreRows } from "@meymatrix/pwa/react";
 import { GATEWAY_TAGS } from "@/lib/gateway-tags";
-import GameIcon from "@/components/dev/manifesting/GameIcon";
+import GameIcon from "@/components/manifest/GameIcon";
 import {
   completeMeyManifestNode,
   meyManifestationsStore,
