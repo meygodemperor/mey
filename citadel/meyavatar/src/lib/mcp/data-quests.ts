@@ -25,7 +25,7 @@ import { meyMcpToday } from "./day";
 
 const nowIso = (): string => new Date().toISOString();
 
-const MEY_CONTENT_CURATOR_QUEST_ID = "seed-content-curator";
+const MEY_CONTENT_CREATOR_QUEST_ID = "seed-content-curator";
 
 function dayDiffDays(fromDay: string, toDay: string): number {
   const a = Date.parse(`${fromDay}T00:00:00Z`);
@@ -388,7 +388,7 @@ export async function meyMcpCompleteQuest(userId: string, questId: string, timez
   const quest = await meyMcpGetQuest(userId, questId);
   if (!quest || quest.multi) return null;
   const day = meyMcpToday(timezone);
-  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+  if (quest.id === MEY_CONTENT_CREATOR_QUEST_ID) {
     const awardId = `${quest.id}:day:${day}`;
     const client = meyMcpService();
     const { data: existing } = await client.from("meyavatar_quest_awards").select("id").eq("user_id", userId).eq("id", awardId).maybeSingle();
@@ -416,7 +416,7 @@ export async function meyMcpUncompleteQuest(userId: string, questId: string, tim
   const quest = await meyMcpGetQuest(userId, questId);
   if (!quest || quest.multi) return null;
   const client = meyMcpService();
-  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+  if (quest.id === MEY_CONTENT_CREATOR_QUEST_ID) {
     const day = meyMcpToday(timezone);
     await client.from("meyavatar_quest_awards").delete().eq("user_id", userId).eq("id", `${quest.id}:day:${day}`);
     const { data, error } = await client.from("meyavatar_quests").update({ done: false, status: "active", updated_at: nowIso() }).eq("user_id", userId).eq("id", questId).select(QUEST_COLS).maybeSingle();

@@ -23,7 +23,7 @@ import { randomUUID } from "./id";
 import { meyUnconvergedRowIds } from "./unconverged";
 import { MEY_MANIFEST_EVENT } from "./manifest";
 import {
-  MEY_CONTENT_CURATOR_QUEST_ID,
+  MEY_CONTENT_CREATOR_QUEST_ID,
   MEY_OVERCOME_LUST_QUEST_ID,
   MEY_TRANSCEND_CHANGED_EVENT,
   meyToday,
@@ -202,14 +202,14 @@ export const MEY_OVERCOME_LUST_SCRIPT = [
 ].join("\n");
 
 /**
- * Content Curator — repeatable daily earth quest. Manual completion banks
+ * Content Creator — repeatable daily earth quest. Manual completion banks
  * 1 earth bonus point, or 2 if the last completion was >= 3 calendar days
  * ago (two full missed days; 3rd day onward). Once per day. Never goes
  * terminal/completed — stays active. Dynamic gap logic is handled in
  * completeMeyQuest / server mirror (bespoke until the engine is generalized).
  */
 export const MEY_CONTENT_CURATOR_SCRIPT = [
-  "# Content Curator — manual daily completion (create content online).",
+  "# Content Creator — manual daily completion (create content online).",
   "# Reward: 1 earth bonus; 2 if last completion was >= 3 days ago (catch-up).",
   "# Handled by quest-specific completion logic until engine is generalized.",
   "on transcend.changed",
@@ -313,9 +313,9 @@ const SEED_OVERCOME_LUST: MeyQuestRow = {
 };
 
 const SEED_CONTENT_CURATOR: MeyQuestRow = {
-  id: MEY_CONTENT_CURATOR_QUEST_ID,
+  id: MEY_CONTENT_CREATOR_QUEST_ID,
   updated_at: "2026-12-21T00:00:00.000Z",
-  name: "Content Curator",
+  name: "Content Creator",
   description: "Create content online. Complete once a day for an earth bonus — miss 3 days and the next completion pays double.",
   multi: false,
   status: "active",
@@ -458,14 +458,14 @@ function dayDiffDays(fromDay: string, toDay: string): number {
 
 /** Content Curator: 2 earth bonus if last completion was >= 3 calendar days ago, else 1. */
 async function contentCuratorPoints(today: string): Promise<number> {
-  const awards = (await awardsStore.readAll()).filter((a) => a.questId === MEY_CONTENT_CURATOR_QUEST_ID);
+  const awards = (await awardsStore.readAll()).filter((a) => a.questId === MEY_CONTENT_CREATOR_QUEST_ID);
   const lastDay = awards.map((a) => a.day).filter(Boolean).sort().at(-1);
   if (!lastDay) return 1;
   const gap = dayDiffDays(lastDay, today);
   return gap >= 3 ? 2 : 1;
 }
 
-async function completeContentCuratorQuest(quest: MeyQuestRow): Promise<void> {
+async function completeContentCreatorQuest(quest: MeyQuestRow): Promise<void> {
   const today = meyToday();
   const awardId = `${quest.id}:day:${today}`;
   if (await awardsStore.read(awardId)) return; // once per day
@@ -483,8 +483,8 @@ async function completeContentCuratorQuest(quest: MeyQuestRow): Promise<void> {
 export async function completeMeyQuest(questId: string): Promise<void> {
   const quest = await questsStore.read(questId);
   if (!quest || quest.multi) return;
-  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
-    await completeContentCuratorQuest(quest);
+  if (quest.id === MEY_CONTENT_CREATOR_QUEST_ID) {
+    await completeContentCreatorQuest(quest);
     return;
   }
   if (quest.done) return;
@@ -516,7 +516,7 @@ export async function completeMeyQuestPart(questId: string, partId: string): Pro
 export async function uncompleteMeyQuest(questId: string): Promise<void> {
   const quest = await questsStore.read(questId);
   if (!quest || quest.multi) return;
-  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+  if (quest.id === MEY_CONTENT_CREATOR_QUEST_ID) {
     const today = meyToday();
     await awardsStore.remove(`${quest.id}:day:${today}`);
     await questsStore.write({ ...quest, done: false, status: "active", updated_at: nowIso() });
