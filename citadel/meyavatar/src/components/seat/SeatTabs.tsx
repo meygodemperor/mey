@@ -43,13 +43,27 @@ export function CitadelTabs() {
   );
 }
 
-/** Manifest (abyss seat) — its single placeholder shelf, on the abyss eye. */
+/**
+ * Manifest (abyss seat) — the seven making-stage seats of the sun axial
+ * (owner law, 2026-12-21): Prototype · Optimise · Tools · Style · Build ·
+ * Plan · Debug. Only Tools (abyss) has content so far — the manifestation
+ * recipes shelf; the rest are blank seats until their work lands. Plan is
+ * the home for manifest work that isn't a recipe.
+ */
 export function ManifestTabs() {
   return (
     <SeatMandalaTabs
       label="Manifest shelves"
       selectorHref="/manifest"
-      tabs={[{ value: "manifest", element: "abyss", label: "Manifest", href: "/manifest/manifest" }]}
+      tabs={[
+        { value: "prototype", element: "sun", label: "Prototype", href: "/manifest/prototype" },
+        { value: "optimise", element: "sky", label: "Optimise", href: "/manifest/optimise" },
+        { value: "tools", element: "abyss", label: "Tools", href: "/manifest/manifest" },
+        { value: "style", element: "fire", label: "Style", href: "/manifest/style" },
+        { value: "build", element: "earth", label: "Build", href: "/manifest/build" },
+        { value: "plan", element: "water", label: "Plan", href: "/manifest/plan" },
+        { value: "debug", element: "air", label: "Debug", href: "/manifest/debug" },
+      ]}
     />
   );
 }

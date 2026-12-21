@@ -22,7 +22,7 @@ export default function ManifestShelfPage() {
             centerHref="/manifest"
             eyes={[
               { element: "abyss", label: "Manifest", href: "/manifest" },
-              { element: "abyss", label: "Manifest", href: "/manifest/manifest" },
+              { element: "abyss", label: "Tools", href: "/manifest/manifest" },
             ]}
           />
           <ManifestStage />
