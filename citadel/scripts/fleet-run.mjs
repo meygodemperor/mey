@@ -81,5 +81,13 @@ console.log(`[fleet-run] ${slug} -> ${pkg.name} on :${row.port} (node ${row.node
 const child = spawn("pnpm", ["--filter", pkg.name, "exec", "next", "dev", "--port", String(row.port), "--hostname", "0.0.0.0"], {
   cwd: root, stdio: "inherit", env: process.env,
 });
-for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => child.kill(sig));
-child.on("exit", (code, signal) => process.exit(signal ? 1 : (code ?? 1)));
+/* Deliberate stop (systemd/wake SIGTERM): forward to the child, then exit
+ * clean so the unit ends `success`, not `failed` — otherwise every
+ * intentional stop/eviction fires OnFailure=notify-ntfy and buries real
+ * crash alerts (2026-12-21: wake stop at 07:26 alerted as a "crash").
+ * Genuine child failures (no signal received by us) still propagate
+ * nonzero. Compile errors never reach here: `next dev` stays up serving
+ * 500s until the edit is fixed — by design, never an exit loop. */
+let stopping = false;
+for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { stopping = true; child.kill(sig); });
+child.on("exit", (code, signal) => process.exit(stopping ? 0 : (signal ? 1 : (code ?? 1))));
