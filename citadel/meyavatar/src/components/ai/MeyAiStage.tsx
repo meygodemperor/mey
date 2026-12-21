@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   MeyActionButton,
   MeyButton,
@@ -10,6 +10,7 @@ import {
   type MeyBugTicketHistoryEntry,
   type MeyBugTicketStatus,
   type MeyBugTicketSubagent,
+  MeyMasterDetailLayout,
   MeyMessageBubble,
   MeyMiniMandala,
   type MeyGatewayElement,
@@ -644,6 +645,14 @@ interface MeySpeechRecognitionLike {
 
 /* Delete affordance lives in the session MeyActionCard's actions slot. */
 
+/* Standard master-detail geometry (same as journal/mandala): panes
+ * bleed under the nav chrome, scroll independently, capped width. */
+const HEIGHT_STYLE = {
+  ["--mey-master-detail-height"]: "calc(100dvh - var(--mey-wallpaper-inset, 0px))",
+  ["--mey-master-detail-pad-top"]: "8.75rem",
+  ["--mey-master-detail-max"]: "77.5rem",
+} as CSSProperties;
+
 export default function MeyAiStage() {
   const [status, setStatus] = useState<MeyAiStatus | null>(null);
   const [sessions, setSessions] = useState<MeyAiSessionItem[]>([]);
@@ -1228,12 +1237,18 @@ export default function MeyAiStage() {
   }
 
   return (
-    <div data-mey-ai-stage className={`mx-auto grid w-full max-w-[77.5rem] gap-0 overflow-x-clip px-[clamp(1.15rem,4vw,3rem)] pt-3 md:grid-cols-[24rem_1fr] md:gap-6 md:pt-16 md:pb-10 ${view === "chat" ? "pb-2" : "pb-24"}`}>
-      {/* Sessions pane */}
-      <section className={`${view === "chat" ? "hidden md:block" : "block"}`} aria-label="Sessions">
-        <div className="relative flex items-center justify-center px-1 py-3">
-          <span className="font-heading text-center text-xl font-bold tracking-wide">Sessions</span>
-        </div>
+    <div data-mey-ai-stage className="mx-auto w-full max-w-[77.5rem] overflow-x-clip px-[clamp(1.15rem,4vw,3rem)] pt-3">
+      {/* Standard master-detail layout (journal/mandala law): sessions
+          list + conversation detail, independent pane scroll on
+          desktop, one view at a time on mobile via `view`. */}
+      <MeyMasterDetailLayout
+        style={HEIGHT_STYLE}
+        mobileView={view === "chat" ? "detail" : "list"}
+        detailScroll={false}
+        listLabel="Sessions"
+        detailLabel="Conversation"
+        list={
+      <section aria-label="Sessions">
         {status && !status.primary.configured && (
           <p className="px-1 py-6 text-sm opacity-70">The primary agent is not configured on the server yet.</p>
         )}
@@ -1286,9 +1301,9 @@ export default function MeyAiStage() {
           ))}
         </div>
       </section>
-
-      {/* Conversation pane */}
-      <section className={`${view === "sessions" ? "hidden md:flex" : "flex"} relative h-[calc(100dvh-5.9rem)] min-w-0 flex-col max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(5.5rem_+_var(--mey-wallpaper-inset,0px))] max-sm:top-3 max-sm:z-30 max-sm:h-auto md:h-[calc(100dvh_-_13.5rem_-_var(--mey-wallpaper-inset,0px))]`} aria-label="Conversation">
+        }
+        detail={
+      <section className="relative flex h-[calc(100dvh-5.9rem)] min-w-0 flex-col max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(5.5rem_+_var(--mey-wallpaper-inset,0px))] max-sm:top-3 max-sm:z-30 md:h-full" aria-label="Conversation">
       {subagentView ? (
         <>
           <div className="relative flex items-center gap-2 px-3 py-2 md:px-1">
@@ -1306,7 +1321,7 @@ export default function MeyAiStage() {
               {subagentView.label}
             </span>
           </div>
-          <div ref={subScrollRef} className="mey-chat-scroll flex flex-1 flex-col space-y-5 overflow-y-auto overscroll-contain px-4 pb-40 pt-6 [scrollbar-width:thin]">
+          <div ref={subScrollRef} className="mey-chat-scroll flex min-h-0 flex-1 flex-col space-y-5 overflow-y-auto overscroll-contain px-4 pb-40 pt-6 [scrollbar-width:thin]">
             {subMessages.length === 0 && <p className="py-10 text-center text-sm opacity-60">Loading subagent session…</p>}
             {subMessages.map((message) =>
               message.type === "user" ? (
@@ -1412,7 +1427,7 @@ export default function MeyAiStage() {
           </span>
         </div>
 
-        <div ref={messagesRef} className="mey-chat-scroll flex flex-1 flex-col space-y-5 overflow-y-auto overscroll-contain px-4 pb-40 pt-6 [scrollbar-width:thin]">
+        <div ref={messagesRef} className="mey-chat-scroll flex min-h-0 flex-1 flex-col space-y-5 overflow-y-auto overscroll-contain px-4 pb-40 pt-6 [scrollbar-width:thin]">
           {messages.length === 0 && (
             <p className="py-10 text-center text-sm opacity-60">
               {primaryReady ? (activeID ? "Send a prompt to begin." : "Pick a session, or start a new one.") : "Sessions appear here once the primary is reachable."}
@@ -1633,6 +1648,8 @@ export default function MeyAiStage() {
         </>
       )}
       </section>
+        }
+      />
       {/* New session rides the V2 toolbar (the FAB rail is deprecated):
           left on desktop, right on mobile; hidden on the mobile chat
           view, where the composer owns the bottom. */}
