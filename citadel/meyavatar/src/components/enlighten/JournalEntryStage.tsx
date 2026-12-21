@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -41,6 +41,16 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
   // Live row — `undefined` while the mirror loads (a skeleton, never a
   // wrong entry); the store write on delete/edit re-renders us in place.
   const entry = useMeyStoreRow(meyJournalStore, id);
+  // Back lives in the toolbar on mobile only — desktop shows list +
+  // detail side by side, so no back button there.
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639.5px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
@@ -97,9 +107,21 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
         </div>
         <JournalReader markdown={entry.content} />
       </MeyCard>
-      {/* Actions ride the nav toolbar (V2): the shelf combines
-          New/Edit/Delete there; the entry page shows Edit/Delete.
-          Embedded-without-rail renders no actions. */}
+      {/* Actions ride the nav toolbar (V2): Back on the left, the shelf
+          combines New/Edit/Delete there; the entry page shows
+          Back/Edit/Delete. Embedded-without-rail renders no actions. */}
+      {showRail && isMobile && (
+        <NavToolbarActions side="left">
+          <MeyActionButton element="sun" color="sun" icon="arrowLeft" label="Back" text="Back" size="sm" href="/enlighten/journal" />
+        </NavToolbarActions>
+      )}
+      {/* Desktop entry view: list + detail share the screen, so no Back —
+          New entry takes the left slot instead. */}
+      {showRail && !isMobile && (
+        <NavToolbarActions side="left">
+          <MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />
+        </NavToolbarActions>
+      )}
       {showRail && (
         <NavToolbarActions side="right">
           <MeyActionButton element="sun" color="water" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${entry.id}/edit`} />
@@ -140,8 +162,6 @@ export default function JournalEntryStage({ id, embedded }: { id: string; embedd
           className="md:-mt-[140px]"
           style={HEIGHT_STYLE}
           mobileView="detail"
-          onBack={() => router.push("/enlighten/journal")}
-          backLabel="Journal"
           listLabel="Journal entries"
           detailLabel="Journal entry"
           list={

@@ -116,7 +116,7 @@ export default function EnlightenStage() {
   return (
     <>
       {content}
-      <NavToolbarActions side="left">
+      <NavToolbarActions side="left" invertMobile>
         <MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />
       </NavToolbarActions>
       {newest && !narrowLayout && (

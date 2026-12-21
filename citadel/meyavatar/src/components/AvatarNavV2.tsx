@@ -113,7 +113,10 @@ export default function AvatarNavV2() {
    * section's tabs (none when the section has a single tab). Sections
    * without a slug header (Transcend & co) render no bar, as before. */
   const section = SECTIONS.find((s) => pathname === s.href || pathname.startsWith(`${s.href}/`));
-  const matchedTab = section?.tabs.find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`));
+  const matchedTab = section?.tabs.find((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))
+    // Journal entry/edit/new routes live under /enlighten/<id>, not under
+    // the Journal tab's href — they still belong to the Journal slug bar.
+    ?? (section?.href === "/enlighten" && pathname !== "/enlighten" ? section.tabs[0] : undefined);
   const isFrontDoor = section != null && pathname === section.href;
   const barTitle = !section ? null
     : isFrontDoor ? section.label
@@ -142,15 +145,36 @@ export default function AvatarNavV2() {
    * slots; the mandala bar only on sections that have a slug bar. Each
    * tweens out of / back into the nav frame on its own (CSS classes). */
   const hasBar = section != null && barTitle != null;
-  const [hasActions, setHasActions] = useState(false);
+  /* Expand rule (owner): the chevron only exists when some side stacks
+   * two or more buttons. With no expand button, buttons always carry
+   * their text; with one, they're icon-only until expanded. */
+  const [sideCounts, setSideCounts] = useState({ left: 0, right: 0 });
   useEffect(() => {
     const slots = [...document.querySelectorAll("[data-avatar-nav-toolbar-slot]")];
-    const check = () => setHasActions(slots.some((s) => s.childElementCount > 0));
+    const check = () =>
+      setSideCounts({
+        left: slots.find((s) => s.getAttribute("data-avatar-nav-toolbar-slot") === "left")?.childElementCount ?? 0,
+        right: slots.find((s) => s.getAttribute("data-avatar-nav-toolbar-slot") === "right")?.childElementCount ?? 0,
+      });
     check();
     const mo = new MutationObserver(check);
     slots.forEach((s) => mo.observe(s, { childList: true }));
     return () => mo.disconnect();
   }, []);
+  const hasActions = sideCounts.left + sideCounts.right > 0;
+  const hasExpand = sideCounts.left >= 2 || sideCounts.right >= 2;
+  /* Staggered entrance (owner): on page load the toolbar slides out
+   * first, then the expand frame peeks out after it; on the way out
+   * both retract together. Frame stays mounted (sunk + faded while
+   * closed) so both tweens play through the transition. */
+  const [frameOpen, setFrameOpen] = useState(false);
+  useEffect(() => {
+    if (hasExpand) {
+      const t = setTimeout(() => setFrameOpen(true), 300);
+      return () => clearTimeout(t);
+    }
+    setFrameOpen(false);
+  }, [hasExpand]);
   /* The expand frame rides the toolbar's top edge: it sits behind the
    * bar (sibling, z-0) peeking above it, and follows the top edge as
    * the bar grows/shrinks (expanded tween, closed retract). */
@@ -190,6 +214,11 @@ export default function AvatarNavV2() {
   const bar = hasBar
     ? { title: barTitle, eyes: barEyes, centerHref: barCenterHref, prev: barPrev, next: barNext }
     : lastBar.current;
+  /* Mobile only (owner): journal entry/edit pages get no mandala bar —
+   * only the journal shelf (all cards) shows it. Desktop unchanged. */
+  const seg = pathname.split("/").filter(Boolean);
+  const hideMobileBar =
+    seg[0] === "enlighten" && seg.length >= 2 && seg[1] !== "journal" && seg[1] !== "mandala";
 
   return (
     <div className="avatar-nav-v2">
@@ -208,7 +237,8 @@ export default function AvatarNavV2() {
       <button
         ref={expandRef}
         type="button"
-        className={`avatar-nav-v2__expand${hasActions ? "" : " avatar-nav-v2__expand--closed"}`}
+        className={`avatar-nav-v2__expand${frameOpen ? "" : " avatar-nav-v2__expand--closed"}`}
+        disabled={!frameOpen}
         aria-expanded={toolbarExpanded}
         aria-label={toolbarExpanded ? "Collapse toolbar" : "Expand toolbar"}
         onClick={() => setToolbarExpanded((v) => !v)}
@@ -219,7 +249,7 @@ export default function AvatarNavV2() {
       </button>
       <div
         ref={toolbarRef}
-        className={`avatar-nav-v2__toolbar${hasActions ? "" : " avatar-nav-v2__toolbar--closed"}${toolbarExpanded ? " avatar-nav-v2__toolbar--expanded" : ""}`}
+        className={`avatar-nav-v2__toolbar${hasActions ? "" : " avatar-nav-v2__toolbar--closed"}${toolbarExpanded ? " avatar-nav-v2__toolbar--expanded" : ""}${!hasExpand ? " avatar-nav-v2__toolbar--no-expand" : ""}`}
         aria-label="Nav tools"
       >
         <div className="avatar-nav-v2__clip">
@@ -228,7 +258,7 @@ export default function AvatarNavV2() {
         </div>
       </div>
       {barMounted && bar.title && (
-        <div className={`avatar-nav-v2__card${barOpen ? "" : " avatar-nav-v2__card--closed"}`}>
+        <div className={`avatar-nav-v2__card${barOpen ? "" : " avatar-nav-v2__card--closed"}${hideMobileBar ? " avatar-nav-v2__card--hidden-mobile" : ""}`}>
           {/* Exact slug-header card markup (SeatSlugHeader), gradient
               background like the toolbar/nav instead of flat white. */}
           <div

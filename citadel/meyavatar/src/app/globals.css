@@ -833,7 +833,9 @@ section[id] {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding-inline: 0.5rem;
+  /* 6px side pad + 2px border = 8px outer margin, matching the
+   * vertical air above/below the buttons. */
+  padding-inline: 6px;
 }
 /* Slots clip wrapper: on mobile it owns the expand height tween
  * (overflow hidden + max-height) so the chevron frame riding the
@@ -936,22 +938,26 @@ section[id] {
   }
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot {
     flex-direction: column;
-    justify-content: flex-start;
+    /* Packed to the bottom: as the clip grows upward from the dock,
+     * rows reveal bottom-to-top (Back lands bottom-left). Stretch so
+     * the packing has the full clip height to work in. */
+    align-self: stretch;
+    justify-content: flex-end;
     /* Equal gaps when expanded: above the first button, between
      * stacked buttons, and below the last all measure the same. */
     gap: 0.5rem;
     padding-bottom: 0;
   }
   /* Expanded buttons size to their text (not stretched rows), hugging
-   * their outer edges: left-registered slot is visual-right on mobile. */
+   * their outer edges: each slot aligns to its own toolbar side. */
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot--left {
-    align-items: flex-end;
-  }
-  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot--right {
     align-items: flex-start;
   }
+  .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot--right {
+    align-items: flex-end;
+  }
   .avatar-nav-v2__toolbar--expanded .avatar-nav-v2__slot .mey-action-button__text {
-    display: inline;
+    display: inline !important;
   }
   /* Expand chevron in its own little frame at the TOP of the toolbar:
    * the frame peeks above the toolbar's top edge at centre, rides it
@@ -1002,10 +1008,23 @@ section[id] {
     pointer-events: none;
   }
   /* Mandala bar on mobile: a top overlay (the old slug-card station),
-   * title below the eyes like desktop. */
+   * title below the eyes like desktop. Journal entry/edit pages hide
+   * it entirely (shelf keeps it). */
   .avatar-nav-v2__card {
     top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
     bottom: auto;
+  }
+  /* Hidden on mobile journal entry/edit pages: animates away upward
+   * (same travel as --closed) instead of cutting out instantly. */
+  .avatar-nav-v2__card--hidden-mobile {
+    transform: translate(-50%, -56px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* No mandala bar on those pages -> no reserved slot either: content
+   * starts at the top instead of below an empty spacer band. */
+  body:has(.avatar-nav-v2__card--hidden-mobile) .seat-tabs-spacer {
+    height: 0;
   }
   .avatar-nav-v2__card-col {
     /* Title back below the eyes (mirrors desktop); air above the eyes
@@ -1033,26 +1052,25 @@ section[id] {
     opacity: 0;
     pointer-events: none;
   }
-  /* Buttons go icon-only and centre in their halves on mobile — sides
-   * inverted vs desktop (left-registered actions render right, and
-   * vice versa). No dock overlap anymore, so no compensating pad. */
+  /* Buttons go icon-only on mobile while an expand button exists
+   * (some side stacks 2+); sides match desktop registration (no
+   * inversion) — outer-edge justification comes from the base slot
+   * modifiers. */
   .avatar-nav-v2__slot {
     /* 26px bottom pad against the 24px dock overlap: measured from
      * the toolbar's border top to the dock's top edge, the air above
      * and below the button is equal. */
     padding-bottom: 26px;
-    justify-content: center;
   }
-  .avatar-nav-v2__slot--left {
-    order: 3;
-    justify-content: flex-end;
-  }
-  .avatar-nav-v2__slot--right {
-    order: 1;
-    justify-content: flex-start;
-  }
-  .avatar-nav-v2__slot .mey-action-button__text {
+  /* Icon-only applies per side: only a slot stacking 2+ buttons hides
+   * text until expanded; a lone button on a side always shows text. */
+  .avatar-nav-v2__slot:has(> :nth-child(2)) .mey-action-button__text {
     display: none;
+  }
+  /* No expand button on this page (at most one button per side):
+   * buttons always carry their text. */
+  .avatar-nav-v2__toolbar--no-expand .avatar-nav-v2__slot .mey-action-button__text {
+    display: inline;
   }
 }
 /* While V2 is mounted the page-level top cards retire — the replica

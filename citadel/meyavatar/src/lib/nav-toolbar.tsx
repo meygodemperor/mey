@@ -9,12 +9,23 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-export default function NavToolbarActions({ children, side = "left" }: { children: ReactNode; side?: "left" | "right" }) {
+export default function NavToolbarActions({ children, side = "left", invertMobile = false }: { children: ReactNode; side?: "left" | "right"; invertMobile?: boolean }) {
   const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [mobile, setMobile] = useState(false);
 
   useEffect(() => {
-    setTarget(document.querySelector<HTMLElement>(`[data-avatar-nav-toolbar-slot="${side}"]`));
-  }, [side]);
+    const mq = window.matchMedia("(max-width: 639.5px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const effectiveSide = invertMobile && mobile ? (side === "left" ? "right" : "left") : side;
+
+  useEffect(() => {
+    setTarget(document.querySelector<HTMLElement>(`[data-avatar-nav-toolbar-slot="${effectiveSide}"]`));
+  }, [effectiveSide]);
 
   if (!target) return <>{children}</>;
   return createPortal(children, target);

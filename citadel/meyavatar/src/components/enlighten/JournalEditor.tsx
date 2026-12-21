@@ -305,7 +305,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
         </p>
       )}
       </MeyCard>
-      <NavToolbarActions side="left">
+      <NavToolbarActions side="right">
         <MeyActionButton
           element="sun"
           color="air"
@@ -317,7 +317,7 @@ export default function JournalEditor({ entry }: { entry?: MeyJournalRow }) {
           disabled={busy || !ready}
         />
       </NavToolbarActions>
-      <NavToolbarActions side="right">
+      <NavToolbarActions side="left">
         <MeyActionButton
           element="sun"
           color="sun"
