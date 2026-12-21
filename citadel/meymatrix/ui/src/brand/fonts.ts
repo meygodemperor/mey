@@ -93,6 +93,7 @@ export const ELEMENT_FONTS: Record<string, MeyElementFonts> = {
   tree: { heading: "space", body: "inter", label: "ibmplexmono", logo: "chakra", mono: "mono" },
   wheel: { heading: "oswald", body: "inter", label: "mono", logo: "chakra", mono: "mono" },
   way: { heading: "oswald", body: "space", logo: "chakra", label: "chakra" },
+  exchange: GENERIC_FONTS,
 };
 
 /** An element's font map. Unknown / wordmark-only elements resolve generic. */

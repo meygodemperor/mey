@@ -21,7 +21,8 @@ export type MeyCoreElement =
   | "lightning"
   | "wheel"
   | "tree"
-  | "way";
+  | "way"
+  | "exchange";
 
 /** Wordmark-only elements — real elements (their own title) that carry NO
  * geometry or theme of their own. Empty: `way` (MeyGateway) graduated to a
@@ -53,6 +54,7 @@ export const ELEMENTS: MeyElementMeta[] = [
   { id: "wheel", label: "Wheel", accent: "#6c004b" },
   { id: "tree", label: "Tree", accent: "#00a86b" },
   { id: "way", label: "Way", accent: "#9146ef" },
+  { id: "exchange", label: "Exchange", accent: "#d8ac24" },
 ];
 
 /** @deprecated `prompt` (Round 10–11): the element was created for

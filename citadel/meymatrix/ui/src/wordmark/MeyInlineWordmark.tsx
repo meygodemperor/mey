@@ -13,6 +13,7 @@ import type { MeyWordmarkFont } from "./vars";
 const CANON_ELEMENT: Partial<Record<string, MeyElement>> = {
   Agency: "earth",
   Avatar: "sun",
+  Bit: "exchange",
   Buddy: "air",
   Cult: "fire",
   Empire: "sky",

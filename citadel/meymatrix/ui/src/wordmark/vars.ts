@@ -32,6 +32,7 @@ export const MEY_ENTERPRISE_WORDMARK_LABELS: Partial<Record<MeyElement, string>>
   shadow: "Matrix",
   tree: "Galaxy",
   wheel: "Singularity",
+  exchange: "Bit",
 };
 
 /** The element's canonical accent (the elements-table geometry accent) —

@@ -372,6 +372,20 @@ export const ELEMENT_THEMES: Partial<Record<MeyElement, MeyElementTheme>> = {
     },
     components: { MeyWordmark: MeyWayWordmark, MeyTitle: MeyWayTitle },
   },
+  exchange: {
+    element: "exchange",
+    label: "Exchange",
+    modes: ["dark", "light"],
+    tokens: { ...themedTokens("#d8ac24", "#1a1405").dark, "--primary": "#d8ac24", "--primary-foreground": "#1a1405" } as CSSProperties,
+    tokensAlt: { ...themedTokens("#d8ac24", "#1a1405").light, "--primary": "#d8ac24", "--primary-foreground": "#1a1405" } as CSSProperties,
+    extras: {
+      "--color-accent": "#d8ac24",
+      "--color-accent2": "#f0cd6b",
+      "--mey-nav-line": "rgba(216, 172, 36, 0.35)",
+      "--mey-nav-shadow": "0 12px 40px rgba(5, 4, 1, 0.55)",
+    } as CSSProperties,
+    nav: { background: "linear-gradient(180deg, #221a08 0%, #120d03 100%)", backgroundDark: "linear-gradient(180deg, #221a08 0%, #120d03 100%)", backgroundLight: "linear-gradient(180deg, #fffdf4 0%, #faf3dd 100%)", font: "system-ui, sans-serif" },
+  },
 };
 
 /** Compat re-export: registry.ts still imports the pre-refactor name. */

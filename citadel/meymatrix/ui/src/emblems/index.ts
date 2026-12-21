@@ -14,6 +14,7 @@ import { SHAPE_D as lightningShape, VIEW_BOX as lightningBox, TIGHT_VIEW_BOX as 
 import { SHAPE_D as treeShape, VIEW_BOX as treeBox, TIGHT_VIEW_BOX as treeTight } from "./tree";
 import { SHAPE_D as wheelShape, VIEW_BOX as wheelBox, TIGHT_VIEW_BOX as wheelTight } from "./wheel";
 import { SHAPE_D as wayShape, VIEW_BOX as wayBox, TIGHT_VIEW_BOX as wayTight } from "./way";
+import { SHAPE_D as exchangeShape, VIEW_BOX as exchangeBox, TIGHT_VIEW_BOX as exchangeTight } from "./exchange";
 
 /** A named piece of an element's surround, so a brand can colour it separately
  * (e.g. KlipperKiller's purple scissors + red comb). Geometry only — the fill
@@ -75,6 +76,7 @@ export const EMBLEMS: Record<MeyCoreElement, MeyEmblemSpec> = {
   tree: spec("tree", treeShape, treeBox, treeTight),
   wheel: spec("wheel", wheelShape, wheelBox, wheelTight),
   way: spec("way", wayShape, wayBox, wayTight),
+  exchange: spec("exchange", exchangeShape, exchangeBox, exchangeTight),
 };
 
 export function emblemSpec(element: MeyCoreElement): MeyEmblemSpec {
