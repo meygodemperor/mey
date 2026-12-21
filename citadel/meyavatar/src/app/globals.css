@@ -792,6 +792,102 @@ section[id] {
   [data-mey-shell]:not(:has([data-mey-shell]))::before { animation: none; }
 }
 
+/* AvatarNavV2 (play-around build): the axial frame stays; a toolbar
+ * slides out from underneath it — below the top bar on desktop, above
+ * the dock on mobile. The mandala bar is each seat page's own
+ * slug-header card, repositioned (below) to straddle the toolbar's
+ * content-facing edge at centre — pixel-identical to the old top bar,
+ * now reading as part of the nav. The page-level minimized mandala-tab
+ * card retires while V2 is mounted. */
+.avatar-nav-v2 {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.avatar-nav-v2__nav {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+}
+.avatar-nav-v2__toolbar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(94vw, 72rem);
+  pointer-events: auto;
+  background: var(--mey-nav-bg, linear-gradient(180deg, #ffffff 0%, #fbeee2 100%));
+  border: 2px solid var(--color-av-ink, #1a0b0b);
+  box-shadow: 3px 3px 0 var(--color-av-ink, #1a0b0b);
+}
+.avatar-nav-v2__slot {
+  width: 4.5rem;
+  flex: none;
+}
+/* The mandala bar slot: layering is nav (3) > mandala bar (2) > toolbar
+ * (1) — the replica slug card rides above the toolbar, tucked behind
+ * the nav bar's bottom edge, eyes visible just below it. */
+.avatar-nav-v2__card {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: auto;
+}
+@media (min-width: 640px) {
+  .avatar-nav-v2 { top: 0; }
+  .avatar-nav-v2__toolbar {
+    /* Nav bar: sm:top-12 (3rem) + 69px tall — toolbar tucks 8px under it. */
+    top: calc(3rem + 61px);
+    height: 3.25rem;
+    border-radius: 0 0 1rem 1rem;
+    border-top: 0;
+  }
+  /* Mandala bar: top tucked 24px behind the nav bar's bottom edge so it
+   * reads as emerging from the nav (round top corners hidden); extra
+   * top padding inside the card puts the eyes just below the nav. */
+  .avatar-nav-v2__card {
+    top: calc(3rem + 45px);
+  }
+  /* (card column spacing lives inline in AvatarNavV2: extra air above
+   * the eyes, tight eyes-to-title gap, stock space below the title) */
+}
+@media (max-width: 639.5px) {
+  .avatar-nav-v2 { bottom: 0; top: auto; }
+  .avatar-nav-v2__toolbar {
+    /* Dock: 0.5rem bottom margin + 44px tall — toolbar tucks 8px under
+     * its top edge, riding above the dock toward the content. */
+    bottom: calc(0.5rem + 36px);
+    height: 3.5rem;
+    width: min(calc(100vw - 2.5rem), 72rem);
+    border-radius: 1rem 1rem 0 0;
+    border-bottom: 0;
+  }
+  /* Mandala bar: bottom edge rests on the dock's top edge (0.5rem
+   * margin + 44px dock), title clear above the dock, card over the
+   * toolbar, eyes visible at its top. */
+  .avatar-nav-v2__card {
+    bottom: calc(0.5rem + 44px);
+  }
+}
+/* While V2 is mounted the page-level top cards retire — the replica
+ * mandala bar in the nav takes their job. Hidden, not removed:
+ * spacers stay so seat-page content keeps its clearance. */
+body:has(.avatar-nav-v2) .seat-slug-header,
+body:has(.avatar-nav-v2) .mey-mandala-tabs__card {
+  display: none !important;
+}
+/* The mobile bottom fade sits inside the nav subtree, so it would wash
+ * over the toolbar + mandala bar. Under V2 it retires: both bars stay
+ * crisp above the dock. */
+body:has(.avatar-nav-v2) .mey-axial-nav-fade {
+  display: none;
+}
+
 /* Quest-list bonus eyes ride the card's top right, not its middle. */
 .quests-stage [data-mey-master-detail-list] .mey-action-card__row {
   align-items: flex-start;

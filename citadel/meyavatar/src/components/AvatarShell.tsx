@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { MeyShell } from "@meymatrix/ui";
 import AvatarFooter from "./AvatarFooter";
-import AvatarNav from "./AvatarNav";
+import AvatarNavV2 from "./AvatarNavV2";
 import MeyPwaMount from "./pwa/MeyPwaMount";
 
 export interface AvatarShellProps {
@@ -53,7 +53,7 @@ export function AvatarShell({ children }: AvatarShellProps) {
       pwa={<MeyPwaMount />}
       nav={() => (
         <div data-avatar-nav>
-          <AvatarNav />
+          <AvatarNavV2 />
         </div>
       )}
       footer={() => (
