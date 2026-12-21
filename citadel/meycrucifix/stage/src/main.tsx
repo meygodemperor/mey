@@ -11,15 +11,15 @@ import { DemoScreen, useDemoChat } from "./demo";
 import { DebugPane } from "./debug";
 
 function LiveStage({ media }: { media: string }) {
-  const { messages, viewers, state, hydrated, pin, done: liveDone, doneAt, abyssAuto: liveAbyssAuto } = useLiveChat();
-  const { done: pollDone, at: pollAt, abyssAuto: pollAbyssAuto } = useTranscendToday();
+  const { messages, viewers, state, hydrated, pin, done: liveDone, doneAt, autoElements: liveAuto } = useLiveChat();
+  const { done: pollDone, at: pollAt, autoElements: pollAuto } = useTranscendToday();
   // Both paths carry the same server board; take whichever landed LAST.
   // Preferring SSE outright (`liveDone ?? pollDone`) froze the board on a
   // boot-time empty SSE set whenever the server's periodic stats stopped
   // (no Twitch creds → no stats_loop broadcasts, dead realtime), because an
   // empty Set is not nullish and shadowed every later poll result forever.
   const done = liveDone === undefined || pollAt >= doneAt ? pollDone : liveDone;
-  const abyssAuto = liveDone === undefined || pollAt >= doneAt ? pollAbyssAuto : liveAbyssAuto;
+  const autoElements = liveDone === undefined || pollAt >= doneAt ? pollAuto : liveAuto;
   // The slate is the program when the push is genuinely off. While a broadcast
   // is coming up (CONNECTING) or running, the real feeds are the program;
   // their own fallback only covers a feed that is technically unavailable.
@@ -29,7 +29,7 @@ function LiveStage({ media }: { media: string }) {
     <Stage
       screen={
         slate ? (
-          <OfflineGateway done={done} abyssAuto={abyssAuto} />
+          <OfflineGateway done={done} autoElements={autoElements} />
         ) : (
           <HlsFeed
             src={`${media}/screen/index.m3u8`}

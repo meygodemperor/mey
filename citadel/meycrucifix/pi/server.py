@@ -157,7 +157,7 @@ def supabase_transcend_config() -> tuple[str, str, str]:
     return url.rstrip("/"), key, user_id
 
 
-_TRANSCEND_CACHE: dict = {"ts": 0.0, "day": "", "done": [], "abyss_auto": False}
+_TRANSCEND_CACHE: dict = {"ts": 0.0, "day": "", "done": [], "auto": []}
 _TRANSCEND_TTL_S = 60
 
 
@@ -186,24 +186,29 @@ def _load_transcend_cache() -> None:
         with open(_TRANSCEND_CACHE_FILE, encoding="utf-8") as handle:
             saved = json.load(handle)
         if saved.get("day") == transcend_day() and isinstance(saved.get("done"), list):
+            done = [d for d in saved["done"] if isinstance(d, str)]
+            auto = saved.get("auto")
+            if not isinstance(auto, list):
+                # Pre-generalisation cache shape: abyss_auto bool.
+                auto = ["abyss"] if saved.get("abyss_auto") and "abyss" in done else []
             _TRANSCEND_CACHE.update(
                 {
                     "ts": 0.0,
                     "day": saved["day"],
-                    "done": [d for d in saved["done"] if isinstance(d, str)],
-                    "abyss_auto": bool(saved.get("abyss_auto")),
+                    "done": done,
+                    "auto": [d for d in auto if isinstance(d, str)],
                 }
             )
     except (OSError, ValueError):
         pass
 
 
-def _save_transcend_cache(day: str, done: list, abyss_auto: bool = False) -> None:
+def _save_transcend_cache(day: str, done: list, auto: list | None = None) -> None:
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)
         tmp = _TRANSCEND_CACHE_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as handle:
-            json.dump({"day": day, "done": done, "abyss_auto": bool(abyss_auto)}, handle)
+            json.dump({"day": day, "done": done, "auto": list(auto or [])}, handle)
         os.replace(tmp, _TRANSCEND_CACHE_FILE)
     except OSError:
         pass
@@ -215,9 +220,9 @@ _load_transcend_cache()
 def fetch_transcend_today(force: bool = False) -> dict:
     """Today's done elements from Supabase, cached for 60 s.
 
-    Returns {"day": "YYYY-MM-DD", "done": [...], "abyss_auto": bool} —
-    `abyss_auto` mirrors the app: failure completed by itself wears black
-    tag ink where a manual completion's is white. Any failure (no creds,
+    Returns {"day": "YYYY-MM-DD", "done": [...], "auto": [...]} —
+    `auto` mirrors the app: any task completed by itself wears black tag
+    ink where a manual completion's is white. Any failure (no creds,
     network, bad response) returns the last good value, or empty — the stage
     treats that as all ink and keeps running.
     """
@@ -228,11 +233,11 @@ def fetch_transcend_today(force: bool = False) -> dict:
         and _TRANSCEND_CACHE.get("day") == day
         and now - float(_TRANSCEND_CACHE.get("ts", 0)) < _TRANSCEND_TTL_S
     ):
-        return {"day": day, "done": list(_TRANSCEND_CACHE.get("done", [])), "abyss_auto": bool(_TRANSCEND_CACHE.get("abyss_auto", False))}
+        return {"day": day, "done": list(_TRANSCEND_CACHE.get("done", [])), "auto": list(_TRANSCEND_CACHE.get("auto", []))}
 
     url, key, user_id = supabase_transcend_config()
     if not url or not key or not user_id:
-        return {"day": day, "done": list(_TRANSCEND_CACHE.get("done", [])), "abyss_auto": bool(_TRANSCEND_CACHE.get("abyss_auto", False))}
+        return {"day": day, "done": list(_TRANSCEND_CACHE.get("done", [])), "auto": list(_TRANSCEND_CACHE.get("auto", []))}
 
     try:
         query = urllib.parse.urlencode(
@@ -261,17 +266,19 @@ def fetch_transcend_today(force: bool = False) -> dict:
                 if row.get("status") == "done" and row.get("element")
             }
         )
-        abyss_auto = any(
-            row.get("element") == "abyss" and row.get("status") == "done" and row.get("auto")
-            for row in rows
-            if isinstance(row, dict)
+        auto = sorted(
+            {
+                str(row.get("element") or "")
+                for row in rows
+                if isinstance(row, dict) and row.get("status") == "done" and row.get("auto") and row.get("element")
+            }
         )
-        _TRANSCEND_CACHE.update({"ts": now, "day": day, "done": done, "abyss_auto": abyss_auto})
-        _save_transcend_cache(day, done, abyss_auto)
-        return {"day": day, "done": done, "abyss_auto": abyss_auto}
+        _TRANSCEND_CACHE.update({"ts": now, "day": day, "done": done, "auto": auto})
+        _save_transcend_cache(day, done, auto)
+        return {"day": day, "done": done, "auto": auto}
     except Exception as exc:  # noqa: BLE001 - the stage must never break on this
         log("transcend: %s" % exc)
-        return {"day": day, "done": list(_TRANSCEND_CACHE.get("done", [])), "abyss_auto": bool(_TRANSCEND_CACHE.get("abyss_auto", False))}
+        return {"day": day, "done": list(_TRANSCEND_CACHE.get("done", [])), "auto": list(_TRANSCEND_CACHE.get("auto", []))}
 
 
 # ---------------------------------------------------------------------------
@@ -614,7 +621,7 @@ class Hub:
             "live": self.live,
             "pin": PIN_TEXT,
             "done": list(today.get("done", [])),
-            "abyss_auto": bool(today.get("abyss_auto", False)),
+            "auto": list(today.get("auto", [])),
             # "Enabled but not ok" is a failure; disabled/unknown is not.
             "failing": self.pusher is False,
             "pushing": self.pushing,

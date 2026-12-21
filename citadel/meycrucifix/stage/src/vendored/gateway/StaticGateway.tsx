@@ -31,21 +31,21 @@ export type GatewayTagVariant = "solid" | "ink";
 
 function StaticTag({
   variant,
-  autoAbyss,
+  autoDone,
   children,
 }: {
   variant: GatewayTagVariant;
-  autoAbyss?: boolean;
+  autoDone?: boolean;
   children: string;
 }) {
   // Sun voice, like MeyAvatar's board: every tag is orange, solid or ink.
-  // Auto-completed failure (abyss) wears the solid tag with black ink,
-  // mirroring the app's cssVars override.
+  // Auto-completed tasks wear the solid tag with black ink, mirroring
+  // the app's cssVars override.
   const SUN_ACCENT = GATEWAY_EMBLEMS.sun.accent;
   return (
     <span
       className={`gw-tag gw-tag--${variant} gw-tag--sm`}
-      style={{ "--gw-tag-accent": SUN_ACCENT, ...(autoAbyss ? { color: "#1a0b0b" } : {}) } as CSSProperties}
+      style={{ "--gw-tag-accent": SUN_ACCENT, ...(autoDone ? { color: "#1a0b0b" } : {}) } as CSSProperties}
     >
       {children}
     </span>
@@ -57,7 +57,7 @@ function StaticEye({
   bottomTag,
 }: {
   element: GatewayElement;
-  bottomTag?: { title: string; done: boolean; autoAbyss?: boolean };
+  bottomTag?: { title: string; done: boolean; autoDone?: boolean };
 }) {
   const spec = GATEWAY_EMBLEMS[element];
   const [, , ,] = GATEWAY_SHARED_VIEW_BOX.split(" ").map(Number);
@@ -101,7 +101,7 @@ function StaticEye({
       </svg>
       {bottomTag != null && (
         <span className="gw-eye__tag gw-eye__tag--bottom" aria-hidden="true">
-          <StaticTag variant={bottomTag.done ? "solid" : "ink"} autoAbyss={bottomTag.autoAbyss}>
+          <StaticTag variant={bottomTag.done ? "solid" : "ink"} autoDone={bottomTag.autoDone}>
             {bottomTag.title}
           </StaticTag>
         </span>
@@ -115,7 +115,7 @@ export function StaticGateway({
   tags,
 }: {
   label?: string;
-  tags?: (element: GatewayElement) => { title: string; done: boolean; autoAbyss?: boolean } | undefined;
+  tags?: (element: GatewayElement) => { title: string; done: boolean; autoDone?: boolean } | undefined;
 }) {
   const { x: bx, y: by, w: bw, h: bh } = GATEWAY_UNITS;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -192,7 +192,7 @@ export function StaticGateway({
           >
             <StaticEye
               element={element}
-              bottomTag={tag ? { title: tag.title, done: tag.done, autoAbyss: tag.autoAbyss } : undefined}
+              bottomTag={tag ? { title: tag.title, done: tag.done, autoDone: tag.autoDone } : undefined}
             />
           </div>
         );

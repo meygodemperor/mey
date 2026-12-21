@@ -36,7 +36,7 @@ export function useLiveChat(enabled = true) {
   const [viewers, setViewers] = useState<string | undefined>();
   const [pin, setPin] = useState<string | undefined>();
   const [done, setDone] = useState<Set<string> | undefined>();
-  const [abyssAuto, setAbyssAuto] = useState(false);
+  const [autoElements, setAutoElements] = useState<Set<string>>(new Set());
   /** When the last SSE `done` landed (ms) — the poll/SSE freshness race arbiter in main.tsx. */
   const [doneAt, setDoneAt] = useState(0);
   const [state, setState] = useState<ChatState>("connecting");
@@ -71,7 +71,7 @@ export function useLiveChat(enabled = true) {
                 viewers?: string | number;
                 pin?: string;
                 done?: string[];
-                abyss_auto?: boolean;
+                auto?: string[];
               };
           if (data.type === "chat") {
             const time =
@@ -98,7 +98,7 @@ export function useLiveChat(enabled = true) {
             if (typeof data.pin === "string") setPin(data.pin);
             if (Array.isArray(data.done)) {
               setDone(new Set(data.done.filter((v): v is string => typeof v === "string")));
-              setAbyssAuto(data.abyss_auto === true);
+              setAutoElements(new Set(Array.isArray(data.auto) ? data.auto.filter((v): v is string => typeof v === "string") : []));
               setDoneAt(Date.now());
             }
             setHydrated(true);
@@ -128,5 +128,5 @@ export function useLiveChat(enabled = true) {
     wasLive.current = state === "live";
   }, [state]);
 
-  return { messages, viewers, state, hydrated, pin, done, doneAt, abyssAuto };
+  return { messages, viewers, state, hydrated, pin, done, doneAt, autoElements };
 }

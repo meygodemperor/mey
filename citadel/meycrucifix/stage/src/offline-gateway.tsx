@@ -30,7 +30,7 @@ const GATEWAY_TAGS: Record<GatewayElement, string> = {
  *
  * Framed by the $1B headline (top) and four day-counters (corners).
  */
-export function OfflineGateway({ done, abyssAuto }: { done: Set<string>; abyssAuto?: boolean }) {
+export function OfflineGateway({ done, autoElements }: { done: Set<string>; autoElements?: Set<string> }) {
   const counts = useCornerCounts();
   return (
     <div className="mey-offline-gateway" role="group" aria-label="Transcend — today's board">
@@ -43,8 +43,8 @@ export function OfflineGateway({ done, abyssAuto }: { done: Set<string>; abyssAu
           tags={(element) => ({
             title: GATEWAY_TAGS[element],
             done: done.has(element),
-            // Auto-completed failure: solid tag, black ink (mirrors the app).
-            autoAbyss: element === "abyss" && !!abyssAuto,
+            // Auto-completed tasks wear black ink (mirrors the app).
+            autoDone: !!autoElements?.has(element),
           })}
         />
       </div>
@@ -123,9 +123,9 @@ export function useCornerCounts() {
  * marking in the app is ~2 min; steady state is ~1 min. Any failure means all
  * ink — the board stays up and keeps retrying.
  */
-export function useTranscendToday(): { done: Set<string>; at: number; abyssAuto: boolean } {
+export function useTranscendToday(): { done: Set<string>; at: number; autoElements: Set<string> } {
   const [done, setDone] = useState<Set<string>>(new Set());
-  const [abyssAuto, setAbyssAuto] = useState(false);
+  const [autoElements, setAutoElements] = useState<Set<string>>(new Set());
   /** When the last successful poll landed (ms) — freshness arbiter in main.tsx. */
   const [at, setAt] = useState(0);
 
@@ -135,10 +135,10 @@ export function useTranscendToday(): { done: Set<string>; at: number; abyssAuto:
       try {
         const response = await fetch("/transcend-today", { cache: "no-store" });
         if (!response.ok) return;
-        const payload = (await response.json()) as { done?: unknown; abyss_auto?: unknown };
+        const payload = (await response.json()) as { done?: unknown; auto?: unknown };
         if (!alive || !Array.isArray(payload.done)) return;
         setDone(new Set(payload.done.filter((value): value is string => typeof value === "string")));
-        setAbyssAuto(payload.abyss_auto === true);
+        setAutoElements(new Set(Array.isArray(payload.auto) ? payload.auto.filter((value): value is string => typeof value === "string") : []));
         setAt(Date.now());
       } catch {
         /* all ink until the next poll */
@@ -157,5 +157,5 @@ export function useTranscendToday(): { done: Set<string>; at: number; abyssAuto:
     };
   }, []);
 
-  return { done, at, abyssAuto };
+  return { done, at, autoElements };
 }
