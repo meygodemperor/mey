@@ -189,14 +189,32 @@ export function MeyEye({
     let pending: { clientX: number; clientY: number; wandering: boolean } | null = null;
     let cur: { x: number; y: number } | null = null;
     let wandering = true;
+    /* Cached geometry: reading getBoundingClientRect every frame per eye
+     * forces layout across every living eye on the page (12+ loops), so
+     * gaze lagged whenever the main thread was busy while transform-only
+     * CSS (sunbeams) coasted on the compositor. The rect only changes on
+     * resize/scroll — cache it, refresh on those, and skip the DOM write
+     * when the rounded offset hasn't moved. */
+    let rectCache: { left: number; top: number; width: number; height: number } | null = null;
+    let lastApplied = "";
+    const refreshRect = () => {
+      const wrap = wrapRef.current;
+      if (!wrap) return null;
+      const r = wrap.getBoundingClientRect();
+      rectCache = { left: r.left, top: r.top, width: r.width, height: r.height };
+      return rectCache;
+    };
+    const invalidateRect = () => {
+      rectCache = null;
+    };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      const wrap = wrapRef.current;
       const pupil = pupilRef.current;
-      if (!wrap || !pupil || !pending) return;
+      if (!pupil || !pending) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const r = wrap.getBoundingClientRect();
+      const r = rectCache ?? refreshRect();
+      if (!r) return;
       const pxPerUnit = r.width / vbw;
       // A not-yet-laid-out eye (width 0) would divide by zero below and poison
       // the pupil with NaN. Skip this frame; the next sized frame recovers.
@@ -217,14 +235,21 @@ export function MeyEye({
         const k = Math.min(1, dt * rate);
         cur = { x: cur.x + (tx - cur.x) * k, y: cur.y + (ty - cur.y) * k };
       }
-      pupil.setAttribute("transform", `translate(${cur.x.toFixed(1)},${cur.y.toFixed(1)})`);
+      const applied = `translate(${cur.x.toFixed(1)},${cur.y.toFixed(1)})`;
+      if (applied !== lastApplied) {
+        lastApplied = applied;
+        pupil.setAttribute("transform", applied);
+      }
     };
+    // Geometry changes only here: viewport resize, or any scroll (capture
+    // phase catches nested scrollers too). Passive, and only on change.
+    window.addEventListener("resize", invalidateRect, { passive: true });
+    window.addEventListener("scroll", invalidateRect, { passive: true, capture: true });
     const unsub = subscribeGaze(element, (g) => {
       wandering = g.wandering;
       if (g.wandering) {
-        const wrap = wrapRef.current;
-        if (wrap) {
-          const r = wrap.getBoundingClientRect();
+        const r = rectCache ?? refreshRect();
+        if (r) {
           pending = {
             clientX: r.left + r.width / 2 + g.x * r.width,
             clientY: r.top + r.height / 2 + g.y * r.height,
@@ -250,6 +275,8 @@ export function MeyEye({
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("resize", invalidateRect);
+      window.removeEventListener("scroll", invalidateRect, { capture: true });
       unsub();
     };
   }, [emblem, element, spec.pupil.cx, spec.pupil.cy, maxTravel, vbw, vbx, vby, blinkId]);
