@@ -886,6 +886,13 @@ section[id] {
   .avatar-nav-v2__slot {
     padding-top: 8px;
   }
+  /* Master-detail scrollports: their top fade must start below the
+   * whole nav assembly (nav + toolbar + mandala bar bottom ≈ 209px),
+   * not midway through the toolbar — content fades in from behind
+   * the nav assembly instead of inside the toolbar strip. */
+  body:has(.avatar-nav-v2) [data-mey-master-detail-layout] {
+    --mey-master-detail-pad-top: 13.25rem !important;
+  }
   /* (card column spacing lives inline in AvatarNavV2: extra air above
    * the eyes, tight eyes-to-title gap, stock space below the title) */
 }
