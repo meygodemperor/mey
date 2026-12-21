@@ -60,13 +60,16 @@ describe("MeyEyeTag", () => {
 describe("MeyEye exchange foil", () => {
   it("paints the exchange surround as an animated gold foil sweep", () => {
     const html = renderToStaticMarkup(<MeyEye element="exchange" />);
-    expect(html).toContain('id="mey-foil-exchange"');
-    // Base shape stays solid gold; the foil is a transparent overlay sweep.
-    expect(html).toContain('fill="#d8ac24"');
-    expect(html).toContain('fill="url(#mey-foil-exchange)"');
+    // Gold-foil recipe: repeating metallic gold base + specular sweep + vignette.
+    expect(html).toContain('id="mey-foil-exchange-base"');
+    expect(html).toContain('fill="url(#mey-foil-exchange-base)"');
+    expect(html).toContain('spreadMethod="repeat"');
+    expect(html).toContain('fill="url(#mey-foil-exchange-sheen)"');
+    expect(html).toContain('id="mey-foil-exchange-vig"');
     expect(html).toContain("<animateTransform");
-    expect(html).toContain("177 190");
-    expect(html).toContain('dur="3s"');
+    expect(html).toContain("260 278");
+    expect(html).toContain('dur="3.2s"');
+    // Hue stays gold: no prismatic stops anywhere in the foil stack.
     expect(html).not.toContain('stop-color="#8be9e0"');
   });
 

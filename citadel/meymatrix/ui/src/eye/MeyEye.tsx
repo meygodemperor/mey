@@ -117,13 +117,15 @@ export function MeyEye({
   }
   const spec = emblemSpec(element);
   const fill = accent ?? spec.accent;
-  // Exchange (MeyBit) voice: holographic foil over its gold — the base
-  // shape stays solid gold; a narrow specular band transparently
-  // overlays it and sweeps top→bottom, restarting at the top with the
-  // band parked off-shape at both ends (seamless loop, colour
-  // unchanged). Only the default voice; an explicit `accent` override
-  // paints solid. SMIL carries the motion; reduced-motion drops the
-  // overlay entirely (effect lands after mount, so SSR markup is stable).
+  // Exchange (MeyBit) voice: holographic gold foil (cards-css "gold"
+  // recipe adapted to SVG) — a repeating gold-band metallic base that
+  // drifts along its axis one full period per loop (seamless), a soft
+  // specular sweep band travelling top→bottom with the band parked
+  // off-shape at both ends (seamless restart), and a static edge
+  // vignette for minted depth. The hue stays gold throughout. Only
+  // the default voice; an explicit `accent` override paints solid.
+  // SMIL carries the motion; reduced-motion freezes both drifts
+  // (effect lands after mount, so SSR markup is stable).
   const foil = element === "exchange" && !accent && !spec.parts;
   const foilId = `mey-foil-${element}`;
   const [foilStill, setFoilStill] = useState(false);
@@ -307,29 +309,64 @@ export function MeyEye({
   const artwork = (
     <>
       <svg viewBox={frame} width="100%" height="100%" style={{ overflow: "visible" }}>
-        {foil && !foilStill && (
+        {foil && (
           <defs>
             <linearGradient
-              id={foilId}
+              id={`${foilId}-base`}
               gradientUnits="userSpaceOnUse"
-              x1="-140"
-              y1="-150"
-              x2="140"
-              y2="150"
+              x1="-90"
+              y1="-96"
+              x2="90"
+              y2="96"
+              spreadMethod="repeat"
             >
-              <stop offset="0" stopColor="#f6dd8f" stopOpacity="0" />
-              <stop offset="0.44" stopColor="#f6dd8f" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#fff3c4" stopOpacity="0.85" />
-              <stop offset="0.56" stopColor="#f6dd8f" stopOpacity="0" />
-              <stop offset="1" stopColor="#f6dd8f" stopOpacity="0" />
-              <animateTransform
-                attributeName="gradientTransform"
-                type="translate"
-                values="-177 -190; 177 190"
-                dur="3s"
-                repeatCount="indefinite"
-              />
+              <stop offset="0" stopColor="#b57f14" />
+              <stop offset="0.27" stopColor="#c9971c" />
+              <stop offset="0.45" stopColor="#eec53f" />
+              <stop offset="0.55" stopColor="#f9e79f" />
+              <stop offset="0.64" stopColor="#eec53f" />
+              <stop offset="0.82" stopColor="#c9971c" />
+              <stop offset="1" stopColor="#b57f14" />
+              {!foilStill && (
+                <animateTransform
+                  attributeName="gradientTransform"
+                  type="translate"
+                  values="0 0; 180 192"
+                  dur="12s"
+                  repeatCount="indefinite"
+                />
+              )}
             </linearGradient>
+            <linearGradient
+              id={`${foilId}-sheen`}
+              gradientUnits="userSpaceOnUse"
+              x1="-300"
+              y1="-321"
+              x2="300"
+              y2="321"
+            >
+              <stop offset="0" stopColor="#ffe9a8" stopOpacity="0" />
+              <stop offset="0.34" stopColor="#ffe9a8" stopOpacity="0" />
+              <stop offset="0.46" stopColor="#ffe9a8" stopOpacity="0.9" />
+              <stop offset="0.5" stopColor="#fffbe8" stopOpacity="1" />
+              <stop offset="0.54" stopColor="#ffe9a8" stopOpacity="0.9" />
+              <stop offset="0.66" stopColor="#ffe9a8" stopOpacity="0" />
+              <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+              {!foilStill && (
+                <animateTransform
+                  attributeName="gradientTransform"
+                  type="translate"
+                  values="-260 -278; 260 278"
+                  dur="3.2s"
+                  repeatCount="indefinite"
+                />
+              )}
+            </linearGradient>
+            <radialGradient id={`${foilId}-vig`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="195">
+              <stop offset="0" stopColor="#2e1a00" stopOpacity="0" />
+              <stop offset="0.55" stopColor="#2e1a00" stopOpacity="0" />
+              <stop offset="1" stopColor="#2e1a00" stopOpacity="0.28" />
+            </radialGradient>
           </defs>
         )}
         {spec.parts ? (
@@ -345,9 +382,21 @@ export function MeyEye({
           ))
         ) : (
           <>
-            <path id="shape" d={spec.shape} fill={fill} />
-            {foil && !foilStill && (
-              <path d={spec.shape} fill={`url(#${foilId})`} style={{ pointerEvents: "none" }} />
+            <path id="shape" d={spec.shape} fill={foil ? `url(#${foilId}-base)` : fill} />
+            {foil && (
+              <>
+                <path
+                  d={spec.shape}
+                  fill={`url(#${foilId}-sheen)`}
+                  opacity="0.5"
+                  style={{ pointerEvents: "none" }}
+                />
+                <path
+                  d={spec.shape}
+                  fill={`url(#${foilId}-vig)`}
+                  style={{ pointerEvents: "none" }}
+                />
+              </>
             )}
           </>
         )}
