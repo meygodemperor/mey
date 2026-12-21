@@ -868,14 +868,16 @@ section[id] {
   .avatar-nav-v2__card {
     top: calc(3rem + 45px);
   }
-  /* Closed = pulled back up inside the nav bar, behind it. */
+  /* Closed = pulled back up inside the nav bar, behind it. Travel is
+   * capped so even the tween's overshoot never crosses the nav bar's
+   * top edge — nothing ever appears above the nav. */
   .avatar-nav-v2__toolbar--closed {
-    transform: translate(-50%, -115%);
+    transform: translate(-50%, -92%);
     opacity: 0;
     pointer-events: none;
   }
   .avatar-nav-v2__card--closed {
-    transform: translate(-50%, -56px);
+    transform: translate(-50%, -40px);
     opacity: 0;
     pointer-events: none;
   }
