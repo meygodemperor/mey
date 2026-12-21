@@ -836,18 +836,10 @@ section[id] {
   padding-inline: 0.5rem;
 }
 .avatar-nav-v2__slot--left {
-  justify-content: center;
+  justify-content: flex-start;
 }
 .avatar-nav-v2__slot--right {
-  justify-content: center;
-}
-/* Toolbar actions are icon-only at every width (mirrors mobile) with
- * symmetric pill padding so no empty tail follows the icon. */
-.avatar-nav-v2__slot .mey-action-button__text {
-  display: none;
-}
-.avatar-nav-v2__slot .mey-action-button--pill {
-  padding-inline: 0.5rem;
+  justify-content: flex-end;
 }
 /* The mandala bar slot: layering is nav (3) > mandala bar (2) > toolbar
  * (1) — the replica slug card rides above the toolbar, tucked behind
