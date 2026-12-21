@@ -110,7 +110,7 @@ function JournalEntryBody({ id, embedded, showRail }: { id: string; embedded?: b
         desktopNew={<MeyActionButton element="sun" color="water" icon="plus" label="New entry" text="New entry" size="sm" href="/enlighten/new" />}
         actions={
           <>
-            <MeyActionButton element="sun" color="sky" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${entry.id}/edit`} />
+            <MeyActionButton element="sun" color="air" icon="pencil" label="Edit entry" text="Edit entry" size="sm" href={`/enlighten/${entry.id}/edit`} />
             <MeyActionButton element="sun" color="cross" icon="trash" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
           </>
         }

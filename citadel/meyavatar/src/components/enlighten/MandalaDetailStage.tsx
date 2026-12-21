@@ -428,9 +428,9 @@ function MandalaDetailBody({ id, embedded, page }: { id: string; embedded?: bool
         actions={
           <>
             {row.type !== "way" ? (
-              <MeyActionButton element="sun" color="water" icon="arrowUp" label="Upgrade" text="Upgrade" size="sm" onClick={() => setUpgrading(true)} disabled={busy} />
+              <MeyActionButton element="sun" color="fire" icon="arrowUp" label="Upgrade" text="Upgrade" size="sm" onClick={() => setUpgrading(true)} disabled={busy} />
             ) : null}
-            <MeyActionButton element="sun" color="sky" icon="swap" label={swapping ? "Cancel" : "Swap"} text={swapping ? "Cancel" : "Swap"} size="sm" onClick={toggleSwap} disabled={busy} />
+            <MeyActionButton element="sun" color="air" icon="swap" label={swapping ? "Cancel" : "Swap"} text={swapping ? "Cancel" : "Swap"} size="sm" onClick={toggleSwap} disabled={busy} />
             <MeyActionButton element="sun" color="cross" icon="trash" label="Delete" text="Delete" size="sm" onClick={() => setConfirming(true)} disabled={busy} />
           </>
         }
