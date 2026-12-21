@@ -357,7 +357,7 @@ export function MeyEye({
                   attributeName="gradientTransform"
                   type="translate"
                   values="-260 -278; 260 278"
-                  dur="3.2s"
+                  dur="6.6s"
                   repeatCount="indefinite"
                 />
               )}
