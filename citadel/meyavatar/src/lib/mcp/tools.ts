@@ -385,6 +385,22 @@ async function meyMcpUncompleteQuestPart(input: unknown): Promise<MeyMcpToolResu
   );
 }
 
+const questIdOnlySchema = z.object({ questId: z.string().min(1) });
+
+async function meyMcpCompleteQuest(input: unknown): Promise<MeyMcpToolResult> {
+  const { questId } = questIdOnlySchema.parse(input);
+  return meyMcpText(
+    (await questData.meyMcpCompleteQuest(meyMcpCtx().userId, questId, meyMcpCtx().timezone)) ?? { error: "Quest not found." },
+  );
+}
+
+async function meyMcpUncompleteQuest(input: unknown): Promise<MeyMcpToolResult> {
+  const { questId } = questIdOnlySchema.parse(input);
+  return meyMcpText(
+    (await questData.meyMcpUncompleteQuest(meyMcpCtx().userId, questId, meyMcpCtx().timezone)) ?? { error: "Quest not found." },
+  );
+}
+
 async function meyMcpListRecipes(): Promise<MeyMcpToolResult> {
   return meyMcpText(questData.meyMcpListRecipes());
 }
@@ -661,6 +677,16 @@ export function meyMcpRegisterTools(server: { registerTool: MeyMcpRegisterTool }
     "delete_quest",
     { description: "Delete a quest and its banked awards.", inputSchema: idSchema },
     (input) => meyMcpDeleteQuest(input),
+  );
+  server.registerTool(
+    "complete_quest",
+    { description: "Complete a single quest for today — marks the primary eye done and banks its bonus (idempotent per day where applicable). Repeatable daily quests stay active.", inputSchema: questIdOnlySchema },
+    (input) => meyMcpCompleteQuest(input),
+  );
+  server.registerTool(
+    "uncomplete_quest",
+    { description: "Undo today's single-quest completion and retract its banked bonus for today. Repeatable daily quests stay active.", inputSchema: questIdOnlySchema },
+    (input) => meyMcpUncompleteQuest(input),
   );
   server.registerTool(
     "complete_quest_part",

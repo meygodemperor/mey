@@ -124,6 +124,7 @@ export async function recomputeMeyAbyssAuto(day: string): Promise<void> {
  * module (it imports this one).
  */
 export const MEY_OVERCOME_LUST_QUEST_ID = "seed-overcome-lust";
+export const MEY_CONTENT_CURATOR_QUEST_ID = "seed-content-curator";
 
 /**
  * Overcome Lust auto-completion — mirrors the abyss pattern above for the

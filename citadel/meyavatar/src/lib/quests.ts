@@ -23,6 +23,7 @@ import { randomUUID } from "./id";
 import { meyUnconvergedRowIds } from "./unconverged";
 import { MEY_MANIFEST_EVENT } from "./manifest";
 import {
+  MEY_CONTENT_CURATOR_QUEST_ID,
   MEY_OVERCOME_LUST_QUEST_ID,
   MEY_TRANSCEND_CHANGED_EVENT,
   meyToday,
@@ -200,6 +201,22 @@ export const MEY_OVERCOME_LUST_SCRIPT = [
   "  do award 0 while-holds",
 ].join("\n");
 
+/**
+ * Content Curator — repeatable daily earth quest. Manual completion banks
+ * 1 earth bonus point, or 2 if the last completion was >= 3 calendar days
+ * ago (two full missed days; 3rd day onward). Once per day. Never goes
+ * terminal/completed — stays active. Dynamic gap logic is handled in
+ * completeMeyQuest / server mirror (bespoke until the engine is generalized).
+ */
+export const MEY_CONTENT_CURATOR_SCRIPT = [
+  "# Content Curator — manual daily completion (create content online).",
+  "# Reward: 1 earth bonus; 2 if last completion was >= 3 days ago (catch-up).",
+  "# Handled by quest-specific completion logic until engine is generalized.",
+  "on transcend.changed",
+  "  when score.today < 0",
+  "  do award 0 while-holds",
+].join("\n");
+
 /** Pre-indentation seed scripts — migrated to the formatted form on sight. */
 const LEGACY_SEED_SCRIPTS: Record<string, string> = {
   "seed-christmas-gifts": [
@@ -295,6 +312,20 @@ const SEED_OVERCOME_LUST: MeyQuestRow = {
   parts: [],
 };
 
+const SEED_CONTENT_CURATOR: MeyQuestRow = {
+  id: MEY_CONTENT_CURATOR_QUEST_ID,
+  updated_at: "2026-12-21T00:00:00.000Z",
+  name: "Content Curator",
+  description: "Create content online. Complete once a day for an earth bonus — miss 3 days and the next completion pays double.",
+  multi: false,
+  status: "active",
+  done: false,
+  primaryEye: "earth",
+  bonusMarks: [],
+  script: MEY_CONTENT_CURATOR_SCRIPT,
+  parts: [],
+};
+
 /** Seeds retired for having no logic yet — rows a previous seed wrote are
  * deleted (awards included) so they leave the shelf for good. */
 const RETIRED_QUEST_IDS = ["seed-jesus-sacrifice", "seed-meyavatar-mvp", "seed-still-water"] as const;
@@ -311,7 +342,7 @@ export async function ensureMeyQuestSeeds(): Promise<void> {
     await questsStore.remove(retiredId);
     notifyQuestsChanged();
   }
-  for (const seed of [SEED_CHRISTMAS_GIFTS, SEED_MICROTRANSCENDENTS, SEED_MEYAVATAR_FESTIVAL, SEED_OVERCOME_LUST]) {
+  for (const seed of [SEED_CHRISTMAS_GIFTS, SEED_MICROTRANSCENDENTS, SEED_MEYAVATAR_FESTIVAL, SEED_OVERCOME_LUST, SEED_CONTENT_CURATOR]) {
     const existing = await questsStore.read(seed.id);
     if (!existing) {
       await questsStore.write(seed);
@@ -419,10 +450,44 @@ async function bankAward(questId: string, partId: string | null, points: number)
   await awardsStore.write({ id, updated_at: nowIso(), day: meyToday(), questId, partId, points });
 }
 
+function dayDiffDays(fromDay: string, toDay: string): number {
+  const a = Date.parse(`${fromDay}T00:00:00Z`);
+  const b = Date.parse(`${toDay}T00:00:00Z`);
+  return Math.round((b - a) / 86400000);
+}
+
+/** Content Curator: 2 earth bonus if last completion was >= 3 calendar days ago, else 1. */
+async function contentCuratorPoints(today: string): Promise<number> {
+  const awards = (await awardsStore.readAll()).filter((a) => a.questId === MEY_CONTENT_CURATOR_QUEST_ID);
+  const lastDay = awards.map((a) => a.day).filter(Boolean).sort().at(-1);
+  if (!lastDay) return 1;
+  const gap = dayDiffDays(lastDay, today);
+  return gap >= 3 ? 2 : 1;
+}
+
+async function completeContentCuratorQuest(quest: MeyQuestRow): Promise<void> {
+  const today = meyToday();
+  const awardId = `${quest.id}:day:${today}`;
+  if (await awardsStore.read(awardId)) return; // once per day
+  await markEyesDone([quest.primaryEye ?? "earth"]);
+  const points = await contentCuratorPoints(today);
+  await awardsStore.write({ id: awardId, updated_at: nowIso(), day: today, questId: quest.id, partId: null, points });
+  // Repeatable: stays active, never terminal.
+  if (quest.status !== "active" || quest.done) {
+    await questsStore.write({ ...quest, done: false, status: "active", updated_at: nowIso() });
+  }
+  notifyQuestsChanged();
+}
+
 /** Complete a single quest. No-op when multi, done, or missing. */
 export async function completeMeyQuest(questId: string): Promise<void> {
   const quest = await questsStore.read(questId);
-  if (!quest || quest.multi || quest.done) return;
+  if (!quest || quest.multi) return;
+  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+    await completeContentCuratorQuest(quest);
+    return;
+  }
+  if (quest.done) return;
   await markEyesDone([quest.primaryEye ?? "sun"]);
   await bankAward(questId, null, bonusPoints(quest.bonusMarks));
   await questsStore.write({ ...quest, done: true, status: "completed", updated_at: nowIso() });
@@ -450,7 +515,15 @@ export async function completeMeyQuestPart(questId: string, partId: string): Pro
  */
 export async function uncompleteMeyQuest(questId: string): Promise<void> {
   const quest = await questsStore.read(questId);
-  if (!quest || quest.multi || !quest.done) return;
+  if (!quest || quest.multi) return;
+  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+    const today = meyToday();
+    await awardsStore.remove(`${quest.id}:day:${today}`);
+    await questsStore.write({ ...quest, done: false, status: "active", updated_at: nowIso() });
+    notifyQuestsChanged();
+    return;
+  }
+  if (!quest.done) return;
   await awardsStore.remove(`${questId}:quest`);
   await questsStore.write({ ...quest, done: false, status: "active", updated_at: nowIso() });
   notifyQuestsChanged();

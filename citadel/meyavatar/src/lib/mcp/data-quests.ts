@@ -25,6 +25,15 @@ import { meyMcpToday } from "./day";
 
 const nowIso = (): string => new Date().toISOString();
 
+const MEY_CONTENT_CURATOR_QUEST_ID = "seed-content-curator";
+
+function dayDiffDays(fromDay: string, toDay: string): number {
+  const a = Date.parse(`${fromDay}T00:00:00Z`);
+  const b = Date.parse(`${toDay}T00:00:00Z`);
+  return Math.round((b - a) / 86400000);
+}
+
+
 export interface MeyMcpQuestPart {
   id: string;
   name: string;
@@ -352,6 +361,71 @@ export async function meyMcpUncompleteQuestPart(
     .eq("id", questId)
     .select(QUEST_COLS)
     .maybeSingle();
+  if (error) throw error;
+  return data ? toQuest(data as ServerQuest) : null;
+}
+
+async function bankQuestAwardOnce(userId: string, questId: string, day: string, points: number, awardId = `${questId}:quest`): Promise<boolean> {
+  if (points <= 0) return false;
+  const client = meyMcpService();
+  const { data: existing } = await client
+    .from("meyavatar_quest_awards")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("id", awardId)
+    .maybeSingle();
+  if (existing) return false;
+  const { error } = await client.from("meyavatar_quest_awards").upsert(
+    { user_id: userId, id: awardId, quest_id: questId, part_id: null, day, points, updated_at: nowIso() },
+    { onConflict: "user_id,id" },
+  );
+  if (error) throw error;
+  return true;
+}
+
+/** Manual single-quest completion (server-side). Content Curator is repeatable daily with gap-based points. */
+export async function meyMcpCompleteQuest(userId: string, questId: string, timezone: string | null): Promise<MeyMcpQuestRow | null> {
+  const quest = await meyMcpGetQuest(userId, questId);
+  if (!quest || quest.multi) return null;
+  const day = meyMcpToday(timezone);
+  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+    const awardId = `${quest.id}:day:${day}`;
+    const client = meyMcpService();
+    const { data: existing } = await client.from("meyavatar_quest_awards").select("id").eq("user_id", userId).eq("id", awardId).maybeSingle();
+    if (!existing) {
+      const { data: awards } = await client.from("meyavatar_quest_awards").select("day").eq("user_id", userId).eq("quest_id", quest.id);
+      const lastDay = ((awards ?? []) as Array<{ day: string }>).map((a) => a.day).filter(Boolean).sort().at(-1);
+      const points = !lastDay ? 1 : (dayDiffDays(lastDay, day) >= 3 ? 2 : 1);
+      await markEyeDone(userId, quest.primaryEye, day);
+      await bankQuestAwardOnce(userId, quest.id, day, points, awardId);
+    }
+    const { data, error } = await client.from("meyavatar_quests").update({ done: false, status: "active", updated_at: nowIso() }).eq("user_id", userId).eq("id", questId).select(QUEST_COLS).maybeSingle();
+    if (error) throw error;
+    return data ? toQuest(data as ServerQuest) : quest;
+  }
+  if (quest.done) return quest;
+  await markEyeDone(userId, quest.primaryEye, day);
+  const points = (quest.bonusMarks ?? []).reduce((sum, m) => sum + Math.max(0, Math.floor(m.points)), 0);
+  await bankQuestAwardOnce(userId, quest.id, day, points, `${quest.id}:quest`);
+  const { data, error } = await meyMcpService().from("meyavatar_quests").update({ done: true, status: "completed", updated_at: nowIso() }).eq("user_id", userId).eq("id", questId).select(QUEST_COLS).maybeSingle();
+  if (error) throw error;
+  return data ? toQuest(data as ServerQuest) : null;
+}
+
+export async function meyMcpUncompleteQuest(userId: string, questId: string, timezone: string | null): Promise<MeyMcpQuestRow | null> {
+  const quest = await meyMcpGetQuest(userId, questId);
+  if (!quest || quest.multi) return null;
+  const client = meyMcpService();
+  if (quest.id === MEY_CONTENT_CURATOR_QUEST_ID) {
+    const day = meyMcpToday(timezone);
+    await client.from("meyavatar_quest_awards").delete().eq("user_id", userId).eq("id", `${quest.id}:day:${day}`);
+    const { data, error } = await client.from("meyavatar_quests").update({ done: false, status: "active", updated_at: nowIso() }).eq("user_id", userId).eq("id", questId).select(QUEST_COLS).maybeSingle();
+    if (error) throw error;
+    return data ? toQuest(data as ServerQuest) : null;
+  }
+  if (!quest.done) return quest;
+  await client.from("meyavatar_quest_awards").delete().eq("user_id", userId).eq("id", `${questId}:quest`);
+  const { data, error } = await client.from("meyavatar_quests").update({ done: false, status: "active", updated_at: nowIso() }).eq("user_id", userId).eq("id", questId).select(QUEST_COLS).maybeSingle();
   if (error) throw error;
   return data ? toQuest(data as ServerQuest) : null;
 }
