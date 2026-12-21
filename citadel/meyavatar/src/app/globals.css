@@ -908,8 +908,8 @@ section[id] {
      * rides max-height so the expand tween can grow/shrink it. */
     bottom: calc(0.5rem + 36px);
     height: auto;
-    min-height: 4.5rem;
-    max-height: 4.5rem;
+    min-height: 3.5rem;
+    max-height: 3.5rem;
     overflow: hidden;
     transition: transform 0.5s cubic-bezier(0.22, 1.4, 0.36, 1), opacity 0.3s ease, max-height 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
     width: min(calc(100vw - 4rem), 72rem);
@@ -948,7 +948,7 @@ section[id] {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(0.5rem + 36px + 18px);
+    bottom: calc(0.5rem + 36px + 10px);
     /* Above the nav wrapper (3): the enthroned centre eye's hit rect
      * overlaps this spot — the chevron must win the tap. */
     z-index: 4;
