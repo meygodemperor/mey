@@ -115,6 +115,11 @@ export default function GatewayStage() {
           aria-label="Score breakdown"
           onClick={() => setBreakdownOpen((v) => !v)}
           className="pointer-events-auto cursor-pointer bg-transparent p-0"
+          /* Inline reset: before the stylesheet chunk lands, the UA button
+           * border paints a thin black line hugging the grade tag on cold
+           * loads — gone on the first repaint (tap). Inline styles apply
+           * from the first paint, so the line never shows. */
+          style={{ border: 0, background: "transparent", appearance: "none" }}
           disabled={loading}
         >
           <MeyEyeTag element={meyScoreElement(score.score)} variant="solid" size="lg" cssVars={MEY_SCORE_TAG_CSS_VARS}>
