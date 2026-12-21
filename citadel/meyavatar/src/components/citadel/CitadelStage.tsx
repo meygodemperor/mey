@@ -177,7 +177,7 @@ export default function CitadelStage() {
 
   if (boardRows === null || awards === null || marks === null) {
     return (
-      <section className="av-section-tight">
+      <section className="av-section-tight" style={{ paddingTop: 0 }}>
         <div className="av-container grid gap-6">
           <SeatSlugHeader
             title="History"
@@ -198,7 +198,7 @@ export default function CitadelStage() {
   }
 
   return (
-    <section className="av-section-tight">
+    <section className="av-section-tight" style={{ paddingTop: 0 }}>
       <div className="av-container grid gap-8">
         <SeatSlugHeader
             title="History"
@@ -241,7 +241,7 @@ function CitadelHeatmap({
   // space, so it is never bigger than the space nor dwarfed by it. Clip-x
   // keeps stray pixels (month ticks, rounding) off the page's scroll width.
   return (
-    <div ref={gridBoxRef} className="w-full min-w-0 overflow-x-clip">
+    <div ref={gridBoxRef} className="w-full min-w-0 overflow-x-clip sm:-mt-8">
       <MeyCard element="sun" className="w-max mx-auto" style={{ "--card-pad": "1rem" } as CSSProperties}>
         <p className="av-kicker-tight">The last {dayCount} days</p>
         <div
